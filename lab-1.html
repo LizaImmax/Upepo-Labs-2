@@ -178,30 +178,24 @@
               <li>Go to the Permissions tab → Block public access → click Edit → uncheck Block all public access → confirm</li>
               <li>Still in Permissions, scroll to Bucket policy → click Edit → paste in the policy below (replace YOUR-BUCKET-NAME with your actual bucket name):</li>
             </ol>
-            <p>Json file</p>
-            <pre><code>{
-
+            <div class="code-card">
+              <div class="code-card-header">
+                <span>bucket-policy.json</span>
+                <button class="copy-btn" type="button" data-copy-target="policy-block-2">Copy</button>
+              </div>
+              <pre><code id="policy-block-2">{
   "Version": "2012-10-17",
-
   "Statement": [
-
     {
-
       "Sid": "PublicReadGetObject",
-
       "Effect": "Allow",
-
       "Principal": "*",
-
       "Action": "s3:GetObject",
-
       "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME/*"
-
     }
-
   ]
-
 }</code></pre>
+            </div>
             <ol class="feature-list" start="8">
               <li>Go to the Objects tab → click Upload → upload the index.html file you downloaded earlier</li>
             </ol>
@@ -284,7 +278,7 @@
           <p class="eyebrow">If Two Raised Funding Next Month</p>
           <h2>What changes at scale</h2>
         </div>
-        <p class="hero-text">With real funding, Two would likely want a custom domain, CloudFront for global speed, and possibly a backend for orders. That’s exactly what the intermediate and premium labs in this series will cover.</p>
+        <p class="hero-text">With real funding, Two would likely want a custom domain, CloudFront for global speed, and possibly a backend for orders. That's exactly what the intermediate and premium labs in this series will cover.</p>
       </section>
 
       <section class="lab-detail-section">
@@ -343,6 +337,36 @@
     </main>
   </div>
 
+  <script>
+    // Copy-to-clipboard for code blocks
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var targetId = btn.getAttribute('data-copy-target');
+        var codeEl = document.getElementById(targetId);
+        if (!codeEl) return;
+        var text = codeEl.textContent;
+        navigator.clipboard.writeText(text).then(function () {
+          var original = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = original;
+            btn.classList.remove('copied');
+          }, 1800);
+        }).catch(function () {
+          // Fallback for browsers without clipboard API permission
+          var range = document.createRange();
+          range.selectNode(codeEl);
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+          document.execCommand('copy');
+          window.getSelection().removeAllRanges();
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+        });
+      });
+    });
+  </script>
   <script src="script.js"></script>
 </body>
 </html>

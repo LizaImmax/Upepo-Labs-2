@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Upepo Labs - Free Labs</title>
-  <meta name="description" content="Free cloud, AWS, Azure, and security labs with built-in note taking and downloadable learning documentation.">
+  <meta name="description" content="Free cloud, AWS, Azure, and security labs.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -28,11 +28,10 @@
         <span class="sr-only">Toggle navigation</span>
       </button>
 
-      <nav class="site-nav" id="site-nav" data-site-nav>
+      <nav class="site-nav" id="site-nav" data-site-nav">
         <a href="index.html">Home</a>
         <a href="#free-labs">Free Labs</a>
         <a href="#upgrade">Upgrade</a>
-        <a href="#documentation">Documentation</a>
       </nav>
     </header>
 
@@ -40,10 +39,9 @@
       <section class="labs-hero">
         <div>
           <p class="eyebrow">Cloud. AWS. Azure. Security.</p>
-          <h1>Pick a free lab, take notes as you go, and download your learning at the end.</h1>
+          <h1>Pick a free lab and start practicing.</h1>
           <p class="hero-text">
-            These labs are built to be practical and easy to follow. Each one leaves space for learners to
-            document what they did, what they learned, and what they want to revisit later.
+            These labs are built to be practical and easy to follow.
           </p>
         </div>
 
@@ -51,8 +49,6 @@
           <span class="panel-label">What's included</span>
           <ul class="feature-list">
             <li>10 free labs to start with</li>
-            <li>Learning notes for every lab</li>
-            <li>Exportable documentation at the end</li>
           </ul>
         </div>
       </section>
@@ -60,72 +56,105 @@
       <section class="labs-section" id="free-labs">
         <div class="section-heading">
           <p class="eyebrow">Free labs</p>
-          <h2>Ten starter labs focused on cloud practice.</h2>
-          <p>These are placeholder labs you can expand or replace later with your final curriculum.</p>
+          <h2>Scenario-based AWS beginner labs</h2>
+          <p>Each lab drops you into a realistic role with a business problem to solve. Hands-on, practical, and story-driven.</p>
         </div>
 
         <div class="labs-grid">
           <article class="lab-card">
             <span class="lab-badge">Lab 01</span>
-            <h3>Cloud Foundations</h3>
-            <p>Get familiar with core cloud concepts, regions, services, and naming patterns.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Startup's First Website</h3>
+            <p>Services: S3 + IAM (bucket policy)<br>Foundation: storage, permissions, public vs. private access</p>
+            <a class="text-link" href="lab-1.html">Getting Started with Lab 1</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 02</span>
-            <h3>Azure Resource Groups</h3>
-            <p>Practice structuring resources in Azure and organizing deployments cleanly.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Coffee Shop Inventory Crisis</h3>
+            <p>Services: DynamoDB + IAM + S3 (for backups)<br>Foundation: first database, reading/writing data, basic backup habit</p>
+            <a class="text-link" href="lab-2.html">Getting Started with Lab 2</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 03</span>
-            <h3>AWS IAM Basics</h3>
-            <p>Explore users, roles, and permissions to understand identity management in AWS.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Photographer's Storage Nightmare</h3>
+            <p>Services: S3 (deep) + SNS + IAM<br>Foundation: storage classes, lifecycle policies, pre-signed URLs, automated notifications when storage limits are hit</p>
+            <a class="text-link" href="lab-3.html">Getting Started with Lab 3</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 04</span>
-            <h3>Secure Networking</h3>
-            <p>Work through security groups, firewalls, and network access control concepts.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The NGO's Donation Portal Goes Down</h3>
+            <p>Services: EC2 + S3 + IAM<br>Foundation: first compute instance, EC2 earns its introduction here, connecting compute to storage</p>
+            <a class="text-link" href="lab-4.html">Getting Started with Lab 4</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 05</span>
-            <h3>Azure Storage</h3>
-            <p>Practice working with object storage and learn how cloud storage layouts work.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Intern Who Deleted Production</h3>
+            <p>Services: IAM (deep) + S3 + CloudTrail<br>Foundation: least privilege, MFA, versioning, audit logging — first time they see who did what and when</p>
+            <a class="text-link" href="lab-5.html">Getting Started with Lab 5</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 06</span>
-            <h3>AWS Compute</h3>
-            <p>Explore compute services and how workloads are deployed and managed in AWS.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The App That Got Too Popular</h3>
+            <p>Services: EC2 + Elastic Load Balancing + Auto Scaling + CloudWatch<br>Foundation: resilience, scaling, first monitoring dashboard — four services working together</p>
+            <a class="text-link" href="lab-6.html">Getting Started with Lab 6</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 07</span>
-            <h3>Security Monitoring</h3>
-            <p>Capture how logs, alerts, and detection workflows support cloud security.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Compliance Audit</h3>
+            <p>Services: CloudTrail + CloudWatch + SNS + IAM<br>Foundation: logging, alerting, compliance thinking — "who accessed what, and did anyone get notified?"</p>
+            <a class="text-link" href="lab-7.html">Getting Started with Lab 7</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 08</span>
-            <h3>Azure Identity</h3>
-            <p>Review identity and access concepts that underpin secure Azure environments.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Global Customer Complaint</h3>
+            <p>Services: CloudFront + S3 + Route 53<br>Foundation: CDN, latency, custom domain — revisits S3 from Lab 1 but now adds global delivery on top</p>
+            <a class="text-link" href="lab-8.html">Getting Started with Lab 8</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 09</span>
-            <h3>AWS Security Review</h3>
-            <p>Walk through baseline security checks and practical hardening steps.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Freelancer's Automated Invoice Reminder</h3>
+            <p>Services: Lambda + SNS + EventBridge + S3<br>Foundation: first serverless architecture, event-driven thinking, automation without a server</p>
+            <a class="text-link" href="lab-9.html">Getting Started with Lab 9</a>
           </article>
           <article class="lab-card">
             <span class="lab-badge">Lab 10</span>
-            <h3>Cloud Wrap-Up</h3>
-            <p>Bring together what you learned and turn it into a reusable summary.</p>
-            <a class="text-link" href="#documentation">Add notes</a>
+            <h3>The Disaster Recovery Wake-Up Call</h3>
+            <p>Services: EC2 + S3 + RDS + CloudWatch + IAM<br>Foundation: capstone lab — pulls together compute, storage, database, monitoring, and permissions into one recovery plan. By here the learner has touched every major CCP service domain.</p>
+            <a class="text-link" href="lab-10.html">Getting Started with Lab 10</a>
           </article>
         </div>
+      </section>
+
+      <section class="services-section">
+        <div class="section-heading">
+          <p class="eyebrow">Services Covered</p>
+          <h2>AWS services you’ll work with across the 10 labs</h2>
+        </div>
+        
+        <div class="services-grid">
+          <span class="service-tag">S3</span>
+          <span class="service-tag">IAM</span>
+          <span class="service-tag">DynamoDB</span>
+          <span class="service-tag">SNS</span>
+          <span class="service-tag">EC2</span>
+          <span class="service-tag">CloudTrail</span>
+          <span class="service-tag">CloudWatch</span>
+          <span class="service-tag">Elastic Load Balancing</span>
+          <span class="service-tag">Auto Scaling</span>
+          <span class="service-tag">CloudFront</span>
+          <span class="service-tag">Route 53</span>
+          <span class="service-tag">Lambda</span>
+          <span class="service-tag">EventBridge</span>
+          <span class="service-tag">RDS</span>
+        </div>
+      </section>
+
+      <section class="labs-section lab-start-cta">
+        <div class="section-heading">
+          <p class="eyebrow">Getting Started</p>
+          <h2>Begin Lab 1 when you're ready</h2>
+          <p>This is the first full lab in the series and it opens in its own page.</p>
+        </div>
+        <a class="button button-primary" href="lab-1.html">Getting Started with Lab 1</a>
       </section>
 
       <section class="upgrade-section" id="upgrade">
@@ -151,71 +180,6 @@
             <a class="button button-primary" href="mailto:labs@upepo.io?subject=Premium%20Upepo%20Labs">Choose Premium</a>
           </article>
         </div>
-      </section>
-
-      <section class="documentation-section" id="documentation">
-        <div class="section-heading section-heading-compact">
-          <p class="eyebrow">Learning documentation</p>
-          <h2>Document your learning as you move through the labs.</h2>
-          <p>Write what you did, what worked, and what you want to remember later. Then download it in one file.</p>
-        </div>
-
-        <div class="doc-grid" data-doc-grid>
-          <label class="doc-card">
-            <span>Lab 01 notes</span>
-            <textarea data-doc-title="Cloud Foundations" placeholder="What did you learn in this lab?"></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 02 notes</span>
-            <textarea data-doc-title="Azure Resource Groups" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 03 notes</span>
-            <textarea data-doc-title="AWS IAM Basics" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 04 notes</span>
-            <textarea data-doc-title="Secure Networking" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 05 notes</span>
-            <textarea data-doc-title="Azure Storage" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 06 notes</span>
-            <textarea data-doc-title="AWS Compute" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 07 notes</span>
-            <textarea data-doc-title="Security Monitoring" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 08 notes</span>
-            <textarea data-doc-title="Azure Identity" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 09 notes</span>
-            <textarea data-doc-title="AWS Security Review" placeholder="Capture your notes here."></textarea>
-          </label>
-          <label class="doc-card">
-            <span>Lab 10 notes</span>
-            <textarea data-doc-title="Cloud Wrap-Up" placeholder="Capture your summary here."></textarea>
-          </label>
-        </div>
-
-        <div class="download-bar">
-          <p>Your notes are saved in your browser while you work. Download them at the end as a text file.</p>
-          <button class="button button-primary" type="button" data-download-docs>Download documentation</button>
-        </div>
-      </section>
-
-      <section class="labs-section lab-start-cta">
-        <div class="section-heading">
-          <p class="eyebrow">Getting Started</p>
-          <h2>Begin Lab 1 when you're ready</h2>
-          <p>This is the first full lab in the series and it opens in its own page.</p>
-        </div>
-        <a class="button button-primary" href="lab-1.html">Getting Started with Lab 1</a>
       </section>
     </main>
   </div>
