@@ -1,14 +1,22 @@
 <!DOCTYPE html>
-<html lang<html lang="en">
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Lab 1 - The Startup's First Website</title>
+
   <meta
     name="description"
-    content="Launch a startup website on AWS using S3 and the AWS Free Tier."
+    content="Launch a startup website using AWS S3 and document your work like a cloud engineer."
   >
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  .com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   >
 
@@ -59,9 +67,8 @@
 
         <p class="hero-text">
 
-          Help a startup launch its very first website
-          using AWS while keeping costs as close to $0
-          as possible.
+          Help a startup launch its first website using AWS
+          while keeping costs as close to $0 as possible.
 
         </p>
 
@@ -115,8 +122,8 @@
           </p>
 
           <p>
-            Unfortunately, the company has no website,
-            no cloud infrastructure and no technical team.
+            The company has no cloud infrastructure,
+            no website, and no technical team.
           </p>
 
           <p>
@@ -124,8 +131,8 @@
           </p>
 
           <p>
-            Your job is to help them get online quickly,
-            professionally and as cheaply as possible.
+            Your mission is to help them launch quickly,
+            cheaply, and reliably using AWS.
           </p>
 
         </div>
@@ -150,9 +157,9 @@
 
         <div class="success-card">
 
-          Launch the startup's landing page using AWS
-          and provide a public URL that investors can
-          access before Friday.
+          Launch the startup's landing page using AWS and
+          provide a public URL that investors can access
+          before demo day.
 
         </div>
 
@@ -169,7 +176,7 @@
           </p>
 
           <h2>
-            How You Know You're Finished
+            How You Know You've Succeeded
           </h2>
 
         </div>
@@ -177,19 +184,23 @@
         <ul class="feature-list">
 
           <li>
-            ✅ Website loads successfully
+            ✅ Website is publicly accessible
           </li>
 
           <li>
-            ✅ Hosted using AWS
+            ✅ Website is hosted on AWS
           </li>
 
           <li>
-            ✅ Public URL works
+            ✅ Public URL loads successfully
           </li>
 
           <li>
-            ✅ Documentation completed
+            ✅ Lab notebook has been completed
+          </li>
+
+          <li>
+            ✅ Documentation is ready for your portfolio
           </li>
 
         </ul>
@@ -218,10 +229,13 @@
 Visitor Browser
         │
         ▼
-   AWS S3 Bucket
+ AWS S3 Bucket
         │
         ▼
-     Website
+   index.html
+        │
+        ▼
+  Public Website
 </pre>
 
         </div>
@@ -235,11 +249,11 @@ Visitor Browser
         <div class="section-heading">
 
           <p class="eyebrow">
-            Skills
+            Skills You'll Learn
           </p>
 
           <h2>
-            What You'll Learn
+            Core AWS Concepts
           </h2>
 
         </div>
@@ -256,6 +270,10 @@ Visitor Browser
 
           <li>AWS Console Navigation</li>
 
+          <li>Basic Cloud Architecture</li>
+
+          <li>Cloud Documentation Best Practices</li>
+
         </ul>
 
       </section>
@@ -267,7 +285,7 @@ Visitor Browser
         <div class="section-heading">
 
           <p class="eyebrow">
-            Checklist
+            Preparation
           </p>
 
           <h2>
@@ -298,11 +316,16 @@ Visitor Browser
             Notes App Or Notebook
           </label>
 
+          <label>
+            <input type="checkbox">
+            Startup Website Files Ready
+          </label>
+
         </div>
 
       </section>
 
-      <!-- PROGRESS -->
+      <!-- PROGRESS TRACKER -->
 
       <section class="progress-card">
 
@@ -313,27 +336,39 @@ Visitor Browser
         <div class="progress-steps">
 
           <label>
+
             <input
               type="checkbox"
               data-progress="block1"
             >
+
             Block 1
+            <small>Create Bucket</small>
+
           </label>
 
           <label>
+
             <input
               type="checkbox"
               data-progress="block2"
             >
+
             Block 2
+            <small>Enable Hosting</small>
+
           </label>
 
           <label>
+
             <input
               type="checkbox"
               data-progress="block3"
             >
+
             Block 3
+            <small>Go Live</small>
+
           </label>
 
         </div>
@@ -348,7 +383,1274 @@ Visitor Browser
 
       </section>
 
-      <!-- NEXT: BLOCK 1 STARTS HERE -->
+      <!-- PART 2 STARTS HERE -->
+       <!-- BLOCK 1 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 1
+          </p>
+
+          <h2>
+            Create Your First S3 Bucket
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 10–15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Goal
+          </strong>
+
+          <p>
+            Create an S3 bucket that will store and serve
+            the startup's website files.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Every website needs a home.
+          </p>
+
+          <p>
+            For simple websites that only contain HTML,
+            CSS, images, and JavaScript, Amazon S3 is one
+            of the cheapest and easiest hosting options.
+          </p>
+
+          <p>
+            The startup doesn't need a server yet.
+            They simply need somewhere to place files
+            that visitors can access.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <p>
+            Create an S3 bucket that will become the
+            foundation of the startup's website.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Step-by-Step Instructions
+          </strong>
+
+          <ol class="feature-list">
+
+            <li>
+              Sign in to the AWS Console.
+            </li>
+
+            <li>
+              Search for <strong>S3</strong>.
+            </li>
+
+            <li>
+              Open the S3 service.
+            </li>
+
+            <li>
+              Click <strong>Create Bucket</strong>.
+            </li>
+
+            <li>
+              Create a globally unique bucket name.
+            </li>
+
+            <li>
+              Example:
+              <code>
+                twos-startup-site-yourname
+              </code>
+            </li>
+
+            <li>
+              Leave the AWS Region on the default setting.
+            </li>
+
+            <li>
+              Keep
+              <strong>
+                Block All Public Access
+              </strong>
+              enabled for now.
+            </li>
+
+            <li>
+              Click
+              <strong>Create Bucket</strong>.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Your bucket appears in the S3 bucket list.
+          </p>
+
+        </div>
+
+        <!-- THINK LIKE AN ENGINEER -->
+
+        <div class="info-card">
+
+          <strong>
+            Think Like An Engineer
+          </strong>
+
+          <p>
+            AWS requires every bucket name to be unique
+            across the entire platform.
+          </p>
+
+          <p>
+            Why do you think AWS made this design decision?
+          </p>
+
+          <p>
+            Don't worry about getting the answer right.
+            The goal is to start developing engineering
+            thinking.
+          </p>
+
+        </div>
+
+        <!-- LAB NOTEBOOK -->
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <p class="hero-text">
+
+            Record your work as you go.
+            These notes will later be combined into a
+            downloadable portfolio report and GitHub README.
+
+          </p>
+
+          <!-- SCREENSHOT -->
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-1"
+            >
+
+          </label>
+
+          <!-- WHAT DID YOU DO -->
+
+          <label class="doc-card">
+
+            <span>
+              What did you do?
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - What I Did"
+              placeholder="Describe the actions you completed in AWS."
+            ></textarea>
+
+          </label>
+
+          <!-- WHAT HAPPENED -->
+
+          <label class="doc-card">
+
+            <span>
+              What happened?
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - What Happened"
+              placeholder="Did everything work immediately? Did you encounter any surprises?"
+            ></textarea>
+
+          </label>
+
+          <!-- WHAT DID YOU LEARN -->
+
+          <label class="doc-card">
+
+            <span>
+              What did you learn?
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - What I Learned"
+              placeholder="Record one important thing you learned during this block."
+            ></textarea>
+
+          </label>
+
+          <!-- WHAT WOULD YOU IMPROVE -->
+
+          <label class="doc-card">
+
+            <span>
+              What would you do differently next time?
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - Improvements"
+              placeholder="Reflect briefly on how you might improve your approach."
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 3 STARTS HERE -->
+       <!-- BLOCK 2 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 2
+          </p>
+
+          <h2>
+            Enable Static Website Hosting
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 10–15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Goal
+          </strong>
+
+          <p>
+            Turn your S3 bucket into a website that AWS can
+            serve to visitors.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Right now your bucket is simply storage.
+          </p>
+
+          <p>
+            It can hold files, but it doesn't know which
+            file should be shown when a visitor opens the
+            website.
+          </p>
+
+          <p>
+            Static Website Hosting tells AWS:
+            "When someone visits this address, show them
+            the homepage."
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <p>
+            Configure your bucket so AWS knows it should
+            behave like a website.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Step-by-Step Instructions
+          </strong>
+
+          <ol class="feature-list">
+
+            <li>
+              Open your S3 bucket.
+            </li>
+
+            <li>
+              Select the
+              <strong>Properties</strong>
+              tab.
+            </li>
+
+            <li>
+              Scroll to
+              <strong>Static Website Hosting</strong>.
+            </li>
+
+            <li>
+              Click
+              <strong>Edit</strong>.
+            </li>
+
+            <li>
+              Select
+              <strong>Enable</strong>.
+            </li>
+
+            <li>
+              Set the
+              <strong>Index Document</strong>
+              to:
+              <code>index.html</code>
+            </li>
+
+            <li>
+              Leave the Error Document blank for now.
+            </li>
+
+            <li>
+              Click
+              <strong>Save Changes</strong>.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Static Website Hosting now shows as
+            <strong>Enabled</strong>.
+          </p>
+
+        </div>
+
+        <!-- REAL WORLD CONTEXT -->
+
+        <div class="info-card">
+
+          <strong>
+            Real-World Thinking
+          </strong>
+
+          <p>
+            Imagine the founder asks:
+          </p>
+
+          <p>
+            "Why can't I just upload files and be done?"
+          </p>
+
+          <p>
+            A good cloud engineer understands that storing
+            files and serving a website are two different
+            tasks.
+          </p>
+
+          <p>
+            Website hosting is what tells AWS how visitors
+            should interact with those files.
+          </p>
+
+        </div>
+
+        <!-- COMMON MISTAKE -->
+
+        <div class="info-card">
+
+          <strong>
+            Common Mistake
+          </strong>
+
+          <p>
+            Many beginners accidentally type:
+          </p>
+
+          <ul class="feature-list">
+
+            <li>
+              home.html
+            </li>
+
+            <li>
+              website.html
+            </li>
+
+            <li>
+              index.htm
+            </li>
+
+          </ul>
+
+          <p>
+            Make sure the Index Document matches the actual
+            filename you'll upload:
+          </p>
+
+          <p>
+            <code>index.html</code>
+          </p>
+
+        </div>
+
+        <!-- LAB NOTEBOOK -->
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <p class="hero-text">
+
+            Record what happened during this stage.
+            These notes will be included in your final
+            portfolio report.
+
+          </p>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-2"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you do?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - What I Did"
+              placeholder="Describe the changes you made to the bucket."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What happened?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - What Happened"
+              placeholder="Describe the outcome after enabling website hosting."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you learn?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - What I Learned"
+              placeholder="What was the most important thing you learned in this section?"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What would you improve next time?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - Improvements"
+              placeholder="Reflect on how you might approach this differently in the future."
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 4 STARTS HERE -->
+       <!-- BLOCK 3 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 3
+          </p>
+
+          <h2>
+            Make The Website Public
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 15–20 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Goal
+          </strong>
+
+          <p>
+            Upload the website file, configure permissions,
+            and make the website available to visitors.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            AWS protects your data by keeping resources
+            private by default.
+          </p>
+
+          <p>
+            This is a good security practice because most
+            cloud resources should never be publicly exposed.
+          </p>
+
+          <p>
+            A public website is a special case where you
+            intentionally grant limited public access.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <p>
+            Upload the startup website and configure S3
+            so visitors can access it through a public URL.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Step-by-Step Instructions
+          </strong>
+
+          <ol class="feature-list">
+
+            <li>
+              Open your bucket.
+            </li>
+
+            <li>
+              Select the
+              <strong>Permissions</strong>
+              tab.
+            </li>
+
+            <li>
+              Find
+              <strong>Block Public Access</strong>.
+            </li>
+
+            <li>
+              Click
+              <strong>Edit</strong>.
+            </li>
+
+            <li>
+              Uncheck
+              <strong>Block All Public Access</strong>.
+            </li>
+
+            <li>
+              Confirm the change when AWS asks.
+            </li>
+
+            <li>
+              Save changes.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <!-- BUCKET POLICY -->
+
+        <div class="info-card">
+
+          <strong>
+            Add A Bucket Policy
+          </strong>
+
+          <p>
+            Next, add a policy that allows visitors to
+            read website files.
+          </p>
+
+          <p>
+            Replace
+            <code>YOUR-BUCKET-NAME</code>
+            with your actual bucket name.
+          </p>
+
+        </div>
+
+        <div class="code-card">
+
+          <div class="code-card-header">
+
+            <span>
+              bucket-policy.json
+            </span>
+
+            <button
+              class="copy-btn"
+              type="button"
+              data-copy-target="policy-block-3"
+            >
+              Copy
+            </button>
+
+          </div>
+
+<pre><code id="policy-block-3">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PublicReadGetObject",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME/*"
+    }
+  ]
+}</code></pre>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Upload The Website
+          </strong>
+
+          <ol class="feature-list">
+
+            <li>
+              Open the Objects tab.
+            </li>
+
+            <li>
+              Click Upload.
+            </li>
+
+            <li>
+              Upload your
+              <code>index.html</code>
+              file.
+            </li>
+
+            <li>
+              Open the Properties tab.
+            </li>
+
+            <li>
+              Scroll to
+              <strong>Static Website Hosting</strong>.
+            </li>
+
+            <li>
+              Copy the Website Endpoint URL.
+            </li>
+
+            <li>
+              Open the URL in a browser.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <!-- DEBUGGING -->
+
+        <div class="info-card">
+
+          <strong>
+            Debug It Yourself
+          </strong>
+
+          <p>
+            If the website shows
+            <strong>Access Denied</strong>,
+            don't panic.
+          </p>
+
+          <p>
+            This is one of the most common AWS mistakes
+            beginners encounter.
+          </p>
+
+          <p>
+            Before asking for help, double-check:
+          </p>
+
+          <ul class="feature-list">
+
+            <li>
+              Public access settings
+            </li>
+
+            <li>
+              Bucket policy bucket name
+            </li>
+
+            <li>
+              index.html upload
+            </li>
+
+            <li>
+              Static Website Hosting enabled
+            </li>
+
+          </ul>
+
+        </div>
+
+        <!-- SUCCESS CHECK -->
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Your website loads successfully in a browser
+            using the AWS S3 website endpoint.
+          </p>
+
+        </div>
+
+        <!-- THINK LIKE A CONSULTANT -->
+
+        <div class="info-card">
+
+          <strong>
+            Think Like A Consultant
+          </strong>
+
+          <p>
+            The startup founder asks:
+          </p>
+
+          <p>
+            "Do we need a custom domain before the investor demo?"
+          </p>
+
+          <p>
+            Think about cost, time, and business priorities.
+          </p>
+
+          <p>
+            Great engineers don't just know technology.
+            They know when something is necessary and when it
+            can wait until later.
+          </p>
+
+        </div>
+
+        <!-- LAB NOTEBOOK -->
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <p class="hero-text">
+
+            This is the most important checkpoint.
+            Capture proof that your website is live.
+
+          </p>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot Of Your Live Website
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-3"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you do?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - What I Did"
+              placeholder="Describe how you configured public access and published the site."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What happened?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - What Happened"
+              placeholder="Describe the result after opening the website endpoint."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you learn?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - What I Learned"
+              placeholder="What was the biggest lesson from making the site public?"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What would you improve next time?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - Improvements"
+              placeholder="List anything you would do differently in a future deployment."
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 5 STARTS HERE -->
+       <!-- ARCHITECTURE REVIEW -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Architecture Review
+          </p>
+
+          <h2>
+            What You Built
+          </h2>
+
+        </div>
+
+        <div class="architecture-card">
+
+<pre>
+Visitor Browser
+        │
+        ▼
+ AWS S3 Website
+        │
+        ▼
+   index.html
+        │
+        ▼
+ Public Landing Page
+</pre>
+
+        </div>
+
+        <p class="hero-text">
+
+          Congratulations. You have successfully built and
+          deployed a website using AWS S3 Static Website Hosting.
+
+        </p>
+
+      </section>
+
+      <!-- LESSONS LEARNED -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Lessons Learned
+          </p>
+
+          <h2>
+            Skills Demonstrated
+          </h2>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ Created an S3 Bucket
+          </li>
+
+          <li>
+            ✅ Enabled Static Website Hosting
+          </li>
+
+          <li>
+            ✅ Configured Bucket Permissions
+          </li>
+
+          <li>
+            ✅ Applied a Bucket Policy
+          </li>
+
+          <li>
+            ✅ Published a Public Website
+          </li>
+
+          <li>
+            ✅ Documented Your Work
+          </li>
+
+          <li>
+            ✅ Practiced Real Cloud Decision-Making
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- COST REVIEW -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Cost Review
+          </p>
+
+          <h2>
+            What Did This Cost?
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          💰 Approximate Total Cost:
+          <strong>$0.00</strong>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            S3 Storage fits comfortably within AWS Free Tier.
+          </li>
+
+          <li>
+            Website traffic for this lab should stay within Free Tier limits.
+          </li>
+
+          <li>
+            No EC2 instances were required.
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- ENGINEER REFLECTION -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Reflection
+          </p>
+
+          <h2>
+            Think Like A Cloud Engineer
+          </h2>
+
+        </div>
+
+        <label class="doc-card">
+
+          <span>
+            Why was S3 a better choice than EC2 for this scenario?
+          </span>
+
+          <textarea
+            data-doc-title="Final Reflection - S3 vs EC2"
+            placeholder="Explain your reasoning."
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            Why are buckets private by default?
+          </span>
+
+          <textarea
+            data-doc-title="Final Reflection - Security"
+            placeholder="Think about security and risk."
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            What would change if the startup suddenly received 100,000 visitors?
+          </span>
+
+          <textarea
+            data-doc-title="Final Reflection - Scaling"
+            placeholder="Describe possible architecture improvements."
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            What is the most important thing you learned in this lab?
+          </span>
+
+          <textarea
+            data-doc-title="Final Reflection - Biggest Lesson"
+            placeholder="Summarize your biggest takeaway."
+          ></textarea>
+
+        </label>
+
+      </section>
+
+      <!-- PORTFOLIO EXPORT -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Portfolio Export
+          </p>
+
+          <h2>
+            Save Your Work
+          </h2>
+
+          <p>
+            Your notes, reflections, and screenshots can be
+            turned into portfolio-ready documentation.
+          </p>
+
+        </div>
+
+        <div class="download-bar">
+
+          <button
+            class="button button-primary"
+            type="button"
+            data-download-pdf
+          >
+            Download PDF Report
+          </button>
+
+          <button
+            class="button button-secondary"
+            type="button"
+            data-download-readme
+          >
+            Download GitHub README
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- CLEANUP -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Clean Up
+          </p>
+
+          <h2>
+            Avoid Unexpected Charges
+          </h2>
+
+        </div>
+
+        <p class="hero-text">
+
+          Even when working within the Free Tier, it's a good
+          habit to remove resources when you're finished.
+
+        </p>
+
+        <ol class="feature-list">
+
+          <li>
+            Open your S3 Bucket.
+          </li>
+
+          <li>
+            Delete the uploaded website files.
+          </li>
+
+          <li>
+            Empty the bucket.
+          </li>
+
+          <li>
+            Delete the bucket itself.
+          </li>
+
+          <li>
+            Confirm the bucket name when prompted.
+          </li>
+
+        </ol>
+
+      </section>
+
+      <!-- WHAT HAPPENS NEXT -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            What's Next?
+          </p>
+
+          <h2>
+            The Startup Keeps Growing
+          </h2>
+
+        </div>
+
+        <p class="hero-text">
+
+          The website is now live.
+        </p>
+
+        <p class="hero-text">
+
+          Unfortunately, the founder is still tracking
+          inventory using spreadsheets and keeps losing data.
+        </p>
+
+        <p class="hero-text">
+
+          In Lab 2, you'll help solve that problem using AWS
+          databases and cloud storage.
+
+        </p>
+
+        <a
+          class="button button-primary"
+          href="lab-2.html"
+        >
+          Continue To Lab 2 →
+        </a>
+
+      </section>
 
     </main>
 
@@ -357,12 +1659,5 @@ Visitor Browser
   <script src="script.js"></script>
 
 </body>
+
 </html>
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>
-    Lab 1 - The Startup's First Website
-  </title>
