@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    Lab 2 - The Coffee Shop Inventory Crisis
+  </title>
+
+  <meta
+    name="description"
+    content="Build a cloud-powered inventory system with DynamoDB, S3 backups, IAM permissions, and disaster recovery."
+  >
+
+  fonts.googleapis.com">
+
+  https://fonts.gstatic.com"
+        crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body class="lab-minimal">
+
+  <div class="page-shell">
+
+    <header class="topbar">
+
+      <a
+        class="brand"
+        href="labs.html"
+      >
+
+        <span class="brand-mark">
+          UL
+        </span>
+
+        <span class="brand-text">
+
+          <strong>
+            Upepo Labs
+          </strong>
+
+          <small>
+            Lab 2
+          </small>
+
+        </span>
+
+      </a>
+
+      <a
+        class="button button-secondary"
+        href="labs.html"
+      >
+        Back To Labs
+      </a>
+
+    </header>
+
+    <main
+      class="lab-detail"
+      data-lab-id="lab-2"
+    >
+
+      <!-- HERO -->
+
+      <section class="lab-hero-detail">
+
+        <p class="eyebrow">
+          Beginner • AWS • Free Tier
+        </p>
+
+        <h1>
+          Lab 2: The Coffee Shop Inventory Crisis
+        </h1>
+
+        <p class="hero-text">
+
+          Transform a fragile spreadsheet into a cloud-powered
+          inventory system with backups, permissions,
+          and disaster recovery.
+
+        </p>
+
+        <div class="lab-detail-meta">
+
+          <span>
+            ⏱ 75–90 Minutes
+          </span>
+
+          <span>
+            💰 $0.00
+          </span>
+
+          <span>
+            🎓 Beginner
+          </span>
+
+        </div>
+
+      </section>
+
+      <!-- SCENARIO -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            The Scenario
+          </p>
+
+          <h2>
+            Kawa Coffee Keeps Losing Inventory Data
+          </h2>
+
+        </div>
+
+        <div class="scenario-card">
+
+          <p>
+            Kawa Coffee operates three locations across the city.
+          </p>
+
+          <p>
+            For two years, inventory has been tracked in a shared spreadsheet.
+          </p>
+
+          <p>
+            Last Tuesday, an employee accidentally saved over the
+            wrong version and wiped out several weeks of stock data.
+          </p>
+
+          <p>
+            It was the third time it happened.
+          </p>
+
+          <p>
+            The owner, Amani, is frustrated and worried about
+            losing business-critical information.
+          </p>
+
+          <p>
+            She needs a system her managers can access from
+            multiple locations without risking corruption,
+            accidental overwrites, or permanent data loss.
+          </p>
+
+          <p>
+            You've been hired as the cloud consultant
+            responsible for designing the solution.
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- MISSION -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Your Mission
+          </p>
+
+          <h2>
+            Build A Reliable Inventory System
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          Migrate inventory information from a spreadsheet
+          into AWS, create backups, apply permissions,
+          and prove the solution can recover from disaster.
+
+        </div>
+
+      </section>
+
+      <!-- SUCCESS CRITERIA -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Success Criteria
+          </p>
+
+          <h2>
+            How You Know You're Finished
+          </h2>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ DynamoDB inventory table created
+          </li>
+
+          <li>
+            ✅ Inventory data successfully added
+          </li>
+
+          <li>
+            ✅ Scan and Query operations completed
+          </li>
+
+          <li>
+            ✅ Backup exported to S3
+          </li>
+
+          <li>
+            ✅ IAM permission policy created
+          </li>
+
+          <li>
+            ✅ Database recovery tested successfully
+          </li>
+
+          <li>
+            ✅ Documentation completed
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- ARCHITECTURE -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Architecture
+          </p>
+
+          <h2>
+            What You'll Build
+          </h2>
+
+        </div>
+
+        <div class="architecture-card">
+
+<pre>
+Coffee Shop Managers
+          │
+          ▼
+   DynamoDB Table
+          │
+          ▼
+      S3 Backups
+          │
+          ▼
+    Recovery Process
+</pre>
+
+        </div>
+
+      </section>
+
+      <!-- SERVICE DECISION -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Service Decision
+          </p>
+
+          <h2>
+            DynamoDB or RDS?
+          </h2>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Option 1: Amazon RDS
+          </strong>
+
+          <p>
+            RDS is a relational database service.
+            It's ideal for applications with complex
+            relationships and SQL workloads.
+          </p>
+
+          <p>
+            It provides tremendous flexibility
+            but requires more management and
+            infrastructure planning.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Option 2: Amazon DynamoDB
+          </strong>
+
+          <p>
+            DynamoDB is a fully managed NoSQL database.
+          </p>
+
+          <p>
+            It scales automatically, requires
+            no server maintenance, and fits
+            simple inventory workloads very well.
+          </p>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Recommendation
+
+          <p>
+            Kawa Coffee has straightforward inventory data,
+            a limited budget, and no dedicated IT team.
+          </p>
+
+          <p>
+            DynamoDB is the best fit for this project.
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- QUICK GLOSSARY -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Quick Glossary
+          </p>
+
+          <h2>
+            Terms You'll Use Today
+          </h2>
+
+        </div>
+
+        <div class="info-card">
+
+          <ul class="feature-list">
+
+            <li>
+              <strong>Table</strong> — A collection of data similar to a spreadsheet.
+            </li>
+
+            <li>
+              <strong>Item</strong> — A single record inside a table.
+            </li>
+
+            <li>
+              <strong>Attribute</strong> — A piece of information about an item.
+            </li>
+
+            <li>
+              <strong>Partition Key</strong> — The unique identifier for an item.
+            </li>
+
+            <li>
+              <strong>NoSQL</strong> — A flexible database structure that doesn't require fixed schemas.
+            </li>
+
+            <li>
+              <strong>Query</strong> — Retrieves specific data using a partition key.
+            </li>
+
+            <li>
+              <strong>Scan</strong> — Reads every item in the table.
+            </li>
+
+            <li>
+              <strong>ARN</strong> — Amazon Resource Name; the unique address of an AWS resource.
+            </li>
+
+          </ul>
+
+        </div>
+
+      </section>
+
+      <!-- BEFORE YOU BEGIN -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Preparation
+          </p>
+
+          <h2>
+            Before You Begin
+          </h2>
+
+        </div>
+
+        <div class="checklist">
+
+          <label>
+            <input type="checkbox">
+            AWS Free Tier Account
+          </label>
+
+          <label>
+            <input type="checkbox">
+            inventory.csv Downloaded
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Modern Browser
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Screenshot Tool
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Notebook Or Notes App
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PROGRESS TRACKER -->
+
+      <section class="progress-card">
+
+        <h3>
+          Lab Progress
+        </h3>
+
+        <div class="progress-steps">
+
+          <label>
+            <input type="checkbox" data-progress="block1">
+            Block 1
+            <small>Understand The Data</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block2">
+            Block 2
+            <small>Create Table</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block3">
+            Block 3
+            <small>Add Inventory</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block4">
+            Block 4
+            <small>Scan vs Query</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block5">
+            Block 5
+            <small>Backups</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block6">
+            Block 6
+            <small>Permissions</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block7">
+            Block 7
+            <small>Recovery Drill</small>
+          </label>
+
+        </div>
+
+        <div class="progress-bar">
+
+          <div class="progress-fill"></div>
+
+        </div>
+
+        <small id="progress-text">
+          0% Complete
+        </small>
+
+      </section>
+
+      <!-- PART 2 STARTS HERE -->
+       <!-- BLOCK 1 -->
+
+      <section class="lab-detail-section">
+
+        <div "lab-badge">        <div class="section-heading">
+          ⏱ Estimated Time: 10 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Before building anything in the cloud,
+            a good architect understands the data first.
+          </p>
+
+          <p>
+            Open the inventory.csv file and spend a minute
+            looking at the structure before reading further.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            What To Notice
+          </strong>
+
+          <ul class="feature-list">
+
+            <li>
+              Every item has a unique item_id
+            </li>
+
+            <li>
+              Each item contains text and numeric values
+            </li>
+
+            <li>
+              Every row follows a consistent structure
+            </li>
+
+            <li>
+              Every product can be identified independently
+            </li>
+
+          </ul>
+
+        </div>
+
+        <div class="architecture-card">
+
+<pre>
+Table: kawa-inventory
+
+Item (item_id: "001")
+├── item_name
+├── category
+├── quantity
+├── unit
+└── reorder_level
+
+Item (item_id: "002")
+├── item_name
+├── category
+├── quantity
+├── unit
+└── reorder_level
+</pre>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Key Insight
+          </strong>
+
+          <p>
+            The CSV rows become DynamoDB items.
+          </p>
+
+          <p>
+            The column names become attributes.
+          </p>
+
+          <p>
+            The item_id field becomes the partition key,
+            which DynamoDB uses to uniquely identify
+            every item in the table.
+          </p>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            You understand how the spreadsheet maps
+            into a DynamoDB table.
+          </p>
+
+        </div>
+
+        <!-- NOTEBOOK -->
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="doc-card">
+
+            <span>
+              Explain a partition key in your own words.
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - Partition Key Explanation"
+              placeholder="Pretend you're explaining it to Amani, who has never used a database before."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Why is item_id a good partition key?
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - Why Item ID"
+              placeholder="Describe why every inventory item needs a unique identifier."
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- BLOCK 2 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 2
+          </p>
+
+          <h2>
+            Create Kawa's Inventory Table
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 10–15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            The DynamoDB table becomes the new home
+            for Kawa Coffee's inventory.
+          </p>
+
+          <p>
+            Unlike a spreadsheet, multiple managers
+            can access the data simultaneously without
+            overwriting each other's work.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <p>
+            Create a DynamoDB table called
+            <code>kawa-inventory</code>.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Step-by-Step Instructions
+          </strong>
+
+          <ol>
+
+            <li>
+              Open the AWS Console.
+            </li>
+
+            <li>
+              Search for DynamoDB.
+            </li>
+
+            <li>
+              Select the service.
+            </li>
+
+            <li>
+              Click Create Table.
+            </li>
+
+            <li>
+              Table Name:
+              <code>kawa-inventory</code>
+            </li>
+
+            <li>
+              Partition Key:
+              <code>item_id</code>
+            </li>
+
+            <li>
+              Type:
+              <strong>String</strong>
+            </li>
+
+            <li>
+              Leave all other settings as default.
+            </li>
+
+            <li>
+              Click Create Table.
+            </li>
+
+            <li>
+              Wait for the status to change from
+              <strong>Creating</strong>
+              to
+              <strong>Active</strong>.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Your table appears in the DynamoDB dashboard
+            with a status of Active.
+          </p>
+
+        </div>
+
+        <!-- MANAGER QUESTION -->
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Amani Ask?
+          </strong>
+
+          <p>
+            You chose item_id as the partition key.
+          </p>
+
+          <p>
+            What would happen if two staff members
+            accidentally assigned the same item_id
+            to two completely different products?
+          </p>
+
+          <p>
+            Keep that question in mind.
+            You'll discover the answer in the next block.
+          </p>
+
+        </div>
+
+        <!-- EVIDENCE -->
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-2"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-2"
+              alt="Table Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you do?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - What I Did"
+              placeholder="Describe how you created the DynamoDB table."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What happened?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - What Happened"
+              placeholder="Describe the table becoming active."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What problem does this solve for Amani?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - Business Value"
+              placeholder="Explain the value in business language, not technical language."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you learn?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - What I Learned"
+              placeholder="Record your biggest takeaway."
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 3 STARTS HERE -->
+
+          <p class="eyebrow">
+            Block 1
+          </p>
+
+          <h2>
+            Understanding What You're Migrating
+          </h2>
+
+        </div>
+
+<!-- BLOCK 3 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 3
+          </p>
+
+          <h2>
+            Add Inventory Items (And Break Something On Purpose)
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 20 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            An empty database solves no business problem.
+          </p>
+
+          <p>
+            To make the system valuable, you need to populate
+            it with inventory data from Kawa Coffee's spreadsheet.
+          </p>
+
+          <p>
+            You'll also intentionally make a mistake so you can
+            see how DynamoDB behaves in a real-world scenario.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Step-by-Step Instructions
+          </strong>
+
+          <ol>
+
+            <li>
+              Open your
+              <code>kawa-inventory</code>
+              table.
+            </li>
+
+            <li>
+              Open the
+              <strong>Explore Items</strong>
+              tab.
+            </li>
+
+            <li>
+              Click
+              <strong>Create Item</strong>.
+            </li>
+
+            <li>
+              Set
+              <code>item_id</code>
+              to:
+              <code>001</code>
+            </li>
+
+            <li>
+              Add:
+              <code>item_name</code>
+              =
+              <code>Arabica Coffee Beans</code>
+            </li>
+
+            <li>
+              Add:
+              <code>category</code>
+              =
+              <code>Beans</code>
+            </li>
+
+            <li>
+              Add:
+              <code>quantity</code>
+              =
+              <code>45</code>
+            </li>
+
+            <li>
+              Add:
+              <code>unit</code>
+              =
+              <code>kg</code>
+            </li>
+
+            <li>
+              Add:
+              <code>reorder_level</code>
+              =
+              <code>10</code>
+            </li>
+
+            <li>
+              Click Create Item.
+            </li>
+
+            <li>
+              Repeat the process for 4 additional products
+              from inventory.csv.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            🪲 Deliberate Mistake Challenge
+          </strong>
+
+          <p>
+            Try creating a new item using:
+          </p>
+
+          <p>
+            <code>item_id = 001</code>
+          </p>
+
+          <p>
+            but give it a completely different product name.
+          </p>
+
+          <p>
+            Click Create Item and observe the result.
+          </p>
+
+          <p>
+            DynamoDB does not stop you.
+            Instead, it replaces the existing item
+            with the new version.
+          </p>
+
+          <p>
+            This is one of the most common design mistakes
+            in real DynamoDB applications.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            🔍 Data Integrity Challenge
+          </strong>
+
+          <p>
+            Review the items you've entered.
+          </p>
+
+          <p>
+            Check that numerical values such as
+            <code>quantity</code>
+            and
+            <code>reorder_level</code>
+            are stored as Numbers rather than Strings.
+          </p>
+
+          <p>
+            DynamoDB allows different item structures,
+            so it's possible to accidentally store
+            inconsistent data.
+          </p>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            You have at least five inventory items
+            visible in the Explore Items view.
+          </p>
+
+        </div>
+
+        <!-- NOTEBOOK -->
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-3"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-3"
+              alt="Inventory Items Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What happened when you created a duplicate item_id?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - Duplicate Item ID"
+              placeholder="Describe DynamoDB's behavior."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What lesson would you teach Kawa's staff about item IDs?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - Staff Lesson"
+              placeholder="Explain the importance of unique identifiers."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you learn?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - What I Learned"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- BLOCK 4 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 4
+          </p>
+
+          <h2>
+            Querying The Data
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 10–15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            A database is only useful if you can ask it questions.
+          </p>
+
+          <p>
+            Looking at all data at once works for a small inventory,
+            but large systems need efficient ways to find information.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Scan vs Query
+          </strong>
+
+          <p>
+            A Scan reads every item in a table.
+          </p>
+
+          <p>
+            A Query uses the partition key to find a specific item.
+          </p>
+
+          <p>
+            Queries are generally faster and more efficient.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Step-by-Step Instructions
+          </strong>
+
+          <ol>
+
+            <li>
+              Open the Explore Items tab.
+            </li>
+
+            <li>
+              Switch to
+              <strong>Scan</strong>.
+            </li>
+
+            <li>
+              Click Run.
+            </li>
+
+            <li>
+              Observe that every item is returned.
+            </li>
+
+            <li>
+              Switch to
+              <strong>Query</strong>.
+            </li>
+
+            <li>
+              Enter:
+              <code>001</code>
+            </li>
+
+            <li>
+              Click Run.
+            </li>
+
+            <li>
+              Observe that only one item is returned.
+            </li>
+
+            <li>
+              Return to Scan and experiment with filters.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            You successfully executed both
+            a Scan and a Query.
+          </p>
+
+        </div>
+
+        <!-- MANAGER QUESTION -->
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Amani Ask?
+          </strong>
+
+          <p>
+            If Kawa Coffee eventually stores
+            50,000 inventory records,
+            would it be smarter to Scan the
+            entire table every time?
+          </p>
+
+          <p>
+            Or would it be better to Query
+            exactly what you need?
+          </p>
+
+          <p>
+            Think about speed, cost,
+            and scalability.
+          </p>
+
+        </div>
+
+        <!-- NOTEBOOK -->
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="doc-card">
+
+            <span>
+              Explain the difference between a Scan and a Query.
+            </span>
+
+            <textarea
+              data-doc-title="Block 4 - Scan vs Query"
+              placeholder="Describe the difference in plain language."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Which approach would you recommend for production?
+            </span>
+
+            <textarea
+              data-doc-title="Block 4 - Recommendation"
+              placeholder="Explain your reasoning."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you learn?
+            </span>
+
+            <textarea
+              data-doc-title="Block 4 - What I Learned"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 4 STARTS HERE -->
+       <!-- BLOCK 5 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 5
+          </p>
+
+          <h2>
+            Back Up The Inventory To S3
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            DynamoDB is already durable and reliable,
+            but Amani specifically asked about backups.
+          </p>
+
+          <p>
+            Exporting inventory data to S3 creates a second
+            layer of protection and gives the business a
+            portable copy of its records.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Step-by-Step Instructions
+          </strong>
+
+          <ol>
+
+            <li>
+              Open Amazon S3.
+            </li>
+
+            <li>
+              Create a bucket named:
+              <code>kawa-inventory-backups-yourname</code>
+            </li>
+
+            <li>
+              Leave
+              <strong>Block All Public Access</strong>
+              enabled.
+            </li>
+
+            <li>
+              Create the bucket.
+            </li>
+
+            <li>
+              Return to DynamoDB.
+            </li>
+
+            <li>
+              Open your
+              <code>kawa-inventory</code>
+              table.
+            </li>
+
+            <li>
+              Open the
+              <strong>Exports and Streams</strong>
+              tab.
+            </li>
+
+            <li>
+              Click
+              <strong>Export To S3</strong>.
+            </li>
+
+            <li>
+              Select your backup bucket.
+            </li>
+
+            <li>
+              Keep the format as
+              <strong>DynamoDB JSON</strong>.
+            </li>
+
+            <li>
+              Click Export.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            💡 A Quick Look At DynamoDB Streams
+          </strong>
+
+          <p>
+            While you're in the Exports and Streams tab,
+            notice the DynamoDB Streams section.
+          </p>
+
+          <p>
+            Streams can trigger other AWS services whenever
+            inventory data changes.
+          </p>
+
+          <p>
+            Later labs will use this capability to build
+            automation and alerts.
+          </p>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Your S3 bucket contains an export folder
+            generated from DynamoDB.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Amani Ask?
+          </strong>
+
+          <p>
+            This backup was created manually.
+          </p>
+
+          <p>
+            What happens if someone forgets to run it next month?
+          </p>
+
+          <p>
+            Keep that question in mind for future labs.
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-scree*shot="block-5"
+            >
+
+    *       <img
+              class="s*reenshot-preview"
+              da*a-preview="block-5"
+              *lt="Backup Bucket Screenshot"
+    *       >
+
+          </label>
+
+    *     <label class="doc-card">
+
+   *        <span>
+              Why s*ould this S3 bucket remain private*
+            </span>
+
+            *textarea
+              data-doc-ti*le="Block 5 - Backup Security"
+   *        ></textarea>
+
+          </*abel>
+
+          <label class="doc*card">
+
+            <span>
+       *      Why was Lab 1's bucket publi* but this one should not be?
+            </span>
+
+            <textarea
+              data-doc-title="Block 5 - Public vs Private"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- BLOCK 6 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 6
+          </p>
+
+          <h2>
+            Protect The Inventory With IAM
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Not everyone needs full control over business data.
+          </p>
+
+          <p>
+            Kawa's managers should be able to view and update
+            inventory, but they shouldn't be able to delete
+            the table or access everything else in AWS.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Goal
+          </strong>
+
+          <p>
+            Create an IAM policy that follows
+            Least Privilege principles.
+          </p>
+
+        </div>
+
+        <div class="code-card">
+
+          <div class="code-card-header">
+
+            <span>
+              manager-policy.json
+            </span>
+
+          </div>
+
+<pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ManagerInventoryAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:Scan",
+        "dynamodb:Query"
+      ],
+      "Resource": "arn:aws:dynamodb:*:*:table/kawa-inventory"
+    }
+  ]
+}</code></pre>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            What This Policy Allows
+          </strong>
+
+          <ul class="feature-list">
+
+            <li>
+              Read inventory items
+            </li>
+
+            <li>
+              Add inventory items
+            </li>
+
+            <li>
+              Update inventory items
+            </li>
+
+            <li>
+              Query data
+            </li>
+
+            <li>
+              Scan data
+            </li>
+
+          </ul>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            What's Missing?
+          </strong>
+
+          <p>
+            No DeleteTable permission.
+          </p>
+
+          <p>
+            No DeleteItem permission.
+          </p>
+
+          <p>
+            No S3 permissions.
+          </p>
+
+          <p>
+            This is Least Privilege:
+            give users exactly what they need
+            and nothing more.
+          </p>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            KawaManagerInventoryPolicy appears
+            in the IAM Policies list.
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-6"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-6"
+              alt="IAM Policy Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Explain Least Privilege in plain language.
+            </span>
+
+            <textarea
+              data-doc-title="Block 6 - Least Privilege"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What could go wrong if every employee had administrator access?
+            </span>
+
+            <textarea
+              data-doc-title="Block 6 - Security Risks"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- BLOCK 7 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 7
+          </p>
+
+          <h2>
+            Recovery Drill: Delete The Database And Bring It Back
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 20 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Backups are meaningless until you've proven
+            they actually work.
+          </p>
+
+          <p>
+            Professional engineers test recovery procedures
+            before disaster happens.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Challenge
+          </strong>
+
+          <p>
+            Delete your inventory database and recover it
+            using the S3 backup you created.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Recovery Steps
+          </strong>
+
+          <ol>
+
+            <li>
+              Export the table one final time.
+            </li>
+
+            <li>
+              Delete the
+              <code>kawa-inventory</code>
+              table.
+            </li>
+
+            <li>
+              Verify that it disappears from DynamoDB.
+            </li>
+
+            <li>
+              Create a new table:
+              <code>kawa-inventory-restored</code>
+            </li>
+
+            <li>
+              Use Import From S3.
+            </li>
+
+            <li>
+              Select the latest export folder.
+            </li>
+
+            <li>
+              Complete the import wizard.
+            </li>
+
+            <li>
+              Wait for the import status to show Completed.
+            </li>
+
+            <li>
+              Verify that your inventory records are back.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Your restored table contains the same inventory
+            items as the original.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            ⭐ The Most Important Lesson In This Lab
+          </strong>
+
+          <p>
+            You intentionally destroyed a production resource
+            and recovered it successfully.
+          </p>
+
+          <p>
+            That's real disaster recovery experience.
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-7"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-7"
+              alt="Recovery Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Explain the recovery process in your own words.
+            </span>
+
+            <textarea
+              data-doc-title="Block 7 - Recovery Process"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              How would you explain this moment to Amani?
+            </span>
+
+            <textarea
+              data-doc-title="Block 7 - Explain To Amani"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What would have happened if a backup didn't exist?
+            </span>
+
+            <textarea
+              data-doc-title="Block 7 - Without Backup"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 5 STARTS HERE -->
+       <!-- BUSINESS OUTCOME -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Business Outcome
+          </p>
+
+          <h2>
+            What Changed For Kawa Coffee?
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          The goal was never to build a database.
+
+          The goal was to solve a business problem.
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ Inventory is available from all locations
+          </li>
+
+          <li>
+            ✅ Data is no longer trapped in a fragile spreadsheet
+          </li>
+
+          <li>
+            ✅ Multiple managers can work simultaneously
+          </li>
+
+          <li>
+            ✅ Inventory survives accidental deletion
+          </li>
+
+          <li>
+            ✅ Backups now exist
+          </li>
+
+          <li>
+            ✅ Recovery has been tested
+          </li>
+
+          <li>
+            ✅ Access can be controlled through IAM
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- ARCHITECTURE DECISIONS -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Architecture Decisions
+          </p>
+
+          <h2>
+            Decisions Made During This Project
+          </h2>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ Chose DynamoDB instead of RDS
+          </li>
+
+          <li>
+            ✅ Used item_id as the partition key
+          </li>
+
+          <li>
+            ✅ Used S3 as private backup storage
+          </li>
+
+          <li>
+            ✅ Applied least-privilege IAM permissions
+          </li>
+
+          <li>
+            ✅ Tested disaster recovery before production use
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- CONSULTANT SUMMARY -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Consultant Summary
+          </p>
+
+          <h2>
+            Your Recommendation To Amani
+          </h2>
+
+        </div>
+
+        <p class="hero-text">
+
+          Imagine you're sending a final project summary
+          to the client after completing the engagement.
+
+        </p>
+
+        <label class="doc-card">
+
+          <span>
+            Write your recommendation.
+          </span>
+
+          <textarea
+            data-doc-title="Consultant Summary"
+            placeholder="Explain the solution in business language rather than technical language."
+          ></textarea>
+
+        </label>
+
+      </section>
+
+      <!-- COST REVIEW -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Cost Review
+          </p>
+
+          <h2>
+            Was The Cloud Worth The Investment?
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          Spreadsheet losses:
+          <strong>$180.00</strong>
+
+          <br><br>
+
+          Cloud solution cost:
+          <strong>$0.00</strong>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Business Perspective
+          </strong>
+
+          <p>
+            Amani lost approximately three hours of staff
+            time rebuilding inventory records after each
+            spreadsheet incident.
+          </p>
+
+          <p>
+            Across three incidents, the business lost
+            significantly more money than the cost of
+            implementing this AWS solution.
+          </p>
+
+          <p>
+            Technology only matters when it solves a
+            business problem.
+          </p>
+
+        </div>
+
+      </section>
+
+
+

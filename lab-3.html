@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    Lab 3 - The Photographer's Storage Nightmare
+  </title>
+
+  <meta
+    name="description"
+    content="Build a smart cloud storage solution using S3 storage classes, lifecycle policies, secure sharing, and SNS alerts."
+  >
+
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body class="lab-minimal">
+
+  <div class="page-shell">
+
+    <header class="topbar">
+
+      <a
+        class="brand"
+        href="labs.html"
+      >
+
+        <span class="brand-mark">
+          UL
+        </span>
+
+        <span class="brand-text">
+
+          <strong>
+            Upepo Labs
+          </strong>
+
+          <small>
+            Lab 3
+          </small>
+
+        </span>
+
+      </a>
+
+      <a
+        class="button button-secondary"
+        href="labs.html"
+      >
+        Back To Labs
+      </a>
+
+    </header>
+
+    <main
+      class="lab-detail"
+      data-lab-id="lab-3"
+    >
+
+      <!-- HERO -->
+
+      <section class="lab-hero-detail">
+
+        <p class="eyebrow">
+          Beginner • AWS • Free Tier
+        </p>
+
+        <h1>
+          Lab 3: The Photographer's Storage Nightmare
+        </h1>
+
+        <p class="hero-text">
+
+          Design a cloud storage system that protects
+          client photos, reduces storage costs,
+          enables secure sharing,
+          and scales with business growth.
+
+        </p>
+
+        <div class="lab-detail-meta">
+
+          <span>
+            ⏱ 75–90 Minutes
+          </span>
+
+          <span>
+            💰 $0.00
+          </span>
+
+          <span>
+            🎓 Beginner
+          </span>
+
+        </div>
+
+      </section>
+
+      <!-- SCENARIO -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            The Scenario
+          </p>
+
+          <h2>
+            One Hard Drive Away From Disaster
+          </h2>
+
+        </div>
+
+        <div class="scenario-card">
+
+          <p>
+            Zara Mwenda is a wedding and portrait
+            photographer based in Nairobi.
+          </p>
+
+          <p>
+            Over the last three years she has captured
+            weddings, corporate events,
+            and family portraits for dozens of clients.
+          </p>
+
+          <p>
+            Every photo currently lives on
+            a single external hard drive and
+            a laptop that has begun making
+            an alarming clicking sound.
+          </p>
+
+          <p>
+            Last week the laptop froze in the middle
+            of a client editing session.
+          </p>
+
+          <p>
+            A photographer friend recently lost
+            more than 60,000 photos after a
+            hard drive failure.
+          </p>
+
+          <p>
+            Zara heard that story and immediately
+            called you.
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- MISSION -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Your Mission
+          </p>
+
+          <h2>
+            Build Zara's Photography Vault
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          Design a cloud storage architecture that
+          protects files, optimizes storage costs,
+          enables secure client sharing,
+          and warns Zara before costs grow unexpectedly.
+
+        </div>
+
+      </section>
+
+      <!-- SUCCESS CRITERIA -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Success Criteria
+          </p>
+
+          <h2>
+            How You Know You're Done
+          </h2>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ Photography vault created in S3
+          </li>
+
+          <li>
+            ✅ Storage classes assigned appropriately
+          </li>
+
+          <li>
+            ✅ Lifecycle policies configured
+          </li>
+
+          <li>
+            ✅ Secure client sharing demonstrated
+          </li>
+
+          <li>
+            ✅ SNS notifications configured
+          </li>
+
+          <li>
+            ✅ Cost optimization strategy documented
+          </li>
+
+          <li>
+            ✅ Portfolio documentation completed
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- ARCHITECTURE -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Architecture
+          </p>
+
+          <h2>
+            What You'll Build
+          </h2>
+
+        </div>
+
+        <div class="architecture-card">
+
+<pre>
+Zara's Files
+      │
+      ▼
+
+S3 Photography Vault
+
+├── weddings/
+├── corporate/
+├── portraits/
+└── archive/
+
+      │
+      ▼
+
+Lifecycle Policies
+
+      │
+      ▼
+
+Pre-Signed URLs
+
+      │
+      ▼
+
+SNS Alerts
+
+      │
+      ▼
+
+Zara's Email
+</pre>
+
+        </div>
+
+      </section>
+
+      <!-- STORAGE STRATEGY WORKSHOP -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Storage Strategy Workshop
+          </p>
+
+          <h2>
+            Think Like The Solutions Architect
+          </h2>
+
+        </div>
+
+        <p class="hero-text">
+
+          Before touching AWS,
+          decide how different types of files
+          should be stored.
+
+        </p>
+
+        <div class="info-card">
+
+          <strong>
+            Questions To Consider
+          </strong>
+
+          <ul class="feature-list">
+
+            <li>
+              Which files are used frequently?
+            </li>
+
+            <li>
+              Which files are rarely opened?
+            </li>
+
+            <li>
+              Which files must be kept forever?
+            </li>
+
+            <li>
+              Which files could move into cheaper storage?
+            </li>
+
+          </ul>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Remember
+          </strong>
+
+          <p>
+
+            The goal isn't simply storing files.
+
+          </p>
+
+          <p>
+
+            The goal is storing the right files
+            in the right place
+            at the right cost.
+
+          </p>
+
+        </div>
+
+        <label class="doc-card">
+
+          <span>
+            Create Zara's storage strategy before building.
+          </span>
+
+          <textarea
+            data-doc-title="Storage Strategy Workshop"
+            placeholder="Which files belong in Standard, Standard-IA, and Glacier? Explain your reasoning."
+          ></textarea>
+
+        </label>
+
+      </section>
+
+      <!-- QUICK GLOSSARY -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Quick Glossary
+          </p>
+
+          <h2>
+            New Terms You'll Meet Today
+          </h2>
+
+        </div>
+
+        <div class="info-card">
+
+          <ul class="feature-list">
+
+            <li>
+              <strong>Storage Class</strong> —
+              A storage tier with different cost
+              and retrieval characteristics.
+            </li>
+
+            <li>
+              <strong>Lifecycle Policy</strong> —
+              A rule that automatically moves files
+              between storage classes.
+            </li>
+
+            <li>
+              <strong>Pre-Signed URL</strong> —
+              A temporary, secure download link.
+            </li>
+
+            <li>
+              <strong>SNS Topic</strong> —
+              A notification channel.
+            </li>
+
+            <li>
+              <strong>S3 Standard</strong> —
+              For frequently accessed files.
+            </li>
+
+            <li>
+              <strong>S3 Standard-IA</strong> —
+              For infrequently accessed files.
+            </li>
+
+            <li>
+              <strong>S3 Glacier</strong> —
+              Low-cost archive storage.
+            </li>
+
+          </ul>
+
+        </div>
+
+      </section>
+
+      <!-- BEFORE YOU BEGIN -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Preparation
+          </p>
+
+          <h2>
+            Before You Begin
+          </h2>
+
+        </div>
+
+        <div class="checklist">
+
+          <label>
+            <input type="checkbox">
+            AWS Free Tier Account
+          </label>
+
+          <label>
+            <input type="checkbox">
+            photo_catalog.csv Downloaded
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Modern Browser
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Screenshot Tool
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Notes App Ready
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PROGRESS TRACKER -->
+
+      <section class="progress-card">
+
+        <h3>
+          Lab Progress
+        </h3>
+
+        <div class="progress-steps">
+
+          <label>
+            <input type="checkbox" data-progress="block1">
+            Block 1
+            <small>Photography Vault</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block2">
+            Block 2
+            <small>Storage Classes</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block3">
+            Block 3
+            <small>Lifecycle Policies</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block4">
+            Block 4
+            <small>Pre-Signed URLs</small>
+          </label>
+
+          <label>
+            <input type="checkbox" data-progress="block5">
+            Block 5
+            <small>SNS Alerts</small>
+          </label>
+
+        </div>
+
+        <div class="progress-bar">
+
+          <div class="progress-fill"></div>
+
+        </div>
+
+        <small id="progress-text">
+          0% Complete
+        </small>
+
+      </section>
+
+      <!-- PART 2 STARTS HERE -->
+       <!-- BLOCK 1 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 1
+          </p>
+
+          <h2>
+            Creating The Photography Vault
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            In Lab 1, you created a simple website bucket.
+          </p>
+
+          <p>
+            Real businesses need organized storage.
+          </p>
+
+          <p>
+            Zara manages hundreds of client projects,
+            so structure matters just as much as storage.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <ol>
+
+            <li>
+              Open Amazon S3.
+            </li>
+
+            <li>
+              Click Create Bucket.
+            </li>
+
+            <li>
+              Name it:
+              <code>zara-photography-vault-yourname</code>
+            </li>
+
+            <li>
+              Leave Block All Public Access enabled.
+            </li>
+
+            <li>
+              Enable Versioning.
+            </li>
+
+            <li>
+              Create the bucket.
+            </li>
+
+            <li>
+              Create the following folders:
+            </li>
+
+          </ol>
+
+<pre>
+weddings/
+corporate/
+portraits/
+archive/
+</pre>
+
+        </div>
+
+        <div class="success-card">
+
+          💡 Why Versioning?
+
+          <p>
+            If Zara accidentally overwrites
+            an edited image with an older version,
+            S3 can keep previous versions available.
+          </p>
+
+          <p>
+            This protects against accidental changes
+            and complements the recovery concepts
+            you explored in Lab 2.
+          </p>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Your bucket contains four folders:
+          </p>
+
+<pre>
+weddings/
+corporate/
+portraits/
+archive/
+</pre>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Zara Ask?
+          </strong>
+
+          <p>
+            Why is archive a folder in the same bucket
+            instead of a completely separate bucket?
+          </p>
+
+          <p>
+            Think about management simplicity,
+            permissions, and lifecycle automation.
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-1"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-1"
+              alt="Bucket Structure Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Why did you enable versioning?
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - Versioning"
+              placeholder="Connect your answer to recovery concepts learned in Lab 2."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Why is organized folder structure important?
+            </span>
+
+            <textarea
+              data-doc-title="Block 1 - Folder Structure"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- BLOCK 2 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 2
+          </p>
+
+          <h2>
+            Not All Storage Is Equal
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 20 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Storing every file in premium storage
+            is like renting luxury office space
+            for boxes you haven't opened in years.
+          </p>
+
+          <p>
+            AWS offers multiple storage classes
+            so businesses can balance speed and cost.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            The Three Storage Classes You'll Use
+          </strong>
+
+          <ul class="feature-list">
+
+            <li>
+              <strong>S3 Standard</strong>
+              — Frequently accessed files
+            </li>
+
+            <li>
+              <strong>S3 Standard-IA</strong>
+              — Files kept but rarely opened
+            </li>
+
+            <li>
+              <strong>S3 Glacier Instant Retrieval</strong>
+              — Long-term archive storage
+            </li>
+
+          </ul>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Recommended Strategy For Zara
+          </strong>
+
+          <ul class="feature-list">
+
+            <li>
+              weddings/
+              → Standard
+            </li>
+
+            <li>
+              portraits/
+              → Standard
+            </li>
+
+            <li>
+              corporate/
+              → Standard-IA
+            </li>
+
+            <li>
+              archive/
+              → Glacier Instant Retrieval
+            </li>
+
+          </ul>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <ol>
+
+            <li>
+              Create a simple text file for a wedding project.
+            </li>
+
+            <li>
+              Upload it into the weddings folder.
+            </li>
+
+            <li>
+              Set the storage class to Standard.
+            </li>
+
+            <li>
+              Create a second file for a corporate project.
+            </li>
+
+            <li>
+              Upload it into corporate.
+            </li>
+
+            <li>
+              Set the storage class to Standard-IA.
+            </li>
+
+            <li>
+              Create a third archive file.
+            </li>
+
+            <li>
+              Upload it into archive.
+            </li>
+
+            <li>
+              Set the storage class to
+              Glacier Instant Retrieval.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            You have uploaded three files
+            using three different storage classes.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            🪲 Cost Optimization Challenge
+          </strong>
+
+          <p>
+            Try assigning a very small file
+            to Standard-IA.
+          </p>
+
+          <p>
+            AWS allows it,
+            but Standard-IA has minimum size
+            and retrieval considerations.
+          </p>
+
+          <p>
+            Architects must think about costs,
+            not just functionality.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Zara Ask?
+          </strong>
+
+          <p>
+            Why can't everything stay
+            in Standard forever?
+          </p>
+
+          <p>
+            What would happen to storage costs
+            if every photo remained in the
+            most expensive storage tier?
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-2"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-2"
+              alt="Storage Class Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Explain the difference between
+              S3 Standard and Standard-IA.
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - Standard vs Standard IA"
+              placeholder="Use a non-technical analogy Zara would understand."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Which files should move to Glacier first?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - Glacier Decision"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What did you learn?
+            </span>
+
+            <textarea
+              data-doc-title="Block 2 - What I Learned"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 3 STARTS HERE -->
+      <!-- BLOCK 3 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 3
+          </p>
+
+          <h2>
+            Lifecycle Policies: Automatic File Management
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Zara shouldn't have to manually move
+            thousands of files into cheaper storage tiers.
+          </p>
+
+          <p>
+            Lifecycle policies automate that work
+            and reduce the chance of human error.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Real-World Example
+          </strong>
+
+          <p>
+            Corporate photos delivered six months ago
+            probably don't need premium storage.
+          </p>
+
+          <p>
+            Lifecycle policies automatically move them
+            to less expensive storage classes based on age.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <ol>
+
+            <li>
+              Open your photography vault bucket.
+            </li>
+
+            <li>
+              Go to the
+              <strong>Management</strong> tab.
+            </li>
+
+            <li>
+              Click
+              <strong>Create Lifecycle Rule</strong>.
+            </li>
+
+            <li>
+              Create:
+              <code>corporate-tiering-rule</code>
+            </li>
+
+            <li>
+              Prefix:
+              <code>corporate/</code>
+            </li>
+
+            <li>
+              Move files to
+              <strong>Standard-IA</strong>
+              after
+              <strong>90 days</strong>.
+            </li>
+
+            <li>
+              Move files to
+              <strong>Glacier Instant Retrieval</strong>
+              after
+              <strong>365 days</strong>.
+            </li>
+
+            <li>
+              Create a second rule:
+              <code>wedding-archive-rule</code>
+            </li>
+
+            <li>
+              Prefix:
+              <code>weddings/</code>
+            </li>
+
+            <li>
+              Move files to Glacier after
+              <strong>730 days</strong>.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Both lifecycle rules appear in the
+            Management tab and show as Enabled.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Zara Ask?
+          </strong>
+
+          <p>
+            What happens if a client requests a
+            wedding album 18 months after delivery?
+          </p>
+
+          <p>
+            How quickly can archived files be retrieved,
+            and what trade-offs are involved?
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-3"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-3"
+              alt="Lifecycle Rules Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What is a lifecycle policy?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - Lifecycle Policy"
+              placeholder="Explain it in simple language."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Why is automation better than relying on Zara to do this manually?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - Automation Benefits"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What human errors does this prevent?
+            </span>
+
+            <textarea
+              data-doc-title="Block 3 - Human Error Prevention"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- BLOCK 4 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 4
+          </p>
+
+          <h2>
+            Pre-Signed URLs: Secure Sharing Without Public Access
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 20 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Zara currently sends large galleries
+            through email attachments.
+          </p>
+
+          <p>
+            Making the entire bucket public would be risky.
+          </p>
+
+          <p>
+            Pre-signed URLs provide temporary,
+            secure access to a specific file.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <ol>
+
+            <li>
+              Create a new text file called:
+              <code>amara-kofi-gallery-FINAL.txt</code>
+            </li>
+
+            <li>
+              Upload it into:
+              <code>weddings/</code>
+            </li>
+
+            <li>
+              Open the file.
+            </li>
+
+            <li>
+              Select:
+              <strong>Object Actions → Share With A Pre-Signed URL</strong>
+            </li>
+
+            <li>
+              Set expiration to:
+              <strong>7 Days</strong>
+            </li>
+
+            <li>
+              Generate the URL.
+            </li>
+
+            <li>
+              Copy the URL.
+            </li>
+
+            <li>
+              Open an Incognito/Private browser window.
+            </li>
+
+            <li>
+              Paste the URL and verify the file downloads.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Expiry Test
+          </strong>
+
+          <ol>
+
+            <li>
+              Generate another pre-signed URL.
+            </li>
+
+            <li>
+              Set expiration to:
+              <strong>1 Minute</strong>
+            </li>
+
+            <li>
+              Wait 2 minutes.
+            </li>
+
+            <li>
+              Open the link again.
+            </li>
+
+            <li>
+              Observe the expiration error.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            The valid URL works,
+            and the expired URL returns an access error.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            🪲 Debug It Yourself
+          </strong>
+
+          <p>
+            Try accessing the bucket directly
+            using a public website approach like Lab 1.
+          </p>
+
+          <p>
+            It won't work because public access
+            remains blocked.
+          </p>
+
+          <p>
+            That's the correct and secure behavior.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Zara Ask?
+          </strong>
+
+          <p>
+            A client emails two weeks later saying:
+          </p>
+
+          <p>
+            "The download link isn't working anymore."
+          </p>
+
+          <p>
+            Is something broken,
+            or is the system working exactly as designed?
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot (Working URL)
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-4-valid"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-4-valid"
+              alt="Working URL Screenshot"
+            >
+
+          </label>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot (Expired URL)
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-4-expired"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-4-expired"
+              alt="Expired URL Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Why is a pre-signed URL better than making the bucket public?
+            </span>
+
+            <textarea
+              data-doc-title="Block 4 - Presigned URL Benefits"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What security risks would exist if Zara's bucket was public?
+            </span>
+
+            <textarea
+              data-doc-title="Block 4 - Public Bucket Risks"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What surprised you most during the expiry test?
+            </span>
+
+            <textarea
+              data-doc-title="Block 4 - Expiry Reflection"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- PART 4 STARTS HERE -->
+        <!-- BLOCK 5 -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 5
+          </p>
+
+          <h2>
+            SNS Alerts: Know Before The Bill Arrives
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
+          ⏱ Estimated Time: 15 Minutes
+        </span>
+
+        <div class="info-card">
+
+          <strong>
+            Why This Matters
+          </strong>
+
+          <p>
+            Zara is a photographer,
+            not a cloud architect.
+          </p>
+
+          <p>
+            She should never need to log into AWS
+            every day just to check whether costs
+            are increasing.
+          </p>
+
+          <p>
+            Notifications allow AWS to tell her
+            when she needs to pay attention.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            What Is SNS?
+          </strong>
+
+          <p>
+            Amazon SNS (Simple Notification Service)
+            is AWS's messaging service.
+          </p>
+
+          <p>
+            Think of it as a smoke alarm:
+            when something important happens,
+            SNS sends a notification automatically.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your Task
+          </strong>
+
+          <ol>
+
+            <li>
+              Open Amazon SNS.
+            </li>
+
+            <li>
+              Select
+              <strong>Topics</strong>.
+            </li>
+
+            <li>
+              Click
+              <strong>Create Topic</strong>.
+            </li>
+
+            <li>
+              Topic Type:
+              <strong>Standard</strong>
+            </li>
+
+            <li>
+              Name:
+              <code>zara-storage-alerts</code>
+            </li>
+
+            <li>
+              Create the topic.
+            </li>
+
+            <li>
+              Open the topic.
+            </li>
+
+            <li>
+              Click
+              <strong>Create Subscription</strong>.
+            </li>
+
+            <li>
+              Protocol:
+              <strong>Email</strong>
+            </li>
+
+            <li>
+              Enter your email address.
+            </li>
+
+            <li>
+              Create the subscription.
+            </li>
+
+            <li>
+              Open the confirmation email.
+            </li>
+
+            <li>
+              Click
+              <strong>Confirm Subscription</strong>.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Test The Alert
+          </strong>
+
+          <ol>
+
+            <li>
+              Return to the topic.
+            </li>
+
+            <li>
+              Click
+              <strong>Publish Message</strong>.
+            </li>
+
+            <li>
+              Subject:
+            </li>
+
+          </ol>
+
+<pre>
+Zara Storage Alert - Action Required
+</pre>
+
+          <ol start="4">
+
+            <li>
+              Message:
+            </li>
+
+          </ol>
+
+<pre>
+Your S3 storage has exceeded the expected monthly threshold.
+Please review your storage usage.
+</pre>
+
+          <ol start="5">
+
+            <li>
+              Publish the message.
+            </li>
+
+            <li>
+              Verify the email arrives in your inbox.
+            </li>
+
+          </ol>
+
+        </div>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            Your SNS subscription shows
+            <strong>Confirmed</strong>
+            and the test email arrives successfully.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            👔 What Would Zara Ask?
+          </strong>
+
+          <p>
+            If AWS already shows costs in the console,
+            why do I need alerts?
+          </p>
+
+          <p>
+            Consider how often a busy business owner
+            actually logs into AWS.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            What's Missing?
+          </strong>
+
+          <p>
+            Today you created the notification channel.
+          </p>
+
+          <p>
+            In production,
+            CloudWatch would trigger this SNS topic
+            automatically when a billing threshold
+            is exceeded.
+          </p>
+
+          <p>
+            You'll explore CloudWatch monitoring
+            in a future lab.
+          </p>
+
+        </div>
+
+        <div class="evidence-section">
+
+          <h3>
+            Lab Notebook
+          </h3>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot (SNS Topic)
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-5-topic"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-5-topic"
+              alt="SNS Topic Screenshot"
+            >
+
+          </label>
+
+          <label class="upload-card">
+
+            <span>
+              📸 Upload Screenshot (Email Alert)
+            </span>
+
+            <input
+              type="file"
+              accept="image/*"
+              data-screenshot="block-5-email"
+            >
+
+            <img
+              class="screenshot-preview"
+              data-preview="block-5-email"
+              alt="SNS Email Screenshot"
+            >
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What is SNS?
+            </span>
+
+            <textarea
+              data-doc-title="Block 5 - What Is SNS"
+              placeholder="Explain SNS in plain language."
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What problem does SNS solve for Zara?
+            </span>
+
+            <textarea
+              data-doc-title="Block 5 - SNS Business Value"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              What could happen if storage costs increase and nobody notices?
+            </span>
+
+            <textarea
+              data-doc-title="Block 5 - Cost Visibility"
+            ></textarea>
+
+          </label>
+
+        </div>
+
+      </section>
+
+      <!-- BUSINESS OUTCOME -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Business Outcome
+          </p>
+
+          <h2>
+            What Changed For Zara?
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          This project wasn't really about storage.
+
+          It was about protecting a business and
+          creating a scalable system.
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ Files no longer depend on a failing laptop
+          </li>
+
+          <li>
+            ✅ Storage is organized by project type
+          </li>
+
+          <li>
+            ✅ Costs are optimized automatically
+          </li>
+
+          <li>
+            ✅ Client sharing is secure
+          </li>
+
+          <li>
+            ✅ Versioning helps protect important work
+          </li>
+
+          <li>
+            ✅ Storage can grow as the business grows
+          </li>
+
+          <li>
+            ✅ Billing visibility is improved
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- ARCHITECTURE DECISIONS -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Architecture Decisions
+          </p>
+
+          <h2>
+            Decisions Made During This Project
+          </h2>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ Chose private S3 storage
+          </li>
+
+          <li>
+            ✅ Enabled versioning
+          </li>
+
+          <li>
+            ✅ Used multiple storage classes
+          </li>
+
+          <li>
+            ✅ Automated storage movement using lifecycle rules
+          </li>
+
+          <li>
+            ✅ Used pre-signed URLs instead of public access
+          </li>
+
+          <li>
+            ✅ Added SNS notifications
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- CONSULTANT SUMMARY -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Consultant Summary
+          </p>
+
+          <h2>
+            Your Recommendation To Zara
+          </h2>
+
+        </div>
+
+        <p class="hero-text">
+
+          Imagine you're sending your final report
+          to Zara after the project is complete.
+
+        </p>
+
+        <label class="doc-card">
+
+          <span>
+            Write your recommendation.
+          </span>
+
+          <textarea
+            data-doc-title="Consultant Summary"
+            placeholder="Explain the solution in business language. Focus on protection, cost savings, and growth."
+          ></textarea>
+
+        </label>
+
+      </section>
+
+      <!-- PART 5 STARTS HERE -->
+       <!-- COST REVIEW -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Cost Review
+          </p>
+
+          <h2>
+            Was The Cloud Worth It?
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          Traditional Photography Tools
+
+          <br><br>
+
+          Gallery Platform:
+          ~$25–40/month
+
+          <br>
+
+          Cloud Backup:
+          ~$7/month
+
+          <br><br>
+
+          Total:
+          ~$45/month
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Your AWS Architecture
+          </strong>
+
+<pre>
+S3 Standard
+~50 GB Active Files
+
+≈ $1.15/month
+
+
+S3 Standard-IA
+~100 GB Archived Client Work
+
+≈ $1.25/month
+
+
+S3 Glacier
+~350 GB Long-Term Archive
+
+≈ $1.40/month
+
+
+SNS Alerts
+
+≈ $0.00/month
+</pre>
+
+        </div>
+
+        <div class="success-card">
+
+          Estimated Total
+
+          <br><br>
+
+          ≈ $3.80/month
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Business Perspective
+          </strong>
+
+          <p>
+
+            The most valuable thing isn't the storage.
+
+          </p>
+
+          <p>
+
+            It's the combination of durability,
+            cost optimization,
+            secure sharing,
+            and business continuity.
+
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- RISKS REMAINING -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Risks Remaining
+          </p>
+
+          <h2>
+            What Still Needs Improvement?
+          </h2>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            Manual uploads still exist
+          </li>
+
+          <li>
+            No automated photo ingestion workflow
+          </li>
+
+          <li>
+            No cross-region disaster recovery
+          </li>
+
+          <li>
+            No team-based photographer permissions
+          </li>
+
+          <li>
+            CloudWatch billing alarms have not yet been implemented
+          </li>
+
+          <li>
+            Client gallery creation is still manual
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- LESSONS LEARNED -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Lessons Learned
+          </p>
+
+          <h2>
+            Skills Demonstrated
+          </h2>
+
+        </div>
+
+        <ul class="feature-list">
+
+          <li>
+            ✅ S3 Bucket Design
+          </li>
+
+          <li>
+            ✅ S3 Folder Organization
+          </li>
+
+          <li>
+            ✅ S3 Versioning
+          </li>
+
+          <li>
+            ✅ Storage Classes
+          </li>
+
+          <li>
+            ✅ S3 Standard
+          </li>
+
+          <li>
+            ✅ S3 Standard-IA
+          </li>
+
+          <li>
+            ✅ S3 Glacier Instant Retrieval
+          </li>
+
+          <li>
+            ✅ Lifecycle Policies
+          </li>
+
+          <li>
+            ✅ Secure File Sharing
+          </li>
+
+          <li>
+            ✅ Pre-Signed URLs
+          </li>
+
+          <li>
+            ✅ SNS Topics
+          </li>
+
+          <li>
+            ✅ SNS Subscriptions
+          </li>
+
+          <li>
+            ✅ Cost Optimization Thinking
+          </li>
+
+          <li>
+            ✅ Security vs Convenience Trade-Offs
+          </li>
+
+        </ul>
+
+      </section>
+
+      <!-- REFLECTION -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Reflection
+          </p>
+
+          <h2>
+            Think Like A Solutions Architect
+          </h2>
+
+        </div>
+
+        <label class="doc-card">
+
+          <span>
+            Which files from the catalog belong in S3 Standard and why?
+          </span>
+
+          <textarea
+            data-doc-title="Reflection - Standard Storage"
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            Which files should move to Glacier first and why?
+          </span>
+
+          <textarea
+            data-doc-title="Reflection - Glacier Decisions"
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            Would you recommend a separate archive bucket instead of an archive folder?
+            Why or why not?
+          </span>
+
+          <textarea
+            data-doc-title="Reflection - Archive Design"
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            What would happen if all files remained in S3 Standard forever?
+          </span>
+
+          <textarea
+            data-doc-title="Reflection - Cost Optimization"
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            A client says their gallery link expired.
+            How would Zara handle that situation?
+          </span>
+
+          <textarea
+            data-doc-title="Reflection - Presigned URL Lifecycle"
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            If Zara doubled her business and stored 1TB of photos next year,
+            which parts of your architecture would stay the same and
+            which parts would change?
+          </span>
+
+          <textarea
+            data-doc-title="Reflection - Scaling To 1TB"
+          ></textarea>
+
+        </label>
+
+        <label class="doc-card">
+
+          <span>
+            Zara asks:
+            "What happens if AWS itself goes down?"
+            How would you answer?
+          </span>
+
+          <textarea
+            data-doc-title="Reflection - AWS Resilience"
+          ></textarea>
+
+        </label>
+
+      </section>
+
+      <!-- PORTFOLIO EXPORT -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Portfolio Export
+          </p>
+
+          <h2>
+            Save Your Work
+          </h2>
+
+        </div>
+
+        <p class="hero-text">
+
+          Download your notes, screenshots,
+          architectural decisions,
+          and reflections for your portfolio.
+
+        </p>
+
+        <div class="download-bar">
+
+          <button
+            class="button button-primary"
+            type="button"
+            data-download-pdf
+          >
+            Download PDF Report
+          </button>
+
+          <button
+            class="button button-secondary"
+            type="button"
+            data-download-readme
+          >
+            Download GitHub README
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- CLEANUP -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Clean Up
+          </p>
+
+          <h2>
+            Avoid Unexpected Charges
+          </h2>
+
+        </div>
+
+        <ol>
+
+          <li>
+            Open your
+            <code>zara-photography-vault-yourname</code>
+            bucket.
+          </li>
+
+          <li>
+            Delete all uploaded objects.
+          </li>
+
+          <li>
+            Delete all object versions and delete markers.
+          </li>
+
+          <li>
+            Delete the bucket.
+          </li>
+
+          <li>
+            Open SNS.
+          </li>
+
+          <li>
+            Delete the
+            <code>zara-storage-alerts</code>
+            topic.
+          </li>
+
+          <li>
+            Delete the email subscription.
+          </li>
+
+        </ol>
+
+        <div class="success-card">
+
+          ✅ Success Check
+
+          <p>
+            No S3 bucket or SNS topic remains
+            in your AWS account.
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <strong>
+            Learning Moment
+          </strong>
+
+          <p>
+
+            Versioning protects against accidental deletion,
+            but cleanup becomes slightly more complex.
+
+          </p>
+
+          <p>
+
+            That's a worthwhile trade-off for
+            business-critical data.
+
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- NEXT LAB -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            What's Next?
+          </p>
+
+          <h2>
+            Lab 4: The NGO Donation Portal Goes Down
+          </h2>
+
+        </div>
+
+        <p class="hero-text">
+
+          An NGO's donation website crashes every time
+          it's featured in the news.
+
+        </p>
+
+        <p class="hero-text">
+
+          You'll meet Amazon EC2 for the first time,
+          investigate single points of failure,
+          and learn how cloud infrastructure improves
+          availability and reliability.
+
+        </p>
+
+        <a
+          class="button button-primary"
+          href="lab-4.html"
+        >
+          Continue To Lab 4 →
+        </a>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+
+</html>

@@ -1,85 +1,380 @@
-const menuButton = document.querySelector('[data-menu-toggle]');
-const siteNav = document.querySelector('[data-site-nav]');
-const downloadDocsButton = document.querySelector('[data-download-docs]');
+/* =========================
+   MOBILE MENU
+========================= */
+
+const menuButton = document.querySelector("[data-menu-toggle]");
+const siteNav = document.querySelector("[data-site-nav]");
 
 if (menuButton && siteNav) {
   const closeMenu = () => {
-    siteNav.classList.remove('is-open');
-    menuButton.setAttribute('aria-expanded', 'false');
+    siteNav.classList.remove("is-open");
+    menuButton.setAttribute("aria-expanded", "false");
   };
 
-  menuButton.addEventListener('click', () => {
-    const isOpen = siteNav.classList.toggle('is-open');
-    menuButton.setAttribute('aria-expanded', String(isOpen));
+  menuButton.addEventListener("click", () => {
+    const isOpen = siteNav.classList.toggle("is-open");
+    menuButton.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
   });
 
-  siteNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeMenu);
+  siteNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMenu);
   });
 
-  document.addEventListener('click', (event) => {
-    if (!siteNav.contains(event.target) && !menuButton.contains(event.target)) {
+  document.addEventListener("click", (event) => {
+    if (
+      !siteNav.contains(event.target) &&
+      !menuButton.contains(event.target)
+    ) {
       closeMenu();
     }
   });
 }
 
-const textareas = Array.from(document.querySelectorAll('textarea[data-doc-title]'));
+/* =========================
+   LAB NOTEBOOK STORAGE
+========================= */
+
+const textareas = Array.from(
+  document.querySelectorAll(
+    "textarea[data-doc-title]"
+  )
+);
+
+const storageKey =
+  "upepo-lab-1-notes";
+
+function loadNotes() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(storageKey) || "{}"
+    );
+  } catch {
+    return {};
+  }
+}
+
+function saveNotes(notes) {
+  localStorage.setItem(
+    storageKey,
+    JSON.stringify(notes)
+  );
+}
 
 if (textareas.length) {
-  const storageKey = 'upepo-labs-notes';
-
-  const loadNotes = () => {
-    try {
-      return JSON.parse(localStorage.getItem(storageKey) || '{}');
-    } catch {
-      return {};
-    }
-  };
-
-  const saveNotes = (notes) => {
-    localStorage.setItem(storageKey, JSON.stringify(notes));
-  };
-
   const existingNotes = loadNotes();
 
   textareas.forEach((textarea) => {
-    const title = textarea.dataset.docTitle || '';
-    textarea.value = existingNotes[title] || '';
+    const title =
+      textarea.dataset.docTitle || "";
 
-    textarea.addEventListener('input', () => {
-      const notes = loadNotes();
-      notes[title] = textarea.value;
-      saveNotes(notes);
-    });
+    textarea.value =
+      existingNotes[title] || "";
+
+    textarea.addEventListener(
+      "input",
+      () => {
+        const notes = loadNotes();
+
+        notes[title] = textarea.value;
+
+        saveNotes(notes);
+      }
+    );
+  });
+}
+
+/* =========================
+   PROGRESS TRACKING
+========================= */
+
+const progressCheckboxes =
+  document.querySelectorAll(
+    "[data-progress]"
+  );
+
+const progressFill =
+  document.querySelector(
+    ".progress-fill"
+  );
+
+const progressText =
+  document.querySelector(
+    "#progress-text"
+  );
+
+const progressStorageKey =
+  "upepo-lab-1-progress";
+
+function updateProgress() {
+  const checkboxes = [
+    ...progressCheckboxes,
+  ];
+
+  if (!checkboxes.length) return;
+
+  const completed =
+    checkboxes.filter(
+      (box) => box.checked
+    ).length;
+
+  const percent = Math.round(
+    (completed /
+      checkboxes.length) *
+      100
+  );
+
+  if (progressFill) {
+    progressFill.style.width =
+      `${percent}%`;
+  }
+
+  if (progressText) {
+    progressText.textContent =
+      `${percent}% Complete`;
+  }
+
+  const progressState = {};
+
+  checkboxes.forEach((box) => {
+    progressState[
+      box.dataset.progress
+    ] = box.checked;
   });
 
-  if (downloadDocsButton) {
-    downloadDocsButton.addEventListener('click', () => {
+  localStorage.setItem(
+    progressStorageKey,
+    JSON.stringify(progressState)
+  );
+}
+
+if (progressCheckboxes.length) {
+  const savedProgress =
+    JSON.parse(
+      localStorage.getItem(
+        progressStorageKey
+      ) || "{}"
+    );
+
+  progressCheckboxes.forEach(
+    (checkbox) => {
+      const key =
+        checkbox.dataset.progress;
+
+      checkbox.checked =
+        savedProgress[key] || false;
+
+      checkbox.addEventListener(
+        "change",
+        updateProgress
+      );
+    }
+  );
+
+  updateProgress();
+}
+
+/* =========================
+   SCREENSHOT STORAGE
+========================= */
+
+const screenshotInputs =
+  document.querySelectorAll(
+    "[data-screenshot]"
+  );
+
+const screenshotStorageKey =
+  "upepo-lab-1-screenshots";
+
+let screenshots =
+  JSON.parse(
+    localStorage.getItem(
+      screenshotStorageKey
+    ) || "{}"
+  );
+
+screenshotInputs.forEach((input) => {
+  input.addEventListener(
+    "change",
+    (event) => {
+      const file =
+        event.target.files?.[0];
+
+      if (!file) return;
+
+      const reader =
+        new FileReader();
+
+      reader.onload = () => {
+        screenshots[
+          input.dataset.screenshot
+        ] = {
+          name: file.name,
+          image: reader.result,
+        };
+
+        localStorage.setItem(
+          screenshotStorageKey,
+          JSON.stringify(screenshots)
+        );
+      };
+
+      reader.readAsDataURL(file);
+    }
+  );
+});
+
+/* =========================
+   DOWNLOAD README
+========================= */
+
+const readmeButton =
+  document.querySelector(
+    "[data-download-readme]"
+  );
+
+if (readmeButton) {
+  readmeButton.addEventListener(
+    "click",
+    () => {
       const notes = loadNotes();
-      const sections = textareas.map((textarea) => {
-        const title = textarea.dataset.docTitle || 'Lab';
-        const note = notes[title] || textarea.value || 'No notes added yet.';
-        return `## ${title}\n${note}`;
-      });
 
-      const fileContent = [
-        'Upepo Labs Learning Documentation',
-        `Generated: ${new Date().toLocaleString()}`,
-        '',
-        ...sections,
-      ].join('\n\n');
+      let markdown = `# AWS Lab 1 - The Startup's First Website
 
-      const blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
+## Scenario
+
+Two is launching a meal-kit startup and needs a website online before investor demo day.
+
+---
+
+## Skills Learned
+
+- S3 Buckets
+- Static Website Hosting
+- Bucket Policies
+- Public vs Private Access
+
+---
+
+`;
+
+      Object.entries(notes).forEach(
+        ([title, value]) => {
+          markdown += `
+## ${title}
+
+${value}
+
+`;
+        }
+      );
+
+      markdown += `
+---
+
+## Outcome
+
+Successfully deployed a website using AWS S3 Static Website Hosting.
+
+Generated by Upepo Labs.
+`;
+
+      const blob = new Blob(
+        [markdown],
+        {
+          type: "text/markdown",
+        }
+      );
+
+      const url =
+        URL.createObjectURL(blob);
+
+      const link =
+        document.createElement("a");
 
       link.href = url;
-      link.download = 'upepo-labs-learning-documentation.txt';
-      document.body.appendChild(link);
+      link.download =
+        "lab-1-readme.md";
+
+      document.body.appendChild(
+        link
+      );
+
       link.click();
+
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-  }
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+  );
+}
+
+/* =========================
+   PDF EXPORT PLACEHOLDER
+========================= */
+
+const pdfButton =
+  document.querySelector(
+    "[data-download-pdf]"
+  );
+
+if (pdfButton) {
+  pdfButton.addEventListener(
+    "click",
+    () => {
+      const notes = loadNotes();
+
+      const content = [
+        "UPEPO LABS",
+        "",
+        "Lab 1: The Startup's First Website",
+        "",
+        `Generated: ${new Date().toLocaleString()}`,
+        "",
+      ];
+
+      Object.entries(notes).forEach(
+        ([title, value]) => {
+          content.push(title);
+          content.push("");
+          content.push(value);
+          content.push("");
+        }
+      );
+
+      const blob = new Blob(
+        [content.join("\n")],
+        {
+          type: "text/plain;charset=utf-8",
+        }
+      );
+
+      const url =
+        URL.createObjectURL(blob);
+
+      const link =
+        document.createElement("a");
+
+      link.href = url;
+
+      link.download =
+        "lab-1-report.txt";
+
+      document.body.appendChild(
+        link
+      );
+
+      link.click();
+
+      link.remove();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+  );
 }

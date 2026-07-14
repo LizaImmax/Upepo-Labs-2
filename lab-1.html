@@ -1,372 +1,368 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lab 1. The Startup's First Website</title>
-  <meta name="description" content="A beginner-friendly AWS lab that takes a startup website from zero to live, with checkpoint notes and downloadable documentation.">
+<html lang<html lang="en">
+  <meta
+    name="description"
+    content="Launch a startup website on AWS using S3 and the AWS Free Tier."
+  >
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  .com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body class="lab-minimal">
+
   <div class="page-shell">
+
     <header class="topbar">
-      <a class="brand" href="labs.html" aria-label="Back to labs">
-        <span class="brand-mark" aria-hidden="true">UL</span>
+
+      <a class="brand" href="labs.html">
+
+        <span class="brand-mark">
+          UL
+        </span>
+
         <span class="brand-text">
           <strong>Upepo Labs</strong>
           <small>Lab 1</small>
         </span>
+
       </a>
-      <a class="button button-secondary" href="labs.html">Back to labs</a>
+
+      <a
+        class="button button-secondary"
+        href="labs.html"
+      >
+        Back to Labs
+      </a>
+
     </header>
 
     <main class="lab-detail">
+
+      <!-- HERO -->
+
       <section class="lab-hero-detail">
-        <p class="eyebrow">Beginner · AWS · Free Tier</p>
-        <h1>Lab 1. The Startup's First Website</h1>
-        <p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab, from zero AWS experience to a live website and a portfolio writeup.</p>
+
+        <p class="eyebrow">
+          Beginner • AWS • Free Tier
+        </p>
+
+        <h1>
+          Lab 1: The Startup's First Website
+        </h1>
+
+        <p class="hero-text">
+
+          Help a startup launch its very first website
+          using AWS while keeping costs as close to $0
+          as possible.
+
+        </p>
+
         <div class="lab-detail-meta">
-          <span>⏱️ Estimated time: 45-60 minutes</span>
-          <span>💰 Cost: $0.00 (Free Tier)</span>
-          <span>🎓 Level: Beginner</span>
+
+          <span>
+            ⏱ 45–60 Minutes
+          </span>
+
+          <span>
+            💰 AWS Free Tier
+          </span>
+
+          <span>
+            🎓 Beginner
+          </span>
+
         </div>
+
       </section>
 
+      <!-- SCENARIO -->
+
       <section class="lab-detail-section">
+
         <div class="section-heading">
-          <p class="eyebrow">What You'll Need</p>
-          <h2>Before you begin</h2>
+
+          <p class="eyebrow">
+            The Scenario
+          </p>
+
+          <h2>
+            Investor Demo Day Is Friday
+          </h2>
+
         </div>
+
+        <div class="scenario-card">
+
+          <p>
+            Two is launching a meal-kit startup.
+          </p>
+
+          <p>
+            Investor demo day is this Friday.
+          </p>
+
+          <p>
+            The founder needs a website online before
+            stepping into the investor meeting.
+          </p>
+
+          <p>
+            Unfortunately, the company has no website,
+            no cloud infrastructure and no technical team.
+          </p>
+
+          <p>
+            They've hired you as their cloud consultant.
+          </p>
+
+          <p>
+            Your job is to help them get online quickly,
+            professionally and as cheaply as possible.
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- MISSION -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Mission
+          </p>
+
+          <h2>
+            What You Need To Deliver
+          </h2>
+
+        </div>
+
+        <div class="success-card">
+
+          Launch the startup's landing page using AWS
+          and provide a public URL that investors can
+          access before Friday.
+
+        </div>
+
+      </section>
+
+      <!-- SUCCESS CRITERIA -->
+
+      <section class="lab-detail-section">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Success Criteria
+          </p>
+
+          <h2>
+            How You Know You're Finished
+          </h2>
+
+        </div>
+
         <ul class="feature-list">
-          <li>An AWS Free Tier account</li>
-          <li>A modern browser</li>
-          <li>The index.html file for Two's landing page</li>
-          <li>A way to take screenshots</li>
-          <li>A notebook or doc open for checkpoint writing</li>
+
+          <li>
+            ✅ Website loads successfully
+          </li>
+
+          <li>
+            ✅ Hosted using AWS
+          </li>
+
+          <li>
+            ✅ Public URL works
+          </li>
+
+          <li>
+            ✅ Documentation completed
+          </li>
+
         </ul>
+
       </section>
 
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Before You Start</p>
-          <h2>Getting into AWS</h2>
-        </div>
-        <div class="lab-steps">
-          <article class="lab-step">
-            <span class="lab-badge">Step 1</span>
-            <h3>Create your AWS Free Tier account</h3>
-            <p>Go to aws.amazon.com/free, create a free account, verify your phone number, and choose the Basic Support Plan.</p>
-          </article>
-          <article class="lab-step">
-            <span class="lab-badge">Step 2</span>
-            <h3>Log into the AWS Console</h3>
-            <p>Sign in with the root user email and password you created, then land in the AWS Management Console.</p>
-          </article>
-          <article class="lab-step">
-            <span class="lab-badge">Step 3</span>
-            <h3>Confirm your region</h3>
-            <p>Leave the default region unless instructed otherwise. Region choice matters for speed and cost.</p>
-          </article>
-        </div>
-        <p class="hero-text">✅ Check: You can see the AWS Console homepage with a search bar at the top.</p>
-      </section>
+      <!-- WHAT YOU'LL BUILD -->
 
       <section class="lab-detail-section">
+
         <div class="section-heading">
-          <p class="eyebrow">The Scenario</p>
-          <h2>Why this lab matters</h2>
+
+          <p class="eyebrow">
+            Outcome
+          </p>
+
+          <h2>
+            What You'll Build
+          </h2>
+
         </div>
-        <div class="lab-prose">
-          <p>Two is launching a meal-kit startup. Investor demo is Friday. They've heard "put it on the cloud" but have zero technical background. You're their freelance cloud consultant, hired to get them online, fast, cheap, and reliable enough not to embarrass them in front of investors.</p>
+
+        <div class="architecture-card">
+
+<pre>
+Visitor Browser
+        │
+        ▼
+   AWS S3 Bucket
+        │
+        ▼
+     Website
+</pre>
+
         </div>
+
       </section>
 
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Your Mission</p>
-          <h2>What you need to achieve</h2>
-        </div>
-        <p class="hero-text">Get Two's landing page live on AWS, publicly accessible by URL, spending as close to $0 as possible.</p>
-      </section>
+      <!-- SKILLS -->
 
       <section class="lab-detail-section">
+
         <div class="section-heading">
-          <p class="eyebrow">What You'll Decide</p>
-          <h2>Key trade-offs to think through</h2>
+
+          <p class="eyebrow">
+            Skills
+          </p>
+
+          <h2>
+            What You'll Learn
+          </h2>
+
         </div>
+
         <ul class="feature-list">
-          <li>Server (EC2) or no server (S3)?</li>
-          <li>How do you make a private-by-default bucket reachable by the public?</li>
-          <li>Do you need a custom domain and global speed on day one, or is that a later problem?</li>
+
+          <li>S3 Buckets</li>
+
+          <li>Static Website Hosting</li>
+
+          <li>Bucket Policies</li>
+
+          <li>Public vs Private Access</li>
+
+          <li>AWS Console Navigation</li>
+
         </ul>
+
       </section>
+
+      <!-- PREREQUISITES -->
 
       <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Services You'll Meet</p>
-          <h2>The AWS services and concepts in this lab</h2>
-        </div>
-        <ul class="feature-list">
-          <li>S3 — Amazon's storage service for static website hosting</li>
-          <li>EC2 — a virtual computer you rent and manage like a real server</li>
-          <li>IAM — AWS permissions, touched lightly through a bucket policy</li>
-          <li>Region — where AWS resources live, affecting speed and cost</li>
-        </ul>
-      </section>
 
-      <section class="lab-detail-section">
         <div class="section-heading">
-          <p class="eyebrow">Quick Glossary</p>
-          <h2>Keep these terms open while you work</h2>
-        </div>
-        <ul class="feature-list">
-          <li>Bucket — a container in S3 that holds your files</li>
-          <li>Endpoint — the web address AWS gives your bucket once hosting is enabled</li>
-          <li>Policy — a written rule in JSON that says who can do what to a resource</li>
-          <li>Console — the AWS website dashboard you click around in</li>
-        </ul>
-      </section>
 
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">The Build</p>
-          <h2>Block-by-block walkthrough</h2>
+          <p class="eyebrow">
+            Checklist
+          </p>
+
+          <h2>
+            Before You Begin
+          </h2>
+
         </div>
 
-        <div class="lab-steps">
-          <article class="lab-step">
-            <span class="lab-badge">Block 1</span>
-            <h3>Choosing where the site lives</h3>
-            <p>Why: EC2 runs continuously and costs money even with zero visitors. S3 only serves files on request and is dramatically cheaper for a static page with no backend logic. Two doesn't need a server, they need a place to put files that people can view.</p>
-            <p>Do:</p>
-            <ol class="feature-list">
-              <li>In the AWS Console search bar, type S3 and click the service</li>
-              <li>Click Create bucket</li>
-              <li>Name it something globally unique, like twos-mealkit-site-yourname (S3 bucket names must be unique across all of AWS, not just your account)</li>
-              <li>Leave the region on default</li>
-              <li>Scroll down — leave "Block all public access" checked for now (we'll revisit this deliberately in Block 2)</li>
-              <li>Click Create bucket</li>
-            </ol>
-            <p>✅ Check: Your new bucket appears in the S3 dashboard list.</p>
-            <p>👔 What Would Your Manager Ask? "You named the bucket with the company name in it — is that wise if this bucket name becomes part of a public URL?" Sit with that for 30 seconds before moving on — we'll come back to it in the debrief.</p>
-            <p>📍 Checkpoint 1</p>
-            <div class="lab-inline-notes">
-              <label class="doc-card">
-                <span>Screenshot</span>
-                <textarea data-doc-title="Block 1 Screenshot" placeholder="Paste your screenshot link or filename here."></textarea>
-              </label>
-              <label class="doc-card">
-                <span>In your own words</span>
-                <textarea data-doc-title="Block 1 Reflection" placeholder="Explain it like you're telling a teammate who's never done this before."></textarea>
-              </label>
-            </div>
-          </article>
-          <article class="lab-step">
-            <span class="lab-badge">Block 2</span>
-            <h3>Making it public</h3>
-            <p>Why: Buckets are private by default on purpose — one of AWS's most important default protections. A public website is a deliberate, scoped exception you choose to make, not a habit to repeat carelessly. Real breaches often start exactly here: someone made a bucket public and forgot why.</p>
-            <p>Do:</p>
-            <ol class="feature-list">
-              <li>Open your bucket → go to the Properties tab</li>
-              <li>Scroll to Static website hosting → click Edit</li>
-              <li>Select Enable</li>
-              <li>Set Index document to index.html</li>
-              <li>Save changes</li>
-              <li>Go to the Permissions tab → Block public access → click Edit → uncheck Block all public access → confirm</li>
-              <li>Still in Permissions, scroll to Bucket policy → click Edit → paste in the policy below (replace YOUR-BUCKET-NAME with your actual bucket name):</li>
-            </ol>
-            <div class="code-card">
-              <div class="code-card-header">
-                <span>bucket-policy.json</span>
-                <button class="copy-btn" type="button" data-copy-target="policy-block-2">Copy</button>
-              </div>
-              <pre><code id="policy-block-2">{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "PublicReadGetObject",
-      "Effect": "Allow",
-      "Principal": "*",
-      "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME/*"
-    }
-  ]
-}</code></pre>
-            </div>
-            <ol class="feature-list" start="8">
-              <li>Go to the Objects tab → click Upload → upload the index.html file you downloaded earlier</li>
-            </ol>
-            <p>🪲 Debug It Yourself</p>
-            <p>Before completing Step 7, try loading your site's URL. You'll get an Access Denied error. This is expected — this is the same error real engineers hit constantly. Go back, check Steps 6 and 7, and try again. Fixing this yourself teaches more than if it had worked the first time.</p>
-            <p>🆘 Still stuck? Common causes: bucket name typo in the policy ARN, forgetting to uncheck "Block all public access," or uploading the file but not making it the index document. Check all three before asking for help in the community forum.</p>
-            <p>✅ Check: Your S3 website endpoint (Properties → Static website hosting) loads your page in a browser — you should see Two's "Coming soon" page with the dark background and mango accent.</p>
-            <p>📍 Checkpoint 2</p>
-            <div class="lab-inline-notes">
-              <label class="doc-card">
-                <span>Screenshot</span>
-                <textarea data-doc-title="Block 2 Screenshot" placeholder="Paste your screenshot link or filename here."></textarea>
-              </label>
-              <label class="doc-card">
-                <span>In your own words</span>
-                <textarea data-doc-title="Block 2 Reflection" placeholder="What caused the Access Denied error, and how did you fix it? This is the most valuable thing you'll write today — don't skip it."></textarea>
-              </label>
-            </div>
-          </article>
-          <article class="lab-step">
-            <span class="lab-badge">Block 3</span>
-            <h3>Domain, introduced not required</h3>
-            <p>Why: An S3 URL like twos-mealkit-site-yourname.s3-website-us-east-1.amazonaws.com is ugly for investors, but a custom domain costs money (~$12-15/year via Route 53) and isn't essential for Friday's deadline. Real consultants know when to defer a nice-to-have under time pressure — that's a judgment call, not a skill gap.</p>
-            <p>Do: No action required today. Full walkthrough lives in the Stretch Goal below if you want to go further.</p>
-            <p>📍 Checkpoint 3 (only if you complete the Stretch Goal)</p>
-            <p>📸 Screenshot: your site loading on a custom domain</p>
-            <p>✍️ In your own words: What changed by adding a domain, and was it worth the cost for this scenario?</p>
-            <div class="lab-inline-notes">
-              <label class="doc-card">
-                <span>Screenshot</span>
-                <textarea data-doc-title="Block 3 Screenshot" placeholder="Paste your screenshot link or filename here."></textarea>
-              </label>
-              <label class="doc-card">
-                <span>In your own words</span>
-                <textarea data-doc-title="Block 3 Reflection" placeholder="What changed by adding a domain, and was it worth the cost for this scenario?"></textarea>
-              </label>
-            </div>
-          </article>
+        <div class="checklist">
+
+          <label>
+            <input type="checkbox">
+            AWS Free Tier Account
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Modern Browser
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Screenshot Tool
+          </label>
+
+          <label>
+            <input type="checkbox">
+            Notes App Or Notebook
+          </label>
+
         </div>
+
       </section>
 
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Architecture So Far</p>
-          <h2>What you built</h2>
+      <!-- PROGRESS -->
+
+      <section class="progress-card">
+
+        <h3>
+          Lab Progress
+        </h3>
+
+        <div class="progress-steps">
+
+          <label>
+            <input
+              type="checkbox"
+              data-progress="block1"
+            >
+            Block 1
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              data-progress="block2"
+            >
+            Block 2
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              data-progress="block3"
+            >
+            Block 3
+          </label>
+
         </div>
-        <p class="hero-text">[Visitor's Browser] → [S3 Bucket: twos-mealkit-site] → (renders index.html)</p>
+
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+
+        <small id="progress-text">
+          0% Complete
+        </small>
+
       </section>
 
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">What You Learned</p>
-          <h2>Core concepts from the lab</h2>
-        </div>
-        <ul class="feature-list">
-          <li>S3 buckets</li>
-          <li>Static website hosting</li>
-          <li>Bucket policies</li>
-          <li>Public vs. private access</li>
-          <li>Regions</li>
-          <li>Reading and fixing an Access Denied error</li>
-        </ul>
-      </section>
+      <!-- NEXT: BLOCK 1 STARTS HERE -->
 
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Your Cost Receipt</p>
-          <h2>Why the lab stays free</h2>
-        </div>
-        <ul class="feature-list">
-          <li>S3 Storage: about 1 file, under 1MB — 5GB free — $0.00</li>
-          <li>S3 Requests: a handful of page loads — 20,000 GET requests free/month — $0.00</li>
-          <li>Data Transfer: minimal — 100GB free/month — $0.00</li>
-        </ul>
-        <p class="hero-text">Total: $0.00 when completed within AWS Free Tier limits.</p>
-      </section>
-
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">If Two Raised Funding Next Month</p>
-          <h2>What changes at scale</h2>
-        </div>
-        <p class="hero-text">With real funding, Two would likely want a custom domain, CloudFront for global speed, and possibly a backend for orders. That's exactly what the intermediate and premium labs in this series will cover.</p>
-      </section>
-
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Trade-off Debrief</p>
-          <h2>Reflect on what you chose and why</h2>
-        </div>
-        <ol class="feature-list">
-          <li>What would you name the bucket differently next time?</li>
-          <li>If a visitor in Singapore loads the site, what happens to speed, and what AWS service would help?</li>
-          <li>What breaks if Two suddenly needs user logins or a shopping cart?</li>
-          <li>What did you deliberately skip today, and why was that the right call?</li>
-        </ol>
-      </section>
-
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Stretch Goal</p>
-          <h2>Optional follow-up</h2>
-        </div>
-        <p class="hero-text">Want to give Two a real domain? Continue to the bonus walkthrough: registering a domain in Route 53 and connecting it to your S3 site.</p>
-      </section>
-
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Download</p>
-          <h2>Download your documentation</h2>
-          <p>Use the notes you wrote in Block 1 and the rest of the lab to export a simple case study when you're finished.</p>
-        </div>
-        <div class="download-bar">
-          <p>When you're done, download your lab documentation as a text file.</p>
-          <button class="button button-primary" type="button" data-download-docs>Download documentation</button>
-        </div>
-      </section>
-
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">Clean-Up</p>
-          <h2>Important: tear down resources before leaving</h2>
-        </div>
-        <ol class="feature-list">
-          <li>Empty the S3 bucket by deleting the uploaded file</li>
-          <li>Delete the bucket itself</li>
-          <li>Confirm by typing the bucket name when prompted</li>
-        </ol>
-      </section>
-
-      <section class="lab-detail-section">
-        <div class="section-heading">
-          <p class="eyebrow">What's Next</p>
-          <h2>Continue the series</h2>
-        </div>
-        <p class="hero-text">Lab 2 picks up where this leaves off: Two's site is live, but now the founder wants to track inventory without losing data to spreadsheet corruption.</p>
-        <a class="button button-primary" href="labs.html">Back to labs</a>
-      </section>
     </main>
+
   </div>
 
-  <script>
-    // Copy-to-clipboard for code blocks
-    document.querySelectorAll('.copy-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var targetId = btn.getAttribute('data-copy-target');
-        var codeEl = document.getElementById(targetId);
-        if (!codeEl) return;
-        var text = codeEl.textContent;
-        navigator.clipboard.writeText(text).then(function () {
-          var original = btn.textContent;
-          btn.textContent = 'Copied!';
-          btn.classList.add('copied');
-          setTimeout(function () {
-            btn.textContent = original;
-            btn.classList.remove('copied');
-          }, 1800);
-        }).catch(function () {
-          // Fallback for browsers without clipboard API permission
-          var range = document.createRange();
-          range.selectNode(codeEl);
-          window.getSelection().removeAllRanges();
-          window.getSelection().addRange(range);
-          document.execCommand('copy');
-          window.getSelection().removeAllRanges();
-          btn.textContent = 'Copied!';
-          setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
-        });
-      });
-    });
-  </script>
   <script src="script.js"></script>
+
 </body>
 </html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>
+    Lab 1 - The Startup's First Website
+  </title>
