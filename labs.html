@@ -1,153 +1,364 @@
-<section class="labs-grid">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upepo Labs - Learning Path</title>
 
-  <!-- LAB 1 -->
+  <meta
+    name="description"
+    content="Scenario-based AWS labs designed to help you build practical cloud skills."
+  >
 
-  <article class="lab-card">
+  https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <span class="lab-number">
-      Lab 1
-    </span>
+  .com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  >
 
-    <h3>
-      Launching Kawa Coffee Online
-    </h3>
+  <link rel="stylesheet" href="styles.css">
+</head>
 
-    <p>
-      Build and publish a static website using Amazon S3.
-    </p>
+<body>
+  <div class="page-shell">
 
-    <div class="lab-tags">
+    <header class="topbar">
 
-      <span>S3</span>
-      <span>IAM</span>
-      <span>Website Hosting</span>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">UL</span>
 
-    </div>
+        <span class="brand-text">
+          <strong>Upepo Labs</strong>
+          <small>Learning Path</small>
+        </span>
+      </a>
 
-    <div class="lab-meta">
+      <button
+        class="menu-button"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        data-menu-toggle
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
 
-      <span>⏱ 60–75 min</span>
-      <span>Beginner</span>
+      <nav class="site-nav" id="site-nav" data-site-nav>
+        <a href="index.html">Home</a>
+        #tracks
+        #upgrade>
+      </nav>
 
-    </div>
+    </header>
 
-    <a
-      href="lab-1.html"
-      class="button button-primary"
-    >
-      Start Lab
-    </a>
+    <main class="labs-page">
 
-  </article>
+      <!-- HERO -->
 
-  <!-- LAB 2 -->
+      <section class="labs-hero">
 
-  <article class="lab-card">
+        <div>
 
-    <span class="lab-number">
-      Lab 2
-    </span>
+          <p class="eyebrow">
+            AWS Foundations Learning Path
+          </p>
 
-    <h3>
-      The Coffee Shop Inventory Crisis
-    </h3>
+          <h1>
+            Learn cloud by solving real-world problems.
+          </h1>
 
-    <p>
-      Migrate inventory data into DynamoDB with backups,
-      permissions, and disaster recovery.
-    </p>
+          <p class="hero-text">
 
-    <div class="lab-tags">
+            Instead of memorizing services, you'll step into
+            realistic business scenarios and solve practical
+            challenges using AWS.
 
-      <span>DynamoDB</span>
-      <span>S3</span>
-      <span>IAM</span>
+          </p>
 
-    </div>
+          <div class="path-progress">
 
-    <div class="lab-meta">
+            <span>Learning Path</span>
 
-      <span>⏱ 75–90 min</span>
-      <span>Beginner</span>
+            <strong>
+              10 Beginner-to-Intermediate Labs
+            </strong>
 
-    </div>
+          </div>
 
-    "
-      class="button button-primary"
-    >
-      Start Lab
-    </a>
+        </div>
 
-  </article>
+        <div class="lab-summary-card">
 
-  <!-- LAB 3 -->
+          <span class="panel-label">
+            Start Here
+          </span>
 
-  <article class="lab-card">
+          <ul class="feature-list">
+            <li>Free beginner-friendly labs</li>
+            <li>Scenario-based learning</li>
+            <li>Portfolio-ready documentation</li>
+            <li>AWS Free Tier focused</li>
+          </ul>
 
-    <span class="lab-number">
-      Lab 3
-    </span>
+          <a
+            class="button button-primary"
+            href="lab-1.html"
+          >
+            Start Lab 1
+          </a>
 
-    <h3>
-      The Photographer's Storage Nightmare
-    </h3>
+        </div>
 
-    <p>
-      Design a tiered storage solution with lifecycle
-      policies, secure sharing, and alerts.
-    </p>
+      </section>
 
-    <div class="lab-tags">
+      <!-- TRACK 1 -->
 
-      <span>S3</span>
-      <span>SNS</span>
-      <span>Lifecycle Rules</span>
+      <section class="labs-section" id="tracks">
 
-    </div>
+        <div class="track-header">
 
-    <div class="lab-meta">
+          <p class="eyebrow">
+            Track 1
+          </p>
 
-      <span>⏱ 75–90 min</span>
-      <span>Beginner</span>
+          <h2>
+            AWS Foundations
+          </h2>
 
-    </div>
+          <p>
+            Learn storage, permissions, databases,
+            and the core concepts every cloud learner
+            should know.
+          </p>
 
-    "
-      class="button button-primary"
-    >
-      Start Lab
-    </a>
+        </div>
 
-  </article>
+        <div class="labs-grid">
 
-  <!-- LAB 4 -->
+          <article class="lab-card">
 
-  <article class="lab-card lab-card-upcoming">
+            <span class="lab-badge">
+              Lab 01
+            </span>
 
-    <span class="lab-number">
-      Lab 4
-    </span>
+            <h3>
+              The Startup's First Website
+            </h3>
 
-    <h3>
-      The NGO Donation Portal Goes Down
-    </h3>
+            <ul class="feature-list">
+              <li>S3 Website Hosting</li>
+              <li>Bucket Policies</li>
+              <li>Public vs Private Access</li>
+            </ul>
 
-    <p>
-      Learn EC2 and availability by rescuing a website
-      that crashes during traffic spikes.
-    </p>
+            <div class="lab-meta">
+              <span>⏱ 45-60 mins</span>
+              <span>🎓 Beginner</span>
+            </div>
 
-    <div class="lab-tags">
+            <a
+              class="text-link"
+              href="lab-1.html"
+            >
+              Start Lab →
+            </a>
 
-      <span>EC2</span>
-      <span>Availability</span>
+          </article>
 
-    </div>
+          <article class="lab-card">
 
-    <div class="coming-soon">
-      Coming Soon
-    </div>
+            <span class="lab-badge">
+              Lab 02
+            </span>
 
-  </article>
+            <h3>
+              The Coffee Shop Inventory Crisis
+            </h3>
 
-</section>
+            <ul class="feature-list">
+              <li>DynamoDB Basics</li>
+              <li>Reading & Writing Data</li>
+              <li>Backup Practices</li>
+            </ul>
+
+            <div class="lab-meta">
+              <span>⏱ 60 mins</span>
+              <span>🎓 Beginner</span>
+            </div>
+
+            #
+
+          </article>
+
+          <article class="lab-card">
+
+            <span class="lab-badge">
+              Lab 03
+            </span>
+
+            <h3>
+              The Photographer's Storage Nightmare
+            </h3>
+
+            <ul class="feature-list">
+              <li>S3 Storage Classes</li>
+              <li>Lifecycle Policies</li>
+              <li>Notifications</li>
+            </ul>
+
+            <div class="lab-meta">
+              <span>⏱ 60 mins</span>
+              <span>🎓 Beginner</span>
+            </div>
+
+            #
+              Coming Soon
+            </a>
+
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- TRACK 2 -->
+
+      <section class="labs-section">
+
+        <div class="track-header">
+
+          <p class="eyebrow">
+            Track 2
+          </p>
+
+          <h2>
+            Infrastructure
+          </h2>
+
+          <p>
+            Learn compute, scaling,
+            resilience and monitoring.
+          </p>
+
+        </div>
+
+        <div class="labs-grid">
+
+          <article class="lab-card">
+            <span class="lab-badge">Lab 04</span>
+            <h3>The NGO's Donation Portal Goes Down</h3>
+            <p>EC2 • IAM • Storage</p>
+            #
+          </article>
+
+          <article class="lab-card">
+            <span class="lab-badge">Lab 05</span>
+            <h3>The Intern Who Deleted Production</h3>
+            <p>IAM • Logging • Recovery</p>
+            #Coming Soon</a>
+          </article>
+
+          <article class="lab-card">
+            <span class="lab-badge">Lab 06</span>
+            <h3>The App That Got Too Popular</h3>
+            <p>Scaling • Monitoring • Resilience</p>
+            #
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- TRACK 3 -->
+
+      <section class="labs-section">
+
+        <div class="track-header">
+
+          <p class="eyebrow">
+            Track 3
+          </p>
+
+          <h2>
+            Operations & Security
+          </h2>
+
+          <p>
+            Auditing, compliance,
+            automation and recovery.
+          </p>
+
+        </div>
+
+        <div class="labs-grid">
+
+          <article class="lab-card">
+            <span class="lab-badge">Lab 07</span>
+            <h3>The Compliance Audit</h3>
+            #
+          </article>
+
+          <article class="lab-card">
+            <span class="lab-badge">Lab 08</span>
+            <h3>The Global Customer Complaint</h3>
+            #
+          </article>
+
+          <article class="lab-card">
+            <span class="lab-badge">Lab 09</span>
+            <h3>The Freelancer's Automated Invoice Reminder</h3>
+            #
+          </article>
+
+          <article class="lab-card">
+            <span class="lab-badge">Lab 10</span>
+            <h3>The Disaster Recovery Wake-Up Call</h3>
+            #Coming Soon</a>
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- CTA -->
+
+      <section class="labs-section lab-start-cta">
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Start Learning
+          </p>
+
+          <h2>
+            Begin with Lab 1
+          </h2>
+
+          <p>
+            Your first challenge is to help a startup launch
+            their first website on AWS using the Free Tier.
+          </p>
+
+        </div>
+
+        <a
+          class="button button-primary"
+          href="lab-1.html"
+        >
+          Start Lab 1
+        </a>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
