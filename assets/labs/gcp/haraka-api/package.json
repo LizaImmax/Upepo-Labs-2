@@ -1,0 +1,9 @@
+{
+  "name": "haraka-eats-api",
+  "version": "1.0.0",
+  "description": "Haraka Eats delivery API (Upepo Labs GCP Lab 3)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

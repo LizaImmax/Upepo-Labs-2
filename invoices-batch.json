@@ -1,0 +1,436 @@
+{
+  "asha-invoices": [
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-101"
+          },
+          "client_name": {
+            "S": "Amani Wafula"
+          },
+          "client_business": {
+            "S": "Kawa Coffee"
+          },
+          "client_email": {
+            "S": "amani@kawacoffee.example"
+          },
+          "service_description": {
+            "S": "Brand refresh + menu design"
+          },
+          "amount_kes": {
+            "N": "45000"
+          },
+          "issue_date": {
+            "S": "2026-05-01"
+          },
+          "due_date": {
+            "S": "2026-05-15"
+          },
+          "status": {
+            "S": "Paid"
+          },
+          "days_overdue": {
+            "N": "0"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-102"
+          },
+          "client_name": {
+            "S": "Founder"
+          },
+          "client_business": {
+            "S": "Two (meal-kit startup)"
+          },
+          "client_email": {
+            "S": "hello@twomealkit.example"
+          },
+          "service_description": {
+            "S": "Landing page visual design"
+          },
+          "amount_kes": {
+            "N": "38000"
+          },
+          "issue_date": {
+            "S": "2026-06-01"
+          },
+          "due_date": {
+            "S": "2026-06-15"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "33"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-103"
+          },
+          "client_name": {
+            "S": "Zara Mwenda"
+          },
+          "client_business": {
+            "S": "Zara Photography Studio"
+          },
+          "client_email": {
+            "S": "zara@zaraphoto.example"
+          },
+          "service_description": {
+            "S": "Logo + business card design"
+          },
+          "amount_kes": {
+            "N": "22000"
+          },
+          "issue_date": {
+            "S": "2026-06-20"
+          },
+          "due_date": {
+            "S": "2026-07-04"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "14"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-104"
+          },
+          "client_name": {
+            "S": "Wanjiru Kamau"
+          },
+          "client_business": {
+            "S": "Pamoja Foundation"
+          },
+          "client_email": {
+            "S": "wanjiru@pamojafoundation.example"
+          },
+          "service_description": {
+            "S": "Annual report layout design"
+          },
+          "amount_kes": {
+            "N": "60000"
+          },
+          "issue_date": {
+            "S": "2026-06-25"
+          },
+          "due_date": {
+            "S": "2026-07-09"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "9"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-105"
+          },
+          "client_name": {
+            "S": "Josephine Achieng"
+          },
+          "client_business": {
+            "S": "Baraka Tech Conference"
+          },
+          "client_email": {
+            "S": "josephine@barakatech.example"
+          },
+          "service_description": {
+            "S": "Conference branding package"
+          },
+          "amount_kes": {
+            "N": "75000"
+          },
+          "issue_date": {
+            "S": "2026-05-10"
+          },
+          "due_date": {
+            "S": "2026-05-24"
+          },
+          "status": {
+            "S": "Paid"
+          },
+          "days_overdue": {
+            "N": "0"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-106"
+          },
+          "client_name": {
+            "S": "David Otieno"
+          },
+          "client_business": {
+            "S": "Otieno & Sons Hardware"
+          },
+          "client_email": {
+            "S": "david@otienohardware.example"
+          },
+          "service_description": {
+            "S": "Storefront signage design"
+          },
+          "amount_kes": {
+            "N": "18000"
+          },
+          "issue_date": {
+            "S": "2026-07-01"
+          },
+          "due_date": {
+            "S": "2026-07-15"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "3"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-107"
+          },
+          "client_name": {
+            "S": "Faith Mumbi"
+          },
+          "client_business": {
+            "S": "Mumbi's Bakery"
+          },
+          "client_email": {
+            "S": "faith@mumbisbakery.example"
+          },
+          "service_description": {
+            "S": "Packaging label redesign"
+          },
+          "amount_kes": {
+            "N": "26000"
+          },
+          "issue_date": {
+            "S": "2026-06-10"
+          },
+          "due_date": {
+            "S": "2026-06-24"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "24"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-108"
+          },
+          "client_name": {
+            "S": "Samuel Kiptoo"
+          },
+          "client_business": {
+            "S": "Kiptoo Fitness Studio"
+          },
+          "client_email": {
+            "S": "samuel@kiptoofitness.example"
+          },
+          "service_description": {
+            "S": "Social media template set"
+          },
+          "amount_kes": {
+            "N": "15000"
+          },
+          "issue_date": {
+            "S": "2026-07-05"
+          },
+          "due_date": {
+            "S": "2026-07-19"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "0"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-109"
+          },
+          "client_name": {
+            "S": "Grace Nyambura"
+          },
+          "client_business": {
+            "S": "Nyambura Legal Associates"
+          },
+          "client_email": {
+            "S": "grace@nyamburalegal.example"
+          },
+          "service_description": {
+            "S": "Website redesign"
+          },
+          "amount_kes": {
+            "N": "90000"
+          },
+          "issue_date": {
+            "S": "2026-04-15"
+          },
+          "due_date": {
+            "S": "2026-04-29"
+          },
+          "status": {
+            "S": "Paid"
+          },
+          "days_overdue": {
+            "N": "0"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-110"
+          },
+          "client_name": {
+            "S": "Peter Mwangi"
+          },
+          "client_business": {
+            "S": "Mwangi Auto Repair"
+          },
+          "client_email": {
+            "S": "peter@mwangiauto.example"
+          },
+          "service_description": {
+            "S": "Business card + invoice template"
+          },
+          "amount_kes": {
+            "N": "12000"
+          },
+          "issue_date": {
+            "S": "2026-06-05"
+          },
+          "due_date": {
+            "S": "2026-06-18"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "30"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-111"
+          },
+          "client_name": {
+            "S": "Aisha Hassan"
+          },
+          "client_business": {
+            "S": "Coastal Crafts Co-op"
+          },
+          "client_email": {
+            "S": "aisha@coastalcrafts.example"
+          },
+          "service_description": {
+            "S": "Product catalog design"
+          },
+          "amount_kes": {
+            "N": "34000"
+          },
+          "issue_date": {
+            "S": "2026-07-08"
+          },
+          "due_date": {
+            "S": "2026-07-22"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "0"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "invoice_id": {
+            "S": "INV-112"
+          },
+          "client_name": {
+            "S": "Two Founder Team"
+          },
+          "client_business": {
+            "S": "Two (meal-kit startup)"
+          },
+          "client_email": {
+            "S": "hello@twomealkit.example"
+          },
+          "service_description": {
+            "S": "Investor pitch deck design"
+          },
+          "amount_kes": {
+            "N": "50000"
+          },
+          "issue_date": {
+            "S": "2026-06-28"
+          },
+          "due_date": {
+            "S": "2026-07-11"
+          },
+          "status": {
+            "S": "Unpaid"
+          },
+          "days_overdue": {
+            "N": "7"
+          }
+        }
+      }
+    }
+  ]
+}

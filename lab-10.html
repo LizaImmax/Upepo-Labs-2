@@ -3,21 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab 10 - The Disaster Recovery Wake-Up Call</title>
+<title>Lab 10 - The Disaster Recovery Wake-Up Call | Upepo Labs</title>
 <meta name="description" content="The capstone lab: design, build, and test recovery from both infrastructure failure and bad data with RDS Multi-AZ and point-in-time recovery.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
 </head>
-<body class="lab-minimal">
+<body data-provider="aws">
 <div class="page-shell">
-<header class="topbar">
-<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 10</small></span></a>
-<a class="button button-secondary" href="labs.html">Back To Labs</a>
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
 </header>
-
-<main class="lab-detail" data-lab-id="lab-10">
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="lab-10">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
 <p class="eyebrow">Beginner • Capstone • AWS</p>
@@ -35,12 +74,12 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
-<label><input type="checkbox"> Your AWS Free Tier account</label>
-<label><input type="checkbox"> A modern browser</label>
-<label><input type="checkbox"> dr-runbook-template.md — [download it here] — now with a communications plan, a bad-data recovery drill, and a full-series service inventory</label>
-<label><input type="checkbox"> kawa-orders-schema.sql — [download it here] — includes the exact statement you'll use for the deliberate data-loss drill</label>
-<label><input type="checkbox"> A way to take screenshots</label>
-<label><input type="checkbox"> A notebook or doc for Checkpoint writing</label>
+<label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
+<label><input type="checkbox"><span>A modern browser</span></label>
+<label><input type="checkbox"><span>dr-runbook-template.md — <a class="download-link" href="dr-runbook-template.md" download>download it here</a> — now with a communications plan, a bad-data recovery drill, and a full-series service inventory</span></label>
+<label><input type="checkbox"><span>kawa-orders-schema.sql — <a class="download-link" href="kawa-orders-schema.sql" download>download it here</a> — includes the exact statement you'll use for the deliberate data-loss drill</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>A notebook or doc for Checkpoint writing</span></label>
 </div>
 </section>
 
@@ -213,11 +252,14 @@ AFTER:
 <p>Confirm you can query real related data — a different connection skill than S3 or EC2.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>Note the RDS Endpoint and Port (3306)</li>
-<li>Edit kawa-rds-sg → add inbound rule: MySQL/Aurora, port 3306, Source: My IP</li>
-<li>Connect via CloudShell:</li>
+<li>Note the RDS Endpoint and Port (3306): RDS → Databases → kawa-orders-db → Connectivity &amp; security</li>
+<li>Open CloudShell <strong>in the same Region</strong> and find the address it connects from (this is CloudShell's public IP, not your laptop's, so the console's "My IP" option would be wrong here):
+<pre><code>curl -s https://checkip.amazonaws.com</code></pre></li>
+<li>EC2 → Security Groups → <code>kawa-rds-sg</code> → Edit inbound rules → Add rule: Type <strong>MYSQL/Aurora</strong>, port 3306, Source <strong>Custom</strong> → the IP from the last step followed by <code>/32</code> → Save. CloudShell's IP can change when its session restarts; if a later connection hangs, repeat these two steps.</li>
+<li>Connect from CloudShell (enter the master password when asked):</li>
 </ol>
 <pre>mysql -h YOUR-RDS-ENDPOINT -P 3306 -u admin -p</pre>
+<p>If CloudShell says <code>mysql: command not found</code>, install the client first: <code>sudo dnf install -y mariadb105</code>. If the command hangs with no prompt, the security group rule or Public access setting is wrong: a hang means the network blocked you; <code>Access denied</code> means the network worked and the password didn't.</p>
 <ol start="4">
 <li>Create and use the database:</li>
 </ol>
@@ -246,8 +288,9 @@ USE kawa_orders;</pre>
 <ol>
 <li>RDS → your database → Modify</li>
 <li>Multi-AZ deployment → Create a standby instance</li>
-<li>Apply immediately → Continue → Confirm (several minutes)</li>
+<li>Apply immediately → Continue → Confirm (10–20 minutes; status shows Modifying)</li>
 </ol>
+<p>💰 <strong>Cost warning:</strong> the free tier covers a Single-AZ instance only. From the moment the standby exists you pay for a second instance and its storage, roughly $0.50–1 a day for db.t3.micro. That's why Blocks 4–7 are best done in one sitting, and why Clean-Up deletes everything the same day. Accounts on the newer credit-based free plan spend credits instead. If the console says Multi-AZ isn't available for your instance class, choose <code>db.t3.micro</code> or <code>db.t4g.micro</code> in the same Modify screen.</p>
 <p>💡 A Multi-AZ standby is fundamentally different from a backup — a backup is a snapshot of the past; a standby is a live, current copy ready to take over now.</p></div>
 <div class="success-card">✅ Check: Multi-AZ shows Yes with a second Availability Zone listed.</div>
 <div class="evidence-section">
@@ -266,7 +309,8 @@ USE kawa_orders;</pre>
 <p>Multi-AZ protects against infrastructure failure. Backups protect against a completely different disaster — bad data. If someone runs a wrong DELETE, Multi-AZ instantly replicates that mistake to the standby too. Only a backup taken <em>before</em> the mistake can undo it — which is exactly what Block 7 will prove.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>RDS → Maintenance &amp; backups → confirm Automated backups enabled, retention 7 days</li>
+<li>RDS → kawa-orders-db → Maintenance &amp; backups → confirm Automated backups are <strong>Enabled</strong>. The free-tier template may set retention to 1 day; any value from 1 to 7 is fine for this lab, because point-in-time recovery works anywhere inside that window. Record the value you see.</li>
+<li>Note the <strong>Latest restore time</strong> shown on the same tab. It trails the present by about 5 minutes, because RDS uploads transaction logs to S3 roughly every 5 minutes. That gap is your real RPO for this setup.</li>
 <li>Note the backup window</li>
 <li>Take a manual snapshot: Actions → Take snapshot → name <code>kawa-orders-pre-drill-snapshot</code></li>
 <li>Wait for Available</li>
@@ -315,15 +359,22 @@ USE kawa_orders;</pre>
 <li>Note the exact current time — write it in <strong>Section 6B</strong> of your runbook as "Time the bad change was made"</li>
 <li>Reconnect via CloudShell → run the deliberate mistake:</li>
 </ol>
-<pre>DELETE FROM orders WHERE order_id = 3;</pre>
+<pre>USE kawa_orders;
+DELETE FROM orders WHERE order_id = 3;</pre>
+<p><strong>Expected: it fails.</strong> <code>ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails</code>. Order 3 still has a line in <code>order_items</code> (3 Cold Brew Concentrates), and the foreign key refuses to leave that line pointing at nothing. The database just protected Kawa. Now make the mistake the way a tired person really would, by deleting the line first:</p>
+<pre>DELETE FROM order_items WHERE order_id = 3;
+DELETE FROM orders WHERE order_id = 3;</pre>
 <ol start="3">
-<li>Confirm it's gone: <code>SELECT * FROM orders WHERE order_id = 3;</code> returns nothing</li>
+<li>Confirm it's gone: <code>SELECT * FROM orders WHERE order_id = 3;</code> returns <code>Empty set</code>, and <code>SELECT COUNT(*) FROM orders;</code> returns 6</li>
 <li><strong>Do not simply re-run the INSERT statement.</strong> The point is testing real recovery.</li>
-<li>RDS console → your database → Actions → Restore to point in time</li>
-<li>Choose Custom time → select a timestamp from 1–2 minutes before you ran the DELETE</li>
+<li><strong>Wait about 10 minutes</strong>, then check Maintenance &amp; backups → Latest restore time is <em>after</em> your DELETE. You can only restore to a moment RDS has already backed up, so a restore point a few seconds ago isn't available yet.</li>
+<li>RDS console → kawa-orders-db → Actions → Restore to point in time</li>
+<li>Restore time: <strong>Custom date and time</strong> → a timestamp 1–2 minutes before you ran the DELETE. The console shows times in UTC; convert from your note if needed.</li>
+<li>DB instance identifier: <code>kawa-orders-restored</code>. Deployment: <strong>Single-AZ</strong> (this copy is for checking, not production). Connectivity: <strong>Public access: Yes</strong> and <strong>existing</strong> security group <code>kawa-rds-sg</code> (remove <code>default</code>), otherwise CloudShell can't reach it → Restore to point in time</li>
 <li>This creates a <strong>new</strong> RDS instance (point-in-time recovery always restores to a new instance, never overwrites the original — an intentional AWS safety design)</li>
 <li>Wait for the new instance to become Available (several minutes)</li>
-<li>Connect to the new restored instance's endpoint → run <code>SELECT * FROM orders WHERE order_id = 3;</code> → the order is back</li>
+<li>Connect to the new instance's endpoint (same username and password, since it is a copy) → <code>USE kawa_orders;</code> → <code>SELECT * FROM orders WHERE order_id = 3;</code> → the order is back, and <code>SELECT * FROM order_items WHERE order_id = 3;</code> shows its line item too</li>
+<li>In a real incident you'd now copy the missing rows back into production, or point the application at the restored instance. Write down which you would choose for Kawa and why.</li>
 <li>Record the restore point selected and time recovery completed in Section 6B</li>
 </ol></div>
 <div class="success-card">✅ Check: The deleted order exists again in the newly restored instance.</div>
@@ -432,9 +483,10 @@ USE kawa_orders;</pre>
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
-<label class="doc-card"><span>In 1–2 sentences, explain what you built and tested today. Pretend you're explaining it to Amani, who wants to know her business won't go dark again.</span>
-<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Amani to share with Kawa's investors after the 18-hour outage: the two kinds of disaster you tested, how long recovery took for each, and the monthly cost of the protection. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -470,6 +522,66 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <textarea data-doc-title="Consultant Summary - Amani's Board Update"></textarea></label>
 </section>
 
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="lab-10">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Kawa's ordering database must keep running automatically if its Availability Zone fails. Which RDS feature provides this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Multi-AZ deployment</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Read replicas</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Performance Insights</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Automated backups</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Multi-AZ keeps a synchronous standby in another AZ and fails over automatically. Read replicas are asynchronous and need manual promotion.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A staff member deleted an order 15 minutes ago and the deletion has already reached the Multi-AZ standby. How does Kawa get the data back?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increase the backup retention period</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Promote a read replica</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Restore to a point in time just before the deletion, which creates a new DB instance</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Reboot with failover</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Multi-AZ copies mistakes instantly, so only a backup taken before the mistake helps. Point-in-time restore always creates a new instance.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Kawa's accountant runs heavy monthly reports that slow down customer orders. Which RDS feature offloads that read traffic?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A read replica</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A manual snapshot</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A Multi-AZ standby</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A larger storage volume</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Read replicas serve read-only queries from a separate instance. A Multi-AZ standby (in the classic configuration) can't serve reads.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Kawa says it can lose at most 5 minutes of orders. Which disaster recovery metric is this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Mean Time Between Failures (MTBF)</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Recovery Time Objective (RTO)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Service Level Agreement (SLA)</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Recovery Point Objective (RPO)</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> RPO is the maximum acceptable data loss measured in time. RTO is how long recovery may take.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Under the shared responsibility model, which task stays with Kawa when using Amazon RDS?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Maintaining the physical network</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Replacing failed disks in the AWS data centre</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Configuring security groups and database user permissions</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Installing the database engine software</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> AWS runs the infrastructure and engine installation, plus patching if you allow it. The customer controls network access, users, and their data.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>The Capstone Portfolio Piece</h2></div>
 <p class="hero-text">Your completed dr-runbook-template.md — now with a communications plan, two tested disaster drills, an SPOF audit trail, and a full-series service inventory — is the single most impressive document in your portfolio from this series.</p>
@@ -503,8 +615,52 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <a class="button button-primary" href="labs.html">Back To All Labs</a>
 </section>
 
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
 <script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
 </body>
 </html>

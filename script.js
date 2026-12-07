@@ -1,371 +1,1140 @@
-/* =========================
-   MOBILE MENU
-========================= */
+/* ==========================================================================
+   Upepo Labs — site script
+   Sections:
+     1. Helpers
+     2. Theme (light / dark)
+     3. Navigation (mobile menu, active link)
+     4. Accounts (Supabase, optional — see config.js)
+     5. Lab catalogue rendering (labs, provider pages, dashboard)
+     6. Lab notebook (notes, progress, screenshots, sync)
+     7. Lab page extras (TOC, copy buttons, pager, exports)
+     8. Reveal-on-scroll
+   ========================================================================== */
 
-const menuButton = document.querySelector("[data-menu-toggle]");
-const siteNav = document.querySelector("[data-site-nav]");
+(() => {
+  "use strict";
 
-if (menuButton && siteNav) {
-  const closeMenu = () => {
-    siteNav.classList.remove("is-open");
-    menuButton.setAttribute("aria-expanded", "false");
+  /* ---------------------------------------------------------------------
+     1. Helpers
+  --------------------------------------------------------------------- */
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const readJSON = (key, fallback) => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
   };
 
-  menuButton.addEventListener("click", () => {
-    const isOpen = siteNav.classList.toggle("is-open");
-    menuButton.setAttribute(
-      "aria-expanded",
-      String(isOpen)
-    );
+  const writeJSON = (key, value) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      return false; // quota exceeded or storage disabled
+    }
+  };
+
+  const debounce = (fn, ms) => {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  };
+
+  const escapeHTML = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const slugify = (s) =>
+    s.toLowerCase().replace(/&[a-z]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+
+  const loadScript = (src) =>
+    new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error(`Could not load ${src}`));
+      document.head.appendChild(s);
+    });
+
+  const LABS = window.UPEPO_LABS || [];
+  const TRACKS = window.UPEPO_TRACKS || {};
+  const labById = (id) => LABS.find((l) => l.id === id);
+
+  /* ---------------------------------------------------------------------
+     2. Theme
+  --------------------------------------------------------------------- */
+
+  const THEME_KEY = "upepo-theme";
+  const root = document.documentElement;
+
+  const applyTheme = (theme) => {
+    root.setAttribute("data-theme", theme);
+    $$("[data-theme-toggle]").forEach((btn) => {
+      const next = theme === "dark" ? "light" : "dark";
+      btn.setAttribute("aria-label", `Switch to ${next} theme`);
+      btn.setAttribute("title", `Switch to ${next} theme`);
+    });
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#060d1a" : "#f5f8fc");
+  };
+
+  applyTheme(root.getAttribute("data-theme") || "dark");
+
+  $$("[data-theme-toggle]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+      applyTheme(next);
+    })
+  );
+
+  // Follow the OS setting until the learner picks one explicitly.
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener?.("change", (e) => {
+    if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches ? "light" : "dark");
   });
 
-  siteNav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
+  /* ---------------------------------------------------------------------
+     3. Navigation
+  --------------------------------------------------------------------- */
 
-  document.addEventListener("click", (event) => {
-    if (
-      !siteNav.contains(event.target) &&
-      !menuButton.contains(event.target)
-    ) {
-      closeMenu();
+  const menuButton = $("[data-menu-toggle]");
+  const siteNav = $("[data-site-nav]");
+
+  if (menuButton && siteNav) {
+    const closeMenu = () => {
+      siteNav.classList.remove("is-open");
+      menuButton.setAttribute("aria-expanded", "false");
+    };
+    menuButton.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = siteNav.classList.toggle("is-open");
+      menuButton.setAttribute("aria-expanded", String(open));
+    });
+    $$("a", siteNav).forEach((a) => a.addEventListener("click", closeMenu));
+    document.addEventListener("click", (e) => {
+      if (!siteNav.contains(e.target) && !menuButton.contains(e.target)) closeMenu();
+    });
+    document.addEventListener("keydown", (e) => e.key === "Escape" && closeMenu());
+  }
+
+  // Highlight the current section in the top nav.
+  (() => {
+    const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+    const section =
+      document.body.dataset.navSection ||
+      (page.startsWith("azure") ? "azure" : page.startsWith("gcp") ? "gcp" : /^lab-\d+$/.test(page) ? "aws" : page);
+    $$("[data-nav]").forEach((a) => {
+      if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
+    });
+  })();
+
+  /* ---------------------------------------------------------------------
+     4. Accounts (Supabase)
+  --------------------------------------------------------------------- */
+
+  const CFG = window.UPEPO_CONFIG || {};
+  const AUTH_ENABLED = Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey);
+  let supabasePromise = null;
+
+  const getSupabase = () => {
+    if (!AUTH_ENABLED) return Promise.resolve(null);
+    if (!supabasePromise) {
+      supabasePromise = loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js")
+        .then(() => window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey))
+        .catch((err) => {
+          console.warn("[Upepo] Supabase unavailable:", err);
+          return null;
+        });
+    }
+    return supabasePromise;
+  };
+
+  const getUser = async () => {
+    const sb = await getSupabase();
+    if (!sb) return null;
+    const { data } = await sb.auth.getSession();
+    return data?.session?.user || null;
+  };
+
+  const displayName = (user) =>
+    user?.user_metadata?.full_name || (user?.email ? user.email.split("@")[0] : "Learner");
+
+  const initials = (name) =>
+    name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "U";
+
+  const renderAuthState = (user) => {
+    $$("[data-auth-signed-in]").forEach((el) => (el.hidden = !user));
+    $$("[data-auth-signed-out]").forEach((el) => (el.hidden = Boolean(user)));
+    if (user) {
+      const name = displayName(user);
+      $$("[data-user-name]").forEach((el) => (el.textContent = name));
+      $$("[data-user-initials]").forEach((el) => (el.textContent = initials(name)));
+    }
+  };
+
+  $$("[data-sign-out]").forEach((btn) =>
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const sb = await getSupabase();
+      if (sb) await sb.auth.signOut();
+      location.href = "index.html";
+    })
+  );
+
+  if (AUTH_ENABLED) {
+    getSupabase().then(async (sb) => {
+      if (!sb) return;
+      renderAuthState(await getUser());
+      sb.auth.onAuthStateChange((event, session) => {
+        renderAuthState(session?.user || null);
+        if (event === "PASSWORD_RECOVERY") showRecoveryForm();
+      });
+    });
+  } else {
+    renderAuthState(null);
+  }
+
+  /* ---- Plan (Free / Pro) ----
+     profiles.tier in Supabase: 'free', 'intermediate' (Pro) or 'premium'
+     (Teams). Learners can't change their own tier (see schema.sql); it is
+     set when a payment is confirmed. NOTE: this check runs in the browser,
+     so it hides Pro content from casual visitors but is not DRM. The lab
+     HTML is still public on the server. */
+
+  const PLAN_KEY = "upepo-plan";
+  const PAID_TIERS = ["intermediate", "premium"];
+  const hasPro = (tier) => PAID_TIERS.includes(tier);
+  const cachedPro = () => {
+    try {
+      return hasPro(localStorage.getItem(PLAN_KEY));
+    } catch {
+      return false;
+    }
+  };
+  let planPromise = null;
+  const getPlan = () => {
+    if (!planPromise) {
+      planPromise = (async () => {
+        const user = await getUser();
+        let tier = "free";
+        if (user) {
+          const sb = await getSupabase();
+          const { data, error } = await sb.from("profiles").select("tier").eq("id", user.id).maybeSingle();
+          if (!error && data?.tier) tier = data.tier;
+        }
+        try {
+          localStorage.setItem(PLAN_KEY, tier);
+        } catch {
+          /* ignore */
+        }
+        return tier;
+      })().catch(() => "free");
+    }
+    return planPromise;
+  };
+  const isLocked = (lab) => lab.tier === "pro" && !lab.comingSoon && !cachedPro();
+
+  /* ---- Sign in / sign up forms ---- */
+
+  const formAlert = (form, type, message) => {
+    const box = $("[data-form-alert]", form.closest("[data-auth-card]") || form);
+    if (!box) return;
+    box.className = `alert alert-${type}`;
+    box.textContent = message;
+    box.hidden = false;
+  };
+
+  const setBusy = (form, busy, label) => {
+    const btn = $('button[type="submit"]', form);
+    if (!btn) return;
+    if (busy) {
+      btn.dataset.label = btn.textContent;
+      btn.textContent = label || "Please wait…";
+    } else if (btn.dataset.label) {
+      btn.textContent = btn.dataset.label;
+    }
+    btn.disabled = busy;
+  };
+
+  const AUTH_OFF_MESSAGE =
+    "Accounts are not switched on for this site yet. Your progress is still saved in this browser, so you can start any lab right away.";
+
+  $$("[data-auth-card]").forEach((card) => {
+    if (!AUTH_ENABLED) {
+      const note = $("[data-auth-disabled-note]", card);
+      if (note) note.hidden = false;
     }
   });
-}
 
-/* =========================
-   LAB NOTEBOOK STORAGE
-========================= */
+  const nextUrl = () => {
+    const next = new URLSearchParams(location.search).get("next");
+    return next && /^[a-z0-9-]+\.html(#.*)?$/i.test(next) ? next : "dashboard.html";
+  };
 
-const labId =
-  document.querySelector("[data-lab-id]")?.dataset.labId ||
-  "lab-1";
-
-const labTitle =
-  document.querySelector(".lab-hero-detail h1")?.textContent.trim() ||
-  document.title;
-
-const textareas = Array.from(
-  document.querySelectorAll(
-    "textarea[data-doc-title]"
-  )
-);
-
-const storageKey =
-  `upepo-${labId}-notes`;
-
-function loadNotes() {
-  try {
-    return JSON.parse(
-      localStorage.getItem(storageKey) || "{}"
-    );
-  } catch {
-    return {};
+  const signInForm = $("[data-signin-form]");
+  if (signInForm) {
+    signInForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sb = await getSupabase();
+      if (!sb) return formAlert(signInForm, "info", AUTH_OFF_MESSAGE);
+      setBusy(signInForm, true, "Signing in…");
+      const { error } = await sb.auth.signInWithPassword({
+        email: signInForm.email.value.trim(),
+        password: signInForm.password.value,
+      });
+      setBusy(signInForm, false);
+      if (error) return formAlert(signInForm, "error", error.message);
+      location.href = nextUrl();
+    });
   }
-}
 
-function saveNotes(notes) {
-  localStorage.setItem(
-    storageKey,
-    JSON.stringify(notes)
-  );
-}
-
-if (textareas.length) {
-  const existingNotes = loadNotes();
-
-  textareas.forEach((textarea) => {
-    const title =
-      textarea.dataset.docTitle || "";
-
-    textarea.value =
-      existingNotes[title] || "";
-
-    textarea.addEventListener(
-      "input",
-      () => {
-        const notes = loadNotes();
-
-        notes[title] = textarea.value;
-
-        saveNotes(notes);
+  const signUpForm = $("[data-signup-form]");
+  if (signUpForm) {
+    signUpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sb = await getSupabase();
+      if (!sb) return formAlert(signUpForm, "info", AUTH_OFF_MESSAGE);
+      if (!signUpForm.full_name.value.trim() || !signUpForm.email.value.trim())
+        return formAlert(signUpForm, "error", "Please enter your name and email.");
+      const terms = $('input[type="checkbox"]', signUpForm);
+      if (terms && !terms.checked)
+        return formAlert(signUpForm, "error", "Please confirm you will follow each lab's clean-up steps.");
+      if (signUpForm.password.value.length < 8)
+        return formAlert(signUpForm, "error", "Use a password with at least 8 characters.");
+      setBusy(signUpForm, true, "Creating account…");
+      const { data, error } = await sb.auth.signUp({
+        email: signUpForm.email.value.trim(),
+        password: signUpForm.password.value,
+        options: {
+          data: { full_name: signUpForm.full_name.value.trim() },
+          emailRedirectTo: new URL("dashboard.html", location.href).href,
+        },
+      });
+      setBusy(signUpForm, false);
+      if (error) return formAlert(signUpForm, "error", error.message);
+      if (data.session) {
+        location.href = "dashboard.html";
+      } else {
+        formAlert(signUpForm, "success", "Check your inbox: we sent a link to confirm your email. Once confirmed, you can sign in.");
+        signUpForm.reset();
       }
-    );
-  });
-}
-
-/* =========================
-   PROGRESS TRACKING
-========================= */
-
-const progressCheckboxes =
-  document.querySelectorAll(
-    "[data-progress]"
-  );
-
-const progressFill =
-  document.querySelector(
-    ".progress-fill"
-  );
-
-const progressText =
-  document.querySelector(
-    "#progress-text"
-  );
-
-const progressStorageKey =
-  `upepo-${labId}-progress`;
-
-function updateProgress() {
-  const checkboxes = [
-    ...progressCheckboxes,
-  ];
-
-  if (!checkboxes.length) return;
-
-  const completed =
-    checkboxes.filter(
-      (box) => box.checked
-    ).length;
-
-  const percent = Math.round(
-    (completed /
-      checkboxes.length) *
-      100
-  );
-
-  if (progressFill) {
-    progressFill.style.width =
-      `${percent}%`;
+    });
   }
 
-  if (progressText) {
-    progressText.textContent =
-      `${percent}% Complete`;
+  $$("[data-oauth]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      const sb = await getSupabase();
+      const form = btn.closest("[data-auth-card]")?.querySelector("form");
+      if (!sb) return form && formAlert(form, "info", AUTH_OFF_MESSAGE);
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: btn.dataset.oauth,
+        options: { redirectTo: new URL("dashboard.html", location.href).href },
+      });
+      if (error && form) formAlert(form, "error", error.message);
+    })
+  );
+
+  const resetForm = $("[data-reset-form]");
+  $$("[data-show-reset]").forEach((link) =>
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!resetForm || !signInForm) return;
+      signInForm.hidden = true;
+      resetForm.hidden = false;
+      $("[data-auth-title]") && ($("[data-auth-title]").textContent = "Reset your password");
+    })
+  );
+  $$("[data-show-signin]").forEach((link) =>
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!resetForm || !signInForm) return;
+      resetForm.hidden = true;
+      signInForm.hidden = false;
+      $("[data-auth-title]") && ($("[data-auth-title]").textContent = "Welcome back");
+    })
+  );
+  if (resetForm) {
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sb = await getSupabase();
+      if (!sb) return formAlert(resetForm, "info", AUTH_OFF_MESSAGE);
+      setBusy(resetForm, true, "Sending…");
+      const { error } = await sb.auth.resetPasswordForEmail(resetForm.email.value.trim(), {
+        redirectTo: new URL("signin.html", location.href).href,
+      });
+      setBusy(resetForm, false);
+      formAlert(resetForm, error ? "error" : "success", error ? error.message : "If that email has an account, a reset link is on its way.");
+    })
   }
 
-  const progressState = {};
+  const recoveryForm = $("[data-recovery-form]");
+  function showRecoveryForm() {
+    if (!recoveryForm) return;
+    $$("[data-auth-card] form").forEach((f) => (f.hidden = f !== recoveryForm));
+    recoveryForm.hidden = false;
+    $("[data-auth-title]") && ($("[data-auth-title]").textContent = "Choose a new password");
+  }
+  if (recoveryForm) {
+    recoveryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sb = await getSupabase();
+      if (!sb) return;
+      if (recoveryForm.password.value.length < 8)
+        return formAlert(recoveryForm, "error", "Use a password with at least 8 characters.");
+      setBusy(recoveryForm, true, "Saving…");
+      const { error } = await sb.auth.updateUser({ password: recoveryForm.password.value });
+      setBusy(recoveryForm, false);
+      if (error) return formAlert(recoveryForm, "error", error.message);
+      location.href = "dashboard.html";
+    });
+  }
 
-  checkboxes.forEach((box) => {
-    progressState[
-      box.dataset.progress
-    ] = box.checked;
-  });
+  /* ---------------------------------------------------------------------
+     5. Lab catalogue rendering
+  --------------------------------------------------------------------- */
 
-  localStorage.setItem(
-    progressStorageKey,
-    JSON.stringify(progressState)
-  );
-}
+  const progressKey = (id) => `upepo-${id}-progress`;
 
-if (progressCheckboxes.length) {
-  const savedProgress =
-    JSON.parse(
-      localStorage.getItem(
-        progressStorageKey
-      ) || "{}"
-    );
+  const labProgress = (id) => {
+    const state = readJSON(progressKey(id), {});
+    const keys = Object.keys(state);
+    const done = keys.filter((k) => state[k]).length;
+    const total = keys.length;
+    return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
+  };
 
-  progressCheckboxes.forEach(
-    (checkbox) => {
-      const key =
-        checkbox.dataset.progress;
+  const statusLabel = (p) =>
+    p.total && p.done === p.total
+      ? '<span class="lab-status is-done">● Completed</span>'
+      : p.done
+      ? `<span class="lab-status is-started">● ${p.percent}% done</span>`
+      : '<span class="lab-status">Not started</span>';
 
-      checkbox.checked =
-        savedProgress[key] || false;
-
-      checkbox.addEventListener(
-        "change",
-        updateProgress
-      );
+  const labCard = (lab) => {
+    const p = labProgress(lab.id);
+    const track = TRACKS[lab.provider] || {};
+    const badge = `${escapeHTML(track.short || lab.provider.toUpperCase())} · Lab ${String(lab.num).padStart(2, "0")}`;
+    if (lab.comingSoon || isLocked(lab)) {
+      const soon = Boolean(lab.comingSoon);
+      const href = soon ? "pricing.html#roadmap" : `pricing.html?lab=${encodeURIComponent(lab.id)}`;
+      return `
+      <a class="lab-card is-locked" href="${href}" data-provider="${lab.provider}" data-lab-card="${lab.id}">
+        <div class="lab-card-top">
+          <span class="lab-badge">${badge}</span>
+          <span class="pro-chip">${soon ? "Pro · Coming soon" : "🔒 Pro"}</span>
+        </div>
+        <h3>${escapeHTML(lab.title)}</h3>
+        <p>${escapeHTML(lab.summary)}</p>
+        <div class="tags">${lab.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join("")}</div>
+        <div class="lab-meta">
+          <span>${soon ? "On the Pro roadmap" : `⏱ ${escapeHTML(lab.time)}`}</span>
+          <span>${escapeHTML(lab.level)}</span>
+          <span class="text-link">${soon ? "See roadmap" : "Unlock with Pro"}</span>
+        </div>
+      </a>`;
     }
-  );
+    return `
+      <a class="lab-card" href="${lab.url}" data-provider="${lab.provider}" data-lab-card="${lab.id}">
+        <div class="lab-card-top">
+          <span class="lab-badge">${badge}</span>
+          ${statusLabel(p)}
+        </div>
+        <h3>${escapeHTML(lab.title)}</h3>
+        <p>${escapeHTML(lab.summary)}</p>
+        <div class="tags">${lab.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join("")}</div>
+        <div class="lab-meta">
+          <span>⏱ ${escapeHTML(lab.time)}</span>
+          <span>${escapeHTML(lab.level)}</span>
+          <span class="text-link">${p.done ? "Continue" : "Start lab"}</span>
+        </div>
+        ${p.done ? `<div class="mini-progress"><i style="width:${p.percent}%"></i></div>` : ""}
+      </a>`;
+  };
 
-  updateProgress();
-}
+  const renderGrids = () => {
+    $$("[data-lab-grid]").forEach((grid) => {
+      const provider = grid.dataset.provider;
+      const track = grid.dataset.track;
+      const proOnly = "trackPro" in grid.dataset;
+      const list = LABS.filter(
+        (l) =>
+          (!provider || l.provider === provider) &&
+          (!track || l.track === track) &&
+          (!proOnly || (l.tier === "pro" && !l.comingSoon))
+      );
+      grid.innerHTML = list.map(labCard).join("");
+    });
+    $$("[data-lab-featured]").forEach((grid) => {
+      grid.innerHTML = grid.dataset.labFeatured
+        .split(",")
+        .map((id) => labById(id.trim()))
+        .filter(Boolean)
+        .map(labCard)
+        .join("");
+    });
+    $$("[data-lab-count]").forEach((el) => {
+      const p = el.dataset.labCount;
+      el.textContent = LABS.filter((l) => !l.comingSoon && (!p || l.provider === p)).length;
+    });
+  };
+  renderGrids();
+  // Once the learner's plan is known, redraw so Pro labs unlock (or lock).
+  if ($("[data-lab-grid], [data-lab-featured]")) {
+    const before = cachedPro();
+    getPlan().then(() => {
+      if (cachedPro() !== before) renderGrids();
+    });
+  }
 
-/* =========================
-   SCREENSHOT STORAGE
-========================= */
+  // Pricing page: checkout links from config.js, and context when a
+  // learner arrives from a locked lab (pricing.html?lab=lab-6).
+  $$("[data-checkout]").forEach((btn) => {
+    const url = btn.dataset.checkout === "pro" ? CFG.proCheckoutUrl : CFG.teamsCheckoutUrl;
+    if (url) btn.href = url;
+  });
+  const pricingLab = $("[data-pricing-lab]");
+  const fromLab = labById(new URLSearchParams(location.search).get("lab") || "");
+  if (pricingLab && fromLab) {
+    const prov = (TRACKS[fromLab.provider] || {}).short || fromLab.provider.toUpperCase();
+    pricingLab.textContent = `${prov} Lab ${fromLab.num}, "${fromLab.title}", is part of Pro. Labs 1 to 5 of every cloud are free.`;
+    pricingLab.hidden = false;
+  }
 
-const screenshotInputs =
-  document.querySelectorAll(
-    "[data-screenshot]"
-  );
+  // Labs page filter
+  const filterBar = $("[data-lab-filter]");
+  if (filterBar) {
+    const groups = $$("[data-provider-group]");
+    const apply = (value) => {
+      $$("button", filterBar).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
+      groups.forEach((g) => (g.hidden = value !== "all" && g.dataset.providerGroup !== value));
+    };
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-value]");
+      if (!btn) return;
+      apply(btn.dataset.value);
+      history.replaceState(null, "", btn.dataset.value === "all" ? location.pathname : `#${btn.dataset.value}`);
+    });
+    const initial = location.hash.replace("#", "");
+    apply(["aws", "azure", "gcp"].includes(initial) ? initial : "all");
+  }
 
-const screenshotStorageKey =
-  `upepo-${labId}-screenshots`;
+  /* ---- Dashboard ---- */
 
-let screenshots =
-  JSON.parse(
-    localStorage.getItem(
-      screenshotStorageKey
-    ) || "{}"
-  );
+  const renderDashboard = async () => {
+    const dash = $("[data-dashboard]");
+    if (!dash) return;
 
-screenshotInputs.forEach((input) => {
-  input.addEventListener(
-    "change",
-    (event) => {
-      const file =
-        event.target.files?.[0];
+    // Merge any progress saved to the learner's account into this browser.
+    const user = await getUser();
+    if (user) {
+      const sb = await getSupabase();
+      const { data } = await sb.from("lab_progress").select("lab_id, block_key, done").eq("user_id", user.id);
+      (data || []).forEach((row) => {
+        const state = readJSON(progressKey(row.lab_id), {});
+        state[row.block_key] = state[row.block_key] || row.done;
+        writeJSON(progressKey(row.lab_id), state);
+      });
+      $$("[data-dash-greeting]").forEach((el) => (el.textContent = `Welcome back, ${displayName(user).split(" ")[0]}`));
+      $$("[data-sync-banner]").forEach((el) => (el.hidden = true));
+    }
 
-      if (!file) return;
+    await getPlan();
+    const all = LABS.filter((l) => !l.comingSoon).map((l) => ({ ...l, p: labProgress(l.id) }));
+    const completed = all.filter((l) => l.p.total && l.p.done === l.p.total);
+    const started = all.filter((l) => l.p.done && l.p.done < l.p.total);
+    const blocksDone = all.reduce((s, l) => s + l.p.done, 0);
+    const notesCount = LABS.reduce(
+      (s, l) => s + Object.values(readJSON(`upepo-${l.id}-notes`, {})).filter((v) => String(v).trim()).length,
+      0
+    );
 
-      const reader =
-        new FileReader();
+    const set = (sel, v) => $$(sel).forEach((el) => (el.textContent = v));
+    set("[data-kpi-completed]", `${completed.length}`);
+    set("[data-kpi-total]", `of ${all.length} labs`);
+    set("[data-kpi-progress]", `${started.length}`);
+    set("[data-kpi-blocks]", `${blocksDone}`);
+    set("[data-kpi-notes]", `${notesCount}`);
 
-      reader.onload = () => {
-        screenshots[
-          input.dataset.screenshot
-        ] = {
-          name: file.name,
-          image: reader.result,
+    Object.keys(TRACKS).forEach((prov) => {
+      const labs = all.filter((l) => l.provider === prov);
+      const done = labs.filter((l) => l.p.total && l.p.done === l.p.total).length;
+      const pct = labs.length ? Math.round((labs.reduce((s, l) => s + l.p.percent, 0) / labs.length)) : 0;
+      $$(`[data-track-bar="${prov}"]`).forEach((el) => (el.style.width = `${pct}%`));
+      set(`[data-track-text="${prov}"]`, `${done} of ${labs.length} labs complete · ${pct}%`);
+    });
+
+    // Resume: the most recently touched unfinished lab, else the next unstarted lab.
+    const touched = readJSON("upepo-last-lab", null);
+    const resume =
+      (touched && all.find((l) => l.id === touched && !(l.p.total && l.p.done === l.p.total))) ||
+      started[0] ||
+      all.find((l) => !l.p.done && !isLocked(l)) ||
+      all[0];
+    const resumeBox = $("[data-resume]");
+    if (resumeBox && resume) {
+      resumeBox.innerHTML = labCard(resume);
+    }
+
+    const recent = $("[data-in-progress-grid]");
+    if (recent) {
+      const list = started.length ? started : all.filter((l) => !l.p.done && !isLocked(l)).slice(0, 3);
+      recent.innerHTML = list.map(labCard).join("");
+    }
+  };
+  renderDashboard();
+
+  /* ---------------------------------------------------------------------
+     6. Lab notebook
+  --------------------------------------------------------------------- */
+
+  const labRoot = $("[data-lab-id]") || ($(".lab-detail") && $(".lab-detail"));
+  const IS_LAB = Boolean(labRoot);
+  const labId = labRoot?.dataset?.labId || (IS_LAB ? "lab-1" : null);
+  const labMeta = labId ? labById(labId) : null;
+  const provider = document.body.dataset.provider || labMeta?.provider || "aws";
+  const providerName = (TRACKS[provider] && TRACKS[provider].short) || provider.toUpperCase();
+  const labTitle = ($(".lab-hero-detail h1")?.textContent || document.title).replace(/\s+/g, " ").trim();
+
+  // Pro gate: a Pro lab shows its story as a preview, then a plan card.
+  if (IS_LAB && labMeta?.tier === "pro") {
+    const TEASERS = ["Real-World Context", "The Scenario", "Scenario"];
+    const lock = () => {
+      if (labRoot.classList.contains("is-locked")) return;
+      $$(":scope > section", labRoot).forEach((sec) => {
+        const eyebrow = $(".eyebrow", sec)?.textContent.trim();
+        if (TEASERS.includes(eyebrow)) sec.dataset.teaser = "";
+      });
+      const wall = document.createElement("section");
+      wall.className = "paywall";
+      wall.setAttribute("aria-labelledby", "paywall-title");
+      wall.innerHTML = `
+        <p class="eyebrow">Upepo Labs Pro</p>
+        <h2 id="paywall-title">Lab ${labMeta.num} is part of the Pro plan</h2>
+        <p>You've read the story. The full build, with every step, expected output, debug drill, exam-style questions and portfolio export, is included in Pro. Labs 1 to 5 of every cloud stay free.</p>
+        <div class="paywall-actions">
+          <a class="button button-primary" href="pricing.html?lab=${encodeURIComponent(labId)}">See Pro plans</a>
+          <a class="button button-secondary" href="signin.html?next=${encodeURIComponent(location.pathname.split("/").pop())}" data-auth-signed-out>Already Pro? Sign in</a>
+        </div>`;
+      const anchorSec = $$("[data-teaser]", labRoot).pop() || $(".lab-hero-detail", labRoot);
+      anchorSec.insertAdjacentElement("afterend", wall);
+      labRoot.classList.add("is-locked");
+      document.body.classList.add("has-paywall");
+    };
+    const unlock = () => {
+      labRoot.classList.remove("is-locked");
+      document.body.classList.remove("has-paywall");
+      $(".paywall", labRoot)?.remove();
+    };
+    if (!cachedPro()) lock();
+    getPlan().then((tier) => (hasPro(tier) ? unlock() : lock()));
+  }
+
+  if (IS_LAB) {
+    writeJSON("upepo-last-lab", labId);
+
+    const notesKey = `upepo-${labId}-notes`;
+    const notesMetaKey = `upepo-${labId}-notes-meta`;
+    const shotsKey = `upepo-${labId}-screenshots`;
+
+    const loadNotes = () => readJSON(notesKey, {});
+    const textareas = $$("textarea[data-doc-title]");
+
+    // Every textarea gets a small "saved" indicator.
+    textareas.forEach((ta) => {
+      if (!ta.placeholder) ta.placeholder = "Write your answer here. It saves automatically.";
+      if (!ta.nextElementSibling?.classList?.contains("save-state")) {
+        const s = document.createElement("small");
+        s.className = "save-state";
+        s.setAttribute("aria-live", "polite");
+        ta.insertAdjacentElement("afterend", s);
+      }
+    });
+    const markSaved = (ta, text) => {
+      const s = ta.nextElementSibling;
+      if (s?.classList.contains("save-state")) s.textContent = text;
+    };
+
+    const notes = loadNotes();
+    textareas.forEach((ta) => {
+      ta.value = notes[ta.dataset.docTitle] || "";
+    });
+
+    // Remote sync helpers (no-ops when signed out)
+    let syncUser = null;
+    const pushNote = debounce(async (title, body, ta) => {
+      if (!syncUser) return;
+      const sb = await getSupabase();
+      const { error } = await sb.from("lab_notes").upsert({
+        user_id: syncUser.id, lab_id: labId, title, body, updated_at: new Date().toISOString(),
+      });
+      markSaved(ta, error ? "Saved in this browser (sync failed)" : "Saved and synced to your account");
+    }, 900);
+
+    textareas.forEach((ta) => {
+      ta.addEventListener("input", () => {
+        const all = loadNotes();
+        const meta = readJSON(notesMetaKey, {});
+        all[ta.dataset.docTitle] = ta.value;
+        meta[ta.dataset.docTitle] = Date.now();
+        const ok = writeJSON(notesKey, all) && writeJSON(notesMetaKey, meta);
+        markSaved(ta, ok ? (syncUser ? "Saving…" : "Saved in this browser") : "Browser storage is full — download your notes");
+        pushNote(ta.dataset.docTitle, ta.value, ta);
+      });
+    });
+
+    /* ---- Progress ---- */
+    const boxes = $$("[data-progress]");
+    const fill = $(".progress-fill");
+    const text = $("#progress-text");
+
+    const saveProgress = () => {
+      const state = {};
+      boxes.forEach((b) => (state[b.dataset.progress] = b.checked));
+      writeJSON(progressKey(labId), state);
+      const done = boxes.filter((b) => b.checked).length;
+      const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+      if (fill) fill.style.width = `${pct}%`;
+      if (text) text.textContent = pct === 100 ? "100% Complete — great work!" : `${pct}% Complete · ${done} of ${boxes.length} blocks`;
+    };
+
+    if (boxes.length) {
+      const saved = readJSON(progressKey(labId), {});
+      boxes.forEach((b) => {
+        b.checked = Boolean(saved[b.dataset.progress]);
+        b.addEventListener("change", async () => {
+          saveProgress();
+          if (syncUser) {
+            const sb = await getSupabase();
+            sb.from("lab_progress").upsert({
+              user_id: syncUser.id, lab_id: labId, block_key: b.dataset.progress, done: b.checked,
+              updated_at: new Date().toISOString(),
+            }).then(() => {});
+          }
+        });
+      });
+      saveProgress();
+    }
+
+    /* ---- Screenshots ---- */
+    const shots = readJSON(shotsKey, {});
+    const previewFor = (key) => $(`[data-preview="${CSS.escape(key)}"]`);
+    const ensurePreview = (input) => {
+      let img = previewFor(input.dataset.screenshot);
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "screenshot-preview";
+        img.dataset.preview = input.dataset.screenshot;
+        img.alt = "Your screenshot";
+        input.insertAdjacentElement("afterend", img);
+      }
+      return img;
+    };
+
+    // Downscale big screenshots so they fit in browser storage.
+    const shrink = (file) =>
+      new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 1400;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", 0.82));
+          };
+          img.onerror = () => resolve(reader.result);
+          img.src = reader.result;
         };
+        reader.readAsDataURL(file);
+      });
 
-        localStorage.setItem(
-          screenshotStorageKey,
-          JSON.stringify(screenshots)
-        );
-      };
+    $$("[data-screenshot]").forEach((input) => {
+      const key = input.dataset.screenshot;
+      const img = ensurePreview(input);
+      if (shots[key]?.image) img.src = shots[key].image;
 
-      reader.readAsDataURL(file);
+      input.addEventListener("change", async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const dataUrl = await shrink(file);
+        img.src = dataUrl;
+        shots[key] = { name: file.name, image: dataUrl };
+        if (!writeJSON(shotsKey, shots)) {
+          delete shots[key].image; // keep the name even if the image doesn't fit
+          writeJSON(shotsKey, shots);
+        }
+        if (syncUser) {
+          const sb = await getSupabase();
+          const path = `${syncUser.id}/${labId}/${key}`;
+          const { error } = await sb.storage.from("screenshots").upload(path, file, { upsert: true, contentType: file.type });
+          if (!error) {
+            await sb.from("lab_screenshots").upsert({
+              user_id: syncUser.id, lab_id: labId, shot_key: key, storage_path: path, file_name: file.name,
+              updated_at: new Date().toISOString(),
+            });
+          }
+        }
+      });
+    });
+
+    /* ---- Pull from account when signed in ---- */
+    getUser().then(async (user) => {
+      if (!user) return;
+      syncUser = user;
+      const sb = await getSupabase();
+
+      const [{ data: remoteNotes }, { data: remoteProgress }, { data: remoteShots }] = await Promise.all([
+        sb.from("lab_notes").select("title, body, updated_at").eq("lab_id", labId),
+        sb.from("lab_progress").select("block_key, done").eq("lab_id", labId),
+        sb.from("lab_screenshots").select("shot_key, storage_path, file_name").eq("lab_id", labId),
+      ]);
+
+      const local = loadNotes();
+      const meta = readJSON(notesMetaKey, {});
+      (remoteNotes || []).forEach((row) => {
+        const remoteTime = Date.parse(row.updated_at) || 0;
+        if (!local[row.title] || remoteTime > (meta[row.title] || 0)) {
+          local[row.title] = row.body;
+          meta[row.title] = remoteTime;
+        }
+      });
+      writeJSON(notesKey, local);
+      writeJSON(notesMetaKey, meta);
+      textareas.forEach((ta) => {
+        if (document.activeElement !== ta) ta.value = local[ta.dataset.docTitle] || "";
+        markSaved(ta, ta.value ? "Synced with your account" : "");
+      });
+
+      // Push any notes that only exist locally.
+      const remoteTitles = new Set((remoteNotes || []).map((r) => r.title));
+      const missing = Object.entries(local).filter(([t, v]) => v && !remoteTitles.has(t));
+      if (missing.length) {
+        sb.from("lab_notes").upsert(
+          missing.map(([title, body]) => ({ user_id: user.id, lab_id: labId, title, body, updated_at: new Date().toISOString() }))
+        ).then(() => {});
+      }
+
+      (remoteProgress || []).forEach((row) => {
+        const b = boxes.find((x) => x.dataset.progress === row.block_key);
+        if (b && row.done) b.checked = true;
+      });
+      if (boxes.length) saveProgress();
+
+      for (const row of remoteShots || []) {
+        const img = previewFor(row.shot_key);
+        if (img && !img.getAttribute("src")) {
+          const { data } = await sb.storage.from("screenshots").createSignedUrl(row.storage_path, 3600);
+          if (data?.signedUrl) img.src = data.signedUrl;
+        }
+      }
+    });
+
+    /* -----------------------------------------------------------------
+       7. Lab page extras
+    ----------------------------------------------------------------- */
+
+    // In-page table of contents
+    const toc = $("[data-lab-toc]");
+    const sections = $$(".lab-detail-section").filter((s) => $(".section-heading h2", s));
+    if (toc && sections.length) {
+      const items = sections.map((s) => {
+        const h2 = $(".section-heading h2", s);
+        const eyebrow = ($(".section-heading .eyebrow", s)?.textContent || "").replace(/\s+/g, " ").trim();
+        const title = h2.textContent.replace(/\s+/g, " ").trim();
+        if (!s.id) s.id = slugify(`${eyebrow}-${title}`) || `section-${Math.random().toString(36).slice(2, 7)}`;
+        const isBlock = /^block\s*\d+/i.test(eyebrow);
+        const label = isBlock ? `${eyebrow.match(/^block\s*\d+/i)[0]} · ${title}` : title;
+        return { id: s.id, label, isBlock };
+      });
+      toc.innerHTML = `<h4>On this page</h4><ol>${items
+        .map((i) => `<li><a href="#${i.id}" class="${i.isBlock ? "is-block" : ""}">${escapeHTML(i.label)}</a></li>`)
+        .join("")}</ol>`;
+      const links = new Map(items.map((i) => [i.id, $(`a[href="#${CSS.escape(i.id)}"]`, toc)]));
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              links.forEach((a) => a.classList.remove("is-active"));
+              const a = links.get(en.target.id);
+              if (a) {
+                a.classList.add("is-active");
+                a.scrollIntoView({ block: "nearest" });
+              }
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -70% 0px" }
+      );
+      sections.forEach((s) => io.observe(s));
     }
-  );
-});
 
-/* =========================
-   DOWNLOAD README
-========================= */
-
-const readmeButton =
-  document.querySelector(
-    "[data-download-readme]"
-  );
-
-if (readmeButton) {
-  readmeButton.addEventListener(
-    "click",
-    () => {
-      const notes = loadNotes();
-
-      let markdown = `# AWS ${labTitle}
-
----
-
-`;
-
-      Object.entries(notes).forEach(
-        ([title, value]) => {
-          markdown += `
-## ${title}
-
-${value}
-
-`;
-        }
-      );
-
-      markdown += `
----
-
-Generated by Upepo Labs.
-`;
-
-      const blob = new Blob(
-        [markdown],
-        {
-          type: "text/markdown",
-        }
-      );
-
-      const url =
-        URL.createObjectURL(blob);
-
-      const link =
-        document.createElement("a");
-
-      link.href = url;
-      link.download =
-        `${labId}-readme.md`;
-
-      document.body.appendChild(
-        link
-      );
-
-      link.click();
-
-      link.remove();
-
-      setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 1000);
+    // Breadcrumbs
+    const crumbs = $("[data-breadcrumbs]");
+    if (crumbs && labMeta) {
+      const t = TRACKS[labMeta.provider] || {};
+      crumbs.innerHTML = `<a href="index.html">Home</a><span aria-hidden="true">/</span><a href="${t.page || "labs.html"}">${escapeHTML(
+        t.short || ""
+      )} labs</a><span aria-hidden="true">/</span><span>Lab ${labMeta.num}</span>`;
     }
-  );
-}
 
-/* =========================
-   PDF EXPORT PLACEHOLDER
-========================= */
-
-const pdfButton =
-  document.querySelector(
-    "[data-download-pdf]"
-  );
-
-if (pdfButton) {
-  pdfButton.addEventListener(
-    "click",
-    () => {
-      const notes = loadNotes();
-
-      const content = [
-        "UPEPO LABS",
-        "",
-        labTitle,
-        "",
-        `Generated: ${new Date().toLocaleString()}`,
-        "",
-      ];
-
-      Object.entries(notes).forEach(
-        ([title, value]) => {
-          content.push(title);
-          content.push("");
-          content.push(value);
-          content.push("");
-        }
-      );
-
-      const blob = new Blob(
-        [content.join("\n")],
-        {
-          type: "text/plain;charset=utf-8",
-        }
-      );
-
-      const url =
-        URL.createObjectURL(blob);
-
-      const link =
-        document.createElement("a");
-
-      link.href = url;
-
-      link.download =
-        `${labId}-report.txt`;
-
-      document.body.appendChild(
-        link
-      );
-
-      link.click();
-
-      link.remove();
-
-      setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 1000);
+    // Previous / next lab
+    const pager = $("[data-lab-pager]");
+    if (pager && labMeta) {
+      const same = LABS.filter((l) => l.provider === labMeta.provider);
+      const i = same.findIndex((l) => l.id === labId);
+      const prev = same[i - 1];
+      const next = same[i + 1];
+      const trackPage = (TRACKS[labMeta.provider] || {}).page || "labs.html";
+      pager.innerHTML =
+        (prev
+          ? `<a href="${prev.url}"><small>← Previous lab</small>${escapeHTML(prev.title)}</a>`
+          : `<a href="${trackPage}"><small>← Back to</small>${escapeHTML(providerName)} learning path</a>`) +
+        (next
+          ? `<a href="${next.url}"><small>Next lab →</small>${escapeHTML(next.title)}</a>`
+          : `<a href="dashboard.html"><small>Track complete →</small>Go to your dashboard</a>`);
     }
+  }
+
+  // Copy buttons for code blocks (any page)
+  const copyText = async (text, btn) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    const old = btn.textContent;
+    btn.textContent = "Copied";
+    setTimeout(() => (btn.textContent = old), 1400);
+  };
+
+  $$(".copy-btn[data-copy-target]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (target) copyText(target.textContent, btn);
+    })
   );
-}
+
+  $$(".lab-detail pre").forEach((pre) => {
+    if (pre.closest(".architecture-card") || pre.closest(".code-card") || $(".copy-btn", pre)) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.addEventListener("click", () => {
+      const clone = pre.cloneNode(true);
+      $$(".copy-btn", clone).forEach((b) => b.remove());
+      copyText(clone.textContent.replace(/^\n+|\s+$/g, ""), btn);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* ---- Exports ---- */
+
+  if (IS_LAB) {
+    const collect = () => {
+      const notes = readJSON(`upepo-${labId}-notes`, {});
+      const shots = readJSON(`upepo-${labId}-screenshots`, {});
+      const progress = readJSON(progressKey(labId), {});
+      // Keep notes in the order they appear on the page.
+      const ordered = $$("textarea[data-doc-title]")
+        .map((ta) => ta.dataset.docTitle)
+        .filter((t, i, arr) => arr.indexOf(t) === i)
+        .map((t) => [t, notes[t] || ""]);
+      return { ordered, shots, progress };
+    };
+
+    const download = (content, type, filename) => {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    $$("[data-download-readme]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const { ordered, shots, progress } = collect();
+        const steps = $$("[data-progress]").map((b) => {
+          const label = b.parentElement.textContent.replace(/\s+/g, " ").trim();
+          return `- [${progress[b.dataset.progress] ? "x" : " "}] ${label}`;
+        });
+        let md = `# ${labTitle}\n\n`;
+        md += `> ${providerName} hands-on lab from [Upepo Labs](${location.origin}${location.pathname}) — *the breath between theory and mastery.*\n\n`;
+        if (labMeta) md += `**Services:** ${labMeta.tags.join(" · ")}  \n**Level:** ${labMeta.level}  \n**Time:** ${labMeta.time}\n\n`;
+        if (labMeta) md += `## The scenario\n\n${labMeta.summary}\n\n`;
+        if (steps.length) md += `## Progress\n\n${steps.join("\n")}\n\n`;
+        md += `## My notes and decisions\n\n`;
+        ordered.forEach(([title, value]) => {
+          md += `### ${title}\n\n${value.trim() || "_Not answered yet._"}\n\n`;
+        });
+        const shotNames = Object.entries(shots).map(([k, v]) => `- ${k}: \`${v.name}\``);
+        if (shotNames.length) md += `## Screenshots\n\nAdd these images to a \`screenshots/\` folder in your repo:\n\n${shotNames.join("\n")}\n\n`;
+        md += `---\n\nGenerated by Upepo Labs on ${new Date().toLocaleDateString()}.\n`;
+        download(md, "text/markdown;charset=utf-8", `${labId}-README.md`);
+      })
+    );
+
+    $$("[data-download-pdf]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const { ordered, shots, progress } = collect();
+        const done = Object.values(progress).filter(Boolean).length;
+        const total = Object.keys(progress).length;
+        const w = window.open("", "_blank");
+        if (!w) {
+          alert("Please allow pop-ups for this site to create your PDF report.");
+          return;
+        }
+        const logo = new URL("assets/brand/upepo-mark.png", location.href).href;
+        w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHTML(labTitle)} — Report</title>
+<style>
+  body{font-family:Inter,system-ui,sans-serif;color:#0b1628;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.6}
+  header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #2f80ff;padding-bottom:16px;margin-bottom:24px}
+  header img{width:44px;height:44px} header b{font-size:20px} header b span{color:#2f80ff;font-weight:600}
+  h1{font-size:26px;margin:0 0 6px} .meta{color:#52617b;font-size:14px;margin-bottom:28px}
+  h2{font-size:16px;margin:28px 0 8px;color:#1858c4;page-break-after:avoid}
+  .answer{white-space:pre-wrap;border-left:3px solid #dde5f0;padding:4px 0 4px 14px;font-size:14.5px}
+  .empty{color:#9aa6b8;font-style:italic}
+  figure{margin:16px 0;page-break-inside:avoid} figure img{max-width:100%;border:1px solid #dde5f0;border-radius:6px}
+  figcaption{font-size:12px;color:#52617b}
+  footer{margin-top:40px;padding-top:12px;border-top:1px solid #dde5f0;font-size:12px;color:#7a8aa5}
+  .hint{background:#eef4ff;border:1px solid #c9dafc;padding:10px 14px;border-radius:8px;font-size:13px}
+  @media print{.hint{display:none}}
+</style></head><body>
+<p class="hint">Choose <b>Save as PDF</b> as the destination in the print dialog to keep this report.</p>
+<header><img src="${logo}" alt=""><b>Upepo <span>Labs</span></b></header>
+<h1>${escapeHTML(labTitle)}</h1>
+<div class="meta">${escapeHTML(providerName)} hands-on lab · ${total ? `${done} of ${total} blocks complete · ` : ""}Generated ${escapeHTML(new Date().toLocaleString())}</div>
+${ordered
+  .map(([t, v]) => `<h2>${escapeHTML(t)}</h2>${v.trim() ? `<div class="answer">${escapeHTML(v)}</div>` : '<div class="answer empty">Not answered yet.</div>'}`)
+  .join("")}
+${Object.entries(shots)
+  .filter(([, v]) => v.image)
+  .map(([k, v]) => `<figure><img src="${v.image}" alt=""><figcaption>${escapeHTML(k)} — ${escapeHTML(v.name)}</figcaption></figure>`)
+  .join("")}
+<footer>Upepo Labs — the breath between theory and mastery.</footer>
+<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
+</body></html>`);
+        w.document.close();
+      })
+    );
+  }
+
+  /* ---------------------------------------------------------------------
+     7b. Exam practice quizzes
+     Each .quiz-q carries data-answer; picking an option reveals the
+     explanation. Results are kept in localStorage per lab.
+  --------------------------------------------------------------------- */
+
+  $$("[data-quiz]").forEach((quiz) => {
+    const key = `upepo-${quiz.dataset.quiz}-quiz`;
+    const questions = $$(".quiz-q", quiz);
+    const scoreEl = $("[data-quiz-score]", quiz);
+    const saved = readJSON(key, {});
+
+    const updateScore = () => {
+      const answered = questions.filter((q) => q.dataset.picked);
+      const right = answered.filter((q) => q.dataset.picked === q.dataset.answer).length;
+      if (!scoreEl) return;
+      scoreEl.textContent =
+        answered.length < questions.length
+          ? `${answered.length} of ${questions.length} answered · ${right} correct so far`
+          : `Score: ${right} / ${questions.length}. ${right === questions.length ? "Exam ready on this topic." : "Re-read the explanations, then try again."}`;
+    };
+
+    const save = (state) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+      } catch {
+        /* storage full or blocked */
+      }
+    };
+
+    const pick = (q, letter, persist) => {
+      if (q.dataset.picked) return;
+      q.dataset.picked = letter;
+      $$(".quiz-option", q).forEach((btn) => {
+        const opt = btn.dataset.option;
+        btn.disabled = true;
+        if (opt === q.dataset.answer) btn.classList.add("is-correct");
+        else if (opt === letter) btn.classList.add("is-wrong");
+        if (opt === letter) btn.setAttribute("aria-pressed", "true");
+      });
+      q.classList.add(letter === q.dataset.answer ? "is-right" : "is-missed");
+      const explain = $(".quiz-explain", q);
+      if (explain) explain.hidden = false;
+      if (persist) {
+        const state = readJSON(key, {});
+        state[questions.indexOf(q)] = letter;
+        save(state);
+      }
+      updateScore();
+    };
+
+    questions.forEach((q, i) => {
+      $$(".quiz-option", q).forEach((btn) => btn.addEventListener("click", () => pick(q, btn.dataset.option, true)));
+      if (saved[i]) pick(q, saved[i], false);
+    });
+
+    const reset = $("[data-quiz-reset]", quiz);
+    if (reset)
+      reset.addEventListener("click", () => {
+        save({});
+        questions.forEach((q) => {
+          delete q.dataset.picked;
+          q.classList.remove("is-right", "is-missed");
+          $$(".quiz-option", q).forEach((btn) => {
+            btn.disabled = false;
+            btn.classList.remove("is-correct", "is-wrong");
+            btn.removeAttribute("aria-pressed");
+          });
+          const explain = $(".quiz-explain", q);
+          if (explain) explain.hidden = true;
+        });
+        updateScore();
+      });
+    updateScore();
+  });
+
+  /* ---------------------------------------------------------------------
+     8. Reveal on scroll
+  --------------------------------------------------------------------- */
+
+  const reveals = $$(".reveal");
+  if (reveals.length && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("is-visible");
+            io.unobserve(en.target);
+          }
+        }),
+      { threshold: 0.12 }
+    );
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  // Footer year
+  $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+})();

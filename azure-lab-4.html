@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 4 - The Sacco That Lost a Day of Bookings | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: run a matatu Sacco's bookings on Azure SQL Database (free offer), lock down firewall rules, apply least-privilege database users, and rehearse a point-in-time restore.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-4">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner+ • Microsoft Azure • Free Offer</p>
+<h1>Azure Lab 4: The Sacco That Lost a Day of Bookings</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Azure hands-on lab: from bookings kept on one office PC to a managed Azure SQL Database with firewall rules, least-privilege users, automatic backups, and a rehearsed point-in-time restore to the minute before a mistake.</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 2 (Azure Architecture &amp; Services: databases, PaaS) and Domain 3 (Management &amp; Governance: backup, monitoring)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 105–120 Minutes</span>
+<span>💰 $0.00 (Azure SQL free offer) + a few cents for the restore</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: Azure Labs 1–3 (resource groups, Entra ID, Cloud Shell). You will write simple SQL. Every query is given to you and explained line by line.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Azure free account</span></label>
+<label><input type="checkbox"><span>The Sacco's database script: <a class="download-link" href="assets/labs/azure/safari-line-bookings.sql" download>safari-line-bookings.sql</a> (creates 3 tables and 39 fictional bookings)</span></label>
+<label><input type="checkbox"><span>A strong password you will use for the SQL admin login (write it down; you'll delete everything at the end)</span></label>
+<label><input type="checkbox"><span>A way to take screenshots and a clock: Block 6 asks you to record an exact time</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Portal</h2></div>
+<ol>
+<li>Sign in at <code>portal.azure.com</code></li>
+<li>Search <strong>SQL databases</strong> and open it. Leave this tab open.</li>
+<li>Look for a banner offering the <strong>free Azure SQL Database offer</strong>. You will apply it in Block 1.</li>
+</ol>
+<div class="success-card">✅ Check: You can open the SQL databases page.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>One Missing WHERE Clause</h2></div>
+<p class="hero-text">Some of the most damaging data incidents in well-known companies were not attacks. They were one command run against the wrong database, or a <code>DELETE</code> without the condition the person intended. The industry's answer is not "never make mistakes". It is two habits: <strong>give people and apps only the permissions they need</strong>, and <strong>make sure you can restore to any minute in the recent past</strong>. You will build both today.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Morning of 20 December</h2></div>
+<div class="scenario-card">
+<p>Safari Line Sacco runs 14-seater and 33-seater matatus between Nairobi, Nakuru and Eldoret. Holiday bookings start weeks in advance and are paid by M-Pesa. Bookings live in a database on the booking office PC in Nairobi.</p>
+<p>On the morning of 20 December, peak travel day, a clerk wanted to remove one cancelled booking. She typed a <code>DELETE</code> but pressed Enter before adding the booking number. Every one of that day's bookings disappeared. Passengers arrived with M-Pesa messages and no seats. The last backup was a USB copy from the previous Friday.</p>
+<p>The Sacco chairman, Mr. Waweru, has agreed to move bookings to Azure.</p>
+<p><em>"I'm not blaming the clerk. I want a system where one mistake can't wipe a day, and if it somehow does, we can get it back before the first matatu leaves. And I don't want our database open to the whole internet."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Managed, Locked Down, Restorable</h2></div>
+<div class="success-card">Move Safari Line's bookings into Azure SQL Database, restrict which networks and which users can connect, give the booking app permissions that make the clerk's mistake impossible, then replay the disaster and restore the data to the minute before it happened.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What does a <em>managed</em> database do for you that a database on a PC doesn't?</li>
+<li>How does Azure decide which computers are allowed to connect to your database?</li>
+<li>Should the booking app be able to <code>DELETE</code>? Should the clerk?</li>
+<li>What is a "restore point", and how close to the mistake can you get?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Azure SQL Database</h2></div>
+<ul class="feature-list">
+<li><strong>Azure SQL Database</strong>: a fully managed relational database built on the SQL Server engine. Microsoft handles patching, high availability and backups. You write SQL.</li>
+<li><strong>Logical SQL server</strong>: a management container for one or more databases. It holds the admin login, firewall rules and Entra admin. It is not a virtual machine you log into.</li>
+<li><strong>Serverless compute</strong>: compute that scales with load and can auto-pause when idle. The free offer uses this.</li>
+<li><strong>Automated backups and point-in-time restore (PITR)</strong>: full, differential and transaction log backups taken automatically, so you can restore to any point within the retention period.</li>
+<li><strong>Query editor</strong>: run SQL directly in the portal.</li>
+</ul>
+<div class="info-card"><strong>💡 Coming from AWS?</strong><p>Azure SQL Database ≈ Amazon RDS for SQL Server (more precisely, closer to Aurora Serverless in how it scales). Server firewall rules ≈ RDS security groups. PITR works much like RDS automated backups, which you used in AWS Lab 10.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Relational database</strong>: data in tables with rows and columns, linked by keys</li>
+<li><strong>Primary key</strong>: a column that uniquely identifies each row (here, <code>booking_id</code>)</li>
+<li><strong>Foreign key</strong>: a column that must match a row in another table (a booking's <code>route_id</code> must exist in <code>routes</code>)</li>
+<li><strong>T-SQL</strong>: Microsoft's dialect of SQL</li>
+<li><strong>Server-level firewall rule</strong>: an allowed range of public IP addresses</li>
+<li><strong>Contained database user</strong>: a login that exists only inside one database</li>
+<li><strong>Database role</strong>: a named set of permissions, such as <code>db_datareader</code></li>
+<li><strong>vCore-second</strong>: the unit of serverless billing; the free offer includes a monthly allowance</li>
+<li><strong>RPO</strong> (recovery point objective): how much data you can afford to lose. <strong>RTO</strong> (recovery time objective): how long you can afford to be down.</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+Resource group: rg-safariline
+  └── Logical SQL server: safariline-sql-&lt;initials&gt;.database.windows.net
+        ├── Firewall: only your IP (+ Cloud Shell's IP, added on purpose)
+        ├── Entra admin: you  ·  SQL admin: sqladmin
+        ├── Database: safariline-bookings   (serverless, free offer)
+        │     ├── tables: routes, vehicles, bookings
+        │     ├── user booking_app: SELECT, INSERT, UPDATE   (no DELETE)
+        │     └── automated backups → point-in-time restore (7 days)
+        └── Database: safariline-bookings-restored  ← created in Block 7
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>What "Managed" Means</h2></div>
+<table>
+<thead><tr><th>Concern</th><th>Booking office PC</th><th>Azure SQL Database</th></tr></thead>
+<tbody>
+<tr><td>Backups</td><td>Manual USB copy, weekly</td><td>Automatic, continuous; restore to any minute in 7 days</td></tr>
+<tr><td>Hardware failure</td><td>Total loss</td><td>Built-in high availability</td></tr>
+<tr><td>Patching</td><td>Whenever someone remembers</td><td>Automatic</td></tr>
+<tr><td>Who can connect</td><td>Anyone on the office network</td><td>Firewall rules + named logins</td></tr>
+<tr><td>Recovery from a bad DELETE</td><td>Last Friday's USB</td><td>The minute before the DELETE</td></tr>
+</tbody>
+</table>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: what were Safari Line's RPO and RTO on 20 December with the USB backup? What should they be for a booking system on peak travel day?</span>
+<textarea data-doc-title="Checkpoint 1 - RPO and RTO"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Create Server &amp; Database</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Load the Bookings</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Ask the Data Questions</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Debug: Firewall</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Least-Privilege App User</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Replay the Disaster</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Point-in-Time Restore</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Backups, Cost &amp; Monitoring</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create the SQL Server and Database (Free Offer)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Point-in-time restore needs backups to exist, and the first backups take a little while after creation. Creating the database first gives Azure time to take them while you work through Blocks 2–5.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li><strong>SQL databases</strong> → <strong>+ Create</strong>. If you see <strong>"Want to try Azure SQL Database for free?"</strong> click <strong>Apply offer</strong>.</li>
+<li>Resource group: create new <code>rg-safariline</code></li>
+<li>Database name: <code>safariline-bookings</code></li>
+<li>Server: <strong>Create new</strong>
+<ul>
+<li>Server name: <code>safariline-sql-</code> + your initials + a number (globally unique)</li>
+<li>Location: your usual region</li>
+<li>Authentication method: <strong>Use both SQL and Microsoft Entra authentication</strong></li>
+<li>Set Microsoft Entra admin: <strong>yourself</strong></li>
+<li>Server admin login: <code>sqladmin</code>, plus your strong password</li>
+</ul></li>
+<li>Back on the database page, confirm the free offer settings: <strong>General Purpose, Serverless</strong>. Behaviour when the free limit is reached: <strong>Auto-pause the database until next month</strong>. This guarantees you can't be billed for the database itself.</li>
+<li>Backup storage redundancy: <strong>Locally-redundant backup storage</strong></li>
+<li><strong>Networking</strong> tab: Connectivity method <strong>Public endpoint</strong>. Allow Azure services and resources to access this server: <strong>No</strong>. Add current client IP address: <strong>Yes</strong>.</li>
+<li><strong>Review + create</strong> → <strong>Create</strong>. It takes 3–6 minutes.</li>
+<li>When finished, write down the <strong>exact time</strong> you created it. You'll need to know the earliest restore point later.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The database Overview shows Status: Online, the server name ending in <code>.database.windows.net</code>, and the free offer status.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the database Overview with the free offer shown</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Database overview"></label>
+<label class="doc-card"><span>✍️ In your own words: why did you choose "No" for "Allow Azure services and resources to access this server"? (Hint: does it mean <em>your</em> Azure services, or <em>everyone's</em>?)</span>
+<textarea data-doc-title="Block 1 - Allow Azure Services"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Load Safari Line's Bookings</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open the database → <strong>Query editor (preview)</strong></li>
+<li>Sign in with <strong>Microsoft Entra authentication</strong> (Continue as yourself). If you get an IP error, read it: the portal is offering to add your current IP. Click the link to allow it, because this is your own machine.</li>
+<li>Open <code>safari-line-bookings.sql</code> in a text editor, copy everything, paste it into the query window, and click <strong>Run</strong></li>
+<li>The last result shows <code>total_bookings: 39</code></li>
+<li>Expand <strong>Tables</strong> in the left panel and refresh. You see <code>dbo.bookings</code>, <code>dbo.routes</code> and <code>dbo.vehicles</code>.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Reading the script</strong>
+<p>Open the script and find <code>CONSTRAINT uq_seat UNIQUE (vehicle_id, travel_date, departure, seat_no)</code>. This makes it impossible to sell the same seat twice, a rule the old system enforced by "the clerk being careful". Databases can enforce business rules so people don't have to.</p>
+</div>
+<div class="success-card">✅ Check: The query returns 39 bookings and three tables appear in the editor.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: query editor showing total_bookings = 39 and the three tables</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Query editor"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Answer Mr. Waweru's Questions With SQL</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A database earns its keep by answering business questions in seconds. Run each query in the query editor and read the explanation.</p>
+</div>
+<div class="info-card">
+<strong>1. How many seats are confirmed per route on the 20th?</strong>
+<pre>SELECT r.origin + N' → ' + r.destination AS route,
+       COUNT(*) AS confirmed_seats
+FROM dbo.bookings b
+JOIN dbo.routes r ON r.route_id = b.route_id      -- link each booking to its route
+WHERE b.travel_date = '2026-12-20'
+  AND b.status = 'CONFIRMED'
+GROUP BY r.origin, r.destination                  -- one row per route
+ORDER BY confirmed_seats DESC;</pre>
+<strong>2. How much money has been collected per day?</strong>
+<pre>SELECT travel_date, SUM(paid_kes) AS collected_kes
+FROM dbo.bookings
+GROUP BY travel_date
+ORDER BY travel_date;</pre>
+<strong>3. Which cancelled bookings could be removed?</strong>
+<pre>SELECT booking_id, travel_date, passenger, status
+FROM dbo.bookings
+WHERE status = 'CANCELLED'
+ORDER BY travel_date, booking_id;</pre>
+</div>
+<div class="success-card">✅ Check: You have three result tables, and you can find booking <code>1020</code> (Tabitha Nyambura, 20 Dec, CANCELLED). That is the booking the clerk meant to delete.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the confirmed-seats-per-route result</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Query results"></label>
+<label class="doc-card"><span>✍️ Write the results of query 1 and query 2 as two sentences Mr. Waweru could read in a WhatsApp message.</span>
+<textarea data-doc-title="Block 3 - Business Answers"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment: Cloud Shell Can't Connect</h2></div>
+<div class="info-card">
+<strong>Do: observe</strong>
+<ol>
+<li>Open <strong>Cloud Shell (Bash)</strong> and set variables (use your server name):</li>
+</ol>
+<pre>SERVER=safariline-sql-jm01.database.windows.net   # change to yours
+DB=safariline-bookings
+sqlcmd -S $SERVER -d $DB -U sqladmin -P 'YOUR-PASSWORD' \
+  -Q "SELECT COUNT(*) AS bookings FROM dbo.bookings"</pre>
+<ol start="2">
+<li>Read the error. It says something like: <em>"Cannot open server … requested by the login. Client with IP address 'x.x.x.x' is not allowed to access the server."</em></li>
+</ol>
+<p>If <code>sqlcmd</code> is not found in your Cloud Shell, open the server's <strong>Networking</strong> page instead, temporarily delete your own client IP rule, and try the query editor again to see the same kind of error. Then put the rule back.</p>
+</div>
+<div class="info-card">
+<strong>🔍 Why this happens</strong>
+<p>The username and password were correct. The connection was refused before they were even checked, because Cloud Shell runs in a Microsoft datacentre with a public IP address that isn't in your server's firewall rules. Azure SQL checks <strong>network first, identity second</strong>.</p>
+<p>The tempting fix is to add a rule for <code>0.0.0.0 – 255.255.255.255</code>, which opens the database to the entire internet, protected only by a password. That's exactly what Mr. Waweru asked you not to do.</p>
+</div>
+<div class="info-card">
+<strong>Do: fix it narrowly</strong>
+<ol>
+<li>Find Cloud Shell's current public IP: <code>curl -s https://api.ipify.org; echo</code></li>
+<li>Add a rule for that single address:</li>
+</ol>
+<pre>MYIP=$(curl -s https://api.ipify.org)
+az sql server firewall-rule create --resource-group rg-safariline \
+  --server ${SERVER%%.*} --name cloudshell-temp \
+  --start-ip-address $MYIP --end-ip-address $MYIP</pre>
+<ol start="3">
+<li>Wait about a minute and rerun the <code>sqlcmd</code> command. It returns <code>39</code>.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The first connection failed with the IP message. After adding a single-IP rule, sqlcmd returns the booking count.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the "Client with IP address … is not allowed" error</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Firewall error"></label>
+<label class="doc-card"><span>✍️ In your own words: Cloud Shell's IP changes between sessions, and so does a home internet IP. Research "private endpoint" and "virtual network rules". What would a production setup use instead of IP rules, and why?</span>
+<textarea data-doc-title="Block 4 - Debug: Network Before Identity"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>A Database User That Cannot Make the Clerk's Mistake</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The booking screen needs to read routes, add bookings and mark bookings as cancelled. It never needs to <em>delete</em> a booking. If the app's login can't delete, the clerk's mistake becomes impossible through the app.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the <strong>query editor</strong> (signed in as yourself, the Entra admin), run, replacing the password:</li>
+</ol>
+<pre>-- A user that lives only in this database
+CREATE USER booking_app WITH PASSWORD = 'Use-A-Long-Unique-Passw0rd!';
+
+-- Can read every table
+ALTER ROLE db_datareader ADD MEMBER booking_app;
+
+-- Can add and update bookings, but nothing else
+GRANT INSERT, UPDATE ON dbo.bookings TO booking_app;</pre>
+<ol start="2">
+<li>In Cloud Shell, connect <strong>as the app</strong> and cancel a booking the correct way, with an UPDATE:</li>
+</ol>
+<pre>sqlcmd -S $SERVER -d $DB -U booking_app -P 'Use-A-Long-Unique-Passw0rd!' \
+  -Q "UPDATE dbo.bookings SET status='CANCELLED', paid_kes=0 WHERE booking_id = 1001; SELECT @@ROWCOUNT AS rows_changed;"</pre>
+<ol start="3">
+<li>Now attempt the clerk's mistake as the app:</li>
+</ol>
+<pre>sqlcmd -S $SERVER -d $DB -U booking_app -P 'Use-A-Long-Unique-Passw0rd!' \
+  -Q "DELETE FROM dbo.bookings WHERE travel_date = '2026-12-20';"</pre>
+<ol start="4">
+<li>Read the error: <em>"The DELETE permission was denied on the object 'bookings'…"</em></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: booking_app can update a booking (rows_changed = 1) but its DELETE is denied.</div>
+<div class="info-card"><p>💡 Cancelling with a status instead of deleting is called a <strong>soft delete</strong>, the same idea as in Azure Lab 1, applied to rows. You keep history, and the M-Pesa reconciliation still balances.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the DELETE permission denied error</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Permission denied"></label>
+<label class="doc-card"><span>✍️ In your own words: explain to Mr. Waweru why the app now "cancels" instead of "deletes", and why that is better for the business as well as for safety.</span>
+<textarea data-doc-title="Block 5 - Least Privilege for Apps"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Replay the Disaster (On Purpose)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Admins can still delete. Permissions reduce risk; they don't remove it. So you will recreate the 20 December mistake as the admin, and then prove you can recover. Make sure at least <strong>15 minutes</strong> have passed since you created the database in Block 1, so backups exist.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the query editor (as yourself), record the time in UTC <strong>before</strong> the mistake. Write it down exactly.</li>
+</ol>
+<pre>SELECT SYSUTCDATETIME() AS before_the_mistake_utc,
+       COUNT(*) AS bookings_on_20th
+FROM dbo.bookings WHERE travel_date = '2026-12-20';</pre>
+<ol start="2">
+<li>Wait <strong>two full minutes</strong>. This gap makes the restore point unambiguous.</li>
+<li>Run the clerk's command, exactly as she typed it:</li>
+</ol>
+<pre>DELETE FROM dbo.bookings WHERE travel_date = '2026-12-20';
+SELECT COUNT(*) AS bookings_on_20th FROM dbo.bookings WHERE travel_date = '2026-12-20';</pre>
+<ol start="4">
+<li>The count is now <code>0</code>. Twenty-one passengers just lost their seats.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You have the UTC time from before the mistake written down, and the 20 December bookings are gone.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the before-the-mistake time and the count of 0 after the DELETE</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Disaster replay"></label>
+<label class="doc-card"><span>✍️ Record your before-the-mistake UTC time and convert it to Nairobi time (UTC+3). Why do cloud platforms use UTC for restore points?</span>
+<textarea data-doc-title="Block 6 - The Restore Point"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Point-in-Time Restore</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Azure SQL keeps transaction log backups every few minutes, so it can rebuild the database exactly as it was at any moment in the retention window. A restore always creates a <strong>new</strong> database. It never overwrites the damaged one, so you can't make things worse.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open the <code>safariline-bookings</code> database → <strong>Overview</strong> → <strong>Restore</strong></li>
+<li>Source: <strong>Point-in-time</strong>. Note the <strong>earliest restore point</strong> shown.</li>
+<li>Restore point (UTC): enter your <em>before-the-mistake</em> time from Block 6, plus about 30 seconds (still before the DELETE)</li>
+<li>Database name: <code>safariline-bookings-restored</code></li>
+<li>Compute + storage: keep it the smallest <strong>General Purpose serverless</strong> option with a short auto-pause delay. The restored copy may not be covered by the free offer, so you will delete it within the hour.</li>
+<li><strong>Review + create</strong> → <strong>Create</strong>. Restores usually take 5–15 minutes.</li>
+<li>When it's online, open <code>safariline-bookings-restored</code> → Query editor and run:</li>
+</ol>
+<pre>SELECT COUNT(*) AS bookings_on_20th
+FROM dbo.bookings WHERE travel_date = '2026-12-20';
+
+SELECT booking_id, passenger, seat_no, status
+FROM dbo.bookings WHERE travel_date = '2026-12-20'
+ORDER BY route_id, seat_no;</pre>
+</div>
+<div class="success-card">✅ Check: The restored database shows 21 bookings for 20 December, including booking 1020, while the original still shows 0.</div>
+<div class="info-card">
+<strong>💡 Getting the rows back into the live database</strong>
+<p>Real teams choose one of two strategies:</p>
+<ul>
+<li><strong>Swap</strong>: rename the damaged database out of the way and rename the restored one into its place, accepting the loss of any changes made after the restore point.</li>
+<li><strong>Repair</strong>: copy only the missing rows from the restored copy back into the live database, keeping later changes. In Azure SQL this needs a tool such as an export/import, a data-copy pipeline, or an application script, because the two databases can't query each other directly.</li>
+</ul>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the restored database showing 21 bookings for the 20th</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Restored database"></label>
+<label class="doc-card"><span>✍️ It's 6:10am on 20 December; the first matatu leaves at 6:30am. Two new bookings were made at 6:05am, after the mistake. Would you swap or repair? Explain your reasoning to Mr. Waweru, including how long your restore took.</span>
+<textarea data-doc-title="Block 7 - Swap or Repair"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Backups, Cost and Monitoring</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open the SQL <strong>server</strong> → <strong>Data management → Backups</strong> → <strong>Retention policies</strong>. Find your database's point-in-time restore retention (often 7 days) and the long-term retention (LTR) setting. Do not change them.</li>
+<li>Open the <code>safariline-bookings</code> database → <strong>Overview</strong>. Find the free offer usage: vCore seconds and storage used this month.</li>
+<li>Open <strong>Monitoring → Metrics</strong> → add <strong>CPU percentage</strong> and <strong>App CPU billed</strong> for the last hour. You'll see your activity, then drops to zero when the database auto-pauses.</li>
+<li>Open <strong>Security → Microsoft Defender for Cloud</strong> on the server and read (don't enable) what it offers: vulnerability assessment and threat detection, such as alerts for SQL injection.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You can state the PITR retention period, how much of the free allowance you used, and when the database last paused.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: the free offer usage on the database Overview</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Free offer usage"></label>
+<label class="doc-card"><span>✍️ Auto-pause saves money, but the first booking after a pause waits several seconds while the database resumes. Is that acceptable for Safari Line at 5am on peak day? What would you configure?</span>
+<textarea data-doc-title="Block 8 - Auto-Pause Trade-off"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>safariline-bookings (free offer)</td><td>A few hundred vCore-seconds, &lt; 1 GB</td><td>$0.00</td></tr>
+<tr><td>Automated backups (LRS)</td><td>Small</td><td>$0.00</td></tr>
+<tr><td>safariline-bookings-restored</td><td>Up to an hour online, then paused</td><td>A few cents</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>&lt; $0.10</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>Business comparison:</strong> 21 lost bookings at an average of about KES 800 is roughly KES 17,000 in refunds on one morning, before counting reputation. A small always-on Azure SQL database for a Sacco typically costs a fraction of that per month. Price your recommendation with the <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">pricing calculator</a>.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. PITR protects against mistakes inside the database. What protects Safari Line if the whole region has an outage? Research geo-restore and active geo-replication.</span>
+<textarea data-doc-title="Debrief 1 - Regional Disasters"></textarea></label>
+<label class="doc-card"><span>2. The clerk's mistake was possible because she had admin rights in the old system. Who at Safari Line should have the <code>sqladmin</code> password, and how should it be stored?</span>
+<textarea data-doc-title="Debrief 2 - Admin Access"></textarea></label>
+<label class="doc-card"><span>3. Tax law may require Safari Line to keep booking records for years, but PITR keeps 7–35 days. What Azure feature fills the gap?</span>
+<textarea data-doc-title="Debrief 3 - Long-Term Retention"></textarea></label>
+<label class="doc-card"><span>4. Passenger names and phone numbers are personal data. Research Transparent Data Encryption and auditing in Azure SQL. Which are on by default?</span>
+<textarea data-doc-title="Debrief 4 - Protecting Passenger Data"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for the operations manager: what would happen now if the booking clerk made the same mistake again, and how the business is protected. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Azure Labs 1–4</h2></div>
+<div class="architecture-card">
+<pre>
+Azure Lab 1: Storage (versioned, tiered, SAS)
+Azure Lab 2: Entra ID + RBAC + audit logs
+Azure Lab 3: App Service web app (settings, logs, scaling)
+Azure Lab 4: [Booking app] ──(booking_app: no DELETE)──▶ [Azure SQL Database]
+             firewall: named IPs only          ├── automated backups
+                                               └── PITR ──▶ restored copy
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Azure SQL Database · logical SQL servers · free offer and serverless compute · auto-pause · server firewall rules · "Allow Azure services" risk · Entra admin vs SQL admin · query editor · tables, primary and foreign keys, unique constraints · SELECT, JOIN, GROUP BY · contained database users · database roles and GRANT · least privilege for apps · soft delete with status columns · RPO and RTO · automated backups · point-in-time restore · swap vs repair recovery</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Mr. Waweru's Incident Report</h2></div>
+<p class="hero-text">Write a short post-incident note: what happened on 20 December, what changed, and how long recovery would take now. Use your actual restore time from Block 7.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> admins can still run a bad DELETE; the restore is fast but not instant; and the database is protected by IP rules, not a private network. Say what you would add next.</p></div>
+<label class="doc-card"><span>Incident report for Mr. Waweru</span>
+<textarea data-doc-title="Consultant Summary - Incident Report"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Guard Rails for Admins</h2></div>
+<div class="info-card">
+<strong>Make the dangerous query harder to run by accident</strong>
+<p>Wrap risky changes in a transaction so you can check before committing:</p>
+<pre>BEGIN TRANSACTION;
+DELETE FROM dbo.bookings WHERE booking_id = 1020;   -- the intended delete
+SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
+-- If rows_deleted is 1:  COMMIT;
+-- If it is anything else: ROLLBACK;</pre>
+<p>Run it in the original database. Then try the same pattern with the clerk's bad DELETE, see a large rows_deleted, and run <code>ROLLBACK</code>. Count the rows again. Nothing was lost.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-4">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A clerk ran a DELETE without a WHERE clause at 09:14. How does Safari Line recover the bookings in Azure SQL Database?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Enable geo-replication</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Point-in-time restore to 09:13, which creates a new database</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Restart the database</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Scale the database up to a higher tier</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Azure SQL keeps automatic backups and restores to any point in the retention window as a new database.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Cloud Shell can't connect to the new Azure SQL server: the client IP isn't allowed. What fixes it?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Change the database's collation</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Add a server-level firewall rule for the client's IP</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Turn on Transparent Data Encryption</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Create a resource lock</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Azure SQL blocks all connections until a firewall rule (or private endpoint or virtual network rule) allows them.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> The booking app should be able to add and read bookings but never delete them. Which approach applies least privilege?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Disable all firewall rules</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Create a database user with only SELECT and INSERT permissions</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Let the app connect as the server administrator</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Give the clerk the Owner role on the subscription</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> A dedicated user with only the permissions it needs makes the clerk's mistake impossible, not just less likely.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Azure SQL Database is an example of which cloud service model?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>On-premises</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Infrastructure as a service (IaaS)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Software as a service (SaaS)</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Platform as a service (PaaS)</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Microsoft manages the database engine, patching, backups and high availability. You manage the schema, data and access.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> By default, how far back can Safari Line restore its Azure SQL database to a point in time?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>24 hours</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>1 year</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>7 days (configurable, up to 35 days on most tiers)</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Only to the last manual backup</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Short-term retention defaults to 7 days and can be configured from 1 to 35 days on most service tiers. The Basic tier is limited to 7 days.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up — Do This Today</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the restored database first if you want to keep exploring: open <code>safariline-bookings-restored</code> → <strong>Delete</strong></li>
+<li>Otherwise delete everything at once: <code>az group delete --name rg-safariline --yes --no-wait</code></li>
+<li>Remember that deleting the server deletes its firewall rules and logins too</li>
+</ol>
+<div class="success-card">✅ Check: <code>az sql server list --output table</code> returns nothing from this lab.</div>
+<div class="info-card"><p>⚠️ The restored database is the one item in this lab that can keep costing money. Do not leave it overnight.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Azure Lab 5: The Startup's Surprise Cloud Bill</h2></div>
+<p class="hero-text">You've built storage, identity, an app and a database. Now the question every finance team asks: what is all this costing, and how do we stop it getting out of hand? In Azure Lab 5, a fintech startup wakes up to a bill ten times its budget. You'll use budgets, tags, Azure Policy and Advisor so it can't happen again.</p>
+<a class="button button-primary" href="azure-lab-5.html">Continue To Azure Lab 5 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

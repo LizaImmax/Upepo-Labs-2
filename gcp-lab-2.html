@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCP Lab 2 - The Farmers' Co-op Price Board | Upepo Labs</title>
+<meta name="description" content="A scenario-based Google Cloud lab: Compute Engine e2-micro, startup scripts, metadata, VPC firewall rules and network tags, service accounts with least privilege, SSH through IAP, and stop vs delete.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="gcp">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="gcp-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • Google Cloud • Free Tier</p>
+<h1>GCP Lab 2: The Farmers' Co-op Price Board</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Google Cloud hands-on lab: from milk prices passed around in forwarded WhatsApp messages to an official price board on a free-tier Compute Engine VM that builds itself with a startup script, reads prices with its own least-privilege identity, and accepts only the traffic it should.</p>
+<p class="hero-text"><em>Maps to Associate Cloud Engineer (deploying and implementing Compute Engine resources; configuring access and security; VPC firewall rules) and Cloud Digital Leader (compute options)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 ~$0.00 (e2-micro Free Tier; external IP a few cents)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: GCP Lab 1 (projects, Cloud Shell, buckets, IAM). AWS learners: compare with AWS Lab 4 (EC2, security groups, IAM roles).</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your <code>upepo-labs</code> Google Cloud project from GCP Lab 1, with billing linked</span></label>
+<label><input type="checkbox"><span>The startup script and price list (you'll download them in Cloud Shell). For reference: <a class="download-link" href="assets/labs/gcp/mavuno-startup.sh" download>mavuno-startup.sh</a> and <a class="download-link" href="assets/labs/gcp/mavuno-prices.csv" download>mavuno-prices.csv</a></span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>Optional: open <code>mavuno-startup.sh</code> in a text editor and read the comments before you start. You don't need to understand every line.</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into Cloud Shell</h2></div>
+<ol>
+<li>Open <code>console.cloud.google.com</code>, select the <code>upepo-labs</code> project, and open Cloud Shell</li>
+<li>Set variables you'll reuse all lab:</li>
+</ol>
+<pre>PROJECT=$(gcloud config get-value project)
+ZONE=us-central1-a          # Free Tier e2-micro: us-central1, us-east1 or us-west1
+REGION=us-central1
+echo "Project: $PROJECT  Zone: $ZONE"</pre>
+<ol start="3">
+<li>Enable the Compute Engine API (takes about a minute the first time): <code>gcloud services enable compute.googleapis.com</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud services list --enabled | grep compute</code> shows <code>compute.googleapis.com</code>.</div>
+<div class="info-card"><p>💡 In Google Cloud, most services are switched off per project until you <strong>enable their API</strong>. It's a common reason for "API not enabled" errors in tutorials, and a nice security property: unused services can't be used against you.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>One Source of Truth</h2></div>
+<p class="hero-text">In many cooperatives, prices travel by word of mouth, noticeboards and forwarded screenshots. A screenshot from last month gets forwarded as "today's price", a broker quotes a different figure, and trust erodes. Organisations of every size solve this the same way: publish one authoritative source, make it easy to reach, and make sure only the right person can change it.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"The Price on WhatsApp Was Wrong Again"</h2></div>
+<div class="scenario-card">
+<p>Mavuno Dairy Co-operative collects milk from about 2,000 smallholder farmers around Nakuru. Every morning the office sets the price per litre and the members' prices for dairy meal. Today that information goes onto a chalkboard at each collection centre and into a WhatsApp group.</p>
+<p>Last month an old screenshot showing KES 58 a litre (the price during the drought) was forwarded around as "today's price". Farmers diverted milk to a broker, and the co-op lost half a day's collection. The chairperson, Grace Wangari, wants a single official web page.</p>
+<p><em>"The office clerk updates one file in the morning, the page changes by itself, and nobody else can change it. It should run without anyone in the office knowing what a server is. And our treasurer says it must cost almost nothing."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>A Self-Building, Least-Privilege Web Server</h2></div>
+<div class="success-card">Run Mavuno's price board on a free-tier Compute Engine VM that installs and configures itself from a startup script, reads prices from a private bucket using its own service account, is reachable only on the ports it needs, and updates itself when the clerk uploads a new price file.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why does this need a VM, when GCP Lab 1 used plain storage?</li>
+<li>How does a VM get permission to read a bucket without anyone typing a password into it?</li>
+<li>How does Google Cloud decide which traffic can reach a VM, and how do you target a rule at one VM?</li>
+<li>Who needs SSH access, and from where?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Compute Engine, VPC Firewall, Service Accounts</h2></div>
+<ul class="feature-list">
+<li><strong>Compute Engine</strong>: virtual machines on Google's infrastructure. The <strong>e2-micro</strong> machine type in us-central1, us-east1 or us-west1 is part of the Free Tier (one instance per month, plus 30 GB of standard persistent disk).</li>
+<li><strong>Startup scripts and metadata</strong>: key/value data attached to a VM. A <code>startup-script</code> key runs as root on every boot. Your own keys (like <code>prices-bucket</code>) let one script work in any environment.</li>
+<li><strong>VPC firewall rules</strong>: stateful allow/deny rules on the network. <strong>Network tags</strong> let a rule apply only to VMs carrying a tag.</li>
+<li><strong>Service accounts</strong>: identities for workloads, not people. A VM runs <em>as</em> a service account and gets short-lived credentials automatically.</li>
+<li><strong>Identity-Aware Proxy (IAP) TCP forwarding</strong>: SSH to a VM through Google, without opening port 22 to the internet.</li>
+</ul>
+<div class="info-card"><strong>💡 Coming from AWS?</strong><p>Compute Engine ≈ EC2. Startup script ≈ EC2 user data, but it runs on <em>every</em> boot, not just the first. Firewall rules + network tags ≈ security groups, but defined at the network level. Service account attached to a VM ≈ IAM instance role. IAP TCP forwarding ≈ EC2 Instance Connect Endpoint / SSM Session Manager.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Zone</strong>: an isolated location within a region, such as <code>us-central1-a</code>. VMs live in a zone.</li>
+<li><strong>Machine type</strong>: CPU and memory size, such as <code>e2-micro</code> (2 shared vCPUs, 1 GB)</li>
+<li><strong>Image / image family</strong>: the OS template, such as <code>debian-12</code> from <code>debian-cloud</code></li>
+<li><strong>Persistent disk</strong>: network-attached block storage that survives VM stop/start</li>
+<li><strong>Ephemeral external IP</strong>: a public IP that can change when the VM stops and starts. A <strong>static</strong> IP is reserved.</li>
+<li><strong>VPC network</strong>: a global private network. New projects get one called <code>default</code>, with some permissive firewall rules.</li>
+<li><strong>Ingress</strong>: traffic coming into the VM. <strong>Egress</strong>: traffic leaving it.</li>
+<li><strong>Metadata server</strong>: a special address (<code>metadata.google.internal</code>) a VM can query for its own settings and credentials</li>
+<li><strong>Cron</strong>: Linux's built-in scheduler for running commands on a timetable</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+[Farmers' phones] ── HTTP :80 ──▶ external IP
+                                     │   VPC firewall: allow tcp:80 → tag price-board
+                                     ▼
+VM: mavuno-board  (e2-micro, us-central1-a, Debian 12, tag: price-board)
+  ├── runs as service account: price-board-sa   (no project roles)
+  ├── metadata: prices-bucket=mavuno-prices-&lt;id&gt;
+  ├── startup-script → installs nginx, writes update-board.sh, cron every 5 min
+  └── nginx serves /var/www/html/index.html
+         ▲
+         │ gcloud storage cp  (allowed by: Storage Object Viewer on this bucket only)
+Bucket: mavuno-prices-&lt;id&gt; (private) ── prices.csv ◀── [Office clerk uploads each morning]
+
+[You] ── SSH via IAP (35.235.240.0/20 only) ──▶ VM      (port 22 closed to the internet)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Why a VM This Time?</h2></div>
+<p class="hero-text">GCP Lab 1's album page never changed by itself. Mavuno's board has to <em>do</em> something: every five minutes, fetch a private file and rebuild the page. Storage can hold files but can't run that loop. A VM is the simplest thing that can.</p>
+<div class="info-card"><p>💡 <strong>Honest architect's note:</strong> a VM is not the <em>only</em> answer. GCP Lab 3 shows Cloud Run, which can do this without a server to patch. Starting with a VM teaches the fundamentals (networks, firewalls, identities, boot processes) that every other compute service builds on.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: explain to Grace why the price board needs a small computer running all the time, when Nyokabi's album page in GCP Lab 1 didn't.</span>
+<textarea data-doc-title="Checkpoint 1 - Why a VM"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Private Prices Bucket</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Service Account</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Launch the VM</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Debug: Timeout</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Debug: Prices Unavailable</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Clerk Updates Prices</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Close Port 22</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Stop, Start, IPs</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>A Private Bucket for the Official Prices</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The clerk's file is the source of truth. Unlike GCP Lab 1's bucket, nobody on the internet should read it directly; only the price board should.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre>mkdir -p ~/mavuno && cd ~/mavuno
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp
+curl -fsS -o startup.sh "$BASE/mavuno-startup.sh"
+curl -fsS -o prices.csv "$BASE/mavuno-prices.csv"
+cat prices.csv
+
+PRICES_BUCKET=mavuno-prices-$PROJECT
+gcloud storage buckets create gs://$PRICES_BUCKET --location=$REGION \
+  --uniform-bucket-level-access --public-access-prevention
+gcloud storage cp prices.csv gs://$PRICES_BUCKET/prices.csv</pre>
+</div>
+<div class="success-card">✅ Check: <code>gcloud storage ls gs://$PRICES_BUCKET</code> lists <code>prices.csv</code>, and the bucket has public access prevention enforced.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the bucket listing showing prices.csv</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Prices bucket"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Give the VM Its Own Identity (With No Permissions Yet)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>By default, new VMs run as the <strong>Compute Engine default service account</strong>, which in many projects has the very broad <em>Editor</em> role on the whole project. If the price board were ever compromised, the attacker would inherit that power. You'll create a dedicated identity that starts with <strong>nothing</strong>, and grant exactly what's needed later.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre>gcloud iam service-accounts create price-board-sa \
+  --display-name="Mavuno price board VM"
+SA=price-board-sa@$PROJECT.iam.gserviceaccount.com
+gcloud projects get-iam-policy $PROJECT \
+  --flatten="bindings[].members" --filter="bindings.members:$SA" \
+  --format="table(bindings.role)"</pre>
+<p>The last command prints nothing: the service account has no roles anywhere in the project.</p>
+<p>Now look at the default one for comparison:</p>
+<pre>gcloud projects get-iam-policy $PROJECT --flatten="bindings[].members" \
+  --filter="bindings.members:compute@developer.gserviceaccount.com" \
+  --format="table(bindings.role)"</pre>
+</div>
+<div class="success-card">✅ Check: <code>price-board-sa</code> exists with no project roles. Note whether your default compute service account has <code>roles/editor</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ In your own words: what is a service account, and why shouldn't a public-facing VM run as an identity with Editor on the whole project?</span>
+<textarea data-doc-title="Block 2 - Service Accounts"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Launch the VM With a Startup Script</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Nobody in the co-op office should ever have to log in and configure a server. The startup script builds the whole board on boot: if the VM is ever recreated, it rebuilds itself identically.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Skim the script: <code>less startup.sh</code> (press <code>q</code> to exit). Find where it reads <code>prices-bucket</code> from metadata, installs nginx, and creates the cron job.</li>
+<li>Create the VM. Read each flag before you run it:</li>
+</ol>
+<pre>gcloud compute instances create mavuno-board \
+  --zone=$ZONE \
+  --machine-type=e2-micro \
+  --image-family=debian-12 --image-project=debian-cloud \
+  --boot-disk-size=10GB --boot-disk-type=pd-standard \
+  --service-account=$SA --scopes=cloud-platform \
+  --metadata=prices-bucket=$PRICES_BUCKET \
+  --metadata-from-file=startup-script=startup.sh</pre>
+<ol start="3">
+<li>Note the <code>EXTERNAL_IP</code> in the output and save it: <code>IP=$(gcloud compute instances describe mavuno-board --zone=$ZONE --format='value(networkInterfaces[0].accessConfigs[0].natIP)'); echo $IP</code></li>
+<li>Wait about 90 seconds for the startup script, then watch its output in the serial console log:</li>
+</ol>
+<pre>gcloud compute instances get-serial-port-output mavuno-board --zone=$ZONE | grep -i "price-board\|startup-script" | tail -20</pre>
+</div>
+<div class="success-card">✅ Check: The VM shows <code>RUNNING</code> in <code>gcloud compute instances list</code>, and the serial output includes <code>Startup script finished</code>.</div>
+<div class="info-card"><p>💡 <code>--scopes=cloud-platform</code> looks broad, but it only means "let IAM decide". Since the service account has no roles, it can still do nothing. Google recommends this pattern: control access with IAM roles, not legacy scopes.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the VM in the Compute Engine VM instances list (console)</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="VM running"></label>
+<label class="doc-card"><span>✍️ In your own words: tell the story of the VM's first 90 seconds, from power-on to "Startup script finished", as if explaining it to Grace.</span>
+<textarea data-doc-title="Block 3 - The Boot Story"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment, Part 1: The Page Times Out</h2></div>
+<div class="info-card">
+<strong>Do: observe</strong>
+<ol>
+<li>Open <code>http://EXTERNAL_IP</code> in your browser (use <strong>http</strong>, not https). It spins, then times out.</li>
+<li>From Cloud Shell: <code>curl -m 5 -sS http://$IP || echo "TIMED OUT"</code></li>
+<li>Check what's allowed in: <code>gcloud compute firewall-rules list --format="table(name,sourceRanges.list(),allowed[].map().firewall_rule().list(),targetTags.list())"</code></li>
+</ol>
+</div>
+<div class="info-card">
+<strong>🔍 Diagnosis</strong>
+<p>A <em>timeout</em> (rather than "connection refused") is the classic sign of a firewall silently dropping packets. The <code>default</code> network allows SSH (22), RDP (3389), ICMP and internal traffic, but <strong>not</strong> HTTP (80). In the console, the "Allow HTTP traffic" checkbox creates a rule for the <code>http-server</code> tag. You created the VM from the CLI, so neither the rule nor the tag exist.</p>
+</div>
+<div class="info-card">
+<strong>Do: fix it with a targeted rule</strong>
+<pre>gcloud compute firewall-rules create allow-http-price-board \
+  --network=default --direction=INGRESS --action=ALLOW \
+  --rules=tcp:80 --source-ranges=0.0.0.0/0 --target-tags=price-board
+
+gcloud compute instances add-tags mavuno-board --zone=$ZONE --tags=price-board
+
+sleep 10; curl -sS http://$IP | grep -o "Mavuno Dairy Co-operative" | head -1</pre>
+</div>
+<div class="success-card">✅ Check: The browser shows the Mavuno page header (the table may say "Prices unavailable". That's Part 2).</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the firewall rule with target tag price-board</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Firewall rule"></label>
+<label class="doc-card"><span>✍️ In your own words: why use a target tag instead of a rule that applies to every VM in the network? What would happen when the co-op adds an internal accounting VM next year?</span>
+<textarea data-doc-title="Block 4 - Debug: Firewall and Tags"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>The Debug Moment, Part 2: "Prices Unavailable"</h2></div>
+<div class="info-card">
+<strong>Do: look inside the VM</strong>
+<ol>
+<li>SSH in (accept the prompts to create an SSH key): <code>gcloud compute ssh mavuno-board --zone=$ZONE</code></li>
+<li>Read the board's own log lines: <code>sudo journalctl -t price-board --no-pager | tail -5</code></li>
+<li>Find the <code>ERROR reading gs://…/prices.csv</code> line. The message says the service account <code>price-board-sa@…</code> does not have permission to access the bucket (or it may not exist).</li>
+<li>Type <code>exit</code> to return to Cloud Shell</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>🔍 Diagnosis</strong>
+<p>Everything you designed is working: the VM is running as <code>price-board-sa</code> (not the all-powerful default), and that identity has no permissions. The page is honest about it, showing "Prices unavailable" rather than a stale price. That's exactly how Grace wants it to fail.</p>
+</div>
+<div class="info-card">
+<strong>Do: grant the smallest permission that works, on the smallest scope</strong>
+<pre># Read-only, on THIS bucket only (not the whole project)
+gcloud storage buckets add-iam-policy-binding gs://$PRICES_BUCKET \
+  --member=serviceAccount:$SA --role=roles/storage.objectViewer
+
+# Run the update now instead of waiting for cron
+gcloud compute ssh mavuno-board --zone=$ZONE --command="sudo /usr/local/bin/update-board.sh && sudo journalctl -t price-board --no-pager | tail -2"</pre>
+<p>Refresh the browser. The table shows Grade A milk at <strong>KES 52</strong>.</p>
+</div>
+<div class="success-card">✅ Check: The board shows the five prices from prices.csv, and the journal says <code>Board updated from gs://…/prices.csv</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the journalctl permission error</span>
+<input type="file" accept="image/*" data-screenshot="block-5a"><img class="screenshot-preview" data-preview="block-5a" alt="Permission error"></label>
+<label class="upload-card"><span>📸 Screenshot: the working price board in your browser</span>
+<input type="file" accept="image/*" data-screenshot="block-5b"><img class="screenshot-preview" data-preview="block-5b" alt="Working board"></label>
+<label class="doc-card"><span>✍️ In your own words: you granted Storage Object Viewer on one bucket instead of on the project. If an attacker took over this VM, what could they read now, and what could they have read with the default service account?</span>
+<textarea data-doc-title="Block 5 - Debug: Least Privilege"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Clerk Changes Today's Price</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>It rained overnight and supply is up: Grade A drops to KES 50. Edit and upload, as the clerk would:</li>
+</ol>
+<pre>cd ~/mavuno
+sed -i 's/Raw milk (Grade A),per litre,52/Raw milk (Grade A),per litre,50/' prices.csv
+gcloud storage cp prices.csv gs://$PRICES_BUCKET/prices.csv</pre>
+<ol start="2">
+<li>Wait up to 5 minutes (the cron interval). The page also refreshes itself every 5 minutes.</li>
+<li>Check the timestamp at the top of the board and the new price</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Without touching the VM, the board shows KES 50 and a new "Updated" time.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ The clerk shouldn't need Cloud Shell. What role would you give the clerk's Google account on the prices bucket so she can upload the file but can't delete the bucket or touch the VM? (Hint: compare <code>roles/storage.objectCreator</code>, <code>objectUser</code> and <code>objectAdmin</code>.)</span>
+<textarea data-doc-title="Block 6 - The Clerk's Access"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Close Port 22 to the Internet (SSH Through IAP)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The <code>default-allow-ssh</code> rule lets the entire internet try to connect to port 22 on every VM in the network. Automated scanners find new VMs within minutes. With IAP TCP forwarding, SSH goes through Google, which checks your identity first. Only Google's IAP range needs to reach port 22.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre># 1. Allow SSH only from Google's IAP range, only to the price board
+gcloud services enable iap.googleapis.com
+gcloud compute firewall-rules create allow-ssh-iap-price-board \
+  --network=default --direction=INGRESS --action=ALLOW --rules=tcp:22 \
+  --source-ranges=35.235.240.0/20 --target-tags=price-board
+
+# 2. Remove the internet-wide SSH rule
+gcloud compute firewall-rules delete default-allow-ssh --quiet
+
+# 3. Plain SSH now fails (Ctrl+C if it hangs)...
+gcloud compute ssh mavuno-board --zone=$ZONE --command="hostname" --ssh-flag="-o ConnectTimeout=10"
+
+# 4. ...but SSH through IAP works
+gcloud compute ssh mavuno-board --zone=$ZONE --tunnel-through-iap --command="hostname; uptime"</pre>
+<p>Note: <code>gcloud compute ssh</code> may fall back to IAP automatically when direct SSH fails. That's fine, and it shows the new path is the one that works.</p>
+</div>
+<div class="success-card">✅ Check: <code>default-allow-ssh</code> is gone, and <code>--tunnel-through-iap</code> prints the hostname and uptime.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the firewall rules list after the change</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Firewall rules"></label>
+<label class="doc-card"><span>✍️ In your own words: explain the difference between "port 22 open to 0.0.0.0/0, protected by an SSH key" and "port 22 open only to IAP, which checks your Google identity". Why is the second safer?</span>
+<textarea data-doc-title="Block 7 - SSH Through IAP"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Stop, Start, and the Changing IP Address</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<pre>echo "IP before: $IP"
+gcloud compute instances stop mavuno-board --zone=$ZONE
+gcloud compute instances start mavuno-board --zone=$ZONE
+IP=$(gcloud compute instances describe mavuno-board --zone=$ZONE \
+  --format='value(networkInterfaces[0].accessConfigs[0].natIP)')
+echo "IP after:  $IP"
+sleep 60; curl -sS http://$IP | grep -o "Updated [^&lt;]*"</pre>
+</div>
+<table>
+<thead><tr><th>Action</th><th>VM compute billed?</th><th>Disk kept &amp; billed?</th><th>Ephemeral IP</th></tr></thead>
+<tbody>
+<tr><td>Running</td><td>Yes (free for one e2-micro in Free Tier regions)</td><td>Yes</td><td>Kept</td></tr>
+<tr><td>Stop</td><td>No</td><td>Yes</td><td>Released, new one on start</td></tr>
+<tr><td>Suspend</td><td>No (memory saved to disk)</td><td>Yes, plus saved memory</td><td>Released</td></tr>
+<tr><td>Delete</td><td>No</td><td>No (unless kept on purpose)</td><td>Released</td></tr>
+</tbody>
+</table>
+<div class="success-card">✅ Check: The IP changed after stop/start, and the board came back by itself because the startup script ran again on boot.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="doc-card"><span>✍️ Farmers bookmarked the old IP. Give Grace two ways to fix this permanently (consider a reserved static IP and a domain name), with the cost implication of each.</span>
+<textarea data-doc-title="Block 8 - Stable Address"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>e2-micro VM, us-central1</td><td>A few hours</td><td>$0.00 (Free Tier: one e2-micro per month)</td></tr>
+<tr><td>10 GB standard persistent disk</td><td>A few hours</td><td>$0.00 (Free Tier: 30 GB-months)</td></tr>
+<tr><td>External IPv4 address (in use)</td><td>A few hours</td><td>A few cents (check current IP pricing)</td></tr>
+<tr><td>Cloud Storage (prices bucket)</td><td>&lt; 1 KB</td><td>$0.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>&lt; $0.10</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>For Grace's treasurer:</strong> running the board all month costs roughly the price of the external IP address, since the VM and disk fit the Free Tier. Compare that with one half-day of diverted milk.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. The board runs on one VM in one zone. If that zone has a problem, the board is down. Research managed instance groups. How would they help, and does a price board really need them?</span>
+<textarea data-doc-title="Debrief 1 - Availability"></textarea></label>
+<label class="doc-card"><span>2. The page is served over plain HTTP. Farmers only read prices, but a mobile network could tamper with the page in transit. What would it take to add HTTPS?</span>
+<textarea data-doc-title="Debrief 2 - HTTPS"></textarea></label>
+<label class="doc-card"><span>3. Someone must apply security patches to this VM's operating system. Who will that be at Mavuno? Research OS patch management or unattended upgrades on Debian.</span>
+<textarea data-doc-title="Debrief 3 - Patching"></textarea></label>
+<label class="doc-card"><span>4. Look again at what the VM actually does: fetch a file every 5 minutes and serve a page. Could GCP Lab 1's static approach plus a scheduled job do the same without a VM? Sketch the alternative.</span>
+<textarea data-doc-title="Debrief 4 - Is a VM Necessary?"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for the co-operative's chairperson to read at the farmers' meeting: where the price comes from, how often it updates, and why it can be trusted more than a forwarded screenshot. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>GCP Labs 1–2</h2></div>
+<div class="architecture-card">
+<pre>
+GCP Lab 1: [Fans] → [Cloud Storage: public bucket, cache rules, versioning]
+
+GCP Lab 2: [Farmers] ─:80 (tag rule)─▶ [VM e2-micro: nginx + cron]
+                                          │ runs as price-board-sa
+                                          ▼ objectViewer on ONE bucket
+                                       [Private bucket: prices.csv] ◀─ clerk
+           [Admin] ─SSH via IAP only─▶ VM
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Enabling APIs · regions and zones · Compute Engine e2-micro and the Free Tier · images and image families · persistent disks · startup scripts and custom metadata · the metadata server · serial port output · VPC networks and default firewall rules · ingress rules, source ranges and network tags · timeout vs refused · service accounts and the default compute service account · access scopes vs IAM · bucket-level role bindings · journalctl · cron · IAP TCP forwarding · stop vs suspend vs delete · ephemeral vs static IPs</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Grace's Committee Update</h2></div>
+<p class="hero-text">Write a short update Grace can read at the next committee meeting: what the price board is, how the clerk updates it, who can change it, and what it costs each month.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> it's one VM in one zone, served over HTTP, with an address that changes if the VM is stopped, and someone has to own patching. Say which of these you'd fix first.</p></div>
+<label class="doc-card"><span>Grace's committee update</span>
+<textarea data-doc-title="Consultant Summary - Committee Update"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Rebuild From Scratch in One Command</h2></div>
+<div class="info-card">
+<p>Delete the VM and recreate it with the same command from Block 3, adding <code>--tags=price-board</code>. Because everything is in the startup script, metadata, firewall rules and IAM, the board comes back identical, with no manual steps. This is the idea behind <strong>infrastructure as code</strong>: servers you can rebuild are servers you don't have to fear losing.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-2">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Mavuno's new VM runs nginx, but the page times out from a browser. The VM is on the default network. What is the most likely fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Add a VPC firewall rule allowing tcp:80 to the VM (for example by network tag)</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Increase the VM's disk size</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Enable Object Versioning on the bucket</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Restart Cloud Shell</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> VPC firewall rules deny ingress by default. The default network's pre-made rules allow SSH, RDP and ICMP, but not HTTP.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> The VM must read the official price file from a private bucket without storing any key on the VM. How?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Download a service account key to the VM</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Attach a user-managed service account to the VM and grant it Storage Object Viewer on the bucket</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use the project owner's personal credentials</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Make the bucket public</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> An attached service account gives the VM short-lived credentials through the metadata server. Granting only objectViewer on that bucket keeps it least-privilege.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Grace wants the VM reachable over SSH only by staff, with port 22 closed to the internet. Which option fits?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Change SSH to port 2222</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Turn off OS Login</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use Identity-Aware Proxy (IAP) TCP forwarding and allow SSH only from 35.235.240.0/20</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Give the VM a static external IP</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> IAP checks the user's IAM permissions and tunnels the connection from Google's IAP range, so no public SSH exposure is needed.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> After stopping and starting the VM, the co-op's page address changed. How do you prevent this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use a Spot VM</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Use a larger machine type</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Reserve a static external IP address and assign it to the VM</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Add a startup script</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Ephemeral external IPs are released when the VM stops. A reserved static address stays with the project.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Every new VM must install nginx and fetch the price page automatically, without anyone logging in. What should you use?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A custom IAM role</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A startup script in the instance metadata</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A snapshot schedule</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A firewall rule</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Startup scripts run on every boot from metadata, which makes the VM's setup repeatable.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<pre>gcloud compute instances delete mavuno-board --zone=$ZONE --quiet
+gcloud compute firewall-rules delete allow-http-price-board allow-ssh-iap-price-board --quiet
+gcloud storage rm -r gs://$PRICES_BUCKET
+gcloud iam service-accounts delete $SA --quiet</pre>
+<ol>
+<li>Optionally restore the default SSH rule if other tutorials expect it. Better: keep using IAP.</li>
+<li>Keep the <code>upepo-labs</code> project for GCP Labs 3–5</li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud compute instances list</code> is empty and no <code>mavuno-prices-*</code> bucket remains.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>GCP Lab 3: The Delivery App's Lunch-Hour Rush</h2></div>
+<p class="hero-text">You patched nothing today, but someone will have to. In GCP Lab 3, a Kampala delivery startup's API gets crushed every lunchtime and sits idle all night. You'll deploy it to Cloud Run, where there's no server to manage, it scales from zero to many instances in seconds, and you release new versions gradually with traffic splitting.</p>
+<a class="button button-primary" href="gcp-lab-3.html">Continue To GCP Lab 3 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

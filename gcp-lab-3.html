@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCP Lab 3 - The Delivery App's Lunch-Hour Rush | Upepo Labs</title>
+<meta name="description" content="A scenario-based Google Cloud lab: deploy a Node.js API to Cloud Run from source, read structured logs, ship safely with revisions, tags and traffic splitting, use Secret Manager, and tune autoscaling.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="gcp">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="gcp-lab-3">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner+ • Google Cloud • Free Tier</p>
+<h1>GCP Lab 3: The Delivery App's Lunch-Hour Rush</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Google Cloud hands-on lab: from a single rented server that falls over at 12:30 every day to a serverless API on Cloud Run that scales out for the lunch rush, scales to zero at night, and ships new versions to 10% of customers before everyone else.</p>
+<p class="hero-text"><em>Maps to Associate Cloud Engineer (deploying and implementing Cloud Run; managing revisions and traffic; Secret Manager; Cloud Logging) and Cloud Digital Leader (serverless computing)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 ~$0.00 (Cloud Run, Cloud Build &amp; Secret Manager free tiers)</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: GCP Lab 2 (service accounts, least privilege, startup scripts). AWS learners: compare with AWS Lab 9 (Lambda) and AWS Lab 6 (scaling EC2). Azure learners: compare with Azure Lab 3 (App Service).</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your <code>upepo-labs</code> Google Cloud project, with billing linked</span></label>
+<label><input type="checkbox"><span>The Haraka Eats API source (you'll download it in Cloud Shell). For reference: <a class="download-link" href="assets/labs/gcp/haraka-api/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/gcp/haraka-api/server-v2.js" download>server-v2.js</a> and <a class="download-link" href="assets/labs/gcp/haraka-api/package.json" download>package.json</a></span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>No Docker knowledge needed. Cloud Run will build the container for you.</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Set Up Cloud Shell</h2></div>
+<pre>PROJECT=$(gcloud config get-value project)
+REGION=us-central1
+gcloud config set run/region $REGION
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
+  artifactregistry.googleapis.com secretmanager.googleapis.com</pre>
+<div class="success-card">✅ Check: <code>gcloud services list --enabled | grep -E "run|cloudbuild|artifactregistry|secretmanager"</code> shows all four APIs.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Spiky Traffic Is the Normal Case</h2></div>
+<p class="hero-text">Food delivery, ticketing, payroll, exam results: many businesses have traffic that's quiet most of the day and overwhelming for an hour. Sizing a server for the peak means paying for idle capacity 23 hours a day. Sizing it for the average means falling over at the peak. Serverless platforms like Cloud Run, AWS Lambda and Azure Container Apps exist largely to solve this one problem.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"We Lose Customers Every Lunchtime"</h2></div>
+<div class="scenario-card">
+<p>Haraka Eats is a Kampala food-delivery startup with 40 partner restaurants and about 6,000 orders a day, almost half of them between 12:00 and 14:00. Its API runs on one rented virtual server. Every weekday around 12:30 the server hits 100% CPU, quotes time out, and customers give up and call the restaurant directly.</p>
+<p>The co-founder and only full-time engineer, Brian Okello, explains: <em>"We tried a bigger server. It cost three times as much, it was idle all night, and it still struggled on the Friday before a public holiday. And every deploy is scary. Last month I pushed a bug at 11:55 and we were down for the whole lunch rush."</em></p>
+<p><em>"I need three things: survive lunch, pay nothing at 3am, and release new versions without betting the whole business on them."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Serverless, Safely</h2></div>
+<div class="success-card">Deploy the Haraka Eats API to Cloud Run from source, find your way around its logs, roll out version 2 behind a test URL and then to 10% of traffic, keep the payment key out of the code with Secret Manager, and set scaling limits that survive lunch without surprising the bank account.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What does "serverless" actually mean, and what are you still responsible for?</li>
+<li>How do you test a new version on real infrastructure without customers seeing it?</li>
+<li>What happens to customers when a broken version is deployed?</li>
+<li>How many instances should Cloud Run be allowed to start, and why would you cap it?</li>
+<li>Where does a secret live, if not in the code or the environment variable list?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Cloud Run and Friends</h2></div>
+<ul class="feature-list">
+<li><strong>Cloud Run</strong>: runs containers that answer HTTP requests. You give it code or a container image; it handles servers, scaling, HTTPS and load balancing. You pay only while requests are being handled (with the default billing mode).</li>
+<li><strong>Cloud Build</strong> and <strong>buildpacks</strong>: turn your source folder into a container image without a Dockerfile</li>
+<li><strong>Artifact Registry</strong>: stores the container images Cloud Build produces</li>
+<li><strong>Secret Manager</strong>: stores API keys and passwords, versioned and access-controlled with IAM</li>
+<li><strong>Cloud Logging</strong>: collects everything your app prints, and understands JSON log lines</li>
+</ul>
+<div class="info-card"><strong>💡 Coming from AWS?</strong><p>Cloud Run ≈ AWS App Runner or Lambda with a container, plus built-in traffic splitting like Lambda aliases. Cloud Build ≈ CodeBuild. Artifact Registry ≈ ECR. Secret Manager ≈ AWS Secrets Manager. Cloud Logging ≈ CloudWatch Logs.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Container</strong>: your app plus everything it needs to run, packaged as one image</li>
+<li><strong>Service</strong>: the long-lived Cloud Run resource with a stable URL (here, <code>haraka-api</code>)</li>
+<li><strong>Revision</strong>: an immutable snapshot of a service's code and settings. Every deploy creates one.</li>
+<li><strong>Traffic split</strong>: the percentage of requests sent to each revision</li>
+<li><strong>Tag</strong>: a name for a revision that gives it its own URL, such as <code>beta---haraka-api-….run.app</code></li>
+<li><strong>Concurrency</strong>: how many requests one instance handles at the same time</li>
+<li><strong>Max / min instances</strong>: the ceiling and floor for how many copies Cloud Run runs</li>
+<li><strong>Cold start</strong>: the extra delay when a request arrives and no instance is running yet</li>
+<li><strong>Structured logging</strong>: printing logs as JSON so each field can be searched and filtered</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+[Customers' app] ── HTTPS ──▶ https://haraka-api-….run.app
+                                   │  traffic split
+                       ┌───────────┴────────────┐
+                  90%  ▼                    10%  ▼
+          revision v1 (00001)          revision v2 (tag: beta)
+          0 … 5 instances              CURRENCY=UGX, PAYMENT_API_KEY ◀── Secret Manager
+          concurrency 10                runs as haraka-run-sa (secretAccessor on ONE secret)
+                       │                         │
+                       └──── JSON logs ──────────┴──▶ Cloud Logging
+
+[Your source folder] ── gcloud run deploy --source ──▶ Cloud Build ──▶ Artifact Registry ──▶ new revision
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>What "Serverless" Means</h2></div>
+<p class="hero-text">There are still servers. You just don't choose them, patch them, or keep them running. In GCP Lab 2 you owned the VM's operating system, its firewall rules, and its uptime. On Cloud Run, you own only your code, its configuration, and its permissions.</p>
+<div class="info-card"><p>💡 The one rule your code must follow on Cloud Run: <strong>listen on the port in the <code>PORT</code> environment variable</strong> and answer HTTP requests. Open <code>server.js</code> and find the line that does this.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: list three jobs Brian does today for his rented server that he would no longer do on Cloud Run, and one job he still has to do.</span>
+<textarea data-doc-title="Checkpoint 1 - What Serverless Means"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Run It Locally</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Deploy v1</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Read the Logs</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Debug: v2 Won't Start</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>10% Rollout</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Secret Manager</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Lunch-Rush Test</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Cold Starts</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Run the API in Cloud Shell First</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Always know what "working" looks like before you deploy. If it fails in the cloud but works here, you've already narrowed down the problem.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre>mkdir -p ~/haraka-api && cd ~/haraka-api
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/haraka-api
+for f in server.js server-v2.js package.json; do curl -fsS -O "$BASE/$f"; done
+ls
+
+PORT=8080 node server.js &amp;
+sleep 1
+curl -s localhost:8080/
+curl -s "localhost:8080/quote?km=4"
+curl -s "localhost:8080/quote?km=99"
+kill %1</pre>
+</div>
+<div class="success-card">✅ Check: <code>/</code> returns <code>"version": "1"</code>, a 4 km quote costs 4,800 UGX, and 99 km returns an error. Each request also prints one JSON log line.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the local responses and JSON log lines</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Local run"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Deploy Version 1 From Source</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<pre>gcloud run deploy haraka-api --source . --region=$REGION \
+  --allow-unauthenticated --max-instances=5</pre>
+<ol>
+<li>If asked to create an Artifact Registry repository named <code>cloud-run-source-deploy</code>, answer <strong>Y</strong></li>
+<li>Watch the steps: upload source → build container → create revision → route traffic. The first build takes 2–4 minutes.</li>
+<li>Save the URL and test it:</li>
+</ol>
+<pre>URL=$(gcloud run services describe haraka-api --format='value(status.url)')
+echo $URL
+curl -s $URL/
+curl -s "$URL/quote?km=4"</pre>
+<ol start="4">
+<li>In the console, open <strong>Cloud Run → haraka-api → Revisions</strong>. Find revision <code>haraka-api-00001-…</code> receiving 100% of traffic.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>$URL/</code> returns version 1, over HTTPS, with a <code>revision</code> field naming the revision that answered.</div>
+<div class="info-card"><p>💡 You got HTTPS, a certificate, a load balancer and autoscaling without configuring any of them. <code>--allow-unauthenticated</code> makes the API public, which a customer app needs. An internal admin API would leave it off and require callers to prove their identity.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the service page showing the URL and revision 00001 at 100%</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Cloud Run service"></label>
+<label class="doc-card"><span>✍️ In your own words: what happened between typing <code>gcloud run deploy --source .</code> and getting a URL? Name each step.</span>
+<textarea data-doc-title="Block 2 - From Source to URL"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Find Problems in the Logs</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>On Cloud Run you can't SSH into a server to look around. Logs are how you see inside. Because the app logs JSON, Cloud Logging can filter by status code, path or revision.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre># Make some good and bad requests
+for km in 2 5 0 40 8; do curl -s -o /dev/null -w "%{http_code} " "$URL/quote?km=$km"; done; echo
+curl -s -o /dev/null -w "%{http_code}\n" $URL/menu
+
+# Recent logs from the command line
+gcloud run services logs read haraka-api --limit=15</pre>
+<ol>
+<li>In the console, open <strong>Logging → Logs Explorer</strong> and paste this query, then click <strong>Run query</strong>:</li>
+</ol>
+<pre>resource.type="cloud_run_revision"
+resource.labels.service_name="haraka-api"
+severity&gt;=WARNING</pre>
+<ol start="2">
+<li>Expand one entry and find <code>jsonPayload.path</code> and <code>jsonPayload.status</code></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The query shows only the three bad requests (two 400s and one 404), each with its path and status as separate fields.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: Logs Explorer showing the WARNING entries with jsonPayload expanded</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Logs Explorer"></label>
+<label class="doc-card"><span>✍️ In your own words: Brian gets a customer complaint at 12:41 that quotes are failing. Write the Logs Explorer query you would run first.</span>
+<textarea data-doc-title="Block 3 - Logs"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment: Version 2 Won't Start</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Version 2 adds currency to quotes and a lunch-hour surcharge. You'll deploy it with <strong>no traffic</strong> and a <strong>tag</strong>, so it gets its own test URL while customers stay on version 1.</p>
+</div>
+<div class="info-card">
+<strong>Do: observe</strong>
+<pre>cp server-v2.js server.js
+gcloud run deploy haraka-api --source . --no-traffic --tag=beta</pre>
+<p>The deploy fails with a message like <em>"The user-provided container failed to start and listen on the port defined by the PORT=8080 environment variable"</em>.</p>
+<p>Now check what customers see:</p>
+<pre>curl -s $URL/</pre>
+</div>
+<div class="info-card">
+<strong>🔍 Diagnosis</strong>
+<p>Customers still get <strong>version 1</strong>. Cloud Run never sends traffic to a revision that doesn't start, so the failed deploy cost Brian nothing. Find out why it failed:</p>
+<pre>gcloud logging read 'resource.type="cloud_run_revision" AND severity&gt;=ERROR' \
+  --limit=5 --format='value(textPayload,jsonPayload.message)'</pre>
+<p>The log says <code>CURRENCY environment variable is required</code>. Version 2 checks its configuration at startup and exits rather than quote prices in an unknown currency. That's good design; the deploy was just missing configuration.</p>
+</div>
+<div class="info-card">
+<strong>Do: fix it</strong>
+<pre>gcloud run deploy haraka-api --source . --no-traffic --tag=beta \
+  --set-env-vars=CURRENCY=UGX,LUNCH_SURCHARGE=500
+
+gcloud run services describe haraka-api --format='yaml(status.traffic)'</pre>
+<p>Copy the <code>url</code> listed under <code>tag: beta</code> (it starts with <code>https://beta---</code>) and test it:</p>
+<pre>BETA=https://beta---PASTE-THE-REST-HERE
+curl -s $BETA/
+curl -s "$BETA/quote?km=4"
+curl -s $URL/        # customers: still version 1</pre>
+</div>
+<div class="success-card">✅ Check: The beta URL returns version 2 with <code>"currency": "UGX"</code>, while the main URL still returns version 1. The revisions list shows one failed revision that never received traffic.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the CURRENCY error in the logs</span>
+<input type="file" accept="image/*" data-screenshot="block-4a"><img class="screenshot-preview" data-preview="block-4a" alt="Startup error"></label>
+<label class="upload-card"><span>📸 Screenshot: beta URL on v2 and main URL on v1, side by side</span>
+<input type="file" accept="image/*" data-screenshot="block-4b"><img class="screenshot-preview" data-preview="block-4b" alt="Beta vs main"></label>
+<label class="doc-card"><span>✍️ In your own words: compare this to Brian's 11:55 deploy last month. What two things protected customers today?</span>
+<textarea data-doc-title="Block 4 - Debug: Failed Revision"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Release v2 to 10% of Customers, Then Everyone (Then Roll Back)</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<pre># 1. Canary: 10% of real traffic to beta
+gcloud run services update-traffic haraka-api --to-tags=beta=10
+for i in $(seq 1 40); do curl -s $URL/ | grep -o '"version": "[0-9]"'; done | sort | uniq -c
+
+# 2. Looks healthy: send everyone to the latest revision
+gcloud run services update-traffic haraka-api --to-latest
+for i in $(seq 1 10); do curl -s $URL/ | grep -o '"version": "[0-9]"'; done | sort | uniq -c
+
+# 3. Practise the emergency: instant rollback to v1
+gcloud run revisions list --service=haraka-api
+V1=$(gcloud run revisions list --service=haraka-api --sort-by=metadata.creationTimestamp \
+  --limit=1 --format='value(metadata.name)')
+echo "Rolling back to $V1"
+gcloud run services update-traffic haraka-api --to-revisions=$V1=100
+curl -s $URL/
+
+# 4. Roll forward again
+gcloud run services update-traffic haraka-api --to-latest</pre>
+</div>
+<div class="success-card">✅ Check: Step 1 shows roughly 4 of 40 responses from version 2 (it varies), step 2 shows all version 2, the rollback returns version 1 within seconds, and you end on version 2.</div>
+<div class="info-card"><p>💡 Rollback took seconds because nothing was rebuilt. The old revision still existed; Cloud Run just moved the traffic. Keep old revisions until you're sure you won't need them.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the 10% split in the Revisions tab, or the uniq -c counts</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Traffic split"></label>
+<label class="doc-card"><span>✍️ In your own words: write Brian a 4-step release checklist he can follow every time, using tags, a canary percentage and rollback.</span>
+<textarea data-doc-title="Block 5 - Release Checklist"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Keep the Payment Key Out of the Code</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Environment variables are visible to anyone who can view the service's configuration, and they end up in screenshots and support tickets. A payment key belongs in Secret Manager, readable only by the identity the API runs as.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre># 1. Store a (pretend) payment key
+printf 'sk_test_haraka_7Qm2' | gcloud secrets create payment-api-key --data-file=-
+
+# 2. A dedicated identity for the API, with no roles yet (same idea as GCP Lab 2)
+gcloud iam service-accounts create haraka-run-sa --display-name="Haraka API on Cloud Run"
+RUN_SA=haraka-run-sa@$PROJECT.iam.gserviceaccount.com
+
+# 3. Deploy using that identity and the secret
+gcloud run deploy haraka-api --source . --service-account=$RUN_SA \
+  --set-env-vars=CURRENCY=UGX,LUNCH_SURCHARGE=500 \
+  --update-secrets=PAYMENT_API_KEY=payment-api-key:latest</pre>
+<p>This deploy fails with <em>Permission denied on secret … for Revision service account haraka-run-sa</em>. Customers are still served by the previous revision.</p>
+</div>
+<div class="info-card">
+<strong>🔍 Diagnosis and fix</strong>
+<p>Cloud Run checks, before starting the revision, that its service account can read the secret. Grant access on <strong>this secret only</strong>:</p>
+<pre>gcloud secrets add-iam-policy-binding payment-api-key \
+  --member=serviceAccount:$RUN_SA --role=roles/secretmanager.secretAccessor
+
+gcloud run deploy haraka-api --source . --service-account=$RUN_SA \
+  --set-env-vars=CURRENCY=UGX,LUNCH_SURCHARGE=500 \
+  --update-secrets=PAYMENT_API_KEY=payment-api-key:latest
+
+curl -s $URL/payments/status</pre>
+</div>
+<div class="success-card">✅ Check: <code>/payments/status</code> shows <code>"payments": "configured"</code> and <code>"key_ends_with": "7Qm2"</code>, never the full key. In the console, the revision's <strong>Variables &amp; Secrets</strong> tab shows a secret reference, not the value.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the revision's Variables &amp; Secrets tab</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Secrets tab"></label>
+<label class="doc-card"><span>✍️ In your own words: the payment provider tells Brian the key leaked and must be rotated today. Using Secret Manager versions, describe how he rotates it without changing any code.</span>
+<textarea data-doc-title="Block 6 - Secrets"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Simulate the Lunch Rush</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Each <code>/work?ms=300</code> request keeps a CPU busy for 300 ms, like a real pricing calculation. You'll set each instance to take 10 requests at a time, cap the service at 5 instances, and send 400 requests, 40 at a time.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre>gcloud run services update haraka-api --concurrency=10 --max-instances=5
+
+time (seq 1 400 | xargs -P 40 -I{} curl -s -o /dev/null -w "%{http_code}\n" \
+  "$URL/work?ms=300" | sort | uniq -c)</pre>
+<ol>
+<li>In the console, open <strong>haraka-api → Metrics</strong>. Look at <strong>Container instance count</strong> and <strong>Request latencies</strong> for the last few minutes (metrics can take 2–3 minutes to appear).</li>
+<li>Now squeeze it: one instance only, and run the same test:</li>
+</ol>
+<pre>gcloud run services update haraka-api --max-instances=1
+time (seq 1 400 | xargs -P 40 -I{} curl -s -o /dev/null -w "%{http_code}\n" \
+  "$URL/work?ms=300" | sort | uniq -c)
+gcloud run services update haraka-api --max-instances=5   # restore</pre>
+</div>
+<div class="success-card">✅ Check: With 5 instances, all (or nearly all) responses are <code>200</code> and the instance count rises above 1. With 1 instance, the test takes much longer and you may see <code>429</code> or <code>500</code> responses: requests waited for capacity that wasn't allowed to exist.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the instance count metric during the test</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Instance count"></label>
+<label class="doc-card"><span>✍️ In your own words: why would Brian deliberately set a <em>maximum</em> number of instances? Think about cost, a bug that loops forever, and a database that can only take so many connections.</span>
+<textarea data-doc-title="Block 7 - Scaling Limits"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Scale to Zero and the Cold Start</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Leave the service alone for about 15 minutes (work on your debrief). With no requests, Cloud Run scales to zero instances, and you pay nothing.</li>
+<li>Then time the first request and the next two:</li>
+</ol>
+<pre>for i in 1 2 3; do curl -s -o /dev/null -w "request $i: %{time_total}s\n" $URL/; done</pre>
+<ol start="3">
+<li>Look at the instance count metric again: it drops to zero during your break</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Request 1 is noticeably slower (often 0.5–2 seconds) than requests 2 and 3 (typically well under 0.3 seconds).</div>
+<table>
+<thead><tr><th>Setting</th><th>At 3am</th><th>First customer of the day</th><th>Cost while idle</th></tr></thead>
+<tbody>
+<tr><td><code>--min-instances=0</code> (default)</td><td>0 instances</td><td>Cold start</td><td>$0</td></tr>
+<tr><td><code>--min-instances=1</code></td><td>1 warm instance</td><td>Fast</td><td>Billed for an idle instance, all month</td></tr>
+</tbody>
+</table>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="doc-card"><span>✍️ Should Haraka Eats keep one instance warm? Weigh a one-second delay for the first customer against a monthly bill. (Hint: you could raise min-instances only from 11:30 to 14:30 with a scheduled job.)</span>
+<textarea data-doc-title="Block 8 - Cold Starts"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Cloud Run requests</td><td>~1,500</td><td>$0.00 (free tier: 2 million/month)</td></tr>
+<tr><td>Cloud Run CPU and memory</td><td>A few hundred vCPU-seconds</td><td>$0.00 (free tier: 180,000 vCPU-seconds/month)</td></tr>
+<tr><td>Cloud Build</td><td>~5 builds, a few minutes each</td><td>$0.00 (free daily/monthly build minutes)</td></tr>
+<tr><td>Artifact Registry</td><td>A few hundred MB of images</td><td>$0.00 (first 0.5 GB/month free)</td></tr>
+<tr><td>Secret Manager</td><td>1 secret, a few accesses</td><td>$0.00 (free tier: 6 active versions)</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>For Brian:</strong> Haraka Eats' real traffic (~6,000 orders a day, maybe 100,000 API calls) is likely to stay inside or close to the free tier. Even beyond it, he pays per request-second, so a quiet Sunday costs less than a busy Friday. Check current Cloud Run pricing and free tier limits before quoting numbers.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Cloud Run vs the VM from GCP Lab 2: list two things that are easier on Cloud Run and one thing that's harder or impossible (hint: long-running background jobs, local files, SSH).</span>
+<textarea data-doc-title="Debrief 1 - Cloud Run vs VM"></textarea></label>
+<label class="doc-card"><span>2. Instances can disappear at any time. Haraka Eats' API must not keep orders in memory. Where should orders live instead?</span>
+<textarea data-doc-title="Debrief 2 - Stateless"></textarea></label>
+<label class="doc-card"><span>3. The 10% canary still showed v2 to real customers. When would you want a canary, and when would the tagged beta URL alone be enough?</span>
+<textarea data-doc-title="Debrief 3 - Canary vs Beta"></textarea></label>
+<label class="doc-card"><span>4. Today you deployed from Cloud Shell. How would deploys work if Brian hired a second engineer? Research deploying Cloud Run from a GitHub repository with Cloud Build triggers.</span>
+<textarea data-doc-title="Debrief 4 - Team Deploys"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Haraka Eats' investors: why the app no longer crashes at lunchtime, and why the bill goes down at night. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>GCP Labs 1–3</h2></div>
+<div class="architecture-card">
+<pre>
+GCP Lab 1: [Fans] → [Cloud Storage: static site, cache, versions]
+GCP Lab 2: [Farmers] → [VM + firewall tag] → (least-privilege SA) → [private bucket]
+GCP Lab 3: [Customers] → [Cloud Run: revisions, 90/10 split, 0–5 instances]
+                              ├── runs as haraka-run-sa → [Secret Manager: payment key]
+                              └── JSON logs → [Cloud Logging]
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Serverless responsibilities · the PORT contract · source deploys with Cloud Build and buildpacks · Artifact Registry · services and revisions · public vs authenticated services · structured JSON logging · Logs Explorer queries · failed revisions and safe deploys · --no-traffic and tags · canary traffic splits · instant rollback · environment variables vs Secret Manager · per-secret IAM · dedicated runtime service accounts · concurrency · max instances · scale to zero · cold starts and min instances</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Brian's Handover Note</h2></div>
+<p class="hero-text">Write a one-page handover for Brian: how the API now runs, how to release a new version safely, how to roll back in an emergency, where the payment key lives, and what the scaling limits are and why.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> Cloud Run doesn't fix slow code or an overloaded database. If the database can't handle 5 instances' worth of connections, the bottleneck just moves. Say what you'd check next.</p></div>
+<label class="doc-card"><span>Brian's handover note</span>
+<textarea data-doc-title="Consultant Summary - Handover Note"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Rotate the Secret Without a Code Change</h2></div>
+<div class="info-card">
+<pre>printf 'sk_test_haraka_NEW9' | gcloud secrets versions add payment-api-key --data-file=-
+gcloud run services update haraka-api --update-secrets=PAYMENT_API_KEY=payment-api-key:latest
+curl -s $URL/payments/status     # key_ends_with: NEW9
+gcloud secrets versions disable 1 --secret=payment-api-key</pre>
+<p>Notice that a new revision is needed for the new value: secrets exposed as environment variables are read when an instance starts.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-3">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Haraka Eats needs its containerised API to absorb the lunch rush, cost almost nothing overnight, and need no servers managed. Which service fits best?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud Storage</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A single large Compute Engine VM</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Cloud Run</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Bare Metal Solution</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Cloud Run runs containers serverlessly, scales out with requests, and can scale to zero when there's no traffic.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Brian wants version 2 to receive 10% of requests and version 1 the rest, so he can roll back instantly. What does he use?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud Run traffic splitting between revisions</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A larger CPU limit</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A Cloud Storage lifecycle rule</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Two separate projects</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Every Cloud Run deploy creates an immutable revision, and traffic can be split by percentage or moved back to an earlier revision in seconds.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> The payment provider's API key must not live in the source code or the container image. Where should it be stored?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The service's description field</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A comment in the Dockerfile</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A public Cloud Storage bucket</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Secret Manager, exposed to the service as an environment variable or mounted file</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Secret Manager stores, versions and access-controls secrets. Cloud Run can reference a secret without it ever appearing in code.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Revision 2 fails with "The user-provided container failed to start and listen on the port defined by the PORT environment variable." What is the fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Move the service to another region</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Grant the service account the Owner role</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Increase the maximum number of instances</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Make the app listen on the port given in the PORT environment variable (8080 by default)</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Cloud Run sends requests to the port in PORT. An app hard-coded to another port never becomes ready.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> The first order after a quiet night is slow because a new instance has to start. Which setting reduces this cold start?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Lower the request timeout</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Reduce maximum instances to 1</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Set a minimum number of instances</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Disable logging</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Minimum instances keeps containers warm, trading a small idle cost for no cold start.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<pre>gcloud run services delete haraka-api --quiet
+gcloud secrets delete payment-api-key --quiet
+gcloud iam service-accounts delete $RUN_SA --quiet
+gcloud artifacts repositories delete cloud-run-source-deploy --location=$REGION --quiet</pre>
+<ol>
+<li>Cloud Build also stores your uploaded source in a bucket named like <code>&lt;project&gt;_cloudbuild</code>. List it with <code>gcloud storage ls</code> and delete it with <code>gcloud storage rm -r gs://BUCKET_NAME</code>.</li>
+<li>Keep the <code>upepo-labs</code> project for GCP Labs 4–5</li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud run services list</code> and <code>gcloud artifacts repositories list</code> are both empty.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>GCP Lab 4: The Water Survey Nobody Could Analyse</h2></div>
+<p class="hero-text">Haraka Eats' API produces data; next you'll learn to ask questions of data. In GCP Lab 4, a water NGO's pilot survey produced three different answers from three different spreadsheets. You'll load the data into BigQuery, find what went wrong, and answer the board's questions with SQL anyone can re-run.</p>
+<a class="button button-primary" href="gcp-lab-4.html">Continue To GCP Lab 4 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

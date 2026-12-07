@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 5 - The Startup's Surprise Cloud Bill | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: Cost Management, budgets and alerts, tagging strategy, Azure Policy guardrails, tag inheritance with remediation, resource locks and Advisor for a Nairobi fintech startup.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-5">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner+ • Microsoft Azure • Free Account</p>
+<h1>Azure Lab 5: The Startup's Surprise Cloud Bill</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Azure hands-on lab: from a bill ten times the budget, with nobody knowing what caused it, to a governed subscription with budgets and alerts, mandatory tags, Azure Policy guardrails, automatic remediation, delete locks and a monthly cost review routine.</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 3 (Azure Management &amp; Governance: cost management, tags, Azure Policy, resource locks, Advisor) and Domain 1 (Cloud Concepts: consumption-based pricing)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 $0.00 (Free Account)</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: Azure Labs 1–4. This is the Azure track's capstone. You'll govern the kinds of resources you've built so far.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Azure free account, signed in as the subscription Owner (Policy and budgets need Owner or similar rights)</span></label>
+<label><input type="checkbox"><span>An email address you can check during the lab, for budget alert emails</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>Patience: some policy and cost features take 5–30 minutes to take effect. The lab tells you when to move on and come back.</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into Cost Management</h2></div>
+<ol>
+<li>Sign in at <code>portal.azure.com</code></li>
+<li>Search <strong>Cost Management</strong> and open it (it may appear as <strong>Cost Management + Billing</strong>)</li>
+<li>At the top, check the <strong>Scope</strong>: make sure it is your subscription</li>
+</ol>
+<div class="success-card">✅ Check: You can see Cost Management with your subscription selected as the scope.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>The Cloud Bill Nobody Owns</h2></div>
+<p class="hero-text">Industry surveys of cloud spending regularly estimate that a significant share of cloud spend is wasted on idle, oversized or forgotten resources. Social media is full of developers sharing a surprise bill from a test resource left running over a weekend. The cause is almost never the cloud being expensive. It's that nobody set limits, nobody labelled what belonged to whom, and nobody was watching. That discipline has a name: <strong>FinOps</strong>.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Ten Times the Budget</h2></div>
+<div class="scenario-card">
+<p>Kodi Pay is a seven-person fintech startup in Westlands, Nairobi, building rent-payment tools for landlords. Their investors approved a cloud budget of USD 300 a month.</p>
+<p>The November invoice came in at USD 3,140. Over the long weekend, a developer testing a machine-learning fraud model had created a large GPU virtual machine in a US region "just for an hour", then went home. A second developer had created a premium database "to compare performance". Neither had any tags, both sat in a resource group called <code>test2</code>, and nobody got an alert until the invoice arrived.</p>
+<p>The CFO, Amina Yusuf, has a board meeting in two weeks.</p>
+<p><em>"I'm not banning the cloud. I need three things: to know before we overspend, not after; to know which team and product every shilling belongs to; and to make the expensive mistakes impossible, not just discouraged."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Visibility, Accountability, Guardrails</h2></div>
+<div class="success-card">Give Kodi Pay early warning with budgets and alerts, make every resource traceable with a tagging standard, enforce allowed regions and mandatory tags with Azure Policy, fix untagged resources automatically, protect production from accidental deletion, and hand Amina a monthly cost review routine.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Does an Azure budget <em>stop</em> spending, or only warn you about it?</li>
+<li>Which tags should every resource have, and who decides?</li>
+<li>When should a rule <em>deny</em> a deployment, and when should it just <em>audit</em> it?</li>
+<li>How do you fix hundreds of existing resources that break a new rule?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Azure's Governance Toolkit</h2></div>
+<ul class="feature-list">
+<li><strong>Cost Management</strong>: cost analysis, forecasts, budgets, alerts and anomaly detection</li>
+<li><strong>Tags</strong>: name/value labels on resources and resource groups, used for cost reports, automation and ownership</li>
+<li><strong>Azure Policy</strong>: rules evaluated on every create and update, which can deny, audit, append or modify resources. Includes hundreds of built-in definitions.</li>
+<li><strong>Remediation tasks</strong>: let Policy fix existing non-compliant resources, using a managed identity</li>
+<li><strong>Resource locks</strong>: <em>CanNotDelete</em> or <em>ReadOnly</em> locks that even Owners must remove before deleting</li>
+<li><strong>Azure Advisor</strong>: free, personalised recommendations for cost, security, reliability and performance</li>
+</ul>
+<div class="info-card"><strong>💡 Coming from AWS?</strong><p>Cost Management budgets ≈ AWS Budgets. Tags work the same way, but Azure resources do <em>not</em> inherit tags from their resource group. Azure Policy ≈ AWS Config rules plus Service Control Policies, in one service. Advisor ≈ Trusted Advisor.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Consumption-based pricing</strong>: you pay for what you use, per second, hour or GB</li>
+<li><strong>Actual vs forecasted cost</strong>: what you've spent so far vs what Azure predicts you'll spend by month end</li>
+<li><strong>Budget threshold</strong>: a percentage of the budget that triggers an alert</li>
+<li><strong>Action group</strong>: a reusable list of who or what to notify (email, SMS, webhook)</li>
+<li><strong>Policy definition</strong>: a rule. <strong>Initiative</strong>: a group of rules. <strong>Assignment</strong>: a rule applied at a scope.</li>
+<li><strong>Effect</strong>: what a policy does when matched: Deny, Audit, Modify, Append, DeployIfNotExists</li>
+<li><strong>Compliance</strong>: whether existing resources meet the assigned policies</li>
+<li><strong>Managed identity</strong>: an identity Azure creates for a service, so it can act without passwords (here, so Policy can fix tags)</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+Subscription (Kodi Pay)
+ ├── Budget: kodipay-monthly  → alerts 50% / 90% actual, 100% forecast → email
+ ├── Policy assignments (subscription scope)
+ │     ├── Allowed locations: your region(s) only            [Deny]
+ │     └── Require a tag on resource groups: owner           [Deny]
+ ├── rg-kodipay-dev   tags: owner, env=dev, product=rentpay
+ │     ├── Policy: inherit 'owner' from resource group        [Modify + remediation]
+ │     └── storage account (gets owner tag automatically)
+ └── rg-kodipay-prod  tags: owner, env=prod, product=rentpay
+       └── Lock: CanNotDelete
+Advisor ──► cost recommendations     Cost analysis ──► group by tag: owner / product
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Design Kodi Pay's Tagging Standard</h2></div>
+<p class="hero-text">Tags only work if everyone uses the same names and values. Professionals agree a short standard first. Here is a sensible minimum for Kodi Pay:</p>
+<table>
+<thead><tr><th>Tag name</th><th>Example values</th><th>Answers the question</th></tr></thead>
+<tbody>
+<tr><td><code>owner</code></td><td>amina, dev-team, data-team</td><td>Who do I call about this?</td></tr>
+<tr><td><code>env</code></td><td>dev, test, prod</td><td>Can this be switched off at night?</td></tr>
+<tr><td><code>product</code></td><td>rentpay, fraud-ml</td><td>Which product does this cost belong to?</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p>💡 Keep tag names lowercase and short, and agree the allowed values. <code>Env=Prod</code>, <code>environment=production</code> and <code>env=prd</code> are three different tags to a cost report.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: explain to Amina why the November bill happened, using the three gaps she described: warning, ownership and guardrails. What would each have changed?</span>
+<textarea data-doc-title="Checkpoint 1 - Why the Bill Happened"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Cost Analysis</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Budget &amp; Alerts</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Tagged Resource Groups</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Surprise: Tags Don't Inherit</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Policy Guardrails</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Debug: Denied by Policy</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Inherit Tags &amp; Remediate</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Locks, Advisor &amp; Anomalies</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Read Your Own Bill Like a CFO</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before setting rules, learn to answer "where is the money going?" yourself. You've done four Azure labs, so there's a little real data to look at.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Cost Management → <strong>Cost analysis</strong>. Choose the view <strong>Accumulated costs</strong> and set the date range to <strong>Last 3 months</strong>.</li>
+<li>Change <strong>Group by</strong> to <strong>Service name</strong>, then to <strong>Resource group name</strong>, then to <strong>Location</strong></li>
+<li>Switch to the <strong>Daily costs</strong> view and look for spikes</li>
+<li>Look at the <strong>Forecast</strong> for the current month, if shown</li>
+<li>If your costs are $0.00 because of free services and credits, that's fine. Open <strong>Subscriptions</strong> → your subscription → <strong>Overview</strong> and look for your credit balance or spending limit.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You can say which service and which resource group cost the most in the last three months (even if every value is $0.00).</div>
+<div class="info-card"><p>💡 Cost data in Azure is usually delayed by 8–24 hours. This is one reason a weekend mistake can run for two days before anyone sees it, and why forecast-based alerts matter.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: Cost analysis grouped by resource group or service</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Cost analysis"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>A Budget That Warns Before the Invoice</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Kodi Pay found out from the invoice. A budget with a <em>forecast</em> alert would have emailed them within a day or two of the GPU VM starting, as soon as the predicted month-end cost crossed the line.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Cost Management → <strong>Budgets</strong> → <strong>+ Add</strong> (scope: your subscription)</li>
+<li>Name: <code>kodipay-monthly</code>. Reset period: <strong>Monthly</strong>. Amount: <strong>10</strong> (in your billing currency: small on purpose, so it's realistic for a learner account)</li>
+<li>Next → <strong>Alert conditions</strong>:
+<ul>
+<li>Type <strong>Actual</strong>, <strong>50</strong>%</li>
+<li>Type <strong>Actual</strong>, <strong>90</strong>%</li>
+<li>Type <strong>Forecasted</strong>, <strong>100</strong>%</li>
+</ul></li>
+<li>Alert recipients (email): your email address. Language: your preference.</li>
+<li><strong>Create</strong></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>kodipay-monthly</code> appears in Budgets with three alert conditions.</div>
+<div class="info-card">
+<strong>⚠️ The most misunderstood fact about Azure budgets</strong>
+<p>A budget <strong>does not stop spending</strong>. It sends alerts. To <em>act</em> automatically, for example shutting down dev VMs at 100%, you attach an <strong>action group</strong> that triggers automation. Free trial accounts have a spending limit that disables resources when credit runs out, but pay-as-you-go accounts like Kodi Pay's don't.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the budget with its alert conditions</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Budget"></label>
+<label class="doc-card"><span>✍️ In your own words: why is the forecasted 100% alert more useful to Amina than the actual 100% alert?</span>
+<textarea data-doc-title="Block 2 - Actual vs Forecast Alerts"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Create Tagged Dev and Prod Resource Groups</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open <strong>Cloud Shell (Bash)</strong> and set your region:</li>
+</ol>
+<pre>LOCATION=southafricanorth   # use your usual region
+az group create --name rg-kodipay-dev  --location $LOCATION \
+  --tags owner=dev-team env=dev  product=rentpay
+az group create --name rg-kodipay-prod --location $LOCATION \
+  --tags owner=amina    env=prod product=rentpay
+az group list --query "[?starts_with(name,'rg-kodipay')].{name:name, tags:tags}" -o jsonc</pre>
+<ol start="2">
+<li>Create a small storage account in the dev group, <strong>without</strong> any tags (as a busy developer would):</li>
+</ol>
+<pre>SA=kodipaydev$RANDOM
+az storage account create --name $SA --resource-group rg-kodipay-dev \
+  --location $LOCATION --sku Standard_LRS --allow-blob-public-access false
+echo "Storage account: $SA"</pre>
+</div>
+<div class="success-card">✅ Check: Two resource groups exist with three tags each, and <code>rg-kodipay-dev</code> contains a storage account.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the CLI output showing both resource groups and their tags</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Tagged resource groups"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Surprise: Resources Don't Inherit Tags</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Check the storage account's tags:</li>
+</ol>
+<pre>az resource list --resource-group rg-kodipay-dev \
+  --query "[].{name:name, type:type, tags:tags}" -o jsonc</pre>
+<ol start="2">
+<li>The storage account has <strong>no tags</strong>, even though its resource group has <code>owner=dev-team</code>, <code>env=dev</code> and <code>product=rentpay</code></li>
+<li>In the portal, open <strong>All resources</strong> → <strong>Manage view</strong> → <strong>Edit columns</strong> → add <strong>Tags</strong>. Look at which resources across your subscription have tags.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>🔍 Why this matters</strong>
+<p>Cost analysis "Group by tag: product" works on <em>resource</em> tags. Every untagged resource lands in a bucket called "untagged", which is exactly where Kodi Pay's GPU VM was hiding. Tagging the resource group alone gives a false sense of order. Many teams discover this only when the CFO asks for a cost breakdown.</p>
+</div>
+<div class="success-card">✅ Check: You have proof that the storage account has no tags while its resource group does.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the storage account with empty tags</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Untagged resource"></label>
+<label class="doc-card"><span>✍️ In your own words: why can't Kodi Pay rely on developers remembering to tag resources? List two ways to make tagging automatic.</span>
+<textarea data-doc-title="Block 4 - Tags Don't Inherit"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Azure Policy Guardrails</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Amina asked for expensive mistakes to be "impossible, not just discouraged". Two built-in policies would have blocked half of November's bill: the GPU VM was in a US region Kodi Pay doesn't use, and its resource group had no owner.</p>
+</div>
+<div class="info-card">
+<strong>Do: Allowed locations</strong>
+<ol>
+<li>Search <strong>Policy</strong> → <strong>Authoring → Definitions</strong>. Search <code>Allowed locations</code> and open the built-in definition. Read the JSON <code>policyRule</code>: if location is not in the list, the effect is <code>deny</code>.</li>
+<li>Click <strong>Assign policy</strong>. Scope: your <strong>subscription</strong>.</li>
+<li><strong>Parameters</strong> tab: untick "Only show parameters that need input" if needed, then in <strong>Allowed locations</strong> select your usual region (and one backup region if you like)</li>
+<li><strong>Non-compliance messages</strong> tab: <code>Kodi Pay only deploys to approved regions. Ask Amina's team for an exception.</code></li>
+<li><strong>Review + create</strong> → <strong>Create</strong></li>
+</ol>
+<strong>Do: Require an owner tag on resource groups</strong>
+<ol>
+<li>Definitions → search <code>Require a tag on resource groups</code> → <strong>Assign policy</strong>, scope: subscription</li>
+<li>Parameters: Tag Name <code>owner</code></li>
+<li>Non-compliance message: <code>Every resource group needs an owner tag.</code></li>
+<li><strong>Review + create</strong> → <strong>Create</strong></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <strong>Policy → Authoring → Assignments</strong> lists both assignments at your subscription scope.</div>
+<div class="info-card"><p>⏳ New assignments can take <strong>up to about 30 minutes</strong> to take effect. Go on to Block 7's reading, or take a break, then come back for Block 6.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the two policy assignments</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Policy assignments"></label>
+<label class="doc-card"><span>✍️ In your own words: you used <strong>Deny</strong> for both policies. When would you choose <strong>Audit</strong> instead, for example when introducing a policy to a company that already has hundreds of resources?</span>
+<textarea data-doc-title="Block 5 - Deny vs Audit"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Debug Moment: "RequestDisallowedByPolicy"</h2></div>
+<div class="info-card">
+<strong>Do: replay November's mistakes</strong>
+<ol>
+<li>Try to create a resource group without an owner tag, the way <code>test2</code> was created:</li>
+</ol>
+<pre>az group create --name test2 --location $LOCATION</pre>
+<ol start="2">
+<li>Try to create a storage account in a region you did <em>not</em> allow (pick any other, such as <code>japaneast</code>):</li>
+</ol>
+<pre>az storage account create --name kodigpu$RANDOM --resource-group rg-kodipay-dev \
+  --location japaneast --sku Standard_LRS</pre>
+<ol start="3">
+<li>Read each error carefully. Find the error code <code>RequestDisallowedByPolicy</code>, the <strong>policy assignment name</strong>, and your custom non-compliance message.</li>
+</ol>
+<p>If either command succeeds, the assignment isn't active yet. Wait 10 more minutes and try again, then delete anything that was created.</p>
+</div>
+<div class="info-card">
+<strong>🔍 Reading a policy denial</strong>
+<p>A good platform error answers three questions: <em>what</em> was blocked, <em>which rule</em> blocked it, and <em>what to do next</em>. Your non-compliance message is the "what next". This is why writing a clear message matters: it turns a frustrated developer into one who knows who to ask.</p>
+</div>
+<div class="success-card">✅ Check: Both commands fail with <code>RequestDisallowedByPolicy</code>, and the error names your policy assignment.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the RequestDisallowedByPolicy error</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Policy denial"></label>
+<label class="doc-card"><span>✍️ In your own words: a developer messages you, angry that "Azure is broken". Write your reply explaining what happened and how they should request an exception.</span>
+<textarea data-doc-title="Block 6 - Debug: Denied by Policy"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Fix Existing Resources Automatically: Inherit Tags and Remediate</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Deny policies only stop <em>new</em> mistakes. The untagged storage account from Block 3 already exists. A <strong>Modify</strong> policy can add missing tags on create and update, and a <strong>remediation task</strong> fixes what already exists.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Policy → <strong>Definitions</strong> → search <code>Inherit a tag from the resource group if missing</code> → <strong>Assign policy</strong></li>
+<li>Scope: your subscription, narrowed to the resource group <code>rg-kodipay-dev</code></li>
+<li>Parameters: Tag Name <code>owner</code></li>
+<li><strong>Remediation</strong> tab: tick <strong>Create a remediation task</strong>. Leave <strong>Create a Managed Identity</strong> ticked (system assigned), in your region. The identity is how Policy gets permission to write tags.</li>
+<li><strong>Review + create</strong> → <strong>Create</strong></li>
+<li>Go to <strong>Policy → Remediation</strong> → <strong>Remediation tasks</strong> tab and watch the task. It can take 10–30 minutes to evaluate and complete.</li>
+<li>When it shows <strong>Complete</strong>, rerun:</li>
+</ol>
+<pre>az resource list --resource-group rg-kodipay-dev \
+  --query "[].{name:name, tags:tags}" -o jsonc</pre>
+<ol start="8">
+<li>Optional: repeat steps 1–5 for the tags <code>env</code> and <code>product</code></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The storage account now has <code>"owner": "dev-team"</code>, and nobody edited it by hand.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the completed remediation task, or the storage account now showing the owner tag</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Remediation"></label>
+<label class="doc-card"><span>✍️ In your own words: the policy created a managed identity and gave it permission to change tags. Connect this to Azure Lab 2: why is that safer than giving the policy someone's password?</span>
+<textarea data-doc-title="Block 7 - Remediation and Managed Identity"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Protect Production, Ask Advisor, Watch for Anomalies</h2></div>
+<div class="info-card">
+<strong>Do: a delete lock on production</strong>
+<ol>
+<li>Open <code>rg-kodipay-prod</code> → <strong>Settings → Locks</strong> → <strong>+ Add</strong></li>
+<li>Lock name: <code>no-delete-prod</code>. Lock type: <strong>Delete</strong>. Notes: <code>Production. Remove only with Amina's approval.</code> → <strong>OK</strong></li>
+<li>Try it: <code>az group delete --name rg-kodipay-prod --yes</code>. Read the <code>ScopeLocked</code> error. Even you, the Owner, cannot delete it until the lock is removed.</li>
+</ol>
+<strong>Do: Advisor</strong>
+<ol>
+<li>Search <strong>Advisor</strong> → <strong>Cost</strong> tab. Read any recommendations, which may be empty on a small account. Then open the <strong>Score</strong> page and note your categories.</li>
+</ol>
+<strong>Do: anomaly alerts</strong>
+<ol>
+<li>Cost Management → <strong>Cost alerts</strong> (or <strong>Alert rules</strong>) → <strong>+ Add</strong> → <strong>Anomaly</strong> (if available for your subscription type)</li>
+<li>Name <code>kodipay-anomalies</code>, recipient: your email → <strong>Create</strong>. Azure will now email you when daily spend breaks its usual pattern, such as a GPU VM on a Saturday.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Deleting <code>rg-kodipay-prod</code> fails with <code>ScopeLocked</code>, and you've looked at Advisor's cost tab.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: the ScopeLocked error</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Resource lock"></label>
+<label class="doc-card"><span>✍️ Connect back to Azure Lab 1's clean-up: what would a delete lock have protected there that soft delete couldn't?</span>
+<textarea data-doc-title="Block 8 - Locks"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Governance Is Free; Not Having It Is Expensive</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Cost Management, budgets, anomaly alerts</td><td>1 budget, 1 alert rule</td><td>$0.00</td></tr>
+<tr><td>Azure Policy (built-in definitions on Azure resources)</td><td>3 assignments</td><td>$0.00</td></tr>
+<tr><td>Resource locks, tags, Advisor</td><td>—</td><td>$0.00</td></tr>
+<tr><td>Storage account (empty)</td><td>Minutes</td><td>$0.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The comparison for Amina's board:</strong> November's overspend was about USD 2,840. Every control you configured today is free. The allowed-locations policy alone would have blocked the GPU VM in a US region, and the forecast alert would have flagged it within a day or so.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. The fraud-ML team genuinely needs a GPU VM in a US region for a week. How do you allow that without removing the policy for everyone? (Research policy exemptions and assignment scopes.)</span>
+<textarea data-doc-title="Debrief 1 - Exceptions"></textarea></label>
+<label class="doc-card"><span>2. Kodi Pay will grow to several subscriptions (dev, prod, data). Research management groups: where would you assign these policies then, and why?</span>
+<textarea data-doc-title="Debrief 2 - Management Groups"></textarea></label>
+<label class="doc-card"><span>3. Too many Deny policies can slow developers down and push them to work around the rules. How would you balance guardrails with developer speed?</span>
+<textarea data-doc-title="Debrief 3 - Guardrails vs Speed"></textarea></label>
+<label class="doc-card"><span>4. Production runs 24/7, but dev only needs office hours. Research VM auto-shutdown, reservations and savings plans. Which would you recommend for which environment?</span>
+<textarea data-doc-title="Debrief 4 - Pricing Options"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Kodi Pay's investors explaining why a USD 3,140 surprise bill can't happen again: what is watched, who is alerted, and what limits are in place. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>The Complete Azure Track</h2></div>
+<div class="architecture-card">
+<pre>
+             ┌──────────── Governance (Azure Lab 5) ────────────┐
+             │ Budgets · alerts · tags · Policy · locks · Advisor │
+             └───────────────────────────┬───────────────────────┘
+                                         ▼
+Identity (Lab 2): Entra ID users, groups, MFA ── RBAC @ scope ──┐
+                                                                 ▼
+Apps (Lab 3): App Service ──▶ Data (Lab 4): Azure SQL (least-privilege, PITR)
+                     └──────▶ Files (Lab 1): Storage (versioning, tiers, SAS)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Cost analysis · actual vs forecast · budgets and alert thresholds · budgets don't stop spending · action groups · tagging standards · tags don't inherit · Azure Policy definitions, initiatives and assignments · Deny, Audit and Modify effects · non-compliance messages · RequestDisallowedByPolicy · remediation tasks with managed identities · resource locks and ScopeLocked · Azure Advisor · cost anomaly alerts · FinOps basics</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Amina's Board Slide</h2></div>
+<p class="hero-text">Write the text for one board slide: what went wrong in November, the three controls now in place, and the monthly cost review routine (who looks at what, and when).</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> budgets alert but don't stop spending; cost data lags by up to a day; and policies only cover the rules you've written. Name the next two policies you'd add.</p></div>
+<label class="doc-card"><span>Amina's board slide</span>
+<textarea data-doc-title="Consultant Summary - Board Slide"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Check Compliance From the CLI</h2></div>
+<div class="info-card">
+<pre># Summary of compliance across your subscription
+az policy state summarize --query "results.{nonCompliantResources:nonCompliantResources, nonCompliantPolicies:nonCompliantPolicies}"
+
+# Which resources break which policy?
+az policy state list --filter "complianceState eq 'NonCompliant'" \
+  --query "[].{resource:resourceId, policy:policyDefinitionName}" -o table</pre>
+<p>Older resources from earlier labs may show as non-compliant with "Require a tag on resource groups". That is the conversation Amina's team would have in its first monthly review.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-5">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Kodi Pay's CFO wants an email when spending reaches 80% of the USD 300 monthly budget. What should she set up?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An Azure Policy assignment</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A resource lock</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Service Health</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A budget with alert conditions in Microsoft Cost Management</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Budgets in Cost Management send alerts at thresholds you choose. Budgets alert; they don't stop resources.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Kodi Pay wants new resources denied unless they have a CostCenter tag, and only in approved regions. Which service enforces this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Policy</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Microsoft Entra ID</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Monitor alerts</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Azure Advisor</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Azure Policy evaluates resources against rules and can deny non-compliant creation, which is the "RequestDisallowedByPolicy" error from the lab.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Production must not be deleted by accident, even by an Owner, without a deliberate extra step. What should be applied?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A cost alert</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>An Azure Blueprint description</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A management group</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A Delete (CanNotDelete) resource lock</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> A delete lock blocks deletion for everyone until the lock itself is removed, which needs specific permission and a conscious decision.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> The prod resource group has an environment=prod tag. Does a new VM created inside it get that tag automatically?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Only VMs inherit tags</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Only if the subscription is pay-as-you-go</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>No. Resources don't inherit resource group tags unless something like an Azure Policy applies them</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Yes, all tags are always inherited</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Tags are not inherited by default. Built-in policies such as "Inherit a tag from the resource group" can add and remediate them.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which service gives Kodi Pay personalised recommendations such as resizing or shutting down underused virtual machines?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Advisor</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Microsoft Purview</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure DevOps</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Azure Arc</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Advisor analyses your usage and recommends improvements across cost, security, reliability, operational excellence and performance.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Remove Guardrails You Don't Want to Keep</h2></div>
+<ol>
+<li>Remove the lock: <code>rg-kodipay-prod</code> → <strong>Locks</strong> → delete <code>no-delete-prod</code></li>
+<li>Delete both resource groups: <code>az group delete -n rg-kodipay-dev --yes --no-wait</code> and <code>az group delete -n rg-kodipay-prod --yes --no-wait</code></li>
+<li><strong>Policy → Assignments</strong>: delete the three Kodi Pay assignments. <em>Or keep "Allowed locations"</em>, which is a genuinely useful guardrail for your learning account.</li>
+<li>Keep the <code>kodipay-monthly</code> budget and anomaly alert if you like. They're free and protect you in every future lab. Otherwise delete them from Cost Management.</li>
+</ol>
+<div class="success-card">✅ Check: No <code>rg-kodipay-*</code> groups remain, and any policies you kept are ones you chose to keep.</div>
+<div class="info-card"><p>⚠️ If you keep "Require a tag on resource groups", remember to add an <code>owner</code> tag in future labs, or your resource group creation will be denied. That is the policy working, not a bug.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>You've Completed the Azure Path</h2></div>
+<p class="hero-text">You've protected files, controlled identity, hosted an app, run and restored a database, and governed costs on Microsoft Azure: the core of AZ-900 and the daily work of a junior cloud engineer. Download your README for each lab and publish them together as an "Azure Fundamentals in Practice" portfolio. Then try the same ideas on another cloud: the Google Cloud path starts with a musician's album launch.</p>
+<a class="button button-primary" href="gcp-lab-1.html">Start Google Cloud Lab 1 →</a>
+<a class="button button-secondary" href="dashboard.html">View your dashboard</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

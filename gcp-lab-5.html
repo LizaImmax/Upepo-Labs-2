@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCP Lab 5 - The Security Review Before the Funding Round | Upepo Labs</title>
+<meta name="description" content="A scenario-based Google Cloud lab: audit an inherited project's IAM, close a public bucket of customer data, revoke a leaked service account key, replace Owner and Editor with least-privilege roles, read audit logs, offboard a contractor and set budget alerts.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="gcp">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="gcp-lab-5">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner+ • Google Cloud • Free Tier</p>
+<h1>GCP Lab 5: The Security Review Before the Funding Round</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Google Cloud hands-on lab: from a startup project where everything is Owner or Editor and customer data is public to a least-privilege setup with revoked keys, audit evidence and budget alerts that an investor's security reviewer will sign off.</p>
+<p class="hero-text"><em>Maps to Associate Cloud Engineer (configuring access and security: managing IAM, service accounts and keys; viewing audit logs) and Cloud Digital Leader (security and operations)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 105–120 Minutes</span>
+<span>💰 $0.00 (IAM, audit logs and budgets are free; storage is a few KB)</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: GCP Labs 1–4, especially Lab 2 (service accounts) and Lab 3 (Secret Manager, runtime identities). AWS learners: compare with AWS Lab 7 (The Compliance Audit). Azure learners: compare with Azure Lab 2 (Entra ID and RBAC).</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your <code>upepo-labs</code> Google Cloud project, with billing linked, and the <strong>Owner</strong> role on it (you have this if you created the project)</span></label>
+<label><input type="checkbox"><span>The seed script that recreates the startup's messy project (you'll download it in Cloud Shell). For reference: <a class="download-link" href="assets/labs/gcp/soko-seed.sh" download>soko-seed.sh</a></span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>⚠️ Use your <strong>lab project only</strong>. The seed script deliberately creates insecure settings. The Clean-Up section removes them.</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Cloud Shell Variables</h2></div>
+<pre>PROJECT=$(gcloud config get-value project)
+ME=$(gcloud config get-value account)
+CI_SA=soko-ci-deployer@$PROJECT.iam.gserviceaccount.com
+AN_SA=soko-analytics@$PROJECT.iam.gserviceaccount.com
+TU_SA=tunde-contractor@$PROJECT.iam.gserviceaccount.com
+EXPORTS=gs://soko-customer-exports-$PROJECT
+ANALYTICS=gs://soko-analytics-$PROJECT
+echo "Reviewing $PROJECT as $ME"</pre>
+<div class="info-card"><p>💡 Cloud Shell forgets variables when the session restarts. If a command later complains about an empty value, paste this block again.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Due Diligence Finds What Speed Left Behind</h2></div>
+<p class="hero-text">Startups move fast: "just give it Owner for now", "make the bucket public so the partner can download it", "email me the key". Months later, nobody remembers. Investors, acquirers and enterprise customers increasingly ask for a security review before they sign, and identity and access problems top the list of findings. The fixes are rarely complicated. Finding everything, fixing it without breaking production, and proving it is the real work.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"The Term Sheet Depends on This"</h2></div>
+<div class="scenario-card">
+<p>Soko Hub is a Lagos e-commerce startup connecting 900 small fashion and homeware sellers with buyers across Nigeria. It's raising its first institutional round, and the lead investor's technical due diligence includes a cloud security review in three weeks.</p>
+<p>The founder, Adaeze Okafor, built the first version with two freelancers. One of them, Tunde, finished his contract in March. Adaeze admits: <em>"I gave things whatever permission made the error go away. There's a key file for our deploy pipeline that I've definitely pasted into a chat at some point. And a partner needed customer exports last year, so I think I made that bucket public."</em></p>
+<p><em>"I need you to find everything before the reviewer does, fix it without taking the shop offline, and give me evidence I can put in the data room."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Find It, Fix It, Prove It</h2></div>
+<div class="success-card">Inventory every identity and permission in Soko Hub's project, close the public customer data, revoke the leaked key, replace Owner and Editor with narrow roles without breaking the sales dashboard, offboard the departed contractor, use audit logs to answer "who did this?", and set budget alerts, all documented as before-and-after evidence.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Which finding is most urgent, and how do you rank the rest?</li>
+<li>What is the smallest set of permissions each identity actually needs?</li>
+<li>How do you remove access without breaking something that quietly depended on it?</li>
+<li>Disable or delete: which is safer as a first step?</li>
+<li>What evidence would convince a sceptical reviewer?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>IAM, Audit Logs, Budgets</h2></div>
+<ul class="feature-list">
+<li><strong>IAM allow policies</strong>: lists of <em>principal → role</em> bindings on a resource (organization, folder, project, bucket, secret…). Permissions granted higher up are inherited below.</li>
+<li><strong>Basic roles</strong>: Owner, Editor, Viewer. Very broad, from before fine-grained roles existed. <strong>Predefined roles</strong> (like <code>roles/storage.objectViewer</code>) are narrow and maintained by Google.</li>
+<li><strong>Service account keys</strong>: downloadable JSON credentials that never expire by default. The riskiest way to authenticate.</li>
+<li><strong>Cloud Audit Logs</strong>: <em>Admin Activity</em> logs (who changed what) are always on and free. <em>Data Access</em> logs (who read what) are optional.</li>
+<li><strong>Cloud Billing budgets</strong>: email alerts when spending crosses thresholds</li>
+</ul>
+<div class="info-card"><strong>💡 Coming from AWS?</strong><p>IAM allow policy bindings ≈ IAM policies attached to principals, but in Google Cloud they're attached to the <em>resource</em>. Basic roles ≈ AdministratorAccess / PowerUserAccess. Service account keys ≈ long-lived IAM user access keys. Admin Activity logs ≈ CloudTrail management events; Data Access logs ≈ CloudTrail data events. <code>allUsers</code> ≈ a bucket policy with <code>"Principal": "*"</code>.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Principal</strong>: who is granted access: a user, group, service account, or special value like <code>allUsers</code></li>
+<li><strong><code>allUsers</code></strong>: anyone on the internet, signed in or not. <strong><code>allAuthenticatedUsers</code></strong>: anyone with any Google account (almost as bad).</li>
+<li><strong>Least privilege</strong>: give each identity only the permissions it needs, on the smallest resource</li>
+<li><strong>Impersonation</strong>: temporarily acting as a service account to test what it can do, without a key</li>
+<li><strong>Blast radius</strong>: how much damage a compromised identity could do</li>
+<li><strong>Public access prevention</strong>: a bucket setting that blocks public access even if someone adds <code>allUsers</code></li>
+<li><strong>Workload Identity Federation</strong>: lets outside systems (like GitHub Actions) get short-lived Google credentials without keys</li>
+<li><strong>Risk register</strong>: a table of findings with severity, owner, fix and status</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>Before and After</h2></div>
+<div class="architecture-card">
+<pre>
+BEFORE (as inherited)                         AFTER (your review)
+──────────────────────────────────────        ──────────────────────────────────────────
+soko-ci-deployer  → Owner (project)           soko-ci-deployer → run.developer,
+   + JSON key in Adaeze's chat history                             artifactregistry.writer (project)
+                                                 key disabled → deleted
+soko-analytics    → Editor (project)          soko-analytics   → objectViewer on soko-analytics bucket ONLY
+tunde-contractor  → Editor (project)          tunde-contractor → disabled, no roles
+customer-exports  → allUsers: objectViewer    customer-exports → private + public access prevention
+(no budget)                                   budget alerts at 50% / 90% / 100%
+Admin Activity logs (always on)               + evidence: who, what, when
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Rank the Risks First</h2></div>
+<p class="hero-text">A good security review fixes the worst thing first. Ask two questions for each finding: <strong>how likely</strong> is it to be exploited, and <strong>how bad</strong> would it be? Customer data readable by anyone right now is both likely and bad. An unused role on a disabled account is neither.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ From Adaeze's description alone, rank the three problems she mentioned (Owner everywhere, a pasted key, a public bucket) from most to least urgent, and say why.</span>
+<textarea data-doc-title="Checkpoint 1 - Initial Risk Ranking"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Inventory</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Public Customer Data</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Who Did It?</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Leaked Key</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Owner → Narrow Roles</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Debug: Dashboard Breaks</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Offboard Tunde</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Budgets &amp; Evidence</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Recreate the Project and Take an Inventory</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<pre>mkdir -p ~/soko && cd ~/soko
+curl -fsS -O https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/soko-seed.sh
+less soko-seed.sh          # read it first! Press q to exit
+bash soko-seed.sh</pre>
+<p>Now review it as if you'd just been hired. Save a "before" copy as evidence:</p>
+<pre>gcloud projects get-iam-policy $PROJECT --format=json &gt; iam-before.json
+
+gcloud projects get-iam-policy $PROJECT --flatten="bindings[].members" \
+  --format="table(bindings.role, bindings.members)" --sort-by=bindings.role
+
+gcloud iam service-accounts list --format="table(email, displayName, disabled)"
+
+for b in $(gcloud storage buckets list --format="value(storage_url)"); do
+  echo "== $b"; gcloud storage buckets get-iam-policy $b --format="value(bindings)"
+done</pre>
+</div>
+<div class="success-card">✅ Check: You can see <code>soko-ci-deployer</code> with <code>roles/owner</code>, <code>soko-analytics</code> and <code>tunde-contractor</code> with <code>roles/editor</code>, and <code>allUsers</code> on the customer exports bucket.</div>
+<div class="info-card"><p>💡 You'll also see Google-managed service accounts (names containing <code>gserviceaccount.com</code> with words like <code>cloudservices</code>, <code>gcp-sa-</code> or <code>compute@developer</code>). Many are created by Google for its own services. Don't remove those without understanding them.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the project IAM table ("before")</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="IAM before"></label>
+<label class="doc-card"><span>✍️ Start your risk register: list each finding with a severity (Critical / High / Medium / Low) and one line on why.</span>
+<textarea data-doc-title="Block 1 - Risk Register (Before)"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Critical: Customer Data Readable by Anyone</h2></div>
+<div class="info-card">
+<strong>Do: prove it</strong>
+<p>An anonymous request, with no login at all, as anyone on the internet could make:</p>
+<pre>curl -s https://storage.googleapis.com/soko-customer-exports-$PROJECT/customers-2026-11.csv | head -4</pre>
+<p>Names, emails and phone numbers. (Fictional here, but in the real world this is a reportable data breach under laws like Nigeria's Data Protection Act.)</p>
+</div>
+<div class="info-card">
+<strong>Do: close it, then lock it</strong>
+<pre># 1. Remove the public binding
+gcloud storage buckets remove-iam-policy-binding $EXPORTS \
+  --member=allUsers --role=roles/storage.objectViewer
+
+# 2. Make sure nobody can re-open it by accident
+gcloud storage buckets update $EXPORTS --public-access-prevention
+
+# 3. Prove it's closed (wait ~30 seconds if it still works: caches)
+curl -s https://storage.googleapis.com/soko-customer-exports-$PROJECT/customers-2026-11.csv | head -4
+
+# 4. Try to re-open it: now refused
+gcloud storage buckets add-iam-policy-binding $EXPORTS --member=allUsers --role=roles/storage.objectViewer</pre>
+</div>
+<div class="success-card">✅ Check: Step 3 returns an XML <code>AccessDenied</code> error mentioning an anonymous caller, and step 4 fails because public access prevention is enforced.</div>
+<div class="info-card"><p>💡 The partner still needs exports. Better options: a <strong>signed URL</strong> that expires (<code>gcloud storage sign-url</code>, which needs a service account to sign), or granting the partner's own Google account read access to just that bucket.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the anonymous curl working, then the AccessDenied</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Public bucket closed"></label>
+<label class="doc-card"><span>✍️ In your own words: the bucket was public for about a year. Closing it doesn't tell you whether anyone downloaded the file. What would Adaeze need to have turned on to know, and what should she do now?</span>
+<textarea data-doc-title="Block 2 - Public Data"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Who Did It? Reading the Audit Logs</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A reviewer will ask: "When was this changed, and by whom?" Admin Activity audit logs record every change to configuration and permissions, are always on, are free, and are kept for 400 days.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<pre># Who changed bucket permissions?
+gcloud logging read 'protoPayload.methodName="storage.setIamPermissions"' --limit=10 \
+  --format="table(timestamp, protoPayload.authenticationInfo.principalEmail, protoPayload.resourceName)"
+
+# Who changed project permissions?
+gcloud logging read 'protoPayload.methodName="SetIamPolicy" AND resource.type="project"' --limit=10 \
+  --format="table(timestamp, protoPayload.authenticationInfo.principalEmail)"
+
+# Who created service account keys?
+gcloud logging read 'protoPayload.methodName:"CreateServiceAccountKey"' --limit=5 \
+  --format="table(timestamp, protoPayload.authenticationInfo.principalEmail, protoPayload.request.name)"</pre>
+<ol>
+<li>Open <strong>Logging → Logs Explorer</strong> and run <code>protoPayload.methodName="storage.setIamPermissions"</code>. Expand an entry and find <code>protoPayload.serviceData.policyDelta</code>: it shows exactly which binding was added or removed.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You find the entry that added <code>allUsers</code> (made by your account when the seed script ran) and your own removal from Block 2.</div>
+<div class="info-card"><p>💡 <strong>Data Access</strong> logs (who <em>read</em> an object) are off by default for most services because they can be very high volume. Turn them on per service under <strong>IAM &amp; Admin → Audit Logs</strong>. Note that anonymous reads of a public bucket still can't tell you <em>who</em> read the data.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the log entry with the policyDelta expanded</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Audit log entry"></label>
+<label class="doc-card"><span>✍️ In your own words: write the incident timeline for the data room: when the bucket was made public, by whom, when it was closed, and what is unknown.</span>
+<textarea data-doc-title="Block 3 - Incident Timeline"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Key That Was Pasted Into a Chat</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A service account key is like a password that never expires, for an identity that here has Owner. Anyone who copied it from that chat controls the whole project, from anywhere, forever.</p>
+</div>
+<div class="info-card">
+<strong>Do: prove the danger (without changing your own login)</strong>
+<pre>gcloud iam service-accounts keys list --iam-account=$CI_SA --managed-by=user
+
+# Act as "whoever has the file", for this one command only
+CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE=$HOME/soko-ci-key.json \
+  gcloud storage ls $EXPORTS</pre>
+</div>
+<div class="info-card">
+<strong>Do: disable first, then delete</strong>
+<pre>KEY_ID=$(gcloud iam service-accounts keys list --iam-account=$CI_SA \
+  --managed-by=user --format="value(name.basename())" --limit=1)
+echo $KEY_ID
+
+gcloud iam service-accounts keys disable $KEY_ID --iam-account=$CI_SA
+
+# The stolen file no longer works (may take a minute)
+CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE=$HOME/soko-ci-key.json \
+  gcloud storage ls $EXPORTS
+
+# Nothing broke? Then delete it permanently, and the local copy
+gcloud iam service-accounts keys delete $KEY_ID --iam-account=$CI_SA --quiet
+rm -f $HOME/soko-ci-key.json</pre>
+</div>
+<div class="success-card">✅ Check: The first <code>ls</code> lists the bucket using the key; after disabling, the same command fails with an authentication error; the keys list ends up empty.</div>
+<div class="info-card"><p>💡 <strong>Why disable before delete?</strong> If something important was secretly using the key, disabling lets you re-enable it in seconds while you find a better solution. Deleting can't be undone. The long-term fix for a CI pipeline is <strong>Workload Identity Federation</strong>: GitHub Actions or GitLab get short-lived credentials, and there's no key to leak.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the key working, then failing after disable</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Key disabled"></label>
+<label class="doc-card"><span>✍️ In your own words: explain to Adaeze why "I'll just delete the chat message" doesn't fix a leaked key.</span>
+<textarea data-doc-title="Block 4 - Leaked Key"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Replace Owner With What the Pipeline Actually Needs</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The deploy pipeline only ever does one job: build a container image and deploy it to Cloud Run (as in GCP Lab 3). Owner also lets it delete the project, read every secret, and grant itself or anyone else any permission.</p>
+</div>
+<div class="info-card">
+<strong>Do: add the narrow roles first, then remove the broad one</strong>
+<pre>for ROLE in roles/run.developer roles/artifactregistry.writer; do
+  gcloud projects add-iam-policy-binding $PROJECT \
+    --member=serviceAccount:$CI_SA --role=$ROLE --condition=None --quiet &gt;/dev/null
+done
+
+gcloud projects remove-iam-policy-binding $PROJECT \
+  --member=serviceAccount:$CI_SA --role=roles/owner --quiet &gt;/dev/null
+
+gcloud projects get-iam-policy $PROJECT --flatten="bindings[].members" \
+  --filter="bindings.members:$CI_SA" --format="table(bindings.role)"</pre>
+</div>
+<div class="success-card">✅ Check: <code>soko-ci-deployer</code> now has exactly <code>roles/artifactregistry.writer</code> and <code>roles/run.developer</code>, and no Owner.</div>
+<div class="info-card"><p>💡 In a real pipeline, deploying a Cloud Run service that runs as another service account (like <code>haraka-run-sa</code> in GCP Lab 3) also needs <code>roles/iam.serviceAccountUser</code> <em>on that one service account</em>, not on the project. Look up the role list in the Cloud Run docs rather than guessing, then test.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ In your own words: why add the narrow roles <em>before</em> removing Owner, rather than the other way round?</span>
+<textarea data-doc-title="Block 5 - Narrowing the Pipeline"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Debug Moment: The Sales Dashboard Goes Dark</h2></div>
+<div class="info-card">
+<strong>Do: prepare to test as the dashboard</strong>
+<p>To check what <code>soko-analytics</code> can do, you'll <em>impersonate</em> it. That requires permission to create tokens for it, which you grant to yourself on that one service account:</p>
+<pre>gcloud iam service-accounts add-iam-policy-binding $AN_SA \
+  --member=user:$ME --role=roles/iam.serviceAccountTokenCreator --quiet &gt;/dev/null
+
+# Today, with Editor: the dashboard reads sales... and every customer's details
+gcloud storage cat $ANALYTICS/daily-sales-2026-11.csv --impersonate-service-account=$AN_SA
+gcloud storage cat $EXPORTS/customers-2026-11.csv --impersonate-service-account=$AN_SA | head -3</pre>
+</div>
+<div class="info-card">
+<strong>Do: remove Editor (the obvious fix)</strong>
+<pre>gcloud projects remove-iam-policy-binding $PROJECT \
+  --member=serviceAccount:$AN_SA --role=roles/editor --quiet &gt;/dev/null
+sleep 60   # IAM changes can take a minute or more to apply everywhere
+gcloud storage cat $ANALYTICS/daily-sales-2026-11.csv --impersonate-service-account=$AN_SA</pre>
+<p>Adaeze messages you: <em>"The sales dashboard is showing an error!"</em> The command fails with <code>403 … does not have storage.objects.get access</code>.</p>
+</div>
+<div class="info-card">
+<strong>🔍 Diagnosis and fix</strong>
+<p>Removing Editor removed <em>everything</em>, including the one permission the dashboard genuinely needed. That's what happens when a broad role hides what an identity really uses. Grant exactly that, on exactly that bucket:</p>
+<pre>gcloud storage buckets add-iam-policy-binding $ANALYTICS \
+  --member=serviceAccount:$AN_SA --role=roles/storage.objectViewer --quiet &gt;/dev/null
+sleep 30
+
+gcloud storage cat $ANALYTICS/daily-sales-2026-11.csv --impersonate-service-account=$AN_SA   # works
+gcloud storage cat $EXPORTS/customers-2026-11.csv --impersonate-service-account=$AN_SA       # 403: good</pre>
+</div>
+<div class="success-card">✅ Check: The dashboard identity can read daily sales but gets <code>403</code> on customer data.</div>
+<div class="info-card"><p>💡 In a mature project with 90 days of history, the <strong>IAM Recommender</strong> (shown as hints in the IAM page's <em>Security insights</em> column) suggests which permissions an identity has never used, so you can remove them with more confidence. This lab project is too new for useful recommendations.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the 403 on the dashboard's own bucket</span>
+<input type="file" accept="image/*" data-screenshot="block-6a"><img class="screenshot-preview" data-preview="block-6a" alt="Dashboard broken"></label>
+<label class="upload-card"><span>📸 Screenshot: sales readable, customer data denied</span>
+<input type="file" accept="image/*" data-screenshot="block-6b"><img class="screenshot-preview" data-preview="block-6b" alt="Least privilege working"></label>
+<label class="doc-card"><span>✍️ In your own words: write a 3-step method for removing a broad role from a live system without causing an outage. (Hint: find what it uses, add that, test, then remove.)</span>
+<textarea data-doc-title="Block 6 - Debug: Least Privilege Without Outages"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Offboard the Contractor Who Left in March</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<pre># 1. Any keys? (A key would keep working even after the contract ended)
+gcloud iam service-accounts keys list --iam-account=$TU_SA --managed-by=user
+
+# 2. Disable the identity: instantly blocks all use, fully reversible
+gcloud iam service-accounts disable $TU_SA
+
+# 3. Remove its project role
+gcloud projects remove-iam-policy-binding $PROJECT \
+  --member=serviceAccount:$TU_SA --role=roles/editor --quiet &gt;/dev/null
+
+gcloud iam service-accounts list --format="table(email, disabled)"</pre>
+</div>
+<div class="success-card">✅ Check: <code>tunde-contractor</code> shows <code>disabled: True</code> and has no project roles.</div>
+<div class="info-card"><p>💡 In real life, Tunde would also have had a <em>user</em> account (his own Google account) with access. Remove that too, and check for access granted directly on buckets, secrets and datasets, not just the project. Granting access to <strong>groups</strong> (for example <code>soko-developers@</code>) instead of individuals makes offboarding a single step: remove the person from the group.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the service accounts list showing tunde-contractor disabled</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Contractor disabled"></label>
+<label class="doc-card"><span>✍️ Write Soko Hub's offboarding checklist for anyone leaving the company, with at least five steps.</span>
+<textarea data-doc-title="Block 7 - Offboarding Checklist"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Budget Alerts and the Evidence Pack</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>An attacker with a leaked Owner key often mines cryptocurrency on your bill. A budget alert is often the first sign. Reviewers also want to see that someone would notice runaway costs.</p>
+</div>
+<div class="info-card">
+<strong>Do: create a budget (console)</strong>
+<ol>
+<li>Open <strong>Billing → Budgets &amp; alerts → Create budget</strong></li>
+<li>Name: <code>soko-monthly</code>. Scope: your <code>upepo-labs</code> project only.</li>
+<li>Amount: a specified amount of <strong>$10</strong></li>
+<li>Thresholds: 50%, 90% and 100% of <em>actual</em> spend, plus 100% of <em>forecasted</em> spend</li>
+<li>Keep "Email alerts to billing admins and users" ticked, then <strong>Finish</strong></li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Do: capture the "after" state</strong>
+<pre>cd ~/soko
+gcloud projects get-iam-policy $PROJECT --format=json &gt; iam-after.json
+diff &lt;(jq -r '.bindings[] | .role as $r | .members[] | "\($r)  \(.)"' iam-before.json | sort) \
+     &lt;(jq -r '.bindings[] | .role as $r | .members[] | "\($r)  \(.)"' iam-after.json | sort)
+
+gcloud storage buckets describe $EXPORTS --format="value(public_access_prevention)"</pre>
+<p>Lines starting with <code>&lt;</code> were removed; lines starting with <code>&gt;</code> were added.</p>
+</div>
+<div class="success-card">✅ Check: The diff shows Owner and two Editor bindings removed and the two narrow CI roles added; the exports bucket reports <code>enforced</code>; the budget appears in the Budgets list.</div>
+<div class="info-card"><p>⚠️ A budget <strong>alerts</strong>; it does not stop spending. Automatically disabling billing is possible with Pub/Sub and a function, but it shuts everything down, including the shop. For Soko Hub, an alert to a person who will act is the right first step.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: the before/after diff</span>
+<input type="file" accept="image/*" data-screenshot="block-8a"><img class="screenshot-preview" data-preview="block-8a" alt="IAM diff"></label>
+<label class="upload-card"><span>📸 Screenshot: the budget with its thresholds</span>
+<input type="file" accept="image/*" data-screenshot="block-8b"><img class="screenshot-preview" data-preview="block-8b" alt="Budget"></label>
+<label class="doc-card"><span>✍️ Update your risk register from Block 1: for each finding, add the fix, the evidence (which screenshot or file) and the status.</span>
+<textarea data-doc-title="Block 8 - Risk Register (After)"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>IAM, service accounts, keys</td><td>Many changes</td><td>$0.00 (IAM is free)</td></tr>
+<tr><td>Admin Activity audit logs</td><td>A few dozen entries</td><td>$0.00 (always free)</td></tr>
+<tr><td>Cloud Storage</td><td>2 buckets, &lt; 2 KB</td><td>$0.00</td></tr>
+<tr><td>Cloud Billing budget</td><td>1 budget</td><td>$0.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>For Adaeze:</strong> every fix in this review was free. The cost of <em>not</em> doing it: a reportable breach, a compromised project, or a lost funding round.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Soko Hub has one project for everything. Research using separate projects for production and development (and folders in an organization). How does that shrink the blast radius of a mistake?</span>
+<textarea data-doc-title="Debrief 1 - Project Boundaries"></textarea></label>
+<label class="doc-card"><span>2. Organization policies can block service account key creation and public buckets for every project at once. Why are preventive controls better than reviews like this one? What do they cost in flexibility?</span>
+<textarea data-doc-title="Debrief 2 - Preventive Controls"></textarea></label>
+<label class="doc-card"><span>3. Adaeze is still Owner, and her account is the most powerful identity in the company. How would you protect it? (Consider 2-step verification, security keys, and a separate admin account.)</span>
+<textarea data-doc-title="Debrief 3 - Protecting the Owner"></textarea></label>
+<label class="doc-card"><span>4. You fixed everything by hand. Next month a new developer creates a public bucket "just for a minute". How would Soko Hub notice? Research log-based alerts and Security Command Center.</span>
+<textarea data-doc-title="Debrief 4 - Staying Secure"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Adaeze's investors explaining least privilege with a business analogy (keys to a shop, a hotel, an office building) and what risk it removes. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>The Complete GCP Track</h2></div>
+<div class="architecture-card">
+<pre>
+GCP Lab 1: [Cloud Storage static site]             → buckets, public access, caching, versions
+GCP Lab 2: [VM + firewall tags + dedicated SA]     → compute, networks, least privilege
+GCP Lab 3: [Cloud Run + revisions + Secret Manager]→ serverless, safe releases, secrets
+GCP Lab 4: [BigQuery raw → clean → answers]        → analytics, data quality, query cost
+GCP Lab 5: [IAM review + audit logs + budgets]     → governance across everything above
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">IAM allow policies and inheritance · principals including allUsers · basic vs predefined roles · project vs resource-level bindings · risk ranking · public access prevention · anonymous access testing · Admin Activity vs Data Access audit logs · policyDelta · service account keys and their risks · disabling vs deleting · Workload Identity Federation (concept) · add-then-remove role changes · service account impersonation · Token Creator · IAM propagation delays · IAM Recommender · disabling service accounts · group-based access · budgets and thresholds · before/after evidence</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>The Data-Room Security Summary</h2></div>
+<p class="hero-text">Write the one-page summary Adaeze will upload to the investors' data room: what was found, what was fixed and when, the evidence for each fix, and what remains on the roadmap.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the customer bucket was public for months, and without Data Access logs nobody can prove it wasn't downloaded. Reviewers trust a company that says this plainly far more than one that hides it. Recommend whether customers should be notified, and suggest getting legal advice.</p></div>
+<label class="doc-card"><span>Data-room security summary</span>
+<textarea data-doc-title="Consultant Summary - Security Review"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>An Alert for the Next Public Bucket</h2></div>
+<div class="info-card">
+<p>In Logs Explorer, run this query, then click <strong>Actions → Create log alert</strong> and send notifications to your email:</p>
+<pre>protoPayload.methodName="storage.setIamPermissions"
+protoPayload.serviceData.policyDelta.bindingDeltas.member="allUsers"
+protoPayload.serviceData.policyDelta.bindingDeltas.action="ADD"</pre>
+<p>Test it on a throwaway bucket <em>without</em> public access prevention, then delete that bucket. You've turned a one-off review into continuous monitoring.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-5">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Soko Hub's deploy pipeline service account has the basic Owner role. What should replace it?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A second Owner binding for backup</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The Editor role</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Predefined roles granting only what the pipeline needs, such as Cloud Run Developer and Service Account User</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The Viewer role on the organisation</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Basic roles (Owner, Editor, Viewer) are very broad. Least privilege uses predefined or custom roles that match the task.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Adaeze needs to know who made the customer-exports bucket public. Where is that recorded?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud Trace</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The bucket's lifecycle rules</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Cloud Billing reports</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Cloud Audit Logs: Admin Activity logs, which are always on</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Admin Activity audit logs record configuration changes such as IAM policy updates, including who made them. They can't be turned off and carry no charge.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A service account key file was pasted into a chat. What should be done first?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Rename the service account</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Make the key file read-only</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Move the key to a different folder</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Delete the exposed key and switch to keyless methods (attached service accounts or Workload Identity Federation) where possible</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> A leaked key is valid until deleted. Avoiding long-lived keys removes this whole class of risk.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> The customer-exports bucket grants allUsers read access. What fixes it, and stops it happening again?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Remove the allUsers binding and enforce public access prevention (ideally through an organisation policy)</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Enable Object Versioning</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Change the storage class to Archive</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Add a retention policy</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Removing the binding closes the exposure. Public access prevention blocks any future public grant on the bucket or across the organisation.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Tunde, a former contractor, still has Storage Admin granted at the project level. What does that let him access?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Only buckets he created</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>All buckets in the project, because IAM policies are inherited down the resource hierarchy</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Only buckets in the project's default region</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Nothing, because contractors are disabled automatically</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Permissions granted at a project apply to every resource in it. Offboarding means removing his bindings, and granting access through groups makes this a one-step job.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Remove Everything the Seed Script Created</h2></div>
+<pre>for ROLE in roles/run.developer roles/artifactregistry.writer; do
+  gcloud projects remove-iam-policy-binding $PROJECT --member=serviceAccount:$CI_SA \
+    --role=$ROLE --quiet &gt;/dev/null 2&gt;&amp;1
+done
+gcloud iam service-accounts delete $CI_SA --quiet
+gcloud iam service-accounts delete $AN_SA --quiet
+gcloud iam service-accounts delete $TU_SA --quiet
+gcloud storage rm -r $EXPORTS $ANALYTICS
+rm -f $HOME/soko-ci-key.json</pre>
+<ol>
+<li>Keep the <code>soko-monthly</code> budget. It's a good habit for any project you own.</li>
+<li>Finished all five GCP labs? You can shut down the whole <code>upepo-labs</code> project: <strong>IAM &amp; Admin → Settings → Shut down</strong>. Everything in it is deleted after 30 days.</li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud iam service-accounts list</code> shows no <code>soko-</code> or <code>tunde-</code> accounts and <code>gcloud storage ls</code> shows no <code>soko-</code> buckets.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>You've Completed the Google Cloud Track</h2></div>
+<p class="hero-text">Five clients, five problems: a musician's site, a co-op's price board, a delivery app's lunch rush, an NGO's data, and a startup's security review. You've used storage, compute, serverless, analytics and IAM the way real teams do. Next, try the same problems on another cloud: the AWS and Azure tracks show how each provider solves them differently, which is exactly what interviewers for multi-cloud roles ask about.</p>
+<a class="button button-primary" href="labs.html">Browse All Labs →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

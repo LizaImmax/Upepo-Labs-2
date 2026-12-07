@@ -3,21 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab 9 - The Freelancer's Automated Invoice Reminder</title>
+<title>Lab 9 - The Freelancer's Automated Invoice Reminder | Upepo Labs</title>
 <meta name="description" content="Build a monitored serverless invoice reminder system with Lambda, EventBridge, DynamoDB, and SNS.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
 </head>
-<body class="lab-minimal">
+<body data-provider="aws">
 <div class="page-shell">
-<header class="topbar">
-<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 9</small></span></a>
-<a class="button button-secondary" href="labs.html">Back To Labs</a>
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
 </header>
-
-<main class="lab-detail" data-lab-id="lab-9">
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="lab-9">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
 <p class="eyebrow">Beginner • AWS • Free Tier</p>
@@ -35,12 +74,13 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
-<label><input type="checkbox"> Your AWS Free Tier account</label>
-<label><input type="checkbox"> A modern browser</label>
-<label><input type="checkbox"> invoices.csv — [download it here] — Asha's real invoice list, including some familiar clients</label>
-<label><input type="checkbox"> lambda_function.py — [download it here] — reads its SNS topic and table name from environment variables, not hardcoded values (real AWS practice)</label>
-<label><input type="checkbox"> A way to take screenshots</label>
-<label><input type="checkbox"> A notebook or doc for your Checkpoint writing</label>
+<label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
+<label><input type="checkbox"><span>A modern browser</span></label>
+<label><input type="checkbox"><span>invoices.csv — <a class="download-link" href="invoices.csv" download>download it here</a> — Asha's real invoice list, including some familiar clients</span></label>
+<label><input type="checkbox"><span>invoices-batch.json — <a class="download-link" href="invoices-batch.json" download>download it here</a> — the same 12 invoices in DynamoDB format, for a one-command load (Block 1)</span></label>
+<label><input type="checkbox"><span>lambda_function.py — <a class="download-link" href="lambda_function.py" download>download it here</a> — reads its SNS topic and table name from environment variables, not hardcoded values (real AWS practice)</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>A notebook or doc for your Checkpoint writing</span></label>
 </div>
 </section>
 
@@ -155,15 +195,22 @@
 <ol>
 <li>Open invoices.csv — invoice_id is the unique partition key pattern</li>
 <li>DynamoDB → Create table → name <code>asha-invoices</code> → partition key <code>invoice_id</code> (String) → Create</li>
-<li>Add at least 5 invoices manually, matching every column as an attribute (amount_kes and days_overdue as Number type)</li>
-<li>Include at least one invoice at exactly 7, one at 14, and one at 30 days overdue — these trigger reminders later</li>
-</ol></div>
-<div class="success-card">✅ Check: At least 5 items, with all three tier thresholds represented.</div>
+<li>Wait for the table status to show <strong>Active</strong></li>
+<li>Add one invoice by hand so you know what an item looks like: Explore table items → Create item → <code>invoice_id</code> = <code>INV-103</code>, then Add new attribute for each column in the CSV row (String for text and dates, <strong>Number</strong> for <code>amount_kes</code> and <code>days_overdue</code>) → Create item</li>
+<li>Load all 12 invoices at once from CloudShell (the console has no CSV upload for an existing table). Download <a class="download-link" href="invoices-batch.json" download>invoices-batch.json</a> if you want to read it first; it is the same 12 rows in DynamoDB's JSON format:
+<pre><code>curl -sO https://upepo-labs-2.immaxliza.workers.dev/invoices-batch.json
+aws dynamodb batch-write-item --request-items file://invoices-batch.json
+aws dynamodb scan --table-name asha-invoices --select COUNT</code></pre>
+Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is simply overwritten with identical data), then <code>"Count": 12</code>.</li>
+<li>Find the three reminder triggers in the table: <strong>INV-112</strong> (7 days), <strong>INV-103</strong> (14 days) and <strong>INV-110</strong> (30 days). Every other unpaid invoice sits between tiers, so it gets no email today.</li>
+</ol>
+<p>💡 <code>days_overdue</code> is stored as a number so every student gets the same result whatever today's date is. A production version would work it out from <code>due_date</code> each morning; the comment in <code>lambda_function.py</code> shows the one line that would change.</p></div>
+<div class="success-card">✅ Check: 12 items in <code>asha-invoices</code>; exactly three of them are Unpaid at 7, 14 or 30 days.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1</h3>
 <label class="upload-card"><span>📸 Screenshot: your asha-invoices table showing the items you added</span>
 <input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Invoices Table Screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: Sum the amount_kes for every row in invoices.csv where status = Unpaid. That total is real money currently uncollected. Why is framing this system as "accelerates recovery of KES [your total]" a stronger pitch to Asha than "saves you time"?</span>
+<label class="doc-card"><span>✍️ In your own words: Sum the amount_kes for every row in invoices.csv where status = Unpaid. That total is real money currently uncollected (check yourself: it should come to KES 275,000). Why is framing this system as "accelerates recovery of KES [your total]" a stronger pitch to Asha than "saves you time"?</span>
 <textarea data-doc-title="Block 1 - Unpaid Total and Pitch"></textarea></label>
 </div>
 </section>
@@ -219,7 +266,7 @@
 <li>Lambda → Create function → Author from scratch</li>
 <li>Name: <code>check-overdue-invoices</code> → Runtime: Python 3.12</li>
 <li>Change default execution role → Use existing role → AshaLambdaExecutionRole → Create function</li>
-<li>Paste the entire contents of lambda_function.py into the code editor → Deploy</li>
+<li>In the code editor, open the existing <code>lambda_function.py</code>, replace its contents with the downloaded file → <strong>Deploy</strong> (keep the file name: the handler setting <code>lambda_function.lambda_handler</code> means "file lambda_function, function lambda_handler")</li>
 </ol>
 <p><strong>Set environment variables instead of editing code:</strong></p>
 <ol start="5">
@@ -259,17 +306,18 @@
 <li>Review the Execution results: statusCode, invoices_checked, reminders_sent</li>
 <li>Check your email — reminders should arrive within seconds</li>
 <li>CloudWatch → Logs → find <code>/aws/lambda/check-overdue-invoices</code> → open the latest stream → find your print() output</li>
-</ol></div>
-<div class="success-card">✅ Check: reminders_sent matches your Block 1 tier invoices. Email(s) received. Logs match.</div>
+</ol>
+<p><strong>Expected result:</strong> <code>"statusCode": 200</code>, <code>"invoices_checked": 12</code>, <code>"reminders_sent": 3</code>, and three emails (subjects starting "Friendly reminder", "Following up" and "Action needed"). The log shows <code>Scanned 12 invoices</code> followed by one <code>Sent …</code> line per reminder. If you see <code>AccessDenied</code> on <code>sns:Publish</code> or <code>dynamodb:Scan</code>, recheck the execution role permissions from Block 3; if the email never arrives, confirm the SNS subscription in your inbox.</p></div>
+<div class="success-card">✅ Check: reminders_sent = 3. Three emails received. Logs match.</div>
 <div class="info-card"><strong>🪲 Debug It Yourself — Deliberate Timeout Failure</strong>
 <p>Now break it on purpose:</p>
 <ol start="5">
-<li>Configuration tab → General configuration → Edit → set Timeout to 1 second → Save</li>
-<li>Go to Test → run the test event again</li>
-<li>You'll get a Task timed out after 1.00 seconds error</li>
-<li>Open CloudWatch Logs for this invocation — notice execution simply stops mid-way, wherever it happened to be when the clock ran out. No graceful message, no partial success — just cut off.</li>
+<li>Configuration tab → General configuration → Edit → set Timeout to 2 seconds → Save</li>
+<li>Test tab → Create new event → name <code>slow-dependency</code> → Event JSON: <code>{"simulate_delay_seconds": 5}</code> → Save → Test. (The function has a small lab-only hook that pauses when it sees this key, standing in for a slow database or email service. Without it, this tiny function finishes well under a second and would not time out.)</li>
+<li>Expected: <code>Status: Failed</code> with <code>"errorType": "Sandbox.Timedout"</code> and a message like <code>Task timed out after 2.00 seconds</code> (older consoles show only the message)</li>
+<li>Open CloudWatch Logs for this invocation: you'll see <code>Scanned 12 invoices</code> and <code>Simulating a slow dependency…</code>, and then nothing. No <code>Sent …</code> lines: execution was cut off before the loop. No graceful message, no partial success.</li>
 <li>Fix it: Configuration → General configuration → Edit → set Timeout back to 10 seconds → Save</li>
-<li>Re-run the test → confirm it succeeds again</li>
+<li>Re-run the <code>slow-dependency</code> event → it now succeeds after about 5 seconds, and sends the three reminders again (that's the idempotency question you'll answer in the Trade-off Debrief)</li>
 </ol>
 <p>💡 <strong>Why this matters:</strong> Every Lambda developer eventually ships a function that times out under real load — a slow DynamoDB response, a large dataset, a network hiccup. Now you've seen exactly what that failure looks like and how to read it, before it happens to you in production.</p></div>
 <div class="evidence-section">
@@ -290,17 +338,18 @@
 <p>Manual testing proved the logic works. EventBridge makes it automatic. But configuration existing isn't the same as automation working — you're going to watch it fire without touching anything.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>EventBridge → Rules → Create rule → name <code>daily-invoice-check</code> → Rule type: Schedule</li>
-<li>Cron expression: <code>0 9 * * ? *</code> (9am UTC daily — minute, hour, day-of-month, month, day-of-week, year)</li>
-<li>Target: Lambda function → check-overdue-invoices → Create rule</li>
+<li>EventBridge → in the left menu under Scheduler, <strong>Schedules</strong> → Create schedule → name <code>daily-invoice-check</code>. (If you start from Rules → Create rule → Schedule instead, the console now offers to continue in EventBridge Scheduler; choose that. Scheduler is the current home for timed jobs.)</li>
+<li>Schedule pattern: Recurring schedule → Cron-based schedule → <code>0 9 * * ? *</code> (minute, hour, day-of-month, month, day-of-week, year) → Time zone: <code>Africa/Nairobi</code> so "9am" means Asha's 9am → Flexible time window: Off → Next</li>
+<li>Target: AWS Lambda <strong>Invoke</strong> → function <code>check-overdue-invoices</code> → leave the payload as <code>{}</code> → Next</li>
+<li>Permissions: Create new role for this schedule (Scheduler needs its own permission to call your function) → Next → Create schedule</li>
 </ol>
 <p><strong>Now prove it fires on its own — temporarily:</strong></p>
 <ol start="4">
-<li>Edit the rule → change the cron expression to fire roughly 2 minutes from your current time (calculate the UTC minute/hour and set the expression accordingly)</li>
+<li>Edit the schedule → change the cron expression to fire about 3 minutes from now in the time zone you chose. For example, if it is 14:37 in Nairobi, use <code>40 14 * * ? *</code></li>
 <li>Save → open CloudWatch Logs for your function in a second browser tab → wait</li>
 <li>At the scheduled minute, watch a new log stream appear on its own — nobody clicked Test</li>
 <li>Check your email — a new reminder arrives, triggered by nothing you did in that moment</li>
-<li>Once confirmed, edit the rule back to the real schedule: <code>0 9 * * ? *</code></li>
+<li>Once confirmed, edit the schedule back to <code>0 9 * * ? *</code>. If nothing fires within 5 minutes, check the time zone, then the schedule's execution role.</li>
 </ol></div>
 <div class="success-card">✅ Check: You personally watched a new invocation and email appear without manually triggering anything.</div>
 <div class="evidence-section">
@@ -339,7 +388,7 @@
 <tbody>
 <tr><td>Lambda invocations</td><td>~30/month</td><td>1,000,000 free/month, forever</td><td>$0.00</td></tr>
 <tr><td>Lambda compute time</td><td>&lt;1 sec/run</td><td>400,000 GB-seconds free/month</td><td>$0.00</td></tr>
-<tr><td>EventBridge rule</td><td>1 scheduled rule</td><td>Always free</td><td>$0.00</td></tr>
+<tr><td>EventBridge Scheduler</td><td>1 schedule, about 30 runs a month</td><td>14 million invocations free each month</td><td>$0.00</td></tr>
 <tr><td>DynamoDB</td><td>Small table, daily scans</td><td>25GB + 200M requests free/month</td><td>$0.00</td></tr>
 <tr><td>SNS</td><td>~30 emails/month</td><td>1,000 free/month</td><td>$0.00</td></tr>
 </tbody>
@@ -360,9 +409,10 @@
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
-<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to Asha, who just wants to know she can stop worrying about this.</span>
-<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Asha's accountant: what now happens automatically each morning, how much uncollected money it is chasing, and what it costs to run. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -399,6 +449,66 @@ Lab 9: [EventBridge: daily 9am schedule]
 <p class="hero-text">Add a second EventBridge rule triggering the same function on-demand via DynamoDB Streams (referenced in Lab 2) whenever a new invoice is added — shifting from purely scheduled to also event-driven.</p>
 </section>
 
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="lab-9">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Asha needs a small piece of code to run once a day, for a few seconds, with no server to manage. Which combination fits best?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Batch with a dedicated compute environment</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Amazon RDS with a stored procedure</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>An EC2 instance with a cron job</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>AWS Lambda triggered by an Amazon EventBridge schedule</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Lambda runs code on demand and bills per request and duration, and EventBridge Scheduler triggers it on a cron or rate schedule. Nothing runs, or costs, in between.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Asha's function fails with "Task timed out after 2.00 seconds". What is the correct fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Enable DynamoDB Streams</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Increase the function's timeout setting (up to 15 minutes)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Add more SNS subscribers</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Move the function to a larger EC2 instance</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> The timeout is a per-function setting, 3 seconds by default and 15 minutes at most. A job needing longer than 15 minutes suits a different service.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> How is AWS Lambda billed?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A flat monthly fee per function</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Per hour the function is deployed</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>By the number of requests and the compute time used (memory × duration)</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>By the size of the code package</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Lambda charges per request and per GB-second of duration. Idle functions cost nothing, which is why Asha's bill is effectively $0.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> The function must read the asha-invoices table and publish to SNS. How should it get these permissions?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Make the table public</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Grant the permissions to Asha's console user</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Hard-code an IAM user's access keys in the function</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use an execution role with the needed DynamoDB and SNS permissions</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Lambda assumes its execution role on each invocation and receives temporary credentials, so no keys appear in the code.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> If an asynchronous invocation of the reminder function keeps failing, Asha wants the event kept for investigation rather than lost. What should she configure?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Provisioned concurrency</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A dead-letter queue or on-failure destination such as Amazon SQS</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A CloudFront distribution</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A larger memory size</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> For async invocations, Lambda retries and then sends failed events to a DLQ or failure destination, so nothing disappears silently.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
 <p class="hero-text">Download your notes, screenshots, architectural decisions, and reflections for your portfolio.</p>
@@ -411,7 +521,7 @@ Lab 9: [EventBridge: daily 9am schedule]
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
 <ol>
-<li>EventBridge → delete daily-invoice-check</li>
+<li>EventBridge → Scheduler → Schedules → delete <code>daily-invoice-check</code> (and IAM → Roles → delete the role Scheduler created for it)</li>
 <li>Lambda → delete check-overdue-invoices</li>
 <li>SNS → delete topic and subscription</li>
 <li>DynamoDB → delete asha-invoices</li>
@@ -426,8 +536,52 @@ Lab 9: [EventBridge: daily 9am schedule]
 <a class="button button-primary" href="lab-10.html">Continue To Lab 10 →</a>
 </section>
 
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
 <script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
 </body>
 </html>

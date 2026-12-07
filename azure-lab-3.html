@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 3 - The School Results Day Meltdown | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: deploy a school's exam results portal to Azure App Service from Cloud Shell, debug a failed start with log stream, use app settings, metrics and scaling concepts.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-3">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • Microsoft Azure • Free Account</p>
+<h1>Azure Lab 3: The School Results Day Meltdown</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Azure hands-on lab: from an exam-results portal running on a staff-room desktop to a managed Azure App Service web app, deployed from Cloud Shell, configured without code changes, debugged from live logs and watched with metrics.</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 2 (Compute &amp; networking: App Service, PaaS vs IaaS) and Domain 1 (Cloud Concepts: shared responsibility, scalability)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 $0.00 (F1 Free plan)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: Azure Labs 1–2 (resource groups, Cloud Shell, RBAC). No programming knowledge needed: you will change one line of code, and we tell you exactly which one.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Azure free account</span></label>
+<label><input type="checkbox"><span>The Mwangaza results portal app (you will download it straight into Cloud Shell in Block 1). For reference: <a class="download-link" href="assets/labs/azure/mwangaza-results/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/azure/mwangaza-results/package.json" download>package.json</a>, <a class="download-link" href="assets/labs/azure/mwangaza-results/results.json" download>results.json</a></span></label>
+<label><input type="checkbox"><span>A modern browser and a way to take screenshots</span></label>
+<label><input type="checkbox"><span>Optional: <a href="https://learn.microsoft.com/azure/app-service/overview" target="_blank" rel="noopener">App Service overview</a> open in a tab for reference</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Portal and Cloud Shell</h2></div>
+<ol>
+<li>Sign in at <code>portal.azure.com</code></li>
+<li>Click the <strong>Cloud Shell</strong> icon (<code>&gt;_</code>) in the top bar and choose <strong>Bash</strong>. If asked about storage, pick the option that needs no storage account (ephemeral session) or let it create a small one in its own resource group.</li>
+<li>Run <code>az account show --output table</code> to confirm which subscription you're in</li>
+</ol>
+<div class="success-card">✅ Check: Cloud Shell shows a Bash prompt and your subscription name.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Predictable Spikes Still Break Things</h2></div>
+<p class="hero-text">Every year, national exam-results portals in several countries slow down or crash in the first hour after release, as millions of students refresh at the same moment. The spike is completely predictable, which makes it a capacity planning problem, not bad luck. A desktop computer under a desk cannot plan for anything.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>1,200 Parents at 6pm</h2></div>
+<div class="scenario-card">
+<p>Mwangaza Academy is a secondary school in Nakuru with about 1,200 students. Three years ago a teacher who "knows computers" built a small results portal. It runs on a desktop PC in the staff room, connected to the school's home-grade internet router.</p>
+<p>On mock results day, the school announced results would be live at 6pm. By 6:02pm the portal was unreachable. The PC's fan was roaring and the router had restarted twice. Parents called the school office until 10pm. Two days later a cleaner unplugged the PC to charge a phone, and the portal was down again over the weekend.</p>
+<p>The deputy principal, Mr. Kiprono, has the national exam results coming in March.</p>
+<p><em>"I don't want to buy a server. I don't want a teacher to be on call. I want the portal to stay up, I want to switch results on at exactly 6pm without anyone editing code, and if it breaks I want someone to be able to see why."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Move It to Managed Hosting</h2></div>
+<div class="success-card">Deploy Mwangaza's results portal to Azure App Service, fix it when it fails to start, make "results released" a switch Mr. Kiprono's team can flip in the portal, prove you can see live logs and metrics, and recommend the right plan for results day.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What is the difference between renting a virtual machine (IaaS) and renting a place to run your app (PaaS)?</li>
+<li>Who patches the operating system on App Service: you or Microsoft?</li>
+<li>Why should "results released: yes/no" be a setting and not a line of code?</li>
+<li>For a spike you know is coming, should you scale <em>up</em> or <em>out</em>, and when?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>App Service and Cloud Shell</h2></div>
+<ul class="feature-list">
+<li><strong>Azure App Service</strong>: a fully managed platform for web apps and APIs. You bring the code; Azure provides the servers, operating system, runtime (Node.js, .NET, Python, Java, PHP), HTTPS, patching and scaling.</li>
+<li><strong>App Service plan</strong>: the compute your app runs on, defining region, size and price tier (F1 Free, B1 Basic, S1 Standard, P-series Premium). Several apps can share one plan.</li>
+<li><strong>Azure Cloud Shell</strong>: a browser-based Linux terminal with the Azure CLI pre-installed and already signed in as you.</li>
+<li><strong>App settings</strong>: environment variables that Azure injects into your app, editable in the portal without redeploying.</li>
+<li><strong>Log stream and Metrics</strong>: live application output and charts of requests, response time and CPU.</li>
+</ul>
+<div class="info-card">
+<strong>💡 IaaS vs PaaS, and who is responsible</strong>
+<table>
+<thead><tr><th>Task</th><th>Staff-room PC</th><th>Azure VM (IaaS)</th><th>App Service (PaaS)</th></tr></thead>
+<tbody>
+<tr><td>Hardware, power, cooling</td><td>School</td><td>Microsoft</td><td>Microsoft</td></tr>
+<tr><td>Operating system patches</td><td>School</td><td>You</td><td>Microsoft</td></tr>
+<tr><td>Runtime (Node.js) updates</td><td>School</td><td>You</td><td>Microsoft (you choose the version)</td></tr>
+<tr><td>Your application code</td><td>School</td><td>You</td><td>You</td></tr>
+</tbody>
+</table>
+<p>This is the <strong>shared responsibility model</strong>. The higher up the stack the service, the less you are responsible for.</p>
+</div>
+<div class="info-card"><strong>💡 Coming from AWS?</strong><p>App Service ≈ AWS Elastic Beanstalk or App Runner. An App Service plan ≈ the EC2 capacity underneath. App settings ≈ environment properties. AWS Lab 4 had you install Apache on EC2 yourself; today Azure does that part for you.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>PaaS</strong>: Platform as a Service. You manage the app; the provider manages everything underneath.</li>
+<li><strong>Runtime stack</strong>: the language platform your code needs, for example Node 22 LTS</li>
+<li><strong>Port</strong>: a numbered "door" on a server that a program listens on. App Service tells your app which door to use through the <code>PORT</code> environment variable.</li>
+<li><strong>Environment variable</strong>: a named value given to a program by the system it runs on, read in Node.js as <code>process.env.NAME</code></li>
+<li><strong>Zip deploy</strong>: uploading your code as a zip file that App Service unpacks and runs</li>
+<li><strong>Scale up</strong>: move to a bigger machine (more CPU and memory). <strong>Scale out</strong>: add more machines running the same app.</li>
+<li><strong>Cold start</strong>: the delay when an idle app is woken up by the first request</li>
+<li><strong>Health check</strong>: a URL (here <code>/health</code>) the platform or you can call to confirm the app is working</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+[Parents' phones] ── HTTPS ──▶ https://mwangaza-results-&lt;initials&gt;.azurewebsites.net
+                                         │
+Resource group: rg-mwangaza              ▼
+  ├── App Service plan: F1 (Free, Linux)
+  │     └── Web app: mwangaza-results-&lt;initials&gt;   (Node LTS)
+  │           ├── App settings: SCHOOL_NAME, RESULTS_RELEASED
+  │           ├── /          → lookup form
+  │           ├── /results   → a student's grade
+  │           └── /health    → {"status":"ok"}
+  └── Logs → Log stream · Metrics → Requests / Response time / CPU
+
+[You] ── Cloud Shell: az webapp up (zip deploy) ──▶ web app
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Why the PC Failed: Four Different Problems</h2></div>
+<p class="hero-text">"The server crashed" is not a diagnosis. Mwangaza actually had four separate problems, and moving to the cloud fixes them differently:</p>
+<table>
+<thead><tr><th>Problem</th><th>What happened</th><th>Fixed by</th></tr></thead>
+<tbody>
+<tr><td>Capacity</td><td>CPU and home router overwhelmed at 6pm</td><td>Datacentre networking; scale up/out for the peak</td></tr>
+<tr><td>Availability</td><td>Unplugged by a cleaner</td><td>Managed hosting with an uptime SLA on paid tiers</td></tr>
+<tr><td>Operations</td><td>Releasing results meant a teacher editing code</td><td>App settings</td></tr>
+<tr><td>Visibility</td><td>Nobody could see why it failed</td><td>Log stream and metrics</td></tr>
+</tbody>
+</table>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: explain to Mr. Kiprono, in 3–4 sentences, why "buy a faster PC" would fix only one of the four problems.</span>
+<textarea data-doc-title="Checkpoint 1 - Four Problems"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Run It Like the Staff PC</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Deploy with az webapp up</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Debug: Application Error</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>App Settings</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Logs &amp; Health</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Results Day Load Test</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Scale Up vs Out</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>HTTPS &amp; Hardening</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Run the Portal the Way the Staff PC Did</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before migrating anything, run it as-is and understand what it does. Cloud Shell is a small Linux machine, so it can play the part of the staff-room PC.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In Cloud Shell, create a folder and download the app (replace the address if your Upepo Labs site lives elsewhere):</li>
+</ol>
+<pre>mkdir -p ~/mwangaza && cd ~/mwangaza
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/azure/mwangaza-results
+curl -fsSO $BASE/server.js
+curl -fsSO $BASE/package.json
+curl -fsSO $BASE/results.json
+ls -l</pre>
+<ol start="2">
+<li>If <code>curl</code> fails, download the three files from the Preparation links and use Cloud Shell's <strong>Manage files → Upload</strong> button, then move them into <code>~/mwangaza</code></li>
+<li>Open the code with the built-in editor: <code>code server.js</code>. Find the line <code>const PORT = 3000;</code> and the two lines that read <code>process.env.SCHOOL_NAME</code> and <code>process.env.RESULTS_RELEASED</code>. Close the editor without changes.</li>
+<li>Run it: <code>RESULTS_RELEASED=true node server.js &amp;</code></li>
+<li>Test it: <code>curl -s "localhost:3000/health"</code> then <code>curl -s "localhost:3000/results?adm=MA2026-003" | grep -o 'grade">[^&lt;]*'</code></li>
+<li>Stop it: <code>kill %1</code></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>/health</code> returns <code>{"status":"ok",...}</code> and the results lookup prints <code>grade"&gt;A</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: Cloud Shell showing the health check and grade output</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Local run screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: the app reads <code>RESULTS_RELEASED</code> from the environment rather than having true/false written in the code. Why is that useful for the school?</span>
+<textarea data-doc-title="Block 1 - Configuration Outside Code"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Deploy to App Service in One Command</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p><code>az webapp up</code> creates the App Service plan and web app, zips your folder, uploads it and starts it. It is the fastest honest path from "code on a machine" to "app on the internet".</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Pick a globally unique app name, such as <code>mwangaza-results-jm01</code>, and your region. Set them as variables:</li>
+</ol>
+<pre>APP=mwangaza-results-jm01        # change to your own unique name
+RG=rg-mwangaza
+LOCATION=southafricanorth        # or westeurope, eastus, ...
+az group create --name $RG --location $LOCATION --tags client=mwangaza</pre>
+<ol start="2">
+<li>Find the current Node LTS runtime name:</li>
+</ol>
+<pre>az webapp list-runtimes --os-type linux --output tsv | grep -i node</pre>
+<ol start="3">
+<li>From inside <code>~/mwangaza</code>, deploy on the free F1 tier (use the newest <code>NODE:xx-lts</code> from the previous step):</li>
+</ol>
+<pre>cd ~/mwangaza
+az webapp up --name $APP --resource-group $RG --location $LOCATION \
+  --sku F1 --os-type Linux --runtime "NODE:22-lts"</pre>
+<ol start="4">
+<li>Wait 2–4 minutes. The output ends with a JSON block that includes <code>"URL": "http://mwangaza-results-….azurewebsites.net"</code>.</li>
+<li>In the portal, open <code>rg-mwangaza</code>. You'll see an <strong>App Service plan</strong> and an <strong>App Service</strong> (the web app). Open the web app's <strong>Overview</strong> and note Default domain, Status, Runtime stack and the plan's pricing tier (F1).</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>rg-mwangaza</code> contains an F1 App Service plan and a running web app.</div>
+<div class="info-card"><p>💡 <strong>F1 limits</strong> (worth knowing for the exam and for honest advice): shared compute, about 60 CPU-minutes per day, no scale-out, no custom domain, no deployment slots, and no "Always On", so the app sleeps after about 20 idle minutes and the first visitor gets a cold start.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the web app Overview showing the default domain and F1 plan</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Web app overview"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>The Debug Moment: ":( Application Error"</h2></div>
+<div class="info-card">
+<strong>Do: observe</strong>
+<ol>
+<li>Open your app's URL in a browser. After a long wait you should see an <strong>Application Error</strong> page (or a timeout). It worked perfectly in Cloud Shell. Why not here?</li>
+<li>In the web app, open <strong>Monitoring → App Service logs</strong>. Set <strong>Application logging</strong> to <strong>File System</strong>, retention 1 day → <strong>Save</strong>.</li>
+<li>Open <strong>Monitoring → Log stream</strong>, then refresh your app's URL in another tab. Watch the log for 1–2 minutes.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>🔍 Read the evidence</strong>
+<p>Look for two lines. The app itself says:</p>
+<pre>[startup] Mwangaza Academy results portal listening on port 3000</pre>
+<p>And the platform says something like:</p>
+<pre>Container mwangaza-results-…_0 didn't respond to HTTP pings on port: 8080, failing site start.</pre>
+<p><strong>Diagnosis:</strong> App Service routes web traffic to the port it gives your app in the <code>PORT</code> environment variable (8080 here). The staff-room code ignores that and always listens on 3000. Azure knocks on door 8080, nobody answers, and Azure concludes the app failed. This is one of the most common real deployment bugs, and it's why you never hard-code environment-specific values.</p>
+</div>
+<div class="info-card">
+<strong>Do: fix and redeploy</strong>
+<ol>
+<li>In Cloud Shell, change one line so the app uses the platform's port and falls back to 3000 on a normal computer:</li>
+</ol>
+<pre>cd ~/mwangaza
+sed -i 's/^const PORT = 3000;/const PORT = process.env.PORT || 3000;/' server.js
+grep -n "const PORT" server.js</pre>
+<ol start="2">
+<li>Redeploy. <code>az webapp up</code> remembers your settings in a hidden <code>.azure</code> folder, so this is short:</li>
+</ol>
+<pre>az webapp up</pre>
+<ol start="3">
+<li>Refresh the URL. The lookup form appears, and the Log stream shows <code>listening on port 8080</code>.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The portal's home page loads from <code>azurewebsites.net</code> and says "Results status: not yet released".</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: Log stream showing the "didn't respond to HTTP pings on port 8080" line</span>
+<input type="file" accept="image/*" data-screenshot="block-3a"><img class="screenshot-preview" data-preview="block-3a" alt="Log stream error"></label>
+<label class="upload-card"><span>📸 Screenshot: the working portal home page</span>
+<input type="file" accept="image/*" data-screenshot="block-3b"><img class="screenshot-preview" data-preview="block-3b" alt="Working app"></label>
+<label class="doc-card"><span>✍️ In your own words: explain the bug as a story: what the app did, what Azure expected, and how you found it. What general rule would you give the teacher who wrote it?</span>
+<textarea data-doc-title="Block 3 - Debug: The Port Mismatch"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Release Results at 6pm Without Touching Code</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Mr. Kiprono wanted to "switch results on at exactly 6pm without anyone editing code". App settings are environment variables that you edit in the portal. Changing one restarts the app with the new value in seconds, with no redeploy needed.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Visit <code>/results?adm=MA2026-001</code> on your app. It says "Results are not yet released".</li>
+<li>In the web app, open <strong>Settings → Environment variables</strong> → <strong>App settings</strong> tab → <strong>+ Add</strong>:
+<ul><li>Name <code>SCHOOL_NAME</code>, Value <code>Mwangaza Academy, Nakuru</code></li>
+<li>Name <code>RESULTS_RELEASED</code>, Value <code>true</code></li></ul></li>
+<li>Click <strong>Apply</strong> (and <strong>Confirm</strong> the restart)</li>
+<li>Wait about 30 seconds, then reload <code>/results?adm=MA2026-001</code>. Achieng Atieno's A- appears, and the header shows the new school name.</li>
+<li>Try an admission number that does not exist, such as <code>MA2026-999</code></li>
+</ol>
+<p>The same change from the CLI, for when you want to schedule it:</p>
+<pre>az webapp config appsettings set --name $APP --resource-group $RG \
+  --settings RESULTS_RELEASED=true</pre>
+</div>
+<div class="success-card">✅ Check: Changing an app setting changed the app's behaviour without redeploying.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: a student's results page served from azurewebsites.net</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Results page"></label>
+<label class="doc-card"><span>✍️ In your own words: changing an app setting restarts the app. Why would you <em>not</em> change it at 5:59pm on results day, and what would you do instead?</span>
+<textarea data-doc-title="Block 4 - App Settings and Release Timing"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Live Logs and a Health Check</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>"Is it working?" should be answerable in ten seconds by anyone, without guessing.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Stream logs from Cloud Shell: <code>az webapp log tail --name $APP --resource-group $RG</code></li>
+<li>In your browser, look up three admission numbers. Each lookup appears as a <code>[lookup] adm=… found=…</code> line. Press <strong>Ctrl+C</strong> to stop.</li>
+<li>Visit <code>/health</code> in your browser and read the JSON</li>
+<li>In the web app, open <strong>Monitoring → Health check</strong>. Read what it does: App Service pings your path and replaces unhealthy instances. Note that it only takes effect on plans with more than one instance, which F1 doesn't support. You can still set the path to <code>/health</code> now for when you upgrade.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You saw your own lookups appear live in the log stream, and <code>/health</code> returns <code>"status":"ok"</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: az webapp log tail showing [lookup] lines</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Log tail"></label>
+<label class="doc-card"><span>✍️ In your own words: the log line includes the admission number. Is that acceptable for student data? What would you log instead in a real system?</span>
+<textarea data-doc-title="Block 5 - What to Log"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>A Small Results-Day Load Test</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You can't recommend a plan without data. You will send a burst of traffic and read the metrics. (This is a gentle test: 300 requests. Never load test a site you don't own.)</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In Cloud Shell, send 300 lookups, 10 at a time, and count the response codes:</li>
+</ol>
+<pre>URL="https://$APP.azurewebsites.net/results?adm=MA2026-00"
+seq 1 300 | xargs -P 10 -I{} sh -c \
+  'curl -s -o /dev/null -w "%{http_code} %{time_total}\n" "'"$URL"'$(( {} % 9 + 1 ))"' \
+  > results-day.txt
+cut -d' ' -f1 results-day.txt | sort | uniq -c
+sort -k2 -n results-day.txt | awk '{a[NR]=$2} END {print "median:",a[int(NR/2)],"s  slowest:",a[NR],"s"}'</pre>
+<ol start="2">
+<li>In the portal, open the web app's <strong>Monitoring → Metrics</strong>. Add the metric <strong>Requests</strong> (Sum), then <strong>Response Time</strong> (Avg). Set the time range to <strong>Last 30 minutes</strong>.</li>
+<li>Open the App Service plan → <strong>Quotas</strong> (or the plan's <strong>Overview</strong>) and look at how much of the daily CPU-minute quota you used</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You have a count of HTTP 200 responses, a median and slowest response time, and a Requests chart showing the spike.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the Metrics chart showing your request spike</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Metrics chart"></label>
+<label class="doc-card"><span>✍️ Record your numbers (status code counts, median, slowest). 300 requests is nothing like 1,200 parents refreshing for 15 minutes. Estimate the real results-day request volume and explain why F1 is not the right plan for that day.</span>
+<textarea data-doc-title="Block 6 - Load Test Results"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Scale Up vs Scale Out (Read, Then Decide)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You will explore the scaling options without spending money. Being able to explain them clearly is the skill; clicking the button is easy.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open the web app → <strong>Settings → Scale up (App Service plan)</strong>. Browse the Dev/Test and Production tabs and compare F1, B1, S1 and P0v3: vCPU, memory, price per month, and features such as custom domains, deployment slots and auto scale.</li>
+<li>Open <strong>Settings → Scale out (App Service plan)</strong>. On F1 it's unavailable. Read what the page says is required.</li>
+<li>Do <strong>not</strong> change the tier unless you have read the optional note below.</li>
+</ol>
+</div>
+<table>
+<thead><tr><th></th><th>Scale up</th><th>Scale out</th></tr></thead>
+<tbody>
+<tr><td>What changes</td><td>A bigger machine</td><td>More machines</td></tr>
+<tr><td>Downtime to change?</td><td>Brief restart</td><td>No</td></tr>
+<tr><td>Survives one instance failing?</td><td>No</td><td>Yes (2+ instances)</td></tr>
+<tr><td>Upper limit</td><td>The biggest machine size</td><td>Plan's maximum instance count</td></tr>
+<tr><td>Automatic?</td><td>No</td><td>Yes, with auto scale rules (Standard and above)</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p>💡 <strong>Optional, costs a few cents:</strong> scale up to <strong>B1</strong>, repeat the Block 6 test, compare median times, then scale back to <strong>F1</strong> immediately. Basic tier is billed by the hour. Your free account credit covers it, but do not forget to scale back down.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="doc-card"><span>✍️ Recommend a plan for Mwangaza: which tier on normal days, what to do the day before national results (scale up, scale out, or both, and to what), and when to scale back. Include a rough monthly cost from the portal's pricing.</span>
+<textarea data-doc-title="Block 7 - Results Day Scaling Plan"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>HTTPS Only and Basic Hardening</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Your app got HTTPS on <code>azurewebsites.net</code> for free, but it still answers plain HTTP. Student results deserve encryption in transit, and a few platform switches cost nothing.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Visit <code>http://</code> (not https) followed by your domain. It loads unencrypted.</li>
+<li>In the web app, open <strong>Settings → Configuration → General settings</strong> (on some portal versions this is <strong>Settings → Configuration</strong> or <strong>TLS/SSL settings</strong>):
+<ul>
+<li><strong>HTTPS Only</strong>: On</li>
+<li><strong>Minimum inbound TLS version</strong>: 1.2</li>
+<li><strong>FTP state</strong> / <strong>FTP basic auth publishing credentials</strong>: Disabled (you deploy with the CLI, so FTP is unnecessary attack surface)</li>
+</ul></li>
+<li>Click <strong>Save</strong>. Then revisit the <code>http://</code> address: you are redirected to <code>https://</code>.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>http://</code> redirects to <code>https://</code>, and FTP publishing is disabled.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: the HTTPS Only and FTP settings</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="HTTPS settings"></label>
+<label class="doc-card"><span>✍️ The school wants <code>results.mwangaza.ac.ke</code> instead of azurewebsites.net. What tier would that need, and what would you do in their DNS?</span>
+<textarea data-doc-title="Block 8 - HTTPS and Custom Domain"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>App Service plan F1 (Linux)</td><td>A few hours</td><td>$0.00</td></tr>
+<tr><td>Outbound data</td><td>A few MB</td><td>$0.00</td></tr>
+<tr><td>Cloud Shell</td><td>Session time</td><td>$0.00 (a small storage account if you chose one)</td></tr>
+<tr><td>Optional B1 test</td><td>~15 minutes</td><td>≈ $0.01</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.00</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>Compare:</strong> a new entry-level server plus a business internet line with a fixed IP would cost Mwangaza far more up front, and still leave a teacher on call. A plan that runs B1 all year and scales up for two results days typically costs less per month than the school spends on printer toner. Check the current price for your region in the portal.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. You redeployed straight to the live app. If the fix had a typo, parents would see an error. Research deployment slots: how would a "staging" slot and a swap make releases safer, and which tier do they need?</span>
+<textarea data-doc-title="Debrief 1 - Deployment Slots"></textarea></label>
+<label class="doc-card"><span>2. Results live in a JSON file deployed with the code. Next year the school wants teachers to upload results. Where should the data live instead? (Think about Azure Lab 4.)</span>
+<textarea data-doc-title="Debrief 2 - Where the Data Lives"></textarea></label>
+<label class="doc-card"><span>3. Anyone who guesses an admission number can see that student's grade. What would you add so only the student or parent can see it?</span>
+<textarea data-doc-title="Debrief 3 - Privacy of Results"></textarea></label>
+<label class="doc-card"><span>4. You deployed from Cloud Shell by hand. Research GitHub Actions deployment to App Service. What would change for the teacher who maintains the code?</span>
+<textarea data-doc-title="Debrief 4 - Automated Deployment"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for the school's head teacher to share with the parent association: why the results site will stay up at 6pm this year, and what the extra capacity costs. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Azure Labs 1–3</h2></div>
+<div class="architecture-card">
+<pre>
+Azure Lab 1: [Firm] → [Storage: versioned, tiered] → [Client via SAS]
+Azure Lab 2: [Entra ID users/groups + MFA] → RBAC @ scope → resources; Activity log
+Azure Lab 3: [Parents] ─HTTPS─▶ [App Service web app]
+                                   ├── App settings (RESULTS_RELEASED)
+                                   ├── Log stream / Metrics
+                                   └── App Service plan (F1 → B1/S1 for results day)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">IaaS vs PaaS · shared responsibility · App Service plans and tiers · web apps · runtime stacks · Cloud Shell · az webapp up (zip deploy) · the PORT environment variable · reading platform logs · Log stream and az webapp log tail · app settings as environment variables · health checks · Metrics · load testing basics · scale up vs scale out · F1 limits · HTTPS Only, TLS 1.2, disabling FTP</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Mr. Kiprono's Results Day Runbook</h2></div>
+<p class="hero-text">Write a short runbook Mr. Kiprono's team can follow on results day: what to do the day before, at 5:30pm, at 6pm, and the day after. Include who to call if <code>/health</code> fails.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> today's app has no login, keeps results in a file, and runs on a free tier that sleeps and cannot scale out. Be clear about what must change before March.</p></div>
+<label class="doc-card"><span>Results day runbook</span>
+<textarea data-doc-title="Consultant Summary - Results Day Runbook"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Inspect the Running Container</h2></div>
+<div class="info-card">
+<strong>Use the Kudu / SSH console</strong>
+<ol>
+<li>In the web app, open <strong>Development Tools → SSH</strong> (or <strong>Advanced Tools → Go</strong>, then SSH)</li>
+<li>Run <code>env | grep -E "PORT|RESULTS|SCHOOL|WEBSITE_SITE_NAME"</code> to see the environment Azure gives your app</li>
+<li>Run <code>ls /home/site/wwwroot</code> to see your deployed files</li>
+</ol>
+<p>This is the same app you ran in Block 1, but now it's on a machine Microsoft patches for you.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-3">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Mwangaza Academy wants its results portal hosted without managing an operating system, patches or web server software. Which service fits best?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Blob Storage alone</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure App Service</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Virtual Machines</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Azure Virtual Network</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> App Service is platform as a service (PaaS): you deploy the code, and Microsoft runs the OS and web server.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> At 6pm the school needs more copies of the app running at once to handle 1,200 parents. Which term describes adding instances?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Failover</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Scale out</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Rehydrate</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Scale up</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Scaling out adds instances (horizontal). Scaling up moves to a bigger plan or tier (vertical).</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Under the shared responsibility model for App Service, which task remains the school's?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Securing the application code and the data it stores</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Maintaining the physical data centre</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Patching the Windows or Linux OS</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Replacing failed servers</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> With PaaS, the provider manages the OS and infrastructure; the customer stays responsible for their app, data, accounts and access.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Mr. Kiprono wants to switch results on at 6pm without redeploying code. Where should the release flag live?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Hard-coded in the HTML</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>In an App Service application setting (environment variable)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>In a resource lock</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>In the App Service plan's pricing tier</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> App settings are injected as environment variables, so changing one restarts the app with the new value and no code change.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Instead of buying a new server for results day, the school pays only for the hours of capacity it uses. Which cloud concept is this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Economies of scope</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Capital expenditure (CapEx)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Operational expenditure (OpEx) and consumption-based pricing</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Private cloud</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Paying as you go turns an up-front purchase (CapEx) into an ongoing operating cost (OpEx) that rises and falls with use.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>If you scaled to B1 in Block 7, confirm the plan is back on F1, or simply delete everything in the next step</li>
+<li>In Cloud Shell: <code>az group delete --name rg-mwangaza --yes --no-wait</code></li>
+<li>Optionally remove the local copy: <code>rm -rf ~/mwangaza</code></li>
+<li>If Cloud Shell created a storage account for you (a resource group whose name starts with <code>cloud-shell-storage-</code>), you can keep it for future labs. It costs a few cents a month.</li>
+</ol>
+<div class="success-card">✅ Check: <code>az group list --output table</code> no longer shows <code>rg-mwangaza</code>.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Azure Lab 4: The Sacco That Lost a Day of Bookings</h2></div>
+<p class="hero-text">Mwangaza's results lived in a file. Real systems keep data in a database. In Azure Lab 4, a matatu Sacco's booking clerk runs one wrong query and a day of seat bookings vanishes. You will run their bookings on Azure SQL Database, lock down who can connect, and rehearse restoring the database to the minute before the mistake.</p>
+<a class="button button-primary" href="azure-lab-4.html">Continue To Azure Lab 4 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

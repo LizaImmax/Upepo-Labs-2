@@ -1,1663 +1,629 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Lab 1 - The Startup's First Website</title>
-
-  <meta
-    name="description"
-    content="Launch a startup website using AWS S3 and document your work like a cloud engineer."
-  >
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 1 - The Startup's First Website | Upepo Labs</title>
+<meta name="description" content="A scenario-based AWS lab: host a startup's investor demo website on Amazon S3 static website hosting, debug a 403 Access Denied, write a bucket policy, add an error page and set a zero-spend budget.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
 </head>
-
-<body class="lab-minimal">
-
-  <div class="page-shell">
-
-    <header class="topbar">
-
-      <a class="brand" href="labs.html">
-
-        <span class="brand-mark">
-          UL
-        </span>
-
-        <span class="brand-text">
-          <strong>Upepo Labs</strong>
-          <small>Lab 1</small>
-        </span>
-
-      </a>
-
-      <a
-        class="button button-secondary"
-        href="labs.html"
-      >
-        Back to Labs
-      </a>
-
-    </header>
-
-    <main class="lab-detail">
-
-      <!-- HERO -->
-
-      <section class="lab-hero-detail">
-
-        <p class="eyebrow">
-          Beginner • AWS • Free Tier
-        </p>
-
-        <h1>
-          Lab 1: The Startup's First Website
-        </h1>
-
-        <p class="hero-text">
-
-          Help a startup launch its first website using AWS
-          while keeping costs as close to $0 as possible.
-
-        </p>
-
-        <div class="lab-detail-meta">
-
-          <span>
-            ⏱ 45–60 Minutes
-          </span>
-
-          <span>
-            💰 AWS Free Tier
-          </span>
-
-          <span>
-            🎓 Beginner
-          </span>
-
-        </div>
-
-      </section>
-
-      <!-- SCENARIO -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            The Scenario
-          </p>
-
-          <h2>
-            Investor Demo Day Is Friday
-          </h2>
-
-        </div>
-
-        <div class="scenario-card">
-
-          <p>
-            Two is launching a meal-kit startup.
-          </p>
-
-          <p>
-            Investor demo day is this Friday.
-          </p>
-
-          <p>
-            The founder needs a website online before
-            stepping into the investor meeting.
-          </p>
-
-          <p>
-            The company has no cloud infrastructure,
-            no website, and no technical team.
-          </p>
-
-          <p>
-            They've hired you as their cloud consultant.
-          </p>
-
-          <p>
-            Your mission is to help them launch quickly,
-            cheaply, and reliably using AWS.
-          </p>
-
-        </div>
-
-      </section>
-
-      <!-- MISSION -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Mission
-          </p>
-
-          <h2>
-            What You Need To Deliver
-          </h2>
-
-        </div>
-
-        <div class="success-card">
-
-          Launch the startup's landing page using AWS and
-          provide a public URL that investors can access
-          before demo day.
-
-        </div>
-
-      </section>
-
-      <!-- SUCCESS CRITERIA -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Success Criteria
-          </p>
-
-          <h2>
-            How You Know You've Succeeded
-          </h2>
-
-        </div>
-
-        <ul class="feature-list">
-
-          <li>
-            ✅ Website is publicly accessible
-          </li>
-
-          <li>
-            ✅ Website is hosted on AWS
-          </li>
-
-          <li>
-            ✅ Public URL loads successfully
-          </li>
-
-          <li>
-            ✅ Lab notebook has been completed
-          </li>
-
-          <li>
-            ✅ Documentation is ready for your portfolio
-          </li>
-
-        </ul>
-
-      </section>
-
-      <!-- WHAT YOU'LL BUILD -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Outcome
-          </p>
-
-          <h2>
-            What You'll Build
-          </h2>
-
-        </div>
-
-        <div class="architecture-card">
-
+<body data-provider="aws">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="lab-1">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<h1>Lab 1: The Startup's First Website</h1>
+<p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab: from "we have no website and demo day is Friday" to a live, low-cost website on Amazon S3, with a deliberate Access Denied to debug, a custom error page, and a budget alert so the founders never get a surprise bill.</p>
+<p class="hero-text"><em>Maps to AWS Certified Cloud Practitioner (CLF-C02) Domain 1 (Cloud Concepts: the value of the cloud), Domain 2 (Security: shared responsibility, least privilege), Domain 3 (Technology: Amazon S3, Regions) and Domain 4 (Billing: AWS Budgets, Free Tier)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 60–75 Minutes</span>
+<span>💰 $0.00 (Free Tier)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: nothing. This is the first lab in the series. Everything later builds on the S3, permissions and budgeting habits you start today.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>An AWS account you can sign in to. New accounts choose a <strong>Free plan</strong> (credits, no charges until you upgrade) or a <strong>Paid plan</strong>; either works for this lab.</span></label>
+<label><input type="checkbox"><span>Two's website files: <a class="download-link" href="assets/labs/aws/two-website/index.html" download>index.html</a> and <a class="download-link" href="assets/labs/aws/two-website/error.html" download>error.html</a>. Save both to one folder on your computer.</span></label>
+<label><input type="checkbox"><span>A modern browser and a way to take screenshots</span></label>
+<label><input type="checkbox"><span>Optional: a phone, to test the site the way an investor would</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
+<ol>
+<li>Go to <code>console.aws.amazon.com</code> and sign in</li>
+<li>Look at the top-right corner: that's your <strong>Region</strong> selector. Choose a Region close to Two's customers and investors, for example <strong>Europe (Ireland) eu-west-1</strong> or <strong>Africa (Cape Town) af-south-1</strong> if it's enabled on your account, or the default <strong>US East (N. Virginia) us-east-1</strong>. Write down which one you chose. You'll use the same Region in later labs.</li>
+<li>If you're signed in as the <strong>root user</strong> (the email address you signed up with), that's OK for today, but Lab 5 will show you why daily work should use a separate identity</li>
+</ol>
+<div class="success-card">✅ Check: You can see the AWS Console home page and you've written down your Region.</div>
+<div class="info-card"><p>💡 <strong>What is a Region?</strong> A geographic area (like Ireland or Cape Town) where AWS runs a cluster of data centres. Data you store in S3 stays in the Region you choose unless you copy it elsewhere. Choosing a Region is your first architecture decision: it affects speed for users, price, and which laws apply to the data.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Not Every Website Needs a Server</h2></div>
+<p class="hero-text">Many company websites, landing pages, portfolios and documentation sites are <strong>static</strong>: the same HTML, CSS and images for every visitor, with no login and no database. Hosting those on a full server means paying for a computer that sits idle, and patching it forever. Object storage like Amazon S3 can serve static sites directly, for cents a month, with no server to manage. Knowing when you <em>don't</em> need a server is one of the first things employers and the Cloud Practitioner exam test.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Investor Demo Day Is Friday</h2></div>
+<div class="scenario-card">
+<p><strong>Two</strong> is a Nairobi meal-kit startup run by two co-founders, Achieng Odhiambo and Moses Kariuki. Their pilot has 412 households, and they've been invited to pitch at an investor demo day this Friday.</p>
+<p>The organisers have asked every startup for a website link to put in the investor pack by Thursday noon. Two has a designer's HTML file, no website, no cloud account history and no technical staff. Achieng explains:</p>
+<p><em>"The link has to work on Friday when forty investors open it on their phones. We have almost no money, so it must cost close to nothing. And please don't build something we'll have to look after every week. We need to be cooking, not running servers."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Live by Thursday, Close to $0</h2></div>
+<div class="success-card">Publish Two's landing page on Amazon S3 static website hosting, make exactly the website files public and nothing else, add a friendly error page, prove it works from a phone, and set a budget alert so the founders hear about any spending before it becomes a problem.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Does Two need a server (EC2), or will storage (S3) do the job?</li>
+<li>Which Region should the website live in, and why?</li>
+<li>AWS blocks public access by default. What is the smallest safe change that lets investors read the site?</li>
+<li>What does Two need to do to avoid a surprise bill?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Amazon S3 and AWS Budgets</h2></div>
+<ul class="feature-list">
+<li><strong>Amazon S3 (Simple Storage Service)</strong>: stores files ("objects") in containers called <strong>buckets</strong>. Designed for 99.999999999% (11 nines) durability. It can also serve a bucket as a static website.</li>
+<li><strong>S3 Block Public Access</strong>: account- and bucket-level switches that stop anything in S3 being made public by accident. On by default.</li>
+<li><strong>Bucket policy</strong>: a JSON document attached to a bucket that says who can do what to which objects</li>
+<li><strong>AWS Budgets</strong>: sends you an email when spending (actual or forecast) crosses an amount you choose</li>
+</ul>
+<div class="info-card"><strong>💡 The shared responsibility model, in one line:</strong><p>AWS is responsible for the security <em>of</em> the cloud (the data centres, hardware and the S3 service itself). You are responsible for security <em>in</em> the cloud: what you make public, who you give access to, and what you store. Today, deciding what's public is your job, not AWS's.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Bucket</strong>: a top-level container for files in S3. Its name must be unique across all AWS accounts worldwide.</li>
+<li><strong>Object</strong>: a file plus its metadata, identified by a <strong>key</strong> (its name, such as <code>index.html</code>). Keys are case-sensitive.</li>
+<li><strong>Static website</strong>: files served exactly as stored, with no server-side code</li>
+<li><strong>Website endpoint</strong>: the special <code>http://bucket.s3-website-region.amazonaws.com</code> address S3 gives a bucket when website hosting is on</li>
+<li><strong>Index document</strong>: the file shown when someone visits the root of the site (usually <code>index.html</code>)</li>
+<li><strong>Error document</strong>: the file shown when a page doesn't exist</li>
+<li><strong>ARN (Amazon Resource Name)</strong>: AWS's unique ID for a resource, such as <code>arn:aws:s3:::two-website-yourname/*</code></li>
+<li><strong>403 Forbidden / Access Denied</strong>: "I know what you asked for, and you're not allowed to have it"</li>
+<li><strong>404 Not Found</strong>: "that doesn't exist"</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
 <pre>
-Visitor Browser
-        │
-        ▼
- AWS S3 Bucket
-        │
-        ▼
-   index.html
-        │
-        ▼
-  Public Website
+[Investors' phones and laptops]
+            │  HTTP
+            ▼
+http://two-website-yourname.s3-website-REGION.amazonaws.com
+            │
+            ▼
+S3 bucket: two-website-yourname  (static website hosting ON)
+  ├── index.html   ← index document
+  └── error.html   ← error document (for any missing page)
+  Bucket policy: anyone may GET objects in THIS bucket. Nothing else.
+
+AWS Budgets: zero-spend alert ──▶ founder's email
 </pre>
-
-        </div>
-
-      </section>
-
-      <!-- SKILLS -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Skills You'll Learn
-          </p>
-
-          <h2>
-            Core AWS Concepts
-          </h2>
-
-        </div>
-
-        <ul class="feature-list">
-
-          <li>S3 Buckets</li>
-
-          <li>Static Website Hosting</li>
-
-          <li>Bucket Policies</li>
-
-          <li>Public vs Private Access</li>
-
-          <li>AWS Console Navigation</li>
-
-          <li>Basic Cloud Architecture</li>
-
-          <li>Cloud Documentation Best Practices</li>
-
-        </ul>
-
-      </section>
-
-      <!-- PREREQUISITES -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Preparation
-          </p>
-
-          <h2>
-            Before You Begin
-          </h2>
-
-        </div>
-
-        <div class="checklist">
-
-          <label>
-            <input type="checkbox">
-            AWS Free Tier Account
-          </label>
-
-          <label>
-            <input type="checkbox">
-            Modern Browser
-          </label>
-
-          <label>
-            <input type="checkbox">
-            Screenshot Tool
-          </label>
-
-          <label>
-            <input type="checkbox">
-            Notes App Or Notebook
-          </label>
-
-          <label>
-            <input type="checkbox">
-            Startup Website Files Ready
-          </label>
-
-        </div>
-
-      </section>
-
-      <!-- PROGRESS TRACKER -->
-
-      <section class="progress-card">
-
-        <h3>
-          Lab Progress
-        </h3>
-
-        <div class="progress-steps">
-
-          <label>
-
-            <input
-              type="checkbox"
-              data-progress="block1"
-            >
-
-            Block 1
-            <small>Create Bucket</small>
-
-          </label>
-
-          <label>
-
-            <input
-              type="checkbox"
-              data-progress="block2"
-            >
-
-            Block 2
-            <small>Enable Hosting</small>
-
-          </label>
-
-          <label>
-
-            <input
-              type="checkbox"
-              data-progress="block3"
-            >
-
-            Block 3
-            <small>Go Live</small>
-
-          </label>
-
-        </div>
-
-        <div class="progress-bar">
-          <div class="progress-fill"></div>
-        </div>
-
-        <small id="progress-text">
-          0% Complete
-        </small>
-
-      </section>
-
-      <!-- PART 2 STARTS HERE -->
-       <!-- BLOCK 1 -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Block 1
-          </p>
-
-          <h2>
-            Create Your First S3 Bucket
-          </h2>
-
-        </div>
-
-        <span class="lab-badge">
-          ⏱ Estimated Time: 10–15 Minutes
-        </span>
-
-        <div class="info-card">
-
-          <strong>
-            Goal
-          </strong>
-
-          <p>
-            Create an S3 bucket that will store and serve
-            the startup's website files.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Why This Matters
-          </strong>
-
-          <p>
-            Every website needs a home.
-          </p>
-
-          <p>
-            For simple websites that only contain HTML,
-            CSS, images, and JavaScript, Amazon S3 is one
-            of the cheapest and easiest hosting options.
-          </p>
-
-          <p>
-            The startup doesn't need a server yet.
-            They simply need somewhere to place files
-            that visitors can access.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Your Task
-          </strong>
-
-          <p>
-            Create an S3 bucket that will become the
-            foundation of the startup's website.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Step-by-Step Instructions
-          </strong>
-
-          <ol class="feature-list">
-
-            <li>
-              Sign in to the AWS Console.
-            </li>
-
-            <li>
-              Search for <strong>S3</strong>.
-            </li>
-
-            <li>
-              Open the S3 service.
-            </li>
-
-            <li>
-              Click <strong>Create Bucket</strong>.
-            </li>
-
-            <li>
-              Create a globally unique bucket name.
-            </li>
-
-            <li>
-              Example:
-              <code>
-                twos-startup-site-yourname
-              </code>
-            </li>
-
-            <li>
-              Leave the AWS Region on the default setting.
-            </li>
-
-            <li>
-              Keep
-              <strong>
-                Block All Public Access
-              </strong>
-              enabled for now.
-            </li>
-
-            <li>
-              Click
-              <strong>Create Bucket</strong>.
-            </li>
-
-          </ol>
-
-        </div>
-
-        <div class="success-card">
-
-          ✅ Success Check
-
-          <p>
-            Your bucket appears in the S3 bucket list.
-          </p>
-
-        </div>
-
-        <!-- THINK LIKE AN ENGINEER -->
-
-        <div class="info-card">
-
-          <strong>
-            Think Like An Engineer
-          </strong>
-
-          <p>
-            AWS requires every bucket name to be unique
-            across the entire platform.
-          </p>
-
-          <p>
-            Why do you think AWS made this design decision?
-          </p>
-
-          <p>
-            Don't worry about getting the answer right.
-            The goal is to start developing engineering
-            thinking.
-          </p>
-
-        </div>
-
-        <!-- LAB NOTEBOOK -->
-
-        <div class="evidence-section">
-
-          <h3>
-            Lab Notebook
-          </h3>
-
-          <p class="hero-text">
-
-            Record your work as you go.
-            These notes will later be combined into a
-            downloadable portfolio report and GitHub README.
-
-          </p>
-
-          <!-- SCREENSHOT -->
-
-          <label class="upload-card">
-
-            <span>
-              📸 Upload Screenshot
-            </span>
-
-            <input
-              type="file"
-              accept="image/*"
-              data-screenshot="block-1"
-            >
-
-          </label>
-
-          <!-- WHAT DID YOU DO -->
-
-          <label class="doc-card">
-
-            <span>
-              What did you do?
-            </span>
-
-            <textarea
-              data-doc-title="Block 1 - What I Did"
-              placeholder="Describe the actions you completed in AWS."
-            ></textarea>
-
-          </label>
-
-          <!-- WHAT HAPPENED -->
-
-          <label class="doc-card">
-
-            <span>
-              What happened?
-            </span>
-
-            <textarea
-              data-doc-title="Block 1 - What Happened"
-              placeholder="Did everything work immediately? Did you encounter any surprises?"
-            ></textarea>
-
-          </label>
-
-          <!-- WHAT DID YOU LEARN -->
-
-          <label class="doc-card">
-
-            <span>
-              What did you learn?
-            </span>
-
-            <textarea
-              data-doc-title="Block 1 - What I Learned"
-              placeholder="Record one important thing you learned during this block."
-            ></textarea>
-
-          </label>
-
-          <!-- WHAT WOULD YOU IMPROVE -->
-
-          <label class="doc-card">
-
-            <span>
-              What would you do differently next time?
-            </span>
-
-            <textarea
-              data-doc-title="Block 1 - Improvements"
-              placeholder="Reflect briefly on how you might improve your approach."
-            ></textarea>
-
-          </label>
-
-        </div>
-
-      </section>
-
-      <!-- PART 3 STARTS HERE -->
-       <!-- BLOCK 2 -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Block 2
-          </p>
-
-          <h2>
-            Enable Static Website Hosting
-          </h2>
-
-        </div>
-
-        <span class="lab-badge">
-          ⏱ Estimated Time: 10–15 Minutes
-        </span>
-
-        <div class="info-card">
-
-          <strong>
-            Goal
-          </strong>
-
-          <p>
-            Turn your S3 bucket into a website that AWS can
-            serve to visitors.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Why This Matters
-          </strong>
-
-          <p>
-            Right now your bucket is simply storage.
-          </p>
-
-          <p>
-            It can hold files, but it doesn't know which
-            file should be shown when a visitor opens the
-            website.
-          </p>
-
-          <p>
-            Static Website Hosting tells AWS:
-            "When someone visits this address, show them
-            the homepage."
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Your Task
-          </strong>
-
-          <p>
-            Configure your bucket so AWS knows it should
-            behave like a website.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Step-by-Step Instructions
-          </strong>
-
-          <ol class="feature-list">
-
-            <li>
-              Open your S3 bucket.
-            </li>
-
-            <li>
-              Select the
-              <strong>Properties</strong>
-              tab.
-            </li>
-
-            <li>
-              Scroll to
-              <strong>Static Website Hosting</strong>.
-            </li>
-
-            <li>
-              Click
-              <strong>Edit</strong>.
-            </li>
-
-            <li>
-              Select
-              <strong>Enable</strong>.
-            </li>
-
-            <li>
-              Set the
-              <strong>Index Document</strong>
-              to:
-              <code>index.html</code>
-            </li>
-
-            <li>
-              Leave the Error Document blank for now.
-            </li>
-
-            <li>
-              Click
-              <strong>Save Changes</strong>.
-            </li>
-
-          </ol>
-
-        </div>
-
-        <div class="success-card">
-
-          ✅ Success Check
-
-          <p>
-            Static Website Hosting now shows as
-            <strong>Enabled</strong>.
-          </p>
-
-        </div>
-
-        <!-- REAL WORLD CONTEXT -->
-
-        <div class="info-card">
-
-          <strong>
-            Real-World Thinking
-          </strong>
-
-          <p>
-            Imagine the founder asks:
-          </p>
-
-          <p>
-            "Why can't I just upload files and be done?"
-          </p>
-
-          <p>
-            A good cloud engineer understands that storing
-            files and serving a website are two different
-            tasks.
-          </p>
-
-          <p>
-            Website hosting is what tells AWS how visitors
-            should interact with those files.
-          </p>
-
-        </div>
-
-        <!-- COMMON MISTAKE -->
-
-        <div class="info-card">
-
-          <strong>
-            Common Mistake
-          </strong>
-
-          <p>
-            Many beginners accidentally type:
-          </p>
-
-          <ul class="feature-list">
-
-            <li>
-              home.html
-            </li>
-
-            <li>
-              website.html
-            </li>
-
-            <li>
-              index.htm
-            </li>
-
-          </ul>
-
-          <p>
-            Make sure the Index Document matches the actual
-            filename you'll upload:
-          </p>
-
-          <p>
-            <code>index.html</code>
-          </p>
-
-        </div>
-
-        <!-- LAB NOTEBOOK -->
-
-        <div class="evidence-section">
-
-          <h3>
-            Lab Notebook
-          </h3>
-
-          <p class="hero-text">
-
-            Record what happened during this stage.
-            These notes will be included in your final
-            portfolio report.
-
-          </p>
-
-          <label class="upload-card">
-
-            <span>
-              📸 Upload Screenshot
-            </span>
-
-            <input
-              type="file"
-              accept="image/*"
-              data-screenshot="block-2"
-            >
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What did you do?
-            </span>
-
-            <textarea
-              data-doc-title="Block 2 - What I Did"
-              placeholder="Describe the changes you made to the bucket."
-            ></textarea>
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What happened?
-            </span>
-
-            <textarea
-              data-doc-title="Block 2 - What Happened"
-              placeholder="Describe the outcome after enabling website hosting."
-            ></textarea>
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What did you learn?
-            </span>
-
-            <textarea
-              data-doc-title="Block 2 - What I Learned"
-              placeholder="What was the most important thing you learned in this section?"
-            ></textarea>
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What would you improve next time?
-            </span>
-
-            <textarea
-              data-doc-title="Block 2 - Improvements"
-              placeholder="Reflect on how you might approach this differently in the future."
-            ></textarea>
-
-          </label>
-
-        </div>
-
-      </section>
-
-      <!-- PART 4 STARTS HERE -->
-       <!-- BLOCK 3 -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Block 3
-          </p>
-
-          <h2>
-            Make The Website Public
-          </h2>
-
-        </div>
-
-        <span class="lab-badge">
-          ⏱ Estimated Time: 15–20 Minutes
-        </span>
-
-        <div class="info-card">
-
-          <strong>
-            Goal
-          </strong>
-
-          <p>
-            Upload the website file, configure permissions,
-            and make the website available to visitors.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Why This Matters
-          </strong>
-
-          <p>
-            AWS protects your data by keeping resources
-            private by default.
-          </p>
-
-          <p>
-            This is a good security practice because most
-            cloud resources should never be publicly exposed.
-          </p>
-
-          <p>
-            A public website is a special case where you
-            intentionally grant limited public access.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Your Task
-          </strong>
-
-          <p>
-            Upload the startup website and configure S3
-            so visitors can access it through a public URL.
-          </p>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Step-by-Step Instructions
-          </strong>
-
-          <ol class="feature-list">
-
-            <li>
-              Open your bucket.
-            </li>
-
-            <li>
-              Select the
-              <strong>Permissions</strong>
-              tab.
-            </li>
-
-            <li>
-              Find
-              <strong>Block Public Access</strong>.
-            </li>
-
-            <li>
-              Click
-              <strong>Edit</strong>.
-            </li>
-
-            <li>
-              Uncheck
-              <strong>Block All Public Access</strong>.
-            </li>
-
-            <li>
-              Confirm the change when AWS asks.
-            </li>
-
-            <li>
-              Save changes.
-            </li>
-
-          </ol>
-
-        </div>
-
-        <!-- BUCKET POLICY -->
-
-        <div class="info-card">
-
-          <strong>
-            Add A Bucket Policy
-          </strong>
-
-          <p>
-            Next, add a policy that allows visitors to
-            read website files.
-          </p>
-
-          <p>
-            Replace
-            <code>YOUR-BUCKET-NAME</code>
-            with your actual bucket name.
-          </p>
-
-        </div>
-
-        <div class="code-card">
-
-          <div class="code-card-header">
-
-            <span>
-              bucket-policy.json
-            </span>
-
-            <button
-              class="copy-btn"
-              type="button"
-              data-copy-target="policy-block-3"
-            >
-              Copy
-            </button>
-
-          </div>
-
-<pre><code id="policy-block-3">{
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Server or Storage?</h2></div>
+<p class="hero-text">Two's site is a single HTML page with no login, no forms that save data, and no database. A server (Amazon EC2) could host it, but Two would pay for it every hour, have to patch its operating system, and worry about it crashing on Friday. S3 stores the files and serves them directly, scales automatically to any number of investors, and costs fractions of a cent at this size.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: explain to Achieng why Two doesn't need a server for this website. When <em>would</em> they need one?</span>
+<textarea data-doc-title="Checkpoint 1 - Server or Storage"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Create the Bucket</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Upload the Site</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Website Hosting</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Debug: 403</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Bucket Policy</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Error Page</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Two URLs</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Budget Alert</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create Two's Bucket</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Every file in S3 lives in a bucket. The bucket's Region decides where the data physically lives, and its name becomes part of the website address.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the console search bar, type <strong>S3</strong> and open it</li>
+<li>Click <strong>Create bucket</strong></li>
+<li>Bucket type (if asked): <strong>General purpose</strong></li>
+<li>Bucket name: <code>two-website-yourname</code> (lowercase letters, numbers and hyphens only; replace <code>yourname</code> with your name or initials)</li>
+<li>Check the Region shown matches the one you wrote down</li>
+<li>Object Ownership: leave <strong>ACLs disabled (recommended)</strong></li>
+<li>Block Public Access settings: leave <strong>Block all public access</strong> ticked for now. You'll change it deliberately in Block 5.</li>
+<li>Leave everything else as default and click <strong>Create bucket</strong></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>two-website-yourname</code> appears in your bucket list with your Region next to it.</div>
+<div class="info-card"><p>🪲 <strong>"Bucket with the same name already exists"?</strong> Bucket names are global across every AWS account in the world. Someone (maybe another learner) already has that name. Add more characters, like your initials and a number.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: your new bucket in the bucket list</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Bucket created"></label>
+<label class="doc-card"><span>✍️ In your own words: why do you think AWS requires bucket names to be unique across the whole world? (Hint: look at the website address you'll get in Block 3.)</span>
+<textarea data-doc-title="Block 1 - Buckets and Regions"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Upload the Website Files</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open your bucket → <strong>Objects</strong> tab → <strong>Upload</strong></li>
+<li>Click <strong>Add files</strong> and select both <code>index.html</code> and <code>error.html</code> from the folder you saved them in</li>
+<li>Click <strong>Upload</strong>, then <strong>Close</strong></li>
+<li>Click <code>index.html</code> in the list to open its details. Find the <strong>Object URL</strong> and open it in a new tab.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Both files are listed with sizes of a few KB. The Object URL shows an XML page with <code>&lt;Code&gt;AccessDenied&lt;/Code&gt;</code>: the file exists, but nobody outside your account is allowed to read it yet. That's S3's secure default working.</div>
+<div class="info-card"><p>💡 Make sure the file is named exactly <code>index.html</code>, all lowercase. S3 keys are case-sensitive, so <code>Index.html</code> is a completely different object, and a common reason a "working" site shows an error.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the AccessDenied XML from the Object URL</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="AccessDenied"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Turn On Static Website Hosting</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Storing files and serving a website are different jobs. Website hosting tells S3 which file to show for the homepage and which to show when a page is missing, and gives you a website address.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Bucket → <strong>Properties</strong> tab → scroll to the bottom → <strong>Static website hosting</strong> → <strong>Edit</strong></li>
+<li>Static website hosting: <strong>Enable</strong></li>
+<li>Hosting type: <strong>Host a static website</strong></li>
+<li>Index document: <code>index.html</code></li>
+<li>Error document: <code>error.html</code></li>
+<li><strong>Save changes</strong></li>
+<li>Scroll back to <strong>Static website hosting</strong> and copy the <strong>Bucket website endpoint</strong>. It looks like <code>http://two-website-yourname.s3-website-us-east-1.amazonaws.com</code> (some Regions use a dot instead of a dash after <code>s3-website</code>).</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Static website hosting shows <strong>Enabled</strong> and a Bucket website endpoint. Save the endpoint in your notes.</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment: 403 Forbidden</h2></div>
+<div class="info-card">
+<strong>Do: observe</strong>
+<p>Open the website endpoint in your browser. Instead of Two's homepage you get:</p>
+<pre>403 Forbidden
+Code: AccessDenied
+Message: Access Denied</pre>
+</div>
+<div class="info-card">
+<strong>🔍 Diagnosis</strong>
+<p>Website hosting is on and the files are there, so this isn't a 404. It's a <strong>403</strong>: S3 knows exactly which file you want and refuses to give it to an anonymous visitor. Two things are stopping it:</p>
+<ol>
+<li><strong>Block Public Access</strong> is still on, so S3 will reject any attempt to make the bucket public</li>
+<li>There's <strong>no bucket policy</strong> granting anyone permission to read the files</li>
+</ol>
+<p>Both must change, and you'll change them in that order. This is the single most common error beginners hit with S3 websites, and it's working exactly as designed: private by default.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the 403 Forbidden page</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="403 Forbidden"></label>
+<label class="doc-card"><span>✍️ In your own words: what's the difference between a 403 and a 404? Why is "private by default" a good design for a storage service most companies use for confidential data?</span>
+<textarea data-doc-title="Block 4 - Debug: 403 Forbidden"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Open Exactly the Website, Nothing More</h2></div>
+<div class="info-card">
+<strong>Do: step 1, allow public policies on this bucket only</strong>
+<ol>
+<li>Bucket → <strong>Permissions</strong> tab → <strong>Block public access (bucket settings)</strong> → <strong>Edit</strong></li>
+<li>Untick <strong>Block <em>all</em> public access</strong> → <strong>Save changes</strong> → type <code>confirm</code> → <strong>Confirm</strong></li>
+</ol>
+<p>Reload the website endpoint. <strong>Still 403.</strong> Turning off the block only <em>allows</em> public access; it doesn't <em>grant</em> it. Nothing is public until a policy says so.</p>
+</div>
+<div class="info-card">
+<strong>Do: step 2, add the bucket policy</strong>
+<ol>
+<li>Still on the <strong>Permissions</strong> tab, scroll to <strong>Bucket policy</strong> → <strong>Edit</strong></li>
+<li>Paste the policy below into the editor, then change <code>YOUR-BUCKET-NAME</code> to your real bucket name (keep the <code>/*</code> at the end)</li>
+<li>Click <strong>Save changes</strong></li>
+</ol>
+<pre>{
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "PublicReadGetObject",
+      "Sid": "PublicReadForTwoWebsite",
       "Effect": "Allow",
       "Principal": "*",
       "Action": "s3:GetObject",
       "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME/*"
     }
   ]
-}</code></pre>
-
-        </div>
-
-        <div class="info-card">
-
-          <strong>
-            Upload The Website
-          </strong>
-
-          <ol class="feature-list">
-
-            <li>
-              Open the Objects tab.
-            </li>
-
-            <li>
-              Click Upload.
-            </li>
-
-            <li>
-              Upload your
-              <code>index.html</code>
-              file.
-            </li>
-
-            <li>
-              Open the Properties tab.
-            </li>
-
-            <li>
-              Scroll to
-              <strong>Static Website Hosting</strong>.
-            </li>
-
-            <li>
-              Copy the Website Endpoint URL.
-            </li>
-
-            <li>
-              Open the URL in a browser.
-            </li>
-
-          </ol>
-
-        </div>
-
-        <!-- DEBUGGING -->
-
-        <div class="info-card">
-
-          <strong>
-            Debug It Yourself
-          </strong>
-
-          <p>
-            If the website shows
-            <strong>Access Denied</strong>,
-            don't panic.
-          </p>
-
-          <p>
-            This is one of the most common AWS mistakes
-            beginners encounter.
-          </p>
-
-          <p>
-            Before asking for help, double-check:
-          </p>
-
-          <ul class="feature-list">
-
-            <li>
-              Public access settings
-            </li>
-
-            <li>
-              Bucket policy bucket name
-            </li>
-
-            <li>
-              index.html upload
-            </li>
-
-            <li>
-              Static Website Hosting enabled
-            </li>
-
-          </ul>
-
-        </div>
-
-        <!-- SUCCESS CHECK -->
-
-        <div class="success-card">
-
-          ✅ Success Check
-
-          <p>
-            Your website loads successfully in a browser
-            using the AWS S3 website endpoint.
-          </p>
-
-        </div>
-
-        <!-- THINK LIKE A CONSULTANT -->
-
-        <div class="info-card">
-
-          <strong>
-            Think Like A Consultant
-          </strong>
-
-          <p>
-            The startup founder asks:
-          </p>
-
-          <p>
-            "Do we need a custom domain before the investor demo?"
-          </p>
-
-          <p>
-            Think about cost, time, and business priorities.
-          </p>
-
-          <p>
-            Great engineers don't just know technology.
-            They know when something is necessary and when it
-            can wait until later.
-          </p>
-
-        </div>
-
-        <!-- LAB NOTEBOOK -->
-
-        <div class="evidence-section">
-
-          <h3>
-            Lab Notebook
-          </h3>
-
-          <p class="hero-text">
-
-            This is the most important checkpoint.
-            Capture proof that your website is live.
-
-          </p>
-
-          <label class="upload-card">
-
-            <span>
-              📸 Upload Screenshot Of Your Live Website
-            </span>
-
-            <input
-              type="file"
-              accept="image/*"
-              data-screenshot="block-3"
-            >
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What did you do?
-            </span>
-
-            <textarea
-              data-doc-title="Block 3 - What I Did"
-              placeholder="Describe how you configured public access and published the site."
-            ></textarea>
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What happened?
-            </span>
-
-            <textarea
-              data-doc-title="Block 3 - What Happened"
-              placeholder="Describe the result after opening the website endpoint."
-            ></textarea>
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What did you learn?
-            </span>
-
-            <textarea
-              data-doc-title="Block 3 - What I Learned"
-              placeholder="What was the biggest lesson from making the site public?"
-            ></textarea>
-
-          </label>
-
-          <label class="doc-card">
-
-            <span>
-              What would you improve next time?
-            </span>
-
-            <textarea
-              data-doc-title="Block 3 - Improvements"
-              placeholder="List anything you would do differently in a future deployment."
-            ></textarea>
-
-          </label>
-
-        </div>
-
-      </section>
-
-      <!-- PART 5 STARTS HERE -->
-       <!-- ARCHITECTURE REVIEW -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Architecture Review
-          </p>
-
-          <h2>
-            What You Built
-          </h2>
-
-        </div>
-
-        <div class="architecture-card">
-
+}</pre>
+</div>
+<table>
+<thead><tr><th>Line</th><th>Plain English</th></tr></thead>
+<tbody>
+<tr><td><code>"Effect": "Allow"</code></td><td>This statement grants permission</td></tr>
+<tr><td><code>"Principal": "*"</code></td><td>…to anyone, including people who aren't logged in to AWS</td></tr>
+<tr><td><code>"Action": "s3:GetObject"</code></td><td>…to <em>read</em> (download) a file. Not upload, not delete, not list.</td></tr>
+<tr><td><code>"Resource": "arn:aws:s3:::two-website-yourname/*"</code></td><td>…but only files inside this one bucket</td></tr>
+</tbody>
+</table>
+<div class="success-card">✅ Check: Reload the website endpoint: Two's green homepage loads. The bucket now shows a red <strong>Publicly accessible</strong> label in the bucket list. Open it on your phone too.</div>
+<div class="info-card"><p>🪲 <strong>"Policy has invalid resource"?</strong> The bucket name in the ARN doesn't match exactly, or you deleted <code>/*</code>. <strong>"Access denied" when saving?</strong> Block Public Access is still on; repeat step 1. <strong>Still 403 after saving?</strong> Check that your index document is spelled <code>index.html</code> and the file is called exactly that.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: Two's homepage loading from the website endpoint (phone or browser)</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Website live"></label>
+<label class="doc-card"><span>✍️ In your own words: your policy allows <code>s3:GetObject</code> only. What could an anonymous visitor do if you had written <code>"Action": "s3:*"</code> instead? Name this security principle.</span>
+<textarea data-doc-title="Block 5 - Bucket Policy and Least Privilege"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>A Friendly Error Page</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Add <code>/menu</code> to the end of your website endpoint, for example <code>http://two-website-yourname.s3-website-us-east-1.amazonaws.com/menu</code></li>
+<li>Instead of a raw error, Two's branded "This page isn't on the menu" page appears</li>
+<li>Open your browser's developer tools (<strong>F12</strong> → <strong>Network</strong> tab), reload, and click the first request. Look at the <strong>Status</strong>.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The friendly page shows, and the status code is <strong>403</strong>, not 404.</div>
+<div class="info-card"><p>💡 <strong>Why 403 and not 404?</strong> Your policy lets visitors <em>read</em> objects but not <em>list</em> the bucket. When a visitor asks for something that doesn't exist, S3 won't confirm whether it exists to someone who can't list the bucket, so it answers 403 (and still serves your error document). If you also granted <code>s3:ListBucket</code>, missing pages would return 404, but anyone could then list every file in the bucket. For Two, the friendly page matters more than the code. It's a small, real example of S3 not leaking information.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the custom error page with the 404 status visible in DevTools</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Error page"></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Two URLs, Two Behaviours</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Your bucket now has two different addresses, and they behave differently. Knowing which one to give the investors is the kind of detail that separates "it worked for me" from "it works for everyone".</p>
+</div>
+<div class="info-card">
+<strong>Do: compare them</strong>
+<table>
+<thead><tr><th>Try this</th><th>Website endpoint<br><code>http://…s3-website…</code></th><th>REST (Object URL) endpoint<br><code>https://…s3.…amazonaws.com</code></th></tr></thead>
+<tbody>
+<tr><td>Root of the site (<code>/</code>)</td><td>Shows <code>index.html</code></td><td>AccessDenied (anonymous visitors can't list the bucket)</td></tr>
+<tr><td><code>/index.html</code></td><td>Shows the page</td><td>Shows the page (your policy allows GetObject)</td></tr>
+<tr><td><code>/menu</code></td><td>Your friendly <code>error.html</code> (status 403)</td><td>Raw XML AccessDenied</td></tr>
+<tr><td>HTTPS</td><td>❌ HTTP only</td><td>✅ HTTPS</td></tr>
+</tbody>
+</table>
+<p>Try each cell yourself. Get the REST address from <code>index.html</code>'s <strong>Object URL</strong>, then remove <code>index.html</code> from the end to try the root.</p>
+</div>
+<div class="success-card">✅ Check: You've confirmed at least three rows of the table in your own browser.</div>
+<div class="info-card"><p>💡 Investors get the <strong>website endpoint</strong> because it handles the homepage and missing pages properly. Its weakness is <strong>no HTTPS</strong>: some browsers show "Not secure". In Lab 8 you'll put <strong>Amazon CloudFront</strong> in front of S3 to add HTTPS, a custom domain and global speed.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ In your own words: which URL goes in the investor pack and why? What would you tell Moses if an investor says "my browser says Not secure"?</span>
+<textarea data-doc-title="Block 7 - Two Endpoints"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>A Budget Alert Before Anything Else</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The site will cost close to nothing. But the founders are new to the cloud, and a mistake in a later experiment (a large server left running, for example) could cost real money. AWS won't stop spending for you; a budget tells you early.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Search for <strong>Budgets</strong> (it's part of <strong>Billing and Cost Management</strong>) → <strong>Create budget</strong></li>
+<li>Budget setup: <strong>Use a template (simplified)</strong></li>
+<li>Template: <strong>Zero spend budget</strong> (notifies you as soon as spending goes over $0.01)</li>
+<li>Budget name: <code>two-zero-spend</code></li>
+<li>Email recipients: your email address → <strong>Create budget</strong></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>two-zero-spend</code> appears in your Budgets list. (If you see "insufficient permissions", you're signed in as an IAM user without billing access. Use the root user for this step today; Lab 5 fixes this properly.)</div>
+<div class="info-card"><p>⚠️ A budget <strong>alerts</strong>; it doesn't stop resources or cap your bill. You still need to clean up what you create. That habit starts at the end of this lab.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the zero-spend budget in your Budgets list</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Budget"></label>
+<label class="doc-card"><span>✍️ In your own words: why should every new AWS account get a budget alert on day one, even if you plan to stay in the Free Tier?</span>
+<textarea data-doc-title="Block 8 - Budgets"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>S3 Standard storage</td><td>~10 KB</td><td>$0.00 (fractions of a cent per month)</td></tr>
+<tr><td>Requests and data transfer</td><td>A few hundred page views</td><td>$0.00 (covered by the Free Tier / free plan allowances)</td></tr>
+<tr><td>AWS Budgets</td><td>1 budget</td><td>$0.00 (budgets themselves are free)</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>For Achieng and Moses:</strong> a small server would have cost roughly $8–15 a month whether anyone visited or not, plus someone's time to patch it. S3 charges for what's stored and served. At demo-day traffic, that rounds to zero. This is the cloud's "pay for what you use" model (<em>variable expense instead of capital expense</em>) in its simplest form.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. The site is served over plain HTTP. What risk does that create for an investor reading it on café Wi-Fi, and which AWS service (Lab 8) would you add to fix it?</span>
+<textarea data-doc-title="Debrief 1 - HTTPS"></textarea></label>
+<label class="doc-card"><span>2. Two wants a sign-up form so households can join the waitlist. Can a static S3 site save form submissions by itself? What would you need to add? (Hint: Labs 2 and 9.)</span>
+<textarea data-doc-title="Debrief 2 - Static vs Dynamic"></textarea></label>
+<label class="doc-card"><span>3. You chose one Region. What happens to the website if that Region has a serious outage? Is that an acceptable risk for a demo-day landing page?</span>
+<textarea data-doc-title="Debrief 3 - Region Risk"></textarea></label>
+<label class="doc-card"><span>4. Moses asks: "Do we need our own domain name, like two.co.ke, before Friday?" Weigh cost, time and the investors' impression, and give a recommendation.</span>
+<textarea data-doc-title="Debrief 4 - Custom Domain"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences Achieng could read aloud if an investor asks "how is your website hosted?" Use plain business language, no acronyms: cover reliability, cost, and what the team has to maintain. This is the skill interviewers test when they ask you to "explain it to a business stakeholder".</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Lab 1</h2></div>
+<div class="architecture-card">
 <pre>
-Visitor Browser
-        │
-        ▼
- AWS S3 Website
-        │
-        ▼
-   index.html
-        │
-        ▼
- Public Landing Page
+Lab 1: [Investors] ──HTTP──▶ [S3 website endpoint] ──▶ [Bucket: index.html, error.html]
+                                 bucket policy: public GetObject only
+       [AWS Budgets: zero-spend alert] ──▶ founders' email
 </pre>
-
-        </div>
-
-        <p class="hero-text">
-
-          Congratulations. You have successfully built and
-          deployed a website using AWS S3 Static Website Hosting.
-
-        </p>
-
-      </section>
-
-      <!-- LESSONS LEARNED -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Lessons Learned
-          </p>
-
-          <h2>
-            Skills Demonstrated
-          </h2>
-
-        </div>
-
-        <ul class="feature-list">
-
-          <li>
-            ✅ Created an S3 Bucket
-          </li>
-
-          <li>
-            ✅ Enabled Static Website Hosting
-          </li>
-
-          <li>
-            ✅ Configured Bucket Permissions
-          </li>
-
-          <li>
-            ✅ Applied a Bucket Policy
-          </li>
-
-          <li>
-            ✅ Published a Public Website
-          </li>
-
-          <li>
-            ✅ Documented Your Work
-          </li>
-
-          <li>
-            ✅ Practiced Real Cloud Decision-Making
-          </li>
-
-        </ul>
-
-      </section>
-
-      <!-- COST REVIEW -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Cost Review
-          </p>
-
-          <h2>
-            What Did This Cost?
-          </h2>
-
-        </div>
-
-        <div class="success-card">
-
-          💰 Approximate Total Cost:
-          <strong>$0.00</strong>
-
-        </div>
-
-        <ul class="feature-list">
-
-          <li>
-            S3 Storage fits comfortably within AWS Free Tier.
-          </li>
-
-          <li>
-            Website traffic for this lab should stay within Free Tier limits.
-          </li>
-
-          <li>
-            No EC2 instances were required.
-          </li>
-
-        </ul>
-
-      </section>
-
-      <!-- ENGINEER REFLECTION -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Reflection
-          </p>
-
-          <h2>
-            Think Like A Cloud Engineer
-          </h2>
-
-        </div>
-
-        <label class="doc-card">
-
-          <span>
-            Why was S3 a better choice than EC2 for this scenario?
-          </span>
-
-          <textarea
-            data-doc-title="Final Reflection - S3 vs EC2"
-            placeholder="Explain your reasoning."
-          ></textarea>
-
-        </label>
-
-        <label class="doc-card">
-
-          <span>
-            Why are buckets private by default?
-          </span>
-
-          <textarea
-            data-doc-title="Final Reflection - Security"
-            placeholder="Think about security and risk."
-          ></textarea>
-
-        </label>
-
-        <label class="doc-card">
-
-          <span>
-            What would change if the startup suddenly received 100,000 visitors?
-          </span>
-
-          <textarea
-            data-doc-title="Final Reflection - Scaling"
-            placeholder="Describe possible architecture improvements."
-          ></textarea>
-
-        </label>
-
-        <label class="doc-card">
-
-          <span>
-            What is the most important thing you learned in this lab?
-          </span>
-
-          <textarea
-            data-doc-title="Final Reflection - Biggest Lesson"
-            placeholder="Summarize your biggest takeaway."
-          ></textarea>
-
-        </label>
-
-      </section>
-
-      <!-- PORTFOLIO EXPORT -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Portfolio Export
-          </p>
-
-          <h2>
-            Save Your Work
-          </h2>
-
-          <p>
-            Your notes, reflections, and screenshots can be
-            turned into portfolio-ready documentation.
-          </p>
-
-        </div>
-
-        <div class="download-bar">
-
-          <button
-            class="button button-primary"
-            type="button"
-            data-download-pdf
-          >
-            Download PDF Report
-          </button>
-
-          <button
-            class="button button-secondary"
-            type="button"
-            data-download-readme
-          >
-            Download GitHub README
-          </button>
-
-        </div>
-
-      </section>
-
-      <!-- CLEANUP -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            Clean Up
-          </p>
-
-          <h2>
-            Avoid Unexpected Charges
-          </h2>
-
-        </div>
-
-        <p class="hero-text">
-
-          Even when working within the Free Tier, it's a good
-          habit to remove resources when you're finished.
-
-        </p>
-
-        <ol class="feature-list">
-
-          <li>
-            Open your S3 Bucket.
-          </li>
-
-          <li>
-            Delete the uploaded website files.
-          </li>
-
-          <li>
-            Empty the bucket.
-          </li>
-
-          <li>
-            Delete the bucket itself.
-          </li>
-
-          <li>
-            Confirm the bucket name when prompted.
-          </li>
-
-        </ol>
-
-      </section>
-
-      <!-- WHAT HAPPENS NEXT -->
-
-      <section class="lab-detail-section">
-
-        <div class="section-heading">
-
-          <p class="eyebrow">
-            What's Next?
-          </p>
-
-          <h2>
-            The Startup Keeps Growing
-          </h2>
-
-        </div>
-
-        <p class="hero-text">
-
-          The website is now live.
-        </p>
-
-        <p class="hero-text">
-
-          Unfortunately, the founder is still tracking
-          inventory using spreadsheets and keeps losing data.
-        </p>
-
-        <p class="hero-text">
-
-          In Lab 2, you'll help solve that problem using AWS
-          databases and cloud storage.
-
-        </p>
-
-        <a
-          class="button button-primary"
-          href="lab-2.html"
-        >
-          Continue To Lab 2 →
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Regions · S3 buckets, objects and keys · globally unique bucket names · case-sensitive keys · secure-by-default storage · Block Public Access · static website hosting · index and error documents · 403 vs 404 · bucket policies, principals, actions and resources · least privilege · website vs REST endpoints · HTTP vs HTTPS · the shared responsibility model · AWS Budgets and zero-spend alerts · pay-as-you-go pricing</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>The Handover Email to Two</h2></div>
+<p class="hero-text">Write the email you'd send Achieng and Moses on Thursday: the link for the investor pack, how to update the page if they change a number, what it costs, and the one thing they must not change (the bucket policy).</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the site has no HTTPS and no custom domain yet. Say plainly whether that matters for Friday, and what you'd do the week after.</p></div>
+<label class="doc-card"><span>Your handover email</span>
+<textarea data-doc-title="Consultant Summary - Handover Email"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Update the Site From the Command Line</h2></div>
+<div class="info-card">
+<p>Open <strong>CloudShell</strong> (the <code>&gt;_</code> icon in the console's top bar) and publish a change without the console:</p>
+<pre>BUCKET=two-website-yourname
+aws s3 cp s3://$BUCKET/index.html index.html
+sed -i 's/412/450/' index.html            # the pilot grew overnight
+aws s3 cp index.html s3://$BUCKET/index.html --content-type text/html
+aws s3 ls s3://$BUCKET/</pre>
+<p>Reload the website endpoint: it now says 450 pilot households. Why did you need <code>--content-type text/html</code>? Try uploading without it and see what your browser does.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="lab-1">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Two's founders need their marketing page online before demo day. The page is plain HTML, CSS and images, they have no operations staff, and they want the least possible to maintain. Which approach fits best?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Run the site on an on-premises server and use AWS for backups</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Create an Amazon RDS database to store the HTML</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Enable static website hosting on an Amazon S3 bucket</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Launch an EC2 instance and install a web server</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> S3 static website hosting serves static files with no servers to patch or scale. EC2 works but adds an operating system to manage; RDS is a database, not a web host.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> After enabling static website hosting, Moses opens the website endpoint and gets <code>403 Forbidden</code>. The files are uploaded and index.html is set as the index document. What is the most likely cause?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The objects are not publicly readable: Block Public Access is on and no bucket policy allows s3:GetObject</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The index document must be called default.html</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Static website hosting only works with CloudFront</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The bucket is in the wrong Region</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> S3 buckets are private by default. A website endpoint can only serve objects that anonymous users are allowed to read, which needs Block Public Access relaxed and a bucket policy granting s3:GetObject.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which statement about S3 Block Public Access is correct?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It overrides bucket policies and ACLs that would grant public access</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It is the same feature as S3 Versioning</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It only applies to objects uploaded after it is turned on</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It encrypts every object in the bucket</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Block Public Access is a safety override: even if a bucket policy grants public read, the setting blocks it. That is why Lab 1 had to change it before the policy could take effect.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Under the AWS shared responsibility model, who is responsible for the bucket policy that made Two's website public?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Responsibility is split evenly by contract</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The customer, because configuring access to their data is their responsibility</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>AWS Support, once a ticket is raised</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>AWS, because S3 is a managed service</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> AWS secures the infrastructure (security OF the cloud). Customers configure their own resources, including who can read their data (security IN the cloud).</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Achieng wants an email the moment the AWS account spends any money at all. Which option does this with the least effort?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Pricing Calculator</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>AWS Trusted Advisor</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Cost Explorer's forecast view</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>An AWS Budgets zero-spend budget</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> AWS Budgets offers a zero-spend budget template that alerts when actual spend goes above $0.01. The Pricing Calculator estimates; Cost Explorer analyses; neither sends that alert.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>S3 → select <code>two-website-yourname</code> → <strong>Empty</strong> → type <code>permanently delete</code> → <strong>Empty</strong></li>
+<li>Select the bucket again → <strong>Delete</strong> → type the bucket name → <strong>Delete bucket</strong></li>
+<li><strong>Keep</strong> the <code>two-zero-spend</code> budget. It protects you in every lab that follows.</li>
+</ol>
+<div class="success-card">✅ Check: The bucket no longer appears in S3, and the budget still appears in AWS Budgets.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 2: The Coffee Shop Inventory Crisis</h2></div>
+<p class="hero-text">Two's website was static. Kawa Coffee's problem isn't: its inventory changes every hour, lives in a spreadsheet that keeps getting overwritten, and has no backup. In Lab 2 you'll move it into Amazon DynamoDB, protect it with IAM, back it up to S3, and prove you can recover it after deleting the table on purpose.</p>
+<a class="button button-primary" href="lab-2.html">Continue To Lab 2 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
         </a>
-
-      </section>
-
-    </main>
-
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
   </div>
-
-  <script src="script.js"></script>
-
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
 </body>
-
 </html>

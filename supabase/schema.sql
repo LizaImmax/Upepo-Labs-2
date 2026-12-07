@@ -4,6 +4,8 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text,
   tier text not null default 'free' check (tier in ('free', 'intermediate', 'premium')),
+  -- Plans shown on pricing.html: free = Free, intermediate = Pro, premium = Teams.
+  -- Pro labs (labs 6+ of each cloud) unlock for intermediate and premium.
   created_at timestamptz not null default now()
 );
 
@@ -118,3 +120,8 @@ create policy "screenshots delete own" on storage.objects
   for delete using (
     bucket_id = 'screenshots' and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- To upgrade a learner after their payment is confirmed (run as the
+-- project owner in the SQL editor, or from a server using the service role):
+--   update public.profiles set tier = 'intermediate'
+--   where id = (select id from auth.users where email = 'learner@example.com');

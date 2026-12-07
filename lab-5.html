@@ -3,21 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab 5 - The Intern Who Deleted Production</title>
+<title>Lab 5 - The Intern Who Deleted Production | Upepo Labs</title>
 <meta name="description" content="Investigate an accidental deletion with CloudTrail, then harden AWS with least privilege, MFA, versioning, Object Lock, and Access Analyzer.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
 </head>
-<body class="lab-minimal">
+<body data-provider="aws">
 <div class="page-shell">
-<header class="topbar">
-<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 5</small></span></a>
-<a class="button button-secondary" href="labs.html">Back To Labs</a>
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
 </header>
-
-<main class="lab-detail" data-lab-id="lab-5">
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="lab-5">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
 <p class="eyebrow">Beginner • AWS • Free Tier</p>
@@ -35,11 +74,11 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
-<label><input type="checkbox"> Your AWS Free Tier account</label>
-<label><input type="checkbox"> A modern browser with the ability to open a private/incognito window</label>
-<label><input type="checkbox"> The incident-report.md file — [download it here] — fill this in throughout the lab. By the end it becomes a real security document you can publish as a portfolio piece.</label>
-<label><input type="checkbox"> A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</label>
-<label><input type="checkbox"> A notebook or doc open on the side for your Checkpoint writing</label>
+<label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
+<label><input type="checkbox"><span>A modern browser with the ability to open a private/incognito window</span></label>
+<label><input type="checkbox"><span>The incident-report.md file — <a class="download-link" href="incident-report.md" download>download it here</a> — fill this in throughout the lab. By the end it becomes a real security document you can publish as a portfolio piece.</span></label>
+<label><input type="checkbox"><span>A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</span></label>
+<label><input type="checkbox"><span>A notebook or doc open on the side for your Checkpoint writing</span></label>
 </div>
 </section>
 
@@ -222,10 +261,11 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <li>Was it the console or a command line tool?</li>
 </ul>
 <p><strong>Spend 3 minutes genuinely trying to find this information in the S3 dashboard, the IAM dashboard, anywhere you can think of.</strong></p>
-<p>The answer: you cannot. There is no native AWS console view showing deletion history without CloudTrail. The bucket is gone and there is no evidence of who did it, when, or how.</p>
+<p>The S3 and IAM dashboards can't tell you. Now open <strong>CloudTrail → Event history</strong> (it's on in every account by default, keeping 90 days of <em>management</em> events) and search <strong>Event name</strong> = <code>DeleteBucket</code>. The bucket deletion <em>is</em> there, with who, when and from which IP.</p>
+<p>Now search <code>DeleteObject</code> and <code>DeleteObjects</code>: <strong>nothing</strong>. Reading, writing and deleting files are <em>data events</em>, which aren't recorded anywhere unless you create a trail that logs them. You know the bucket was deleted; you can't prove which files were in it or who deleted them. That's the real gap, and it's exactly the evidence Wanjiru's board will ask for.</p>
 <p><strong>Fill in Section 6 of your incident-report.md now</strong> — what would a real investigation look like without CloudTrail? Write it before enabling CloudTrail, while the absence of evidence is fresh.</p>
 </div>
-<div class="success-card">✅ Check: You've confirmed there is no way to answer "who, when, from where" using only the S3 dashboard.</div>
+<div class="success-card">✅ Check: Event history shows the <code>DeleteBucket</code> event, but no event for the file deletions.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 2</h3>
 <label class="doc-card"><span>✍️ In your own words: What specific questions can you NOT answer right now — and why does this matter for Wanjiru when she has to brief the board about what happened? What does "no evidence" mean for accountability?</span>
@@ -247,8 +287,11 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <li>In the AWS Console search bar, type CloudTrail → click the service</li>
 <li>Click Create trail</li>
 <li>Name it <code>pamoja-audit-trail</code></li>
-<li>Create a new S3 bucket for logs: <code>pamoja-cloudtrail-logs-yourname</code></li>
-<li>Leave all other settings default → Create trail</li>
+<li>Storage location: <strong>Create new S3 bucket</strong> → <code>pamoja-cloudtrail-logs-yourname</code></li>
+<li>Log file SSE-KMS encryption: <strong>untick</strong> it for this lab (a new KMS key costs about $1/month; the logs are still encrypted with S3-managed keys)</li>
+<li>Log file validation: leave <strong>Enabled</strong> → <strong>Next</strong></li>
+<li>Event type: tick <strong>Management events</strong> and <strong>Data events</strong></li>
+<li>Data events → Resource type: <strong>S3</strong> → Log selector template: <strong>Log all events</strong> (this is what records file reads, writes and deletes) → <strong>Next</strong> → <strong>Create trail</strong></li>
 </ol>
 <p>Now create Baraka's account with the wrong permissions:</p>
 <ol start="6">
@@ -274,7 +317,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <p>Now simulate the incident:</p>
 <ol start="18">
 <li>Open a private/incognito browser window</li>
-<li>Go to console.aws.amazon.com</li>
+<li>Go to your account's IAM user sign-in URL (IAM → Dashboard → <strong>Sign-in URL for IAM users in this account</strong>, like <code>https://123456789012.signin.aws.amazon.com/console</code>)</li>
 <li>Sign in as baraka-intern-sim with password <code>BarakaDay3!</code></li>
 <li>Navigate to S3 → open pamoja-production-yourname</li>
 <li>Select all files → Delete → type "permanently delete" → Delete objects</li>
@@ -320,8 +363,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <li><strong>AWS region</strong> — where the bucket lived</li>
 </ul>
 <ol start="4">
-<li>Go back → search for <code>DeleteObjects</code> — find the file deletion events</li>
-<li>Note: there may be multiple events — one per file, or one bulk event</li>
+<li>Go back → search for <code>DeleteObjects</code>: <strong>nothing again</strong>. Event history only ever shows management events. The file deletions were recorded by your trail's data events, and you'll find them in the raw log files in Part 2.</li>
 </ol>
 <p><strong>Fill in Section 2 of your incident-report.md</strong> with every field you found.</p>
 </div>
@@ -332,7 +374,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <li>Navigate through the folder structure: <code>AWSLogs/[account-id]/CloudTrail/[region]/[year]/[month]/[day]/</code></li>
 <li>Find a .json.gz log file → click Download</li>
 <li>Open it in a text editor (it may need to be decompressed — on Mac: double-click; on Windows: use 7-Zip or an online JSON viewer)</li>
-<li>Find the DeleteBucket event record and read these fields the UI doesn't show prominently:</li>
+<li>Find the DeleteBucket record and a DeleteObject/DeleteObjects record (the file deletions Event history couldn't show you) and read these fields the UI doesn't show prominently:</li>
 </ol>
 <pre>
 "userAgent": "..."          ← was this the console or CLI?
@@ -346,7 +388,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 </ol>
 <p>(Answer: userAgent — console events show signin.amazonaws.com or AWS Console, CLI events show aws-cli/version)</p>
 </div>
-<div class="success-card">✅ Check: You found the DeleteBucket and DeleteObjects events in both the UI and the raw log file.</div>
+<div class="success-card">✅ Check: You found DeleteBucket in Event history <em>and</em> the raw log, and the file deletions (<code>DeleteObject</code> or <code>DeleteObjects</code>) only in the raw log, recorded by your trail's data events. Tip: data-event files can take 5–15 minutes longer to arrive; search inside the files with your browser's or editor's Find for <code>DeleteObject</code>.</div>
 <div class="info-card">
 <strong>🪲 Debug It Yourself</strong>
 <p>If you don't see events after 15 minutes: first check you're in the correct region — CloudTrail events are region-specific. Switch to the region where you created the bucket and search again. If still nothing, check the trail is Active (not Paused) and that the S3 log bucket has received files.</p>
@@ -546,7 +588,7 @@ Root Account (email + password)
 <ol start="5">
 <li>Click donor-letters.txt → Object actions → Edit Object Lock</li>
 <li>Retention mode: Governance</li>
-<li>Retention period: 30 days</li>
+<li>Retention period: <strong>1 day</strong> (enough to prove the point; a 30-day lock would stop you cleaning up this lab for a month)</li>
 <li>Save</li>
 </ol>
 <p>Test versioning — recover a deleted file:</p>
@@ -560,7 +602,9 @@ Root Account (email + password)
 </ol>
 <p>Test Object Lock:</p>
 <ol start="15">
-<li>Try to delete donor-letters.txt → AWS blocks it with an error</li>
+<li>With Show versions <strong>off</strong>, delete <code>donor-letters.txt</code>. Surprise: it <em>disappears</em>. In a versioned bucket a normal delete only adds a delete marker, and the locked version underneath is untouched.</li>
+<li>Turn Show versions <strong>on</strong>. Select the real <code>donor-letters.txt</code> version (not the delete marker) → Delete → type <code>permanently delete</code> → AWS refuses with <strong>Access Denied</strong>. That's Object Lock protecting the actual data.</li>
+<li>Remove the delete marker (select it → Delete) so the file is visible again</li>
 </ol>
 </div>
 <div class="info-card">
@@ -734,17 +778,17 @@ Root Account (email + password)
 <div class="section-heading"><p class="eyebrow">The Security Checklist</p><h2>For Every New AWS Account</h2></div>
 <p class="hero-text">Here is what should exist before the first non-admin user logs in:</p>
 <div class="checklist">
-<label><input type="checkbox"> Root account MFA enabled</label>
-<label><input type="checkbox"> Root account access keys deleted</label>
-<label><input type="checkbox"> CloudTrail enabled in every region</label>
-<label><input type="checkbox"> Password policy configured (12+ chars, expiry, no reuse)</label>
-<label><input type="checkbox"> IAM user groups created before any users</label>
-<label><input type="checkbox"> No user has AdministratorAccess unless genuinely required</label>
-<label><input type="checkbox"> S3 versioning on all production buckets</label>
-<label><input type="checkbox"> Object Lock on compliance-critical data</label>
-<label><input type="checkbox"> MFA required for destructive actions</label>
-<label><input type="checkbox"> IAM Access Analyzer enabled</label>
-<label><input type="checkbox"> Billing alerts configured (SNS from Lab 3)</label>
+<label><input type="checkbox"><span>Root account MFA enabled</span></label>
+<label><input type="checkbox"><span>Root account access keys deleted</span></label>
+<label><input type="checkbox"><span>CloudTrail enabled in every region</span></label>
+<label><input type="checkbox"><span>Password policy configured (12+ chars, expiry, no reuse)</span></label>
+<label><input type="checkbox"><span>IAM user groups created before any users</span></label>
+<label><input type="checkbox"><span>No user has AdministratorAccess unless genuinely required</span></label>
+<label><input type="checkbox"><span>S3 versioning on all production buckets</span></label>
+<label><input type="checkbox"><span>Object Lock on compliance-critical data</span></label>
+<label><input type="checkbox"><span>MFA required for destructive actions</span></label>
+<label><input type="checkbox"><span>IAM Access Analyzer enabled</span></label>
+<label><input type="checkbox"><span>Billing alerts configured (SNS from Lab 3)</span></label>
 </div>
 <p class="hero-text">How many did Pamoja Foundation have before the incident? Zero.</p>
 <p class="hero-text">How many do they have now? All of them.</p>
@@ -765,9 +809,10 @@ Root Account (email + password)
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
-<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to Baraka himself, so he understands why these guardrails exist and doesn't feel personally blamed for what happened.</span>
-<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Pamoja's board explaining the access guardrails you added after the deleted bucket. Frame it around process, not blame: Baraka will read this too. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -824,6 +869,66 @@ Lab 5: [Every AWS action]
 <p class="hero-text">Insights uses machine learning to baseline normal activity and alert you when something unusual happens — like a sudden spike in DeleteObject calls (exactly what Baraka's incident looked like). It costs $0.35 per 100,000 events analysed after free tier, but for a lab with minimal activity it costs nothing.</p>
 </section>
 
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="lab-5">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A bucket was deleted and Pamoja needs to know which IAM user did it and when. Which service records this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS CloudTrail</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>AWS Config rules only</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon CloudWatch metrics</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Amazon Inspector</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> CloudTrail records API calls, including who made them, from where and when. DeleteBucket is a management event, visible in Event history for 90 days.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Baraka the intern only needs to view objects in one bucket. Which principle should guide his permissions?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Elasticity</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Defence in depth</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Least privilege</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Separation of duties only</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Least privilege means granting only the permissions needed for the task, and nothing more.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Pamoja must make sure audit records can't be deleted for a set period, even by an administrator. Which feature enforces this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>S3 Object Lock in compliance mode</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>S3 Versioning alone</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>S3 Transfer Acceleration</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>An S3 Lifecycle rule</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Object Lock in compliance mode prevents any user, including root, from deleting a locked version until retention ends. Governance mode allows users with special permission to bypass it.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Which is an AWS best practice for the root user?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Enable MFA and use it only for tasks that require root</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Create access keys for it so scripts can run</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Share it with the finance team for billing</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use it for daily administration</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Protect the root user with MFA, don't create root access keys, and use IAM identities for everyday work.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Ten volunteers need the same read-only permissions, and more will join. What is the most manageable way to grant them?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Attach the policy to each user individually</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Use a resource-based policy on every bucket listing each user</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Give everyone one shared IAM user</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Create an IAM group with the policy and add the users to it</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Groups let you manage permissions once. New volunteers get access by joining, and leavers lose it by being removed.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
 <p class="hero-text">Download your notes, screenshots, architectural decisions, and reflections for your portfolio. Your completed incident-report.md is the main portfolio piece for this lab.</p>
@@ -836,7 +941,11 @@ Lab 5: [Every AWS action]
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Avoid Unexpected Charges</h2></div>
 <ol>
-<li>S3 → pamoja-production-protected-yourname → remove Object Lock from donor-letters.txt first (edit retention to a past date) → Empty bucket → Delete bucket</li>
+<li>S3 → pamoja-production-protected-yourname: wait until the 1-day retention has passed, then Empty → Delete. Or remove the Governance lock now from CloudShell (Governance mode allows this for administrators):
+<pre>B=pamoja-production-protected-yourname
+V=$(aws s3api list-object-versions --bucket $B --prefix donor-letters.txt --query 'Versions[0].VersionId' --output text)
+aws s3api delete-object --bucket $B --key donor-letters.txt --version-id $V --bypass-governance-retention</pre>
+then Empty → Delete in the console</li>
 <li>S3 → pamoja-cloudtrail-logs-yourname → Empty → Delete</li>
 <li>CloudTrail → pamoja-audit-trail → Delete</li>
 <li>IAM → Users → select baraka-intern-sim → Delete</li>
@@ -845,7 +954,7 @@ Lab 5: [Every AWS action]
 <li>IAM → Access Analyzer → select pamoja-account-analyzer → Delete</li>
 </ol>
 <div class="success-card">✅ Check: No trails, no IAM users, no custom policies, no analyzers, no leftover buckets.</div>
-<div class="info-card"><p>⚠️ <strong>Object Lock note:</strong> You cannot delete a bucket containing Object Lock protected objects until the retention period expires or the lock is removed. If you get an error, go back to the file, edit the Object Lock retention to a past date, then retry.</p></div>
+<div class="info-card"><p>⚠️ <strong>Object Lock note:</strong> You cannot delete a bucket containing Object Lock protected objects until the retention period expires or the lock is removed. Governance mode can be bypassed by administrators with <code>s3:BypassGovernanceRetention</code> (the command above). Compliance mode can't be bypassed by anyone, which is why you never use Compliance mode in a practice lab.</p></div>
 </section>
 
 <section class="lab-detail-section">
@@ -854,8 +963,52 @@ Lab 5: [Every AWS action]
 <a class="button button-primary" href="lab-6.html">Continue To Lab 6 →</a>
 </section>
 
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
 <script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
 </body>
 </html>

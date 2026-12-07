@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 2 - The Clinic With One Shared Password | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: Microsoft Entra ID users and groups, role-based access control, scopes, control plane vs data plane, offboarding and audit logs for a Kisumu clinic.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • Microsoft Azure • Free Account</p>
+<h1>Azure Lab 2: The Clinic With One Shared Password</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Azure hands-on lab: from five people sharing one all-powerful login to named Microsoft Entra ID accounts, groups, least-privilege role assignments, a clean offboarding process and an audit trail that answers "who did this?"</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 2 (Identity, Access &amp; Security: Entra ID, RBAC, MFA, Zero Trust) and Domain 3 (Management &amp; Governance: Activity log)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 90–105 Minutes</span>
+<span>💰 $0.00 (Free Account)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: Azure Lab 1 (resource groups, storage accounts). AWS learners will recognise ideas from AWS Lab 5.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Azure free account, signed in as the account owner</span></label>
+<label><input type="checkbox"><span>A second browser profile or a private/incognito window, so you can sign in as a test user while staying signed in as yourself</span></label>
+<label><input type="checkbox"><span>Your phone with the Microsoft Authenticator app (test users may be asked to register MFA at first sign-in)</span></label>
+<label><input type="checkbox"><span>A notepad for the temporary passwords Azure generates. You will delete these users at the end.</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Portal</h2></div>
+<ol>
+<li>Go to <code>portal.azure.com</code> and sign in</li>
+<li>Search <strong>Microsoft Entra ID</strong> and open it. This is your organisation's directory (previously called Azure Active Directory).</li>
+<li>On the Overview page, note your <strong>Primary domain</strong>, which ends in <code>.onmicrosoft.com</code>. Every user you create today will have a sign-in name ending in this domain.</li>
+</ol>
+<div class="success-card">✅ Check: You can see the Microsoft Entra ID overview with your tenant name and primary domain.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Credentials Are the New Perimeter</h2></div>
+<p class="hero-text">Industry breach reports consistently find that stolen or misused credentials are among the most common ways attackers get in. Shared passwords make this worse in two ways: they spread to more people and places than anyone can track, and when something goes wrong, every action looks like it was done by the same "person".</p>
+<p class="hero-text">Health records make the stakes higher. Kenya's Data Protection Act, like GDPR in Europe, expects organisations handling health data to apply appropriate access controls and to be able to show who accessed what. "We all use the same login" is not an answer a regulator accepts.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"Somebody Changed It. We Don't Know Who."</h2></div>
+<div class="scenario-card">
+<p>Afya Bora Medical Centre is a busy outpatient clinic in Kisumu. Last year a donor-funded project moved their appointment system and patient scan archive into Azure. The volunteer who set it up created one account, <code>admin@afyabora…</code>, and gave the password to everyone who "might need it": the clinic manager, the IT officer, the accountant, a doctor and a receptionist.</p>
+<p>Last week the scan archive's settings were changed and some uploads started failing. Every entry in the logs says <code>admin</code>. Nobody remembers doing it. The accountant who left in August still knows the password, and the IT officer suspects it is written on a sticky note at reception.</p>
+<p>The clinic manager, Dr. Akinyi Odhiambo, has asked you to fix it before their data-protection review next month.</p>
+<p><em>"I need every person to have their own login, to be able to do their job and nothing more, and when someone leaves I need to switch them off in one minute. And next time something changes, I want to know who did it."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Named, Least-Privilege, Auditable Access</h2></div>
+<div class="success-card">Give each Afya Bora staff member their own Entra ID account, organise them into groups, grant each group only the Azure permissions its job needs, prove the permissions work (and fail) as intended, offboard a leaver, and show Dr. Akinyi the audit trail.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What is the difference between <em>authentication</em> (who are you?) and <em>authorisation</em> (what are you allowed to do?)</li>
+<li>Why assign permissions to <em>groups</em> instead of individual people?</li>
+<li>At what <em>scope</em> should each permission apply: the whole subscription, one resource group, or one resource?</li>
+<li>Why can someone who is allowed to manage a storage account still be refused when they try to read the files inside it?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Entra ID, RBAC and the Activity Log</h2></div>
+<ul class="feature-list">
+<li><strong>Microsoft Entra ID</strong>: Azure's cloud identity service. It stores users and groups, handles sign-in and MFA, and issues the tokens every Azure service trusts. The Free tier is included with every Azure subscription.</li>
+<li><strong>Azure role-based access control (RBAC)</strong>: the system that decides what an identity can do to Azure resources. A <em>role assignment</em> = who (security principal) + what (role definition) + where (scope).</li>
+<li><strong>Activity log</strong>: a record of every create, update and delete on Azure resources, including who did it. It is kept for 90 days at no cost.</li>
+<li><strong>Entra audit and sign-in logs</strong>: records of directory changes (users created, groups changed) and of sign-in attempts.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from AWS?</strong>
+<p>Entra ID users and groups ≈ IAM users and groups (more precisely, IAM Identity Center). An Azure role definition ≈ an IAM policy. A role assignment at a scope ≈ attaching a policy, but Azure attaches at a resource hierarchy level and inherits downwards. The Activity log ≈ CloudTrail management events.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Tenant</strong>: one dedicated instance of Entra ID for an organisation</li>
+<li><strong>User principal name (UPN)</strong>: a user's sign-in name, like <code>akinyi@yourtenant.onmicrosoft.com</code></li>
+<li><strong>Security group</strong>: a set of users you can grant access to as one unit</li>
+<li><strong>Security principal</strong>: anything that can be granted access, such as a user, group, service principal or managed identity</li>
+<li><strong>Role definition</strong>: a named list of allowed actions, such as <em>Reader</em>, <em>Contributor</em> or <em>Owner</em></li>
+<li><strong>Scope</strong>: where an assignment applies (management group → subscription → resource group → resource). Permissions inherit downward.</li>
+<li><strong>Control plane</strong>: managing a resource (create, configure, delete). <strong>Data plane</strong>: using what's inside it (read a blob, query a database).</li>
+<li><strong>Least privilege</strong>: give each person the minimum access needed for their job</li>
+<li><strong>Security defaults</strong>: a free, one-switch Entra setting that requires MFA registration and blocks legacy sign-in methods</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+Microsoft Entra ID tenant (Security defaults: ON → MFA)
+  ├── Users: akinyi (manager) · otieno (IT) · wairimu (finance) · brian (leaver)
+  └── Groups:
+        grp-afya-it       ──► Contributor          @ rg-afya-bora
+        grp-afya-readers  ──► Reader               @ rg-afya-bora
+        grp-afya-finance  ──► Cost Management Reader @ subscription
+
+Subscription
+  └── rg-afya-bora
+        └── Storage account: afyaborascans&lt;initials&gt;
+              └── Container: patient-scans   (data plane: needs a data role)
+
+Every change ──► Activity log (who · what · when)   Every directory change ──► Entra audit log
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Design the Access Before You Click</h2></div>
+<p class="hero-text">Professionals design an access model on paper first. Here is Afya Bora's, based on what each person actually does:</p>
+<table>
+<thead><tr><th>Person</th><th>Job needs</th><th>Group</th><th>Role @ scope</th></tr></thead>
+<tbody>
+<tr><td>Otieno (IT officer)</td><td>Configure and fix the scan archive</td><td>grp-afya-it</td><td>Contributor @ rg-afya-bora</td></tr>
+<tr><td>Dr. Akinyi (manager)</td><td>See what exists, review the audit trail</td><td>grp-afya-readers</td><td>Reader @ rg-afya-bora</td></tr>
+<tr><td>Wairimu (accountant)</td><td>See monthly Azure costs</td><td>grp-afya-finance</td><td>Cost Management Reader @ subscription</td></tr>
+<tr><td>You (consultant / owner)</td><td>Manage access itself</td><td>(none)</td><td>Owner @ subscription (keep this account protected with MFA)</td></tr>
+</tbody>
+</table>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: explain to Dr. Akinyi why the shared <code>admin</code> login is a problem for three different reasons: accountability, leavers, and blast radius (how much damage one mistake can do).</span>
+<textarea data-doc-title="Checkpoint 1 - The Shared Login Problem"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Resources to Protect</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Create Users</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Create Groups</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Role Assignments</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Test as Each User</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Debug: Control vs Data Plane</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Offboard a Leaver</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Audit Trail &amp; MFA</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create the Resources You Will Protect</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Access control only makes sense once there is something to control. You will recreate a tiny version of the clinic's scan archive: a resource group with one private storage account.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create a resource group named <code>rg-afya-bora</code> in your usual region (as in Azure Lab 1)</li>
+<li>Create a storage account inside it named <code>afyaborascans</code> + your initials + a number. Standard, LRS. On the Advanced tab, leave anonymous access disabled. Accept the other defaults.</li>
+<li>When it is deployed, open it → <strong>Containers</strong> → create a private container named <code>patient-scans</code></li>
+<li>Upload any small image or text file to <code>patient-scans</code> (do <strong>not</strong> use real patient data)</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>rg-afya-bora</code> contains one storage account with a <code>patient-scans</code> container holding one file.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: rg-afya-bora with the storage account inside</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Resource group screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Give Every Person Their Own Identity</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Accountability starts with identity. Once every person signs in as themselves, every log line will carry their name.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open <strong>Microsoft Entra ID → Manage → Users</strong> → <strong>+ New user</strong> → <strong>Create new user</strong></li>
+<li>User principal name: <code>akinyi</code> (the domain is filled in for you). Display name: <code>Dr. Akinyi Odhiambo</code>.</li>
+<li>Leave <strong>Auto-generate password</strong> ticked, then click the eye icon / <strong>Copy</strong> and save the password in your notepad</li>
+<li>Leave <strong>Account enabled</strong> ticked → <strong>Review + create</strong> → <strong>Create</strong></li>
+<li>Repeat for:
+<ul>
+<li><code>otieno</code>, Display name <code>Otieno Ouma (IT)</code></li>
+<li><code>wairimu</code>, Display name <code>Wairimu Njeri (Finance)</code></li>
+<li><code>brian</code>, Display name <code>Brian Mutai (former staff)</code></li>
+</ul></li>
+<li>Click into Otieno's user → <strong>Properties</strong> → edit and set Job title <code>IT Officer</code> and Department <code>Operations</code>. Good directory data helps later when you automate group membership.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Four new users appear in the Users list, and you have saved their temporary passwords.</div>
+<div class="info-card"><p>💡 Each new user must change their password at first sign-in. If your tenant has security defaults on (the default for new tenants), they will also be asked to register the Authenticator app. That is exactly the behaviour you want for a clinic.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the Users list showing the four clinic users</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Users screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: what is the difference between authentication and authorisation? Use Afya Bora's front desk as an analogy (for example, the ID badge vs which rooms the badge opens).</span>
+<textarea data-doc-title="Block 2 - Authentication vs Authorisation"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Organise People Into Groups</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>If you grant access to individuals, then every hire, transfer and departure means hunting through dozens of resources. Grant access to groups instead: when Otieno's replacement starts, you add them to <code>grp-afya-it</code> and they instantly have the right access everywhere.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li><strong>Microsoft Entra ID → Manage → Groups</strong> → <strong>+ New group</strong></li>
+<li>Group type: <strong>Security</strong>. Group name: <code>grp-afya-it</code>. Description: <code>Afya Bora IT staff: manage clinic resources</code>. Membership type: <strong>Assigned</strong>.</li>
+<li>Under Members, click <strong>No members selected</strong> → add <strong>Otieno</strong> → <strong>Select</strong> → <strong>Create</strong></li>
+<li>Create <code>grp-afya-readers</code> with members <strong>Dr. Akinyi</strong> and <strong>Brian</strong> (he was a receptionist, which matters in Block 7)</li>
+<li>Create <code>grp-afya-finance</code> with member <strong>Wairimu</strong></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Three security groups exist with the correct members.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the Groups list</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Groups screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Grant Roles at the Right Scope</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A role assignment has three parts: <strong>who</strong>, <strong>what</strong> and <strong>where</strong>. The <em>where</em> (scope) is the part beginners skip. Granting Contributor at the subscription would let Otieno touch everything the clinic ever builds. Granting it at <code>rg-afya-bora</code> limits him to the scan archive.</p>
+</div>
+<div class="info-card">
+<strong>Do: resource group scope</strong>
+<ol>
+<li>Open <code>rg-afya-bora</code> → <strong>Access control (IAM)</strong> → <strong>+ Add</strong> → <strong>Add role assignment</strong></li>
+<li>Role tab: open <strong>Privileged administrator roles</strong>, select <strong>Contributor</strong> → Next</li>
+<li>Members tab: Assign access to <strong>User, group, or service principal</strong> → <strong>+ Select members</strong> → choose <code>grp-afya-it</code> → Select → <strong>Review + assign</strong> (twice). If asked what the user can do, choose the option that does <em>not</em> allow them to assign roles.</li>
+<li>Repeat: Role <strong>Reader</strong> (in Job function roles) → member <code>grp-afya-readers</code></li>
+</ol>
+<strong>Do: subscription scope</strong>
+<ol>
+<li>Open <strong>Subscriptions</strong> → your subscription → <strong>Access control (IAM)</strong> → <strong>Add role assignment</strong></li>
+<li>Role: search <strong>Cost Management Reader</strong> → member <code>grp-afya-finance</code> → Review + assign</li>
+</ol>
+<strong>Do: inspect</strong>
+<ol>
+<li>Back on <code>rg-afya-bora</code> → <strong>Access control (IAM)</strong> → <strong>Role assignments</strong> tab. Notice the <strong>Scope</strong> column: some say "This resource" and some say "Subscription (Inherited)".</li>
+<li>Click <strong>Check access</strong> → search for <strong>Otieno</strong> → view his effective assignments</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>rg-afya-bora</code> shows Contributor for grp-afya-it and Reader for grp-afya-readers. Your subscription shows Cost Management Reader for grp-afya-finance.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the Role assignments tab on rg-afya-bora</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Role assignments screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: your own account appears with Owner "(Inherited)". What does inherited mean, and why can't you remove that assignment from the resource group page?</span>
+<textarea data-doc-title="Block 4 - Scope and Inheritance"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Sign In as Each Person and Test the Boundaries</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Permissions you have not tested are assumptions. You will sign in as each test user and deliberately try things they should <em>not</em> be able to do. A refusal here is a success.</p>
+</div>
+<div class="info-card">
+<strong>Do: Wairimu (Finance)</strong>
+<ol>
+<li>Open a private window → <code>portal.azure.com</code> → sign in as <code>wairimu@&lt;your domain&gt;</code> with her temporary password. Set a new password, and complete or skip MFA registration if offered.</li>
+<li>Search <strong>Cost Management</strong> → <strong>Cost analysis</strong>. She can see cost data (it may be nearly empty on a new subscription).</li>
+<li>Search <strong>Resource groups</strong>. She cannot see <code>rg-afya-bora</code>.</li>
+<li>Try <strong>+ Create</strong> a resource group. Read the error: her account "does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourcegroups/write'".</li>
+<li>Sign out and close the private window</li>
+</ol>
+<strong>Do: Otieno (IT)</strong>
+<ol>
+<li>New private window → sign in as <code>otieno@…</code></li>
+<li>Open <code>rg-afya-bora</code> and the storage account. He can change settings, for example <strong>Configuration</strong> → change minimum TLS version. Change it and change it back.</li>
+<li>Go to <code>rg-afya-bora</code> → <strong>Access control (IAM)</strong> → try <strong>Add role assignment</strong>. The option is greyed out or fails. <strong>Contributor can manage resources but cannot grant access to others.</strong></li>
+<li>Sign out</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Wairimu can see costs but no resources. Otieno can manage the storage account but cannot give anyone else access.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: Wairimu's authorization error when trying to create a resource group</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Authorization error screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: why is it important that Contributor cannot assign roles? What could go wrong at the clinic if it could?</span>
+<textarea data-doc-title="Block 5 - Contributor vs Owner"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Debug Moment: Dr. Akinyi Can See the Archive but Not the Scans</h2></div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Private window → sign in as <code>akinyi@…</code> (Reader on the resource group)</li>
+<li>Open the storage account → <strong>Containers</strong> → <code>patient-scans</code></li>
+<li>Read the message. You should see something like <em>"You do not have permissions to list the data using your user account with Entra ID"</em> and/or a note that access keys are not available to you.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>🔍 Why this happens</strong>
+<p>Reader is a <strong>control plane</strong> role: it lets Dr. Akinyi see that the storage account exists and how it is configured. Reading the files inside is a <strong>data plane</strong> action, which needs either the account keys (Reader can't list them) or a <strong>data role</strong> such as <em>Storage Blob Data Reader</em>.</p>
+<p>This separation is deliberate. In a hospital, the person who manages the filing cabinets is not automatically allowed to read the patient files inside them.</p>
+<pre>
+Control plane  "manage the cabinet"   Reader / Contributor / Owner
+Data plane     "read the files"       Storage Blob Data Reader / Contributor / Owner
+</pre>
+</div>
+<div class="info-card">
+<strong>Decide, then do</strong>
+<p>Should Dr. Akinyi read patient scans? As the clinical lead, yes. Grant the smallest data role that works:</p>
+<ol>
+<li>As <strong>yourself</strong> (the owner), open the storage account → <strong>Access control (IAM)</strong> → Add role assignment → <strong>Storage Blob Data Reader</strong> → member <strong>Dr. Akinyi</strong> (the user, not the readers group, because Brian is also in that group)</li>
+<li>Wait 2–5 minutes (role assignments take a moment to propagate), then in Dr. Akinyi's window open the container again. On the container page, switch <strong>Authentication method</strong> to <strong>Microsoft Entra user account</strong> if needed. She can now list and open the file.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Dr. Akinyi was refused at first, and after the data role assignment she can read blobs. She still cannot upload or delete them.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the "no permissions to list the data" message</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Data plane error"></label>
+<label class="doc-card"><span>✍️ In your own words: explain control plane vs data plane with a clinic analogy, and explain why you assigned the data role to Dr. Akinyi directly rather than to grp-afya-readers.</span>
+<textarea data-doc-title="Block 6 - Control Plane vs Data Plane"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Offboard a Leaver in Under a Minute</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Brian left the clinic. With a shared password, the only fix is to change it and tell five people. With named accounts, you disable one identity and nothing else changes.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>(Optional, to see the effect) Sign in as <code>brian@…</code> in a private window and leave it open</li>
+<li>As yourself: <strong>Entra ID → Users</strong> → Brian → <strong>Edit properties</strong> (or Properties → Settings) → untick <strong>Account enabled</strong> → <strong>Save</strong></li>
+<li>On Brian's overview, click <strong>Revoke sessions</strong> → Yes. This invalidates his existing sign-in tokens.</li>
+<li>Open <strong>Groups</strong> → <code>grp-afya-readers</code> → Members → remove Brian</li>
+<li>Try signing in as Brian in a new private window. Sign-in is blocked with a message that the account is disabled.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Brian cannot sign in, is no longer in any group, and nobody else's access changed.</div>
+<div class="info-card"><p>💡 Why disable first instead of deleting? Disabling is instant and reversible, keeps his history intact for audits, and lets you transfer anything he owned. Companies usually delete leavers' accounts after a set period, such as 30 or 90 days.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: Brian's account showing Account enabled: No (or the blocked sign-in message)</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Disabled user screenshot"></label>
+<label class="doc-card"><span>✍️ Write Afya Bora's 5-step offboarding checklist for the clinic manager, in the order things should happen.</span>
+<textarea data-doc-title="Block 7 - Offboarding Checklist"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>The Audit Trail and MFA</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>This is the question Dr. Akinyi started with: "who changed it?" You will now answer it for everything that happened in this lab.</p>
+</div>
+<div class="info-card">
+<strong>Do: resource changes (Activity log)</strong>
+<ol>
+<li>Open <code>rg-afya-bora</code> → <strong>Activity log</strong>. Set Timespan to <strong>Last 6 hours</strong>.</li>
+<li>Find the storage account configuration change Otieno made in Block 5. Click it and read the <strong>Event initiated by</strong> field: it shows Otieno's UPN, not "admin".</li>
+<li>Find the <strong>Create role assignment</strong> events. They show <em>you</em> as the initiator.</li>
+</ol>
+<strong>Do: directory changes (Entra audit log)</strong>
+<ol>
+<li><strong>Entra ID → Monitoring → Audit logs</strong>. Find "Add user", "Add member to group" and "Update user" (Brian's account being disabled).</li>
+<li><strong>Entra ID → Monitoring → Sign-in logs</strong>. Find Brian's failed sign-in attempt after he was disabled, if your tenant shows sign-in logs.</li>
+</ol>
+<strong>Do: MFA for everyone</strong>
+<ol>
+<li><strong>Entra ID → Overview → Properties</strong> → <strong>Manage security defaults</strong></li>
+<li>Confirm Security defaults is <strong>Enabled</strong>. Read what it enforces: MFA registration for all users, MFA for administrators, and blocking legacy authentication.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You can point to one log line for each question: who changed the storage account, who granted access, and who disabled Brian.</div>
+<div class="info-card"><p>💡 <strong>Conditional Access</strong> (for example, "require MFA unless the user is on the clinic's network") needs Entra ID P1 licences. For a small clinic, security defaults gives most of the protection for free. Knowing where the free tier stops is part of giving honest advice.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: an Activity log event showing Otieno as "Event initiated by"</span>
+<input type="file" accept="image/*" data-screenshot="block-8a"><img class="screenshot-preview" data-preview="block-8a" alt="Activity log screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot: Entra audit log entries for user and group changes</span>
+<input type="file" accept="image/*" data-screenshot="block-8b"><img class="screenshot-preview" data-preview="block-8b" alt="Audit log screenshot"></label>
+<label class="doc-card"><span>✍️ The Activity log is kept for 90 days. The clinic's data-protection reviewer asks for 2 years of history. What would you recommend? (Hint: research "diagnostic settings" and Log Analytics.)</span>
+<textarea data-doc-title="Block 8 - Audit Retention"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Entra ID Free (users, groups, security defaults)</td><td>4 users, 3 groups</td><td>$0.00</td></tr>
+<tr><td>Azure RBAC</td><td>4 role assignments</td><td>$0.00</td></tr>
+<tr><td>Activity log (90 days)</td><td>A few dozen events</td><td>$0.00</td></tr>
+<tr><td>Storage account</td><td>One small file (free account)</td><td>$0.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The point for Dr. Akinyi:</strong> identity and access control are not a premium add-on. The core of what you built today is free. The cost of <em>not</em> doing it is a shared password known by a former employee, and no way to answer a regulator.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. You kept one Owner account (yours). What happens to the clinic if you are unreachable, or your phone with the Authenticator app is lost? Research "break-glass" or emergency access accounts and recommend an approach.</span>
+<textarea data-doc-title="Debrief 1 - Emergency Access"></textarea></label>
+<label class="doc-card"><span>2. Otieno has Contributor on the resource group permanently, even though he only changes settings once a month. Research Privileged Identity Management (PIM). What problem does "just-in-time" access solve, and what does it cost?</span>
+<textarea data-doc-title="Debrief 2 - Just-in-Time Access"></textarea></label>
+<label class="doc-card"><span>3. Built-in roles were enough today. When would you create a custom role, and what is the risk of creating too many?</span>
+<textarea data-doc-title="Debrief 3 - Custom Roles"></textarea></label>
+<label class="doc-card"><span>4. Afya Bora's appointment app will eventually need to read the scans itself, with no human signed in. It should not use anyone's password. Research managed identities and explain how the app would get access.</span>
+<textarea data-doc-title="Debrief 4 - Apps Need Identities Too"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for the clinic director explaining why the shared login is gone, how staff now sign in, and how this lowers the risk of a patient-data incident. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Azure Labs 1–2</h2></div>
+<div class="architecture-card">
+<pre>
+Azure Lab 1: [Firm staff] → [Storage: versioned, soft delete, tiered] → [Client via SAS]
+
+Azure Lab 2: [Entra ID: named users + MFA]
+                 └── groups ──► RBAC role @ scope ──► [rg-afya-bora]
+                                                        └── storage (data role for blobs)
+             every change ──► Activity log / Entra audit log
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Microsoft Entra ID tenants · users and UPNs · security groups · authentication vs authorisation · Azure RBAC · role definitions · role assignments · scopes and inheritance · Owner vs Contributor vs Reader · control plane vs data plane · Storage Blob Data roles · least privilege · disabling users and revoking sessions · Activity log · Entra audit and sign-in logs · security defaults and MFA · Conditional Access, PIM and managed identity concepts</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Dr. Akinyi's Data-Protection Review Note</h2></div>
+<p class="hero-text">Write a short note Dr. Akinyi can hand to the reviewer: how access is now controlled, how leavers are handled, and how the clinic can show who did what. Under 150 words, plain language.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> audit logs are kept for 90 days by default, and there is only one owner account. Say what you would add next (longer log retention, a break-glass account, regular access reviews).</p></div>
+<label class="doc-card"><span>Dr. Akinyi's review note</span>
+<textarea data-doc-title="Consultant Summary - Data-Protection Review Note"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Audit Access From Cloud Shell</h2></div>
+<div class="info-card">
+<strong>List every role assignment on the resource group</strong>
+<pre>az role assignment list --resource-group rg-afya-bora \
+  --include-inherited \
+  --query "[].{who:principalName, type:principalType, role:roleDefinitionName, scope:scope}" \
+  --output table</pre>
+<p>Then list the members of a group:</p>
+<pre>az ad group member list --group grp-afya-it --query "[].displayName" --output table</pre>
+<p>An access review is just these two questions, asked regularly: "who has access?" and "should they still?"</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-2">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Afya Bora replaces its shared admin login so every action can be traced to one person. Which service provides each staff member's identity?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Firewall</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Microsoft Entra ID</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Monitor</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Azure Key Vault</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Microsoft Entra ID (formerly Azure Active Directory) is Azure's cloud identity service for users, groups and sign-in.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Dr. Akinyi has the Reader role on the scan storage account. She can see the account in the portal but gets an authorisation error opening scans. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Reader roles expire after 24 hours</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>She needs the Owner role on the subscription</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Reader is a management-plane role; reading blob data needs a data-plane role such as Storage Blob Data Reader</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Blob data can only be read through the storage account key</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Azure separates managing a resource (control plane) from reading its data (data plane). Reader shows the account; Storage Blob Data Reader reads the blobs.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> The clinic assigns the Contributor role to the IT group at resource group scope. Which resources does it apply to?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Every resource in the subscription</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Only resources the IT group created</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Every resource in that resource group, including ones added later</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Only the resource group object itself</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Role assignments are inherited downwards: management group → subscription → resource group → resource.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Someone changed the scan archive's settings yesterday. Where can the clinic manager see who did it?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Microsoft Defender for Cloud secure score</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The Azure Activity log</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Advisor</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Azure Pricing calculator</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> The Activity log records control-plane operations on resources, including who made each change and when.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Requiring staff to enter a password and then approve a prompt in the Microsoft Authenticator app is an example of what?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Single sign-on</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Multifactor authentication</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Role-based access control</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Conditional access to a resource lock</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> MFA combines something you know (a password) with something you have (a phone) or something you are.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Avoid Leftovers</h2></div>
+<ol>
+<li>Subscription → <strong>Access control (IAM)</strong> → Role assignments → remove the <strong>Cost Management Reader</strong> assignment for grp-afya-finance</li>
+<li>Delete the resource group <code>rg-afya-bora</code>. Its role assignments are deleted with it.</li>
+<li><strong>Entra ID → Groups</strong> → select the three <code>grp-afya-*</code> groups → <strong>Delete</strong></li>
+<li><strong>Entra ID → Users</strong> → select akinyi, otieno, wairimu and brian → <strong>Delete</strong>. They move to <strong>Deleted users</strong> for 30 days, where you can permanently delete them.</li>
+</ol>
+<div class="success-card">✅ Check: No <code>grp-afya-*</code> groups, no test users, and no <code>rg-afya-bora</code>. Your own account still has Owner on the subscription.</div>
+<div class="info-card"><p>⚠️ Removing role assignments <strong>before</strong> deleting groups matters: deleting a group leaves behind "Unknown" role assignments that clutter the IAM page and confuse future audits.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Azure Lab 3: The School Results Day Meltdown</h2></div>
+<p class="hero-text">Storage and identity are in place. Now you will host an application. In Azure Lab 3, a Nakuru school's exam-results portal runs on a desktop PC in the staff room, and it collapses every results day. You will move it to Azure App Service, deploy it from Cloud Shell, configure it without touching code, and read its live logs.</p>
+<a class="button button-primary" href="azure-lab-3.html">Continue To Azure Lab 3 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

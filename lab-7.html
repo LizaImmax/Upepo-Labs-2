@@ -3,21 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab 7 - The Compliance Audit</title>
+<title>Lab 7 - The Compliance Audit | Upepo Labs</title>
 <meta name="description" content="Build a complete monitoring and compliance stack with CloudTrail, CloudWatch, SNS, and a packaged evidence folder.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
 </head>
-<body class="lab-minimal">
+<body data-provider="aws">
 <div class="page-shell">
-<header class="topbar">
-<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 7</small></span></a>
-<a class="button button-secondary" href="labs.html">Back To Labs</a>
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
 </header>
-
-<main class="lab-detail" data-lab-id="lab-7">
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="lab-7">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
 <p class="eyebrow">Beginner • AWS • Free Tier</p>
@@ -35,12 +74,12 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
-<label><input type="checkbox"> Your AWS Free Tier account</label>
-<label><input type="checkbox"> A modern browser with DevTools available (F12 on Windows, Cmd+Option+I on Mac)</label>
-<label><input type="checkbox"> pamoja-dashboard.json — [download it here] — a pre-built CloudWatch dashboard configuration you'll import directly into CloudWatch</label>
-<label><input type="checkbox"> A dedicated folder on your computer named GlobalGive-Compliance-Evidence — you'll save screenshots here throughout the lab, assembling a real compliance package by the end</label>
-<label><input type="checkbox"> A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</label>
-<label><input type="checkbox"> A notebook or doc open on the side for your Checkpoint writing</label>
+<label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
+<label><input type="checkbox"><span>A modern browser with DevTools available (F12 on Windows, Cmd+Option+I on Mac)</span></label>
+<label><input type="checkbox"><span>pamoja-dashboard.json — <a class="download-link" href="pamoja-dashboard.json" download>download it here</a> — a pre-built CloudWatch dashboard configuration you'll import directly into CloudWatch</span></label>
+<label><input type="checkbox"><span>A dedicated folder on your computer named GlobalGive-Compliance-Evidence — you'll save screenshots here throughout the lab, assembling a real compliance package by the end</span></label>
+<label><input type="checkbox"><span>A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</span></label>
+<label><input type="checkbox"><span>A notebook or doc open on the side for your Checkpoint writing</span></label>
 </div>
 </section>
 
@@ -50,8 +89,10 @@
 <li>Go to console.aws.amazon.com</li>
 <li>Sign in with your AWS account</li>
 <li>Confirm your region — use the same region as Labs 1-6</li>
+<li><strong>Do you still have Lab 6's load balancer?</strong> Alarms 5–6 (Block 6) and four dashboard panels (Block 10) watch the Lab 6 ALB and Auto Scaling group. If you cleaned Lab 6 up, either rebuild its Launch Template, Target Group, ALB and Auto Scaling group (about 20 minutes, following Lab 6 Blocks 3–6), or skip Alarms 5–6 and accept empty load-balancer panels. Note your choice in your evidence pack. Auditors respect a documented scope.</li>
 </ol>
-<div class="success-card">✅ Check: You can see the AWS Console homepage.</div>
+<div class="success-card">✅ Check: You can see the AWS Console homepage, and you know whether <code>pamoja-portal-alb</code> exists (EC2 → Load Balancers).</div>
+<div class="info-card"><p>💰 <strong>Cost note:</strong> this lab turns on CloudTrail data events, CloudWatch Logs delivery and CloudTrail Insights. At lab volumes that's cents, not dollars, but Insights and data events are billed per event, so do the Clean-Up on the same day.</p></div>
 </section>
 
 <section class="lab-detail-section">
@@ -547,35 +588,37 @@ tamper-evident          │
 <div class="info-card"><strong>Why</strong>
 <p>Configuring the alarm-to-SNS chain proves nothing until you watch it fire on a real trigger. This exercise proves the complete chain — metric filter → CloudWatch alarm → SNS topic → your email inbox — actually works end to end. Most learners configure this and never watch it fire. You're not most learners.</p></div>
 <div class="info-card"><strong>Do</strong>
-<p>Temporarily lower the S3 bucket deletion alarm threshold to trigger immediately:</p>
+<p><strong>Test 1: the alert path only (alarm → SNS → inbox)</strong></p>
 <ol>
-<li>CloudWatch → Alarms → click CRITICAL-S3BucketDeletion → Actions → Edit</li>
-<li>Change threshold from 1 to 0 (fires even with zero events — immediately goes In alarm)</li>
-<li>Update alarm</li>
-<li>Watch the alarm status change from OK → In alarm (takes up to 60 seconds)</li>
-<li>Check your email — the critical alert arrives with subject line [CRITICAL] Pamoja Foundation — Root Account Login Detected (or whichever SNS message you configured)</li>
+<li>Note the time. In CloudShell, force the alarm into the ALARM state for a moment:</li>
 </ol>
-<p>The complete chain just fired:</p>
+<pre>aws cloudwatch set-alarm-state --alarm-name CRITICAL-S3BucketDeletion \
+  --state-value ALARM --state-reason "Upepo Labs: testing the alert chain"</pre>
+<ol start="2">
+<li>Check your email: a message with a subject like <code>ALARM: "CRITICAL-S3BucketDeletion" in US East (N. Virginia)</code> arrives, usually within a minute. Write down the delay.</li>
+<li>The alarm returns to its real state at the next evaluation (it may show <em>Insufficient data</em>, which is normal for a metric filter that hasn't matched anything yet)</li>
+</ol>
+<p>🪲 <strong>Why not just lower the threshold to 0?</strong> A metric filter only publishes a data point when a log line <em>matches</em>. With no matches there's no data at all, so the alarm sits in <em>Insufficient data</em> no matter what the threshold is. That's also why Alarm 5 treats missing data as breaching: for "portal down", silence is bad news.</p>
+<p><strong>Test 2: the whole chain, for real (CloudTrail → metric filter → alarm → SNS)</strong></p>
+<ol start="4">
+<li>Note the time. In CloudShell:</li>
+</ol>
+<pre>B=pamoja-alarm-test-$RANDOM
+aws s3 mb s3://$B &amp;&amp; aws s3 rb s3://$B</pre>
+<ol start="5">
+<li>Wait. CloudTrail delivers the <code>DeleteBucket</code> event to CloudWatch Logs within about 5–15 minutes, the metric filter counts it, and <code>CRITICAL-S3BucketDeletion</code> goes to <strong>In alarm</strong>. Your email arrives shortly after.</li>
+<li>Record both times: the forced alarm (Test 1) measures notification speed; the real event (Test 2) measures end-to-end detection time. GlobalGive's questionnaire should quote the honest end-to-end figure.</li>
+</ol>
 <pre>
-Threshold set to 0
-    ↓
-CloudWatch evaluates metric (value = 0, threshold = 0, condition: ≥ 0)
-    ↓
-Alarm state: In Alarm
-    ↓
-SNS topic: pamoja-critical-alerts
-    ↓
-Email delivered to Wanjiru (your inbox)
-    ↓
-Time elapsed: under 60 seconds
-</pre>
-<p>Now restore the alarm:</p>
-<ol start="6">
-<li>Edit alarm → change threshold back to 1 → Update alarm</li>
-<li>Alarm returns to OK within 60 seconds</li>
-<li>Time the full cycle: from the moment you changed the threshold to the moment the email arrived in your inbox — write that time down. This is your actual alert delivery speed for GlobalGive's questionnaire.</li>
-</ol></div>
-<div class="success-card">✅ Check: Email arrived. Time recorded. Alarm restored to OK.</div>
+DeleteBucket (you, in CloudShell)
+    ↓  ~5–15 min: CloudTrail → CloudWatch Logs
+Metric filter S3BucketDeletion matches → data point = 1
+    ↓  next 5-minute evaluation
+CRITICAL-S3BucketDeletion: In alarm
+    ↓  seconds
+SNS pamoja-critical-alerts → email to Wanjiru (your inbox)
+</pre></div>
+<div class="success-card">✅ Check: Both emails arrived, and you've recorded the notification delay (Test 1) and the end-to-end detection time (Test 2).</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 8</h3>
 <label class="upload-card"><span>📸 Screenshot 1: the alarm showing "In alarm" state</span>
@@ -673,9 +716,11 @@ Time elapsed: under 60 seconds
 <li>Name: <code>Pamoja-Operations</code> → Create dashboard</li>
 <li>On the widget type selector → click Cancel</li>
 <li>Click Actions → View/edit source</li>
-<li>Delete the empty [] → paste the entire contents of pamoja-dashboard.json</li>
+<li>Select everything in the editor → paste the entire contents of pamoja-dashboard.json</li>
+<li>Not in us-east-1? Before you click Update, use your browser's find (Ctrl+F) on the pasted text and change every <code>"region": "us-east-1"</code> to your Region</li>
 <li>Update → Save dashboard</li>
 </ol>
+<p>💡 The panels use CloudWatch <strong>SEARCH expressions</strong> such as <code>SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName="RequestCount"', 'Sum', 60)</code>. ALB metrics only exist per load balancer, so a panel that named no load balancer would stay empty. A search finds your load balancer, Auto Scaling group and bucket automatically, so the file works for every student without edits. New metrics can take 5–15 minutes to appear; S3 storage size is reported once a day, so that panel may stay empty until tomorrow.</p>
 <p>The dashboard shows six panels:</p>
 <ul>
 <li><strong>EC2 CPU Utilization</strong> — with scale-up/down threshold lines from Lab 6</li>
@@ -687,7 +732,7 @@ Time elapsed: under 60 seconds
 </ul>
 <ol start="12">
 <li>Find the Target Response Time panel → compare the value shown to your baseline measurement from the browser DevTools</li>
-<li>They should match closely — confirming the dashboard reflects reality, not abstract metrics</li>
+<li>They won't be identical: Target Response Time measures only how long the instances took to answer the load balancer, while DevTools also includes the network trip to you. The difference between the two numbers is roughly your network latency, a useful thing to be able to explain.</li>
 <li>Change the time range to Last 3 hours → watch the graphs update in real time</li>
 </ol>
 <p>💡 <strong>Alarms vs dashboards:</strong> An alarm calls you when something goes wrong. A dashboard shows you everything at once so you can see patterns, spot trends, and answer questions like "was last Tuesday's slow response time correlated with higher traffic?" Alarms are reactive. Dashboards enable proactive thinking. Kamau needs both during the radio show.</p></div>
@@ -754,11 +799,11 @@ Time elapsed: under 60 seconds
 <li>Download both files</li>
 <li>Open the digest file in a text editor — it contains SHA-256 hashes of each log file delivered in that period, signed with AWS's private key</li>
 <li>Open CloudShell (top right AWS console toolbar — the &gt;_ icon)</li>
-<li>Run the integrity validation command:</li>
+<li>Run the integrity validation command. Digest files are delivered about once an hour, so run this at least an hour after you created the trail (if you see <em>No digest files found</em>, come back later; that's timing, not tampering):</li>
 </ol>
 <pre>aws cloudtrail validate-logs \
   --trail-arn arn:aws:cloudtrail:YOUR-REGION:YOUR-ACCOUNT-ID:trail/pamoja-production-trail \
-  --start-time $(date -u -d '1 hour ago' '+%Y-%m-%dT%H:%M:%SZ') \
+  --start-time $(date -u -d '3 hours ago' '+%Y-%m-%dT%H:%M:%SZ') \
   --verbose</pre>
 <ol start="7">
 <li>Output confirms each log file as valid or flags any that have been modified after delivery</li>
@@ -882,9 +927,10 @@ Time elapsed: under 60 seconds
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
-<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to a GlobalGive board member who wants to know if Pamoja Foundation's technology is trustworthy.</span>
-<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for GlobalGive's due-diligence committee answering one question: can Pamoja prove who changed what, and will they know within minutes if something critical breaks? Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -949,6 +995,66 @@ Lab 7: [Every AWS action]
 <p class="hero-text">The difference for GlobalGive: CloudTrail answers "what happened?" Config answers "are we currently following our own rules?" Both answers together are significantly more compelling than either alone.</p>
 </section>
 
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="lab-7">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> GlobalGive asks Pamoja to prove its CloudTrail log files haven't been altered since delivery. Which feature provides this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>S3 Transfer Acceleration</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>CloudWatch Logs Insights</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>CloudTrail log file integrity validation</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>AWS Artifact</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> With validation on, CloudTrail delivers signed digest files containing hashes of each log file, which can be checked with <code>aws cloudtrail validate-logs</code>.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Pamoja wants an alert within minutes whenever anyone deletes an S3 bucket. Which combination works?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Check the Billing dashboard daily</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Enable S3 Versioning</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Send CloudTrail to CloudWatch Logs, create a metric filter for DeleteBucket, and alarm on it to an SNS topic</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Run Trusted Advisor weekly</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> A metric filter turns matching log events into a metric, and an alarm on that metric notifies through SNS. This is the pattern Lab 7 builds.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which pairing is correct?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>CloudTrail only works for EC2</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Both record exactly the same data</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>CloudWatch monitors metrics and logs about resource performance; CloudTrail records account activity and API calls</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>CloudWatch records who called an API; CloudTrail records CPU usage</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Use CloudWatch for "how is it performing?" and CloudTrail for "who did what, and when?"</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Critical alerts must reach Pamoja's on-call engineer by email and SMS at the same time. Which service delivers one message to both?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Amazon SNS</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>AWS Step Functions</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon SQS</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Amazon SES alone</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> SNS is pub/sub: one published message goes to every subscription on the topic, such as email, SMS, Lambda or SQS.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> An auditor asks for every failed sign-in in the last 30 days. The logs are already in CloudWatch Logs. What is the fastest way to answer?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Open AWS Pricing Calculator</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Download every log file and search it by hand</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Create a new trail</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Run a CloudWatch Logs Insights query</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Logs Insights runs interactive queries across log groups and returns results in seconds, which can be saved as evidence.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
 <p class="hero-text">Your compliance evidence package is your portfolio piece for this lab. Your GlobalGive-Compliance-Evidence folder contains six screenshots and three written responses. That is a professional compliance submission — not a collection of lab screenshots.</p>
@@ -978,8 +1084,52 @@ Lab 7: [Every AWS action]
 <a class="button button-primary" href="lab-8.html">Continue To Lab 8 →</a>
 </section>
 
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
 <script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
 </body>
 </html>

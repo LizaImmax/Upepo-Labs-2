@@ -3,21 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab 8 - The Global Customer Complaint</title>
+<title>Lab 8 - The Global Customer Complaint | Upepo Labs</title>
 <meta name="description" content="Diagnose latency for global donors, deploy CloudFront, verify with multi-location data, and quantify the business case.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
 </head>
-<body class="lab-minimal">
+<body data-provider="aws">
 <div class="page-shell">
-<header class="topbar">
-<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 8</small></span></a>
-<a class="button button-secondary" href="labs.html">Back To Labs</a>
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
 </header>
-
-<main class="lab-detail" data-lab-id="lab-8">
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="lab-8">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
 <p class="eyebrow">Beginner • AWS • Free Tier</p>
@@ -35,12 +74,12 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
-<label><input type="checkbox"> Your AWS Free Tier account</label>
-<label><input type="checkbox"> A modern browser with DevTools (F12)</label>
-<label><input type="checkbox"> donation-portal-latency-test.html — [download it here] — the portal with a live latency panel built in</label>
-<label><input type="checkbox"> donor-latency-complaints.csv — [download it here] — 20 real donor complaints with location, distance, and load times. Also your data source for today's ROI memo.</label>
-<label><input type="checkbox"> A way to take screenshots</label>
-<label><input type="checkbox"> A notebook or doc for your Checkpoint writing</label>
+<label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
+<label><input type="checkbox"><span>A modern browser with DevTools (F12)</span></label>
+<label><input type="checkbox"><span>donation-portal-latency-test.html — <a class="download-link" href="donation-portal-latency-test.html" download>download it here</a> — the portal with a live latency panel built in</span></label>
+<label><input type="checkbox"><span>donor-latency-complaints.csv — <a class="download-link" href="donor-latency-complaints.csv" download>download it here</a> — 20 real donor complaints with location, distance, and load times. Also your data source for today's ROI memo.</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>A notebook or doc for your Checkpoint writing</span></label>
 </div>
 </section>
 
@@ -206,12 +245,14 @@ Before (Labs 1-7):                       After (this lab):
 <div class="info-card"><strong>Do</strong>
 <ol>
 <li>AWS Console → CloudFront → Create distribution</li>
-<li>Origin domain: select your S3 bucket's website endpoint (ends in .s3-website-[region].amazonaws.com, not the REST API endpoint)</li>
-<li>Origin access: leave as Public</li>
+<li>If the console first asks you to choose a <strong>pricing plan</strong> (the newer flat-rate plans), choose <strong>Pay as you go</strong> so the lab stays inside the free tier, and continue to the classic settings</li>
+<li>Origin domain: don't pick the bucket from the dropdown (that gives the REST endpoint). Paste your S3 <strong>website endpoint</strong> instead: <code>BUCKET.s3-website-REGION.amazonaws.com</code> (or <code>s3-website.REGION</code> in some Regions), copied from S3 → bucket → Properties → Static website hosting</li>
+<li>Origin access: Public (a website endpoint can't use Origin Access Control; the console will show the origin as a <em>custom origin</em>)</li>
 <li>Viewer protocol policy: Redirect HTTP to HTTPS</li>
 <li>Cache policy: leave as CachingOptimized</li>
+<li>Web Application Firewall: choose <strong>Do not enable security protections</strong> (WAF is billed separately)</li>
 <li>Price class: leave as Use all edge locations for now — revisited as a real cost decision later</li>
-<li>Default root object: <code>index.html</code></li>
+<li>Default root object: <code>index.html</code> (optional for a website endpoint, which already serves index.html, but harmless)</li>
 <li>Click Create distribution → wait 5–10 minutes for status Deploying → Enabled</li>
 </ol>
 <p><strong>While you wait — set proper cache headers on your origin file:</strong></p>
@@ -271,7 +312,7 @@ Before (Labs 1-7):                       After (this lab):
 <p>A CDN's relative improvement isn't uniform — and the group that benefits most is directly relevant to Pamoja's mission.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>DevTools → Network tab → find the throttling dropdown (usually says "No throttling") → select Slow 3G</li>
+<li>DevTools → Network tab → find the throttling dropdown (usually says "No throttling") → select <strong>Slow 3G</strong> (newer Chrome versions call it <strong>3G</strong>; either works)</li>
 <li>Reload your original S3 endpoint → note the load time</li>
 <li>Reload your CloudFront URL → note the load time</li>
 <li>Turn throttling back to No throttling</li>
@@ -293,10 +334,12 @@ Before (Labs 1-7):                       After (this lab):
 <p>Consistent with Lab 5 and Lab 7's habit of reading raw logs instead of trusting only dashboards — CloudFront's access log tells you exactly which physical edge location served each request.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>CloudFront → your distribution → Logging → Enable standard logging → point to a new or existing S3 bucket</li>
+<li>CloudFront → your distribution → <strong>Logging</strong> tab → <strong>Add</strong> → <strong>Amazon S3</strong> (this is standard logging v2)</li>
+<li>Destination: an S3 bucket you create now, e.g. <code>pamoja-cdn-logs-yourname</code>, in the same account. Output format: <strong>Plain text</strong> (W3C). With v2, CloudFront adds the bucket policy it needs for you.</li>
+<li>If your console only shows the older <strong>Edit → Standard logging: On</strong> setting (legacy logging), the target bucket must have <strong>ACLs enabled</strong>: S3 → bucket → Permissions → Object Ownership → Edit → <em>ACLs enabled</em>, <em>Bucket owner preferred</em>. Without this, the console will reject the bucket.</li>
 <li>Generate some traffic: reload your CloudFront URL a few times</li>
 <li>Wait ~10–15 minutes for logs to deliver (similar delay pattern to CloudTrail in Lab 5)</li>
-<li>S3 → your logging bucket → download a log file → open in a text editor</li>
+<li>S3 → your logging bucket → open the folder CloudFront created → download a <code>.gz</code> log file → unzip it (double-click on Mac/Windows, or <code>gunzip</code> in CloudShell) → open in a text editor. Lines starting with <code>#</code> are headers; the <code>#Fields:</code> line names each column.</li>
 <li>Find the x-edge-location column — codes like LHR50-C1 (London Heathrow) or JNB50-C1 (Johannesburg) or CPT50-C1 (Cape Town)</li>
 <li>These follow airport code conventions — decode the ones in your log using the three-letter prefix</li>
 </ol></div>
@@ -430,9 +473,10 @@ Before (Labs 1-7):                       After (this lab):
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
-<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to a donor in London who just noticed the site suddenly feels faster.</span>
-<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Pamoja's donor-relations lead to send the London donor who complained, explaining why the site is now fast for supporters abroad and what it costs the foundation. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -477,6 +521,66 @@ Lab 8: [Donor anywhere in the world]
 <p class="hero-text">Connect a custom domain to your CloudFront distribution using Route 53 and a free ACM certificate — so donors see donate.pamojafoundation.org with a padlock, served globally, instead of a raw cloudfront.net address. This combines Lab 1's domain concepts, Lab 6's HTTPS stretch goal, and today's CDN into one production-ready setup.</p>
 </section>
 
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="lab-8">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Pamoja's donors in London see slow page loads from a bucket in a single US Region. Which service lowers latency for them with the least change?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Amazon CloudFront</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Amazon Route 53 health checks</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>AWS Direct Connect</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A larger S3 storage class</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> CloudFront caches content at edge locations close to viewers, so most requests never travel back to the origin Region.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> What is the role of an edge location in the AWS global infrastructure?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It is where AWS stores backups</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It is a data centre reserved for one customer</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It caches content close to end users to reduce latency</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It hosts an entire copy of every AWS service</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Edge locations serve cached content (and some edge services) close to users. Regions and Availability Zones host the full set of services.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Pamoja updated its homepage in S3, but CloudFront keeps serving the old version. Which action makes the change visible immediately?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Create a CloudFront invalidation for the changed path</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Delete the distribution and create a new one</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Turn on S3 Versioning</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Change the bucket's Region</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> An invalidation removes cached copies before their TTL expires. Versioned file names are the long-term alternative.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Pamoja's donors are mainly in Africa and Europe, and the finance lead wants to reduce CloudFront costs. Which setting helps?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The origin's Region</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The distribution's price class</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The cache policy name</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The S3 storage class</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Price classes limit which edge locations serve your content, excluding the most expensive Regions in exchange for possibly higher latency there.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which DDoS protection does Pamoja get automatically, at no extra cost, by using CloudFront?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Shield Advanced</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>AWS Shield Standard</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>AWS Firewall Manager</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Amazon GuardDuty</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Shield Standard protects every AWS customer against common network and transport-layer attacks at no extra cost. Shield Advanced is a paid subscription.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
 <p class="hero-text">Download your notes, screenshots, architectural decisions, and reflections for your portfolio.</p>
@@ -504,8 +608,52 @@ Lab 8: [Donor anywhere in the world]
 <a class="button button-primary" href="lab-9.html">Continue To Lab 9 →</a>
 </section>
 
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
 <script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
 </body>
 </html>
