@@ -1,0 +1,149 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 2,
+      "properties": {
+        "markdown": "# Pamoja Foundation — AWS Operations Dashboard\n**Environment:** Production | **Region:** us-east-1 | **Last updated:** Live | *Upepo Labs — Lab 7: The Compliance Audit*"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 2,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "EC2 CPU Utilization — All Instances",
+        "metrics": [
+          ["AWS/EC2", "CPUUtilization", {"stat": "Average", "period": 60, "label": "Average CPU %"}]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "annotations": {
+          "horizontal": [
+            {"label": "Scale-up threshold", "value": 60, "color": "#ff6600"},
+            {"label": "Scale-down threshold", "value": 20, "color": "#00aa00"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 2,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ALB Request Count — Donations Traffic",
+        "metrics": [
+          ["AWS/ApplicationELB", "RequestCount", {"stat": "Sum", "period": 60, "label": "Requests per minute"}]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Sum"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 2,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ALB HTTP 5xx Errors — Server Errors",
+        "metrics": [
+          ["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", {"stat": "Sum", "period": 60, "color": "#d62728", "label": "5xx errors per minute"}]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Sum",
+        "annotations": {
+          "horizontal": [
+            {"label": "Alert threshold", "value": 10, "color": "#d62728"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 8,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "ALB Target Response Time (ms)",
+        "metrics": [
+          ["AWS/ApplicationELB", "TargetResponseTime", {"stat": "Average", "period": 60, "label": "Avg response time (seconds)"}]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "annotations": {
+          "horizontal": [
+            {"label": "Acceptable threshold", "value": 1, "color": "#ff6600"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 8,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "Healthy Host Count — Target Group",
+        "metrics": [
+          ["AWS/ApplicationELB", "HealthyHostCount", {"stat": "Average", "period": 60, "color": "#2ca02c", "label": "Healthy instances"}],
+          ["AWS/ApplicationELB", "UnHealthyHostCount", {"stat": "Average", "period": 60, "color": "#d62728", "label": "Unhealthy instances"}]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "annotations": {
+          "horizontal": [
+            {"label": "Minimum healthy", "value": 1, "color": "#d62728"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 8,
+      "width": 8,
+      "height": 6,
+      "properties": {
+        "title": "S3 Bucket Size — pamoja-assets",
+        "metrics": [
+          ["AWS/S3", "BucketSizeBytes", "StorageType", "StandardStorage", {"stat": "Average", "period": 86400, "label": "Bucket size (bytes)"}]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 86400,
+        "stat": "Average"
+      }
+    },
+    {
+      "type": "alarm",
+      "x": 0,
+      "y": 14,
+      "width": 24,
+      "height": 4,
+      "properties": {
+        "title": "Active Alarms — Pamoja Foundation Production",
+        "alarms": []
+      }
+    }
+  ]
+}

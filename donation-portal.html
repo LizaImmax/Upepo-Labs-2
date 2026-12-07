@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pamoja Foundation — Give Today</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --charcoal:#1C2620;
+    --cream:#F6F1E4;
+    --mango:#E8893A;
+    --leaf:#7FA06F;
+    --leaf-light:rgba(127,160,111,0.15);
+    --line:rgba(28,38,32,0.12);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  body{
+    background:var(--cream);
+    color:var(--charcoal);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px;}
+
+  /* NAV */
+  nav{
+    background:var(--charcoal);
+    padding:20px 0;
+  }
+  nav .wrap{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .logo{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:700;
+    color:var(--cream);
+  }
+  .logo span{color:var(--mango);}
+  nav a{
+    color:rgba(246,241,228,0.7);
+    text-decoration:none;
+    font-size:14px;
+    margin-left:28px;
+  }
+
+  /* HERO */
+  .hero{
+    background:var(--charcoal);
+    padding:72px 0 80px;
+    text-align:center;
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:13px;
+    letter-spacing:0.07em;
+    text-transform:uppercase;
+    color:var(--leaf);
+    border:1px solid var(--leaf);
+    border-radius:100px;
+    padding:6px 16px;
+    margin-bottom:28px;
+  }
+  .hero h1{
+    font-family:'Fraunces',serif;
+    font-size:clamp(36px,5vw,58px);
+    font-weight:600;
+    color:var(--cream);
+    line-height:1.08;
+    letter-spacing:-0.02em;
+    max-width:700px;
+    margin:0 auto 20px;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--mango);
+    font-weight:500;
+  }
+  .hero p{
+    color:rgba(246,241,228,0.72);
+    font-size:18px;
+    max-width:520px;
+    margin:0 auto 40px;
+  }
+  .btn-primary{
+    background:var(--mango);
+    color:var(--charcoal);
+    border:none;
+    border-radius:8px;
+    padding:16px 36px;
+    font-weight:600;
+    font-size:16px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    text-decoration:none;
+    display:inline-block;
+  }
+
+  /* STATS */
+  .stats{
+    background:var(--leaf);
+    padding:40px 0;
+  }
+  .stats .wrap{
+    display:flex;
+    justify-content:space-around;
+    flex-wrap:wrap;
+    gap:20px;
+  }
+  .stat{text-align:center;}
+  .stat b{
+    font-family:'Fraunces',serif;
+    font-size:34px;
+    font-weight:600;
+    color:var(--cream);
+    display:block;
+  }
+  .stat span{
+    font-size:13px;
+    color:rgba(246,241,228,0.8);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+
+  /* CAUSES */
+  .causes{padding:72px 0;}
+  .section-title{
+    font-family:'Fraunces',serif;
+    font-size:34px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    margin-bottom:8px;
+  }
+  .section-sub{
+    color:rgba(28,38,32,0.6);
+    margin-bottom:44px;
+    font-size:16px;
+  }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:24px;
+  }
+  .card{
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .card-img{
+    height:160px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:48px;
+  }
+  .card-img.green{background:var(--leaf-light);}
+  .card-img.orange{background:rgba(232,137,58,0.12);}
+  .card-img.blue{background:rgba(80,130,180,0.1);}
+  .card-body{padding:24px;}
+  .card-body h3{
+    font-family:'Fraunces',serif;
+    font-size:20px;
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .card-body p{
+    font-size:14px;
+    color:rgba(28,38,32,0.65);
+    margin-bottom:20px;
+  }
+  .progress-bar{
+    background:rgba(28,38,32,0.1);
+    border-radius:100px;
+    height:6px;
+    margin-bottom:8px;
+  }
+  .progress-fill{
+    height:6px;
+    border-radius:100px;
+    background:var(--leaf);
+  }
+  .progress-meta{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    color:rgba(28,38,32,0.55);
+    margin-bottom:20px;
+  }
+  .btn-donate{
+    background:var(--charcoal);
+    color:var(--cream);
+    border:none;
+    border-radius:8px;
+    padding:12px 24px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    width:100%;
+  }
+
+  /* DONATE FORM */
+  .donate-section{
+    background:var(--charcoal);
+    padding:72px 0;
+  }
+  .donate-section .section-title{color:var(--cream);}
+  .donate-section .section-sub{color:rgba(246,241,228,0.6);}
+  .amount-grid{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .amount-btn{
+    background:transparent;
+    border:1px solid rgba(246,241,228,0.25);
+    border-radius:8px;
+    padding:12px 24px;
+    color:var(--cream);
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .amount-btn.active{
+    background:var(--mango);
+    color:var(--charcoal);
+    border-color:var(--mango);
+  }
+  .form-input{
+    width:100%;
+    background:rgba(246,241,228,0.08);
+    border:1px solid rgba(246,241,228,0.2);
+    border-radius:8px;
+    padding:14px 16px;
+    color:var(--cream);
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+    margin-bottom:16px;
+  }
+  .form-input::placeholder{color:rgba(246,241,228,0.35);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .donate-form{max-width:520px;}
+  .fine-print{
+    font-size:13px;
+    color:rgba(246,241,228,0.4);
+    margin-top:16px;
+  }
+
+  /* FOOTER */
+  footer{
+    border-top:1px solid var(--line);
+    padding:28px 0;
+    font-size:13px;
+    color:rgba(28,38,32,0.45);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  /* UPTIME BADGE */
+  .uptime-badge{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:var(--charcoal);
+    color:var(--cream);
+    font-size:12px;
+    padding:8px 14px;
+    border-radius:100px;
+    font-family:'Inter',sans-serif;
+    border:1px solid var(--leaf);
+    z-index:100;
+  }
+  .uptime-dot{
+    display:inline-block;
+    width:7px;
+    height:7px;
+    background:var(--leaf);
+    border-radius:50%;
+    margin-right:6px;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:0.4;}
+  }
+
+  @media(max-width:640px){
+    .form-row{grid-template-columns:1fr;}
+    nav a{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">Pamoja<span>.</span></div>
+    <div>
+      <a href="#">About</a>
+      <a href="#">Our Work</a>
+      <a href="#">Donate</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Together we rise</span>
+    <h1>Your gift changes a life <em>today.</em></h1>
+    <p>Pamoja Foundation connects East African communities with clean water, education, and economic opportunity — one donation at a time.</p>
+    <a href="#donate" class="btn-primary">Donate now</a>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="stat"><b>14,200+</b><span>Lives impacted</span></div>
+    <div class="stat"><b>6</b><span>Countries</span></div>
+    <div class="stat"><b>92%</b><span>Goes to programs</span></div>
+    <div class="stat"><b>2019</b><span>Founded</span></div>
+  </div>
+</section>
+
+<section class="causes">
+  <div class="wrap">
+    <h2 class="section-title">Current campaigns</h2>
+    <p class="section-sub">Every shilling goes directly to the cause.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-img green">💧</div>
+        <div class="card-body">
+          <h3>Clean Water for Turkana</h3>
+          <p>Building 12 boreholes to serve 3,200 people in northern Kenya with clean water access.</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:74%"></div></div>
+          <div class="progress-meta"><span>KES 1.48M raised</span><span>Goal: KES 2M</span></div>
+          <button class="btn-donate">Donate to this cause</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-img orange">📚</div>
+        <div class="card-body">
+          <h3>Girls in STEM — Tanzania</h3>
+          <p>Scholarships and mentorship for 200 secondary school girls pursuing science and technology.</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:52%"></div></div>
+          <div class="progress-meta"><span>KES 520K raised</span><span>Goal: KES 1M</span></div>
+          <button class="btn-donate">Donate to this cause</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-img blue">🌱</div>
+        <div class="card-body">
+          <h3>Smallholder Farmers Fund</h3>
+          <p>Microloans and training for 450 smallholder farmers in Uganda to grow their yields sustainably.</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:38%"></div></div>
+          <div class="progress-meta"><span>KES 380K raised</span><span>Goal: KES 1M</span></div>
+          <button class="btn-donate">Donate to this cause</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="donate-section" id="donate">
+  <div class="wrap">
+    <h2 class="section-title">Make a donation</h2>
+    <p class="section-sub">Secure, fast, and 92% goes directly to programs.</p>
+    <div class="donate-form">
+      <div class="amount-grid">
+        <button class="amount-btn">KES 500</button>
+        <button class="amount-btn active">KES 1,000</button>
+        <button class="amount-btn">KES 5,000</button>
+        <button class="amount-btn">Other</button>
+      </div>
+      <input class="form-input" type="text" placeholder="Full name">
+      <input class="form-input" type="email" placeholder="Email address">
+      <div class="form-row">
+        <input class="form-input" type="text" placeholder="Card number">
+        <input class="form-input" type="text" placeholder="MM / YY">
+      </div>
+      <button class="btn-primary" style="width:100%;text-align:center;">
+        Donate KES 1,000
+      </button>
+      <p class="fine-print">🔒 Secured with SSL. Pamoja Foundation is a registered NGO. No payment is processed — this is a demo portal for the Upepo Labs AWS lab series.</p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>© 2026 Pamoja Foundation</span>
+    <span>Hosted on Amazon EC2 — Upepo Labs Demo</span>
+  </footer>
+</div>
+
+<div class="uptime-badge">
+  <span class="uptime-dot"></span> Live on EC2
+</div>
+
+<script>
+  document.querySelectorAll('.amount-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const amount = btn.textContent.trim();
+      document.querySelector('.btn-primary').textContent =
+        amount === 'Other' ? 'Donate' : `Donate ${amount}`;
+    });
+  });
+</script>
+
+</body>
+</html>

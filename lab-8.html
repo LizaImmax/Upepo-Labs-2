@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 8 - The Global Customer Complaint</title>
+<meta name="description" content="Diagnose latency for global donors, deploy CloudFront, verify with multi-location data, and quantify the business case.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="lab-minimal">
+<div class="page-shell">
+<header class="topbar">
+<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 8</small></span></a>
+<a class="button button-secondary" href="labs.html">Back To Labs</a>
+</header>
+
+<main class="lab-detail" data-lab-id="lab-8">
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<h1>Lab 8: The Global Customer Complaint</h1>
+<p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab — from a slow portal for diaspora donors to a global CDN, verified with real multi-location data and a quantified business case</p>
+<p class="hero-text"><em>Maps to AWS Cloud Practitioner Domain 3 (Cloud Technology &amp; Services) and Domain 1 (Cloud Concepts)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 120–135 Minutes</span>
+<span>💰 $0.00 (Free Tier)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: Lab 1 (S3 static hosting), Lab 3 (pre-signed URLs), and Lab 6 (ALB/multi-AZ concepts) — prior labs recommended</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"> Your AWS Free Tier account</label>
+<label><input type="checkbox"> A modern browser with DevTools (F12)</label>
+<label><input type="checkbox"> donation-portal-latency-test.html — [download it here] — the portal with a live latency panel built in</label>
+<label><input type="checkbox"> donor-latency-complaints.csv — [download it here] — 20 real donor complaints with location, distance, and load times. Also your data source for today's ROI memo.</label>
+<label><input type="checkbox"> A way to take screenshots</label>
+<label><input type="checkbox"> A notebook or doc for your Checkpoint writing</label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
+<ol>
+<li>Go to console.aws.amazon.com</li>
+<li>Sign in → confirm your region matches Labs 1–7</li>
+</ol>
+<div class="success-card">✅ Check: AWS Console homepage visible.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Speed Isn't A Nice-To-Have</h2></div>
+<p class="hero-text">In 2017, Amazon found that every 100 milliseconds of added latency cost them roughly 1% in sales. Google found that a page taking 3 seconds instead of 1 second increases bounce rate by 32%. Speed isn't a nice-to-have — for a donation portal, every extra second is a donor closing the tab before they finish giving.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Best Donors Have The Worst Experience</h2></div>
+<div class="scenario-card">
+<p>Pamoja Foundation's donation portal has been rock solid since Lab 6 — load balanced, auto-scaling, fully monitored. But a new pattern is showing up in donor complaints. Wanjiru forwards you a batch of feedback collected over the past two weeks.</p>
+<p>Donors in London, Toronto, and Dubai — some of Pamoja's most generous diaspora givers — are abandoning the donation form before completing it. Donors in Nairobi, Kampala, and Dar es Salaam report no problems at all.</p>
+<p><em>"Our biggest donors outside East Africa are the ones having the worst experience,"</em> Wanjiru tells you. <em>"We're not just losing donations — we're losing our most loyal supporters right when they're trying to give. Can you tell me how much this is actually costing us?"</em></p>
+<p>You have the complaint log. Time to find out what's happening — and put a number on it.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Diagnose, Fix, Verify, Quantify</h2></div>
+<div class="success-card">Diagnose why the exact same donation portal loads instantly for some donors and painfully slowly for others, deploy a global CDN so every donor gets a fast experience regardless of location, verify the fix with real data from multiple locations — and quantify what the old slowness was actually costing Pamoja.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Is this a code problem, a server problem, or a physics problem?</li>
+<li>Which AWS service solves "the same content, delivered fast, everywhere"?</li>
+<li>How long should content be cached at the edge before checking for updates?</li>
+<li>Which edge locations does Pamoja actually need to pay for, based on real donor geography?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>CloudFront, Edge Locations and S3</h2></div>
+<ul class="feature-list">
+<li><strong>Amazon CloudFront</strong> — AWS's Content Delivery Network. Instead of every donor's request travelling to your origin server, CloudFront caches copies of your content at edge locations worldwide — donors get served from the location physically closest to them.</li>
+<li><strong>Edge Locations</strong> — CloudFront has 400+ edge locations worldwide, compared to roughly 33 full AWS Regions. A donor in London might be served from a CloudFront edge location in London itself, even though your S3 bucket lives in Cape Town.</li>
+<li><strong>S3 (as CloudFront origin)</strong> — returns in a new role: the source of truth CloudFront pulls from and caches, rather than something donors access directly.</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>CDN</strong> — a globally distributed network of servers that cache and serve content near the end user</li>
+<li><strong>Origin</strong> — the original source of content (your S3 bucket) that the CDN pulls from</li>
+<li><strong>Edge location</strong> — a CloudFront data centre caching content close to users — distinct from a full AWS Region</li>
+<li><strong>Distribution</strong> — the CloudFront configuration connecting an origin to the CDN network</li>
+<li><strong>TTL (Time to Live)</strong> — how long an edge location keeps a cached copy before checking the origin for updates</li>
+<li><strong>Cache hit / miss</strong> — served from cache (fast) vs. fetched from origin first (slower, once per TTL window)</li>
+<li><strong>Invalidation</strong> — manually telling CloudFront "forget your cached copy, get the new version now"</li>
+<li><strong>Origin Shield</strong> — an optional extra caching layer that protects your origin from simultaneous requests when many edge locations' caches expire at once</li>
+<li><strong>Signed URL</strong> — CloudFront's equivalent of S3's pre-signed URL (Lab 3) — a temporary, access-controlled link to cached content</li>
+<li><strong>Latency</strong> — the delay between a request being sent and a response arriving, largely driven by physical distance</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+Before (Labs 1-7):                       After (this lab):
+
+[Donor in London]                        [Donor in London]
+       │  9,600 km                              ▼
+       ▼                              [CloudFront Edge: London]
+ [S3/ALB: af-south-1]                   (cached copy, ~20ms)
+   ~4.8 sec load                                │
+                                    cache miss only, first time
+                                                 ▼
+                                    [S3 Origin: af-south-1]
+
+[Donor in Nairobi]                       [Donor in Nairobi]
+       │  120 km                                │
+       ▼                              [CloudFront Edge: nearby]
+ ~0.4 sec load                          (cached copy, ~15ms)
+                                                 │
+                                    [S3 Origin: af-south-1]
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Is This a Code Problem or a Physics Problem?</h2></div>
+<p class="hero-text">Open donor-latency-complaints.csv and study it for 2 minutes. Notice:</p>
+<ul class="feature-list">
+<li>Every complaint from London, Toronto, and Dubai reports 3.7–6.1 second load times</li>
+<li>Every report from Nairobi, Kampala, Dar es Salaam, Mombasa, and Kigali reports under 0.7 seconds</li>
+<li>The distance_from_origin_km column tells the real story: complaints cluster among donors 6,000+ km away</li>
+</ul>
+<p class="hero-text">This is not a code bug. <strong>It's physics.</strong> Data travels through fibre optic cables at roughly two-thirds the speed of light — fast, but not instant, and every additional thousand kilometres adds measurable delay. No amount of code optimisation fixes distance. The only fix is moving the content closer to the donor — exactly what a CDN does.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1 — Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: Using the CSV data, explain to Wanjiru why this is a physics problem, not a bug. Pick two specific complaints and use their distance and load time figures as evidence.</span>
+<textarea data-doc-title="Checkpoint 1 - Physics Not A Bug"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Why a CDN Exists at All</p><h2>The Ratio</h2></div>
+<p class="hero-text">Before building, one number explains the entire architectural pattern you're about to use:</p>
+<p class="hero-text">AWS operates roughly <strong>33 full Regions</strong> worldwide. Full regions are expensive to build — data centres, power, compute, storage, networking, redundancy. Deploying complete infrastructure (EC2, load balancers, databases) in every city with donors would be absurd and enormously costly.</p>
+<p class="hero-text">CloudFront operates <strong>400+ edge locations</strong> worldwide — over ten times as many. Edge locations don't run your application. They just cache and serve files. That's cheap and fast to deploy almost anywhere.</p>
+<p class="hero-text">This is the entire reason a CDN exists as a separate pattern from "just add more regions": you can't afford full infrastructure everywhere, but you can afford a caching layer almost everywhere. Today you're using the cheap, plentiful layer to solve a problem that would be wildly expensive to solve with the expensive, scarce layer.</p>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Measure The Problem</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Create Distribution</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Prove Global Speed</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Slow Connection Test</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Access Log</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>TTL + Invalidation</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Edge Self-Healing</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Price Class</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Measure the Problem Yourself</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Get your own baseline measurement — not just the donor complaint log, but a live, personal reading of current latency, then verify it from multiple real locations, not just your own browser.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Upload donation-portal-latency-test.html to any S3 bucket from a prior lab (or create fresh: <code>pamoja-cdn-origin-yourname</code>, enable static website hosting, upload, make public — same steps as Lab 1 Blocks 1–2)</li>
+<li>Rename the file to index.html if it isn't already</li>
+<li>Open the S3 website endpoint in your browser → scroll to the Live Latency Test panel → note your TTFB and Full Page Load readings</li>
+<li>Now verify from other real locations: search for a free multi-location website speed testing tool (several exist with no signup required), paste in your S3 website endpoint URL, and run a test from at least 3 different regions — for example London, Singapore, and São Paulo</li>
+<li>Record each location's load time in your notebook alongside your own reading</li>
+</ol></div>
+<div class="success-card">✅ Check: You have latency readings from your own browser plus at least 3 other real global locations — actual data, not assumptions.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: your latency panel showing real readings</span>
+<input type="file" accept="image/*" data-screenshot="block-1-a"><img class="screenshot-preview" data-preview="block-1-a" alt="Latency Panel Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot: the multi-location test results</span>
+<input type="file" accept="image/*" data-screenshot="block-1-b"><img class="screenshot-preview" data-preview="block-1-b" alt="Multi-Location Results Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Compare your multi-location results to the donor complaint log. Do they follow the same pattern — slow far from origin, fast close to it?</span>
+<textarea data-doc-title="Block 1 - Compare Results"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Creating the CloudFront Distribution</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>A CloudFront distribution tells AWS "take this origin and cache it at edge locations worldwide." This single change fixes the physics problem — no code changes to the portal itself.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>AWS Console → CloudFront → Create distribution</li>
+<li>Origin domain: select your S3 bucket's website endpoint (ends in .s3-website-[region].amazonaws.com, not the REST API endpoint)</li>
+<li>Origin access: leave as Public</li>
+<li>Viewer protocol policy: Redirect HTTP to HTTPS</li>
+<li>Cache policy: leave as CachingOptimized</li>
+<li>Price class: leave as Use all edge locations for now — revisited as a real cost decision later</li>
+<li>Default root object: <code>index.html</code></li>
+<li>Click Create distribution → wait 5–10 minutes for status Deploying → Enabled</li>
+</ol>
+<p><strong>While you wait — set proper cache headers on your origin file:</strong></p>
+<ol start="9">
+<li>S3 → your bucket → select index.html → Actions → Edit metadata</li>
+<li>Add metadata: Key <code>Cache-Control</code>, Value <code>max-age=86400</code></li>
+<li>Save</li>
+</ol>
+<p>💡 <strong>Cache-Control isn't a CloudFront invention.</strong> It's a standard HTTP header that any browser or CDN respects — you're setting the same instruction a plain web server would use. CloudFront's TTL settings work with this header, not instead of it. This is web fundamentals, not an AWS-only trick — it transfers to any hosting platform you use in the future.</p></div>
+<div class="success-card">✅ Check: Distribution status shows Enabled with a CloudFront domain name (e.g. d111111abcdef8.cloudfront.net). Cache-Control metadata set on your origin file.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"Deployment took 5–10 minutes just now. What does that tell you about how many physical locations this configuration is being pushed to?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: your CloudFront distribution showing Enabled with the domain name visible</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="CloudFront Distribution Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is a CloudFront distribution, and what's actually happening during those 5–10 minutes of Deploying status?</span>
+<textarea data-doc-title="Block 2 - What Is A Distribution"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Proving Global Speed</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Configuring CloudFront proves nothing until you experience the difference yourself — and verify it the same rigorous way you measured the original problem.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Open your CloudFront domain name in a browser (not the old S3 endpoint)</li>
+<li>Note the latency panel readings</li>
+<li>Hard refresh 3–4 times (Ctrl+Shift+R / Cmd+Shift+R)</li>
+<li>First load may be similar to before (cache miss — nothing cached yet, fetched from origin once). Reloads should be noticeably faster (cache hit — served from the nearest edge)</li>
+<li>DevTools (F12) → Network tab → reload → click the main document request → find the response header <code>x-cache</code></li>
+<li>First load: <code>x-cache: Miss from cloudfront</code>. Reloads: <code>x-cache: Hit from cloudfront</code></li>
+<li>Now repeat your multi-location test from Block 1 — same tool, same locations — but this time against your CloudFront domain name</li>
+<li>Compare the new results side by side with your Block 1 numbers</li>
+</ol>
+<p>💡 <strong>A free bonus you didn't configure:</strong> CloudFront automatically serves content over HTTP/2 and can auto-compress text-based files (gzip/brotli) at the edge — on top of geographic caching. This is part of why the real-world improvement is often larger than distance reduction alone would predict. Multiple optimisations stack for free, with zero extra configuration from you.</p></div>
+<div class="success-card">✅ Check: You can read the x-cache header and have before/after multi-location data showing measurable improvement.</div>
+<div class="info-card"><strong>🪲 Debug It Yourself</strong>
+<p>If your CloudFront URL errors instead of showing the portal, check that Default Root Object is exactly index.html with no leading slash, and that your uploaded file is actually named index.html.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: DevTools showing x-cache: Hit from cloudfront</span>
+<input type="file" accept="image/*" data-screenshot="block-3-a"><img class="screenshot-preview" data-preview="block-3-a" alt="Cache Hit Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot: your before/after multi-location comparison</span>
+<input type="file" accept="image/*" data-screenshot="block-3-b"><img class="screenshot-preview" data-preview="block-3-b" alt="Before After Comparison Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Using your own real numbers from Block 1 and Block 3, what was the actual improvement for your furthest test location? Was it what you expected?</span>
+<textarea data-doc-title="Block 3 - Actual Improvement"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Who Benefits Most: The Slow Connection Test</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>A CDN's relative improvement isn't uniform — and the group that benefits most is directly relevant to Pamoja's mission.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>DevTools → Network tab → find the throttling dropdown (usually says "No throttling") → select Slow 3G</li>
+<li>Reload your original S3 endpoint → note the load time</li>
+<li>Reload your CloudFront URL → note the load time</li>
+<li>Turn throttling back to No throttling</li>
+<li>Compare the ratio of improvement under Slow 3G versus your earlier untethered comparison</li>
+</ol>
+<p>💡 <strong>The improvement is proportionally larger on slow connections, not smaller.</strong> This matters for Pamoja specifically: donors on poor mobile connections in underserved areas — potentially including some of the communities Pamoja itself serves — benefit disproportionately more from CDN caching than donors already on fast fibre. Speed improvements aren't just for wealthy diaspora donors on great connections; they may matter most for people with the least reliable connections.</p></div>
+<div class="success-card">✅ Check: You have a Slow 3G comparison between origin and CloudFront.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ In your own words: Why might the CDN matter even more for someone on a poor connection than someone already on fast fibre? Connect this back to Pamoja's actual mission.</span>
+<textarea data-doc-title="Block 4 - Slow Connections"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Reading the Real Access Log</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Consistent with Lab 5 and Lab 7's habit of reading raw logs instead of trusting only dashboards — CloudFront's access log tells you exactly which physical edge location served each request.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudFront → your distribution → Logging → Enable standard logging → point to a new or existing S3 bucket</li>
+<li>Generate some traffic: reload your CloudFront URL a few times</li>
+<li>Wait ~10–15 minutes for logs to deliver (similar delay pattern to CloudTrail in Lab 5)</li>
+<li>S3 → your logging bucket → download a log file → open in a text editor</li>
+<li>Find the x-edge-location column — codes like LHR50-C1 (London Heathrow) or JNB50-C1 (Johannesburg) or CPT50-C1 (Cape Town)</li>
+<li>These follow airport code conventions — decode the ones in your log using the three-letter prefix</li>
+</ol></div>
+<div class="success-card">✅ Check: You've identified at least one real edge location code from your own traffic.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: your access log showing the x-edge-location field with at least one decoded code</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Access Log Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Which edge location served your requests, and does that match where you're actually located?</span>
+<textarea data-doc-title="Block 5 - Edge Location"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>TTL, Invalidation, and the Thundering Herd</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Caching creates a new problem: if Pamoja updates the portal tomorrow, will donors keep seeing the old version? And what happens if thousands of caches expire at the exact same moment?</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudFront → your distribution → Behaviors → default behavior → Edit → note the TTL settings inherited from CachingOptimized</li>
+<li>Make a small visible change to your local copy of donation-portal-latency-test.html — e.g. edit the headline text</li>
+<li>Upload the updated file to your S3 origin, overwriting the old one</li>
+<li>Reload your CloudFront URL — you'll likely still see the old text (still cached)</li>
+<li>CloudFront → Invalidations → Create invalidation → path <code>/*</code> → Create</li>
+<li>Wait 1–2 minutes → reload → new content appears</li>
+</ol>
+<p>💡 <strong>The thundering herd problem (concept only):</strong> If a cached TTL expires simultaneously across hundreds of edge locations, they can all hit your origin at once — potentially overwhelming a small origin server with a sudden burst of identical requests. <strong>Origin Shield</strong> is an AWS feature that adds one extra caching tier between edge locations and your origin, absorbing this burst so your origin only sees one request instead of hundreds. Not needed for Pamoja's current traffic — but the exact feature name to reach for if the portal ever serves millions of simultaneous cache-expiry requests.</p></div>
+<div class="success-card">✅ Check: You experienced stale content, fixed it with an invalidation, and confirmed fresh content loads.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"You just invalidated everything with /*. If Pamoja updates content daily, is that the right long-term approach — and what does each invalidation request cost?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: CloudFront URL showing old content</span>
+<input type="file" accept="image/*" data-screenshot="block-6-a"><img class="screenshot-preview" data-preview="block-6-a" alt="Old Content Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot: CloudFront URL showing new content after invalidation</span>
+<input type="file" accept="image/*" data-screenshot="block-6-b"><img class="screenshot-preview" data-preview="block-6-b" alt="New Content Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is TTL, and why does a CDN need "invalidation" at all? What is Origin Shield, and when would Pamoja actually need it?</span>
+<textarea data-doc-title="Block 6 - TTL and Invalidation"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Self-Healing at the Edge: A Contrast With Lab 6</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>In Lab 6, you manually configured multi-AZ redundancy so your Auto Scaling Group would survive a data centre failure — real engineering effort, real decisions about minimum capacity and AZ distribution. CloudFront handles an equivalent problem completely differently.</p></div>
+<p class="hero-text">Think through this before answering: <em>if the CloudFront edge location physically nearest to a donor in London goes offline, what happens to that donor's request?</em></p>
+<p class="hero-text">The answer: nothing you configured. CloudFront automatically routes the request to the next-nearest healthy edge location. No minimum capacity setting, no AZ selection, no composite alarm — this resilience is built into the CloudFront service itself, not something you architect.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="doc-card"><span>✍️ In your own words: Contrast what you had to explicitly design in Lab 6 (multi-AZ ASG resilience) with what CloudFront gives you automatically. Why does AWS handle one and expect you to handle the other? What does this tell you about which parts of an architecture are "AWS's job" versus "the architect's job"?</span>
+<textarea data-doc-title="Block 7 - AWS Job vs Architect Job"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Price Class: A Real Cost Decision</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>"Use all edge locations" sounds like the obviously correct choice. But it's not free, and Pamoja's actual donor base is concentrated in specific regions — this is a genuine trade-off, not a default to accept blindly.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudFront → your distribution → General → Edit → Price class:
+<ul>
+<li>Use all edge locations — highest cost, every location worldwide</li>
+<li>North America, Europe, Asia, Middle East, and Africa — excludes South America and Australia/NZ, moderate cost</li>
+<li>North America and Europe only — cheapest, donors elsewhere fall back to more distant edges</li>
+</ul></li>
+<li>Review donor_country in your CSV — donors concentrate in UK, Canada, US, and UAE. Zero complaints from South America, Australia, or East Asia</li>
+<li>Select the price class that covers Pamoja's actual donor geography without paying for regions with no donor activity</li>
+<li>Save</li>
+</ol></div>
+<div class="success-card">✅ Check: You've chosen a price class based on actual data.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="doc-card"><span>✍️ In your own words: Which price class did you choose and why, using specific evidence from the complaint log?</span>
+<textarea data-doc-title="Block 8 - Price Class Choice"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">A Security Pattern You Already Know</p><h2>Signed URLs</h2></div>
+<p class="hero-text">You met <strong>pre-signed URLs</strong> in Lab 3 — temporary, secure, time-limited access to a private S3 file. CloudFront has the equivalent: <strong>Signed URLs</strong> and <strong>Signed Cookies</strong>, which gate access to cached content so only authorised viewers can retrieve it — useful if Pamoja ever launches a members-only donor portal or premium content behind a login.</p>
+<p class="hero-text">You don't need to implement this today. The point is recognising the pattern: once you've learned "temporary, scoped, expiring access" in one AWS service, the same idea reappears elsewhere under a different name. That's how AWS's service catalog starts feeling smaller the more labs you complete.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Service</th><th>Usage</th><th>Free Tier</th><th>Cost after free tier</th></tr></thead>
+<tbody>
+<tr><td>CloudFront data transfer out</td><td>~1GB test traffic</td><td>1TB free/month (first 12 months)</td><td>$0.085/GB after</td></tr>
+<tr><td>CloudFront requests</td><td>A few hundred</td><td>10,000,000 free/month</td><td>$0.0000</td></tr>
+<tr><td>Invalidation requests</td><td>1 request, all paths</td><td>First 1,000 paths/month free</td><td>$0.005/path after</td></tr>
+<tr><td>CloudFront logging</td><td>Test traffic</td><td>Standard S3 storage rates apply</td><td>Negligible</td></tr>
+<tr><td>S3 (origin, unchanged)</td><td>From Lab 1</td><td>5GB free</td><td>$0.00</td></tr>
+</tbody>
+</table>
+<p class="hero-text"><strong>Total during free tier: $0.00</strong></p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The ROI Memo</p><h2>Quantifying the Recoverable Donations</h2></div>
+<p class="hero-text">This is your business case for Wanjiru — the artifact that makes today's work concrete, not just technically sound.</p>
+<div class="info-card"><strong>Do this calculation using donor-latency-complaints.csv</strong>
+<ol>
+<li>Count the rows where donation_completed = No</li>
+<li>Of the 20 logged complaints, that's your count of donations lost to slow load times in this sample window</li>
+<li>Assume a conservative average gift size (use a round number appropriate to Pamoja's typical donation range, referencing the KES amounts from earlier labs' campaign cards as a guide)</li>
+<li>Multiply: lost donations × average gift size = a rough recoverable revenue figure for this sample alone</li>
+<li>Note that this log likely represents a small fraction of actual affected donors — most frustrated donors never file a complaint, they simply leave</li>
+</ol></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 10 — The Deliverable</h3>
+<label class="doc-card"><span>✍️ Write your ROI memo: 3–4 sentences for Wanjiru stating the number of lost donations in the sample, your estimated recoverable revenue, and an honest caveat that the real number is almost certainly higher since most abandoning donors don't complain — they just leave.</span>
+<textarea data-doc-title="Checkpoint 10 - ROI Memo"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Your invalidation covered /* — every file. For a site with hundreds of images, that's expensive and slow at scale. What's a more targeted invalidation strategy for a single content update?</span>
+<textarea data-doc-title="Debrief 1 - Targeted Invalidation"></textarea></label>
+<label class="doc-card"><span>2. CloudFront's TTL defaults mean content can be cached up to a year. For a donation portal showing live fundraising progress bars, is long caching appropriate for all content, or should some parts of the page behave differently?</span>
+<textarea data-doc-title="Debrief 2 - Caching Live Content"></textarea></label>
+<label class="doc-card"><span>3. You picked a price class based on current donor data. What happens if the GlobalGive partnership (Lab 7) brings donors from new regions next year? How would you know to revisit this decision?</span>
+<textarea data-doc-title="Debrief 3 - Revisiting Price Class"></textarea></label>
+<label class="doc-card"><span>4. CloudFront serves your S3 origin over HTTP internally in this simple setup. For a real donation portal handling payment data, what ensures encryption all the way from edge to origin, not just edge to donor?</span>
+<textarea data-doc-title="Debrief 4 - Edge To Origin Encryption"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
+<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to a donor in London who just noticed the site suddenly feels faster.</span>
+<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Labs 1-8</h2></div>
+<div class="architecture-card">
+<pre>
+Lab 1: [Visitor] → [S3 public] → (static site)
+Lab 2: [Manager] → [DynamoDB] ← [IAM policy] → [S3 backup]
+Lab 3: [Client] ← [Pre-signed URL] ← [S3 tiered vault]
+Lab 4: [Donor] → [EC2] ← [IAM role] ← [S3 assets]
+Lab 5: [CloudTrail] + [IAM groups] + [MFA] + [Object Lock]
+Lab 6: [ALB] → [EC2 × 2-4] ← [ASG] ← [CloudWatch]
+Lab 7: [CloudTrail deep] + [Dashboards] + [SNS routing]
+
+Lab 8: [Donor anywhere in the world]
+              ↓
+     [Nearest CloudFront Edge — 400+ locations, self-healing]
+              ↓ cache hit (fast) or miss (fetch once)
+     [Origin Shield — absorbs simultaneous cache-expiry bursts]
+              ↓
+     [S3 Origin: af-south-1]
+              ↑
+     [Price class scoped to real donor geography]
+     [TTL + Cache-Control + Invalidation]
+     [Access logs: x-edge-location tracking]
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">CloudFront distributions · edge locations vs regions · the 33-vs-400 ratio · origins · cache hits and misses · the x-cache header · Cache-Control headers · TTL · invalidations · Origin Shield concept · price classes · multi-location latency testing · network throttling analysis · access log reading · x-edge-location decoding · CloudFront Signed URLs concept · HTTP/2 and edge compression · automatic edge failover vs manually-designed AZ resilience · data-driven cost decisions · ROI quantification</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">If Pamoja's Portal Needed Dynamic Content</p><h2>What Comes Next</h2></div>
+<p class="hero-text">Today's CDN caches a mostly static page well. What if donation totals need to update in real time for every visitor? CloudFront can use very short TTLs (even 0 seconds) for specific paths — caching the static shell aggressively while passing dynamic data straight through to origin. That's an intermediate CloudFront behaviors configuration, worth exploring once this foundation is solid.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Custom Domain</h2></div>
+<p class="hero-text">Connect a custom domain to your CloudFront distribution using Route 53 and a free ACM certificate — so donors see donate.pamojafoundation.org with a padlock, served globally, instead of a raw cloudfront.net address. This combines Lab 1's domain concepts, Lab 6's HTTPS stretch goal, and today's CDN into one production-ready setup.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, architectural decisions, and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>CloudFront → your distribution → Disable first (required before deletion — takes a few minutes)</li>
+<li>Once disabled, select it → Delete</li>
+<li>CloudFront → Logging → disable if still enabled</li>
+<li>S3 → empty and delete your origin bucket and logging bucket if created fresh for this lab</li>
+</ol>
+<div class="success-card">✅ Check: No CloudFront distributions remain (Enabled or Disabled).</div>
+<div class="info-card"><p>⚠️ <strong>CloudFront distributions cannot be deleted while Enabled.</strong> Disable first, wait for full propagation, then delete. A deletion error immediately after disabling is expected — wait a few minutes and retry.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 9: The Freelancer's Automated Invoice Reminder</h2></div>
+<p class="hero-text">Lab 9 shifts from infrastructure to automation. A freelance designer manually chases unpaid invoices and keeps forgetting. You'll build her first serverless system — Lambda and EventBridge working together with no server to manage at all.</p>
+<a class="button button-primary" href="lab-9.html">Continue To Lab 9 →</a>
+</section>
+
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

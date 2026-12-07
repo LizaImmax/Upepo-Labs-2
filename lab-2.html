@@ -19,9 +19,11 @@
     content="Build a cloud-powered inventory system with DynamoDB, S3 backups, IAM permissions, and disaster recovery."
   >
 
-  fonts.googleapis.com">
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com">
 
-  https://fonts.gstatic.com"
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
         crossorigin>
 
   <link
@@ -527,7 +529,19 @@ Coffee Shop Managers
 
       <section class="lab-detail-section">
 
-        <div "lab-badge">        <div class="section-heading">
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            Block 1
+          </p>
+
+          <h2>
+            Understanding What You're Migrating
+          </h2>
+
+        </div>
+
+        <span class="lab-badge">
           ⏱ Estimated Time: 10 Minutes
         </span>
 
@@ -902,17 +916,7 @@ Item (item_id: "002")
 
       <!-- PART 3 STARTS HERE -->
 
-          <p class="eyebrow">
-            Block 1
-          </p>
-
-          <h2>
-            Understanding What You're Migrating
-          </h2>
-
-        </div>
-
-<!-- BLOCK 3 -->
+      <!-- BLOCK 3 -->
 
       <section class="lab-detail-section">
 
@@ -1546,33 +1550,33 @@ Item (item_id: "002")
             <input
               type="file"
               accept="image/*"
-              data-scree*shot="block-5"
+              data-screenshot="block-5"
             >
 
-    *       <img
-              class="s*reenshot-preview"
-              da*a-preview="block-5"
-              *lt="Backup Bucket Screenshot"
-    *       >
+            <img
+              class="screenshot-preview"
+              data-preview="block-5"
+              alt="Backup Bucket Screenshot"
+            >
 
           </label>
 
-    *     <label class="doc-card">
-
-   *        <span>
-              Why s*ould this S3 bucket remain private*
-            </span>
-
-            *textarea
-              data-doc-ti*le="Block 5 - Backup Security"
-   *        ></textarea>
-
-          </*abel>
-
-          <label class="doc*card">
+          <label class="doc-card">
 
             <span>
-       *      Why was Lab 1's bucket publi* but this one should not be?
+              Why should this S3 bucket remain private?
+            </span>
+
+            <textarea
+              data-doc-title="Block 5 - Backup Security"
+            ></textarea>
+
+          </label>
+
+          <label class="doc-card">
+
+            <span>
+              Why was Lab 1's bucket public but this one should not be?
             </span>
 
             <textarea

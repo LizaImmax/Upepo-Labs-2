@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 7 - The Compliance Audit</title>
+<meta name="description" content="Build a complete monitoring and compliance stack with CloudTrail, CloudWatch, SNS, and a packaged evidence folder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="lab-minimal">
+<div class="page-shell">
+<header class="topbar">
+<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 7</small></span></a>
+<a class="button button-secondary" href="labs.html">Back To Labs</a>
+</header>
+
+<main class="lab-detail" data-lab-id="lab-7">
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<h1>Lab 7: The Compliance Audit</h1>
+<p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab — from an unmonitored AWS environment to a fully auditable, compliance-ready, evidence-packaged operations centre</p>
+<p class="hero-text"><em>Maps to AWS Cloud Practitioner Domain 2 (Security &amp; Compliance) and Domain 3 (Cloud Technology &amp; Services)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 135–150 Minutes</span>
+<span>💰 $0.00 (Free Tier)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: Labs 5 (CloudTrail, SNS, IAM) and 6 (CloudWatch alarms, ALB) — prior labs strongly recommended</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"> Your AWS Free Tier account</label>
+<label><input type="checkbox"> A modern browser with DevTools available (F12 on Windows, Cmd+Option+I on Mac)</label>
+<label><input type="checkbox"> pamoja-dashboard.json — [download it here] — a pre-built CloudWatch dashboard configuration you'll import directly into CloudWatch</label>
+<label><input type="checkbox"> A dedicated folder on your computer named GlobalGive-Compliance-Evidence — you'll save screenshots here throughout the lab, assembling a real compliance package by the end</label>
+<label><input type="checkbox"> A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</label>
+<label><input type="checkbox"> A notebook or doc open on the side for your Checkpoint writing</label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
+<ol>
+<li>Go to console.aws.amazon.com</li>
+<li>Sign in with your AWS account</li>
+<li>Confirm your region — use the same region as Labs 1-6</li>
+</ol>
+<div class="success-card">✅ Check: You can see the AWS Console homepage.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Compliance Opens Or Closes Doors</h2></div>
+<p class="hero-text">In 2023, a major East African bank lost a partnership with an international development finance institution — not because their technology failed, but because they couldn't demonstrate adequate monitoring and audit controls during due diligence. The partner asked three questions the bank couldn't answer: <em>"Who has access to what? What changed in your environment last month? How do you know when something goes wrong?"</em> The partnership worth $40 million fell through.</p>
+<p class="hero-text">Monitoring and compliance aren't technical housekeeping. They are business requirements that open or close doors to funding, partnerships, and growth.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>GlobalGive's Due Diligence</h2></div>
+<div class="scenario-card">
+<p>Pamoja Foundation's national radio feature was a success. Donations surged. The site stayed up — Lab 6's architecture worked exactly as designed. Now something bigger is on the table.</p>
+<p>GlobalGive, an international donor organisation that channels funding to vetted African nonprofits, has invited Pamoja Foundation into their portfolio. Potential funding: $500,000 over three years. Before committing, GlobalGive's technical team sent a due diligence questionnaire. Three questions stand out:</p>
+<ol>
+<li><em>"Provide evidence that all administrative actions in your cloud environment are logged and auditable."</em></li>
+<li><em>"Describe your real-time monitoring and alerting setup for your production systems."</em></li>
+<li><em>"How are you notified if your donation portal goes down or behaves abnormally?"</em></li>
+</ol>
+<p>Wanjiru forwarded the questionnaire to you. <em>"Can we answer yes to all of these? What do we need to build?"</em></p>
+<p>You have 48 hours.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Build The Compliance Stack</h2></div>
+<div class="success-card">Build a complete monitoring and compliance stack for Pamoja Foundation's AWS environment — full CloudTrail audit logging across all services and regions, a real-time CloudWatch operations dashboard, targeted alarms for every failure scenario that matters, SNS alerts that reach the right people before donors notice a problem, and a packaged compliance evidence folder that answers GlobalGive's questions with proof, not promises.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What is the difference between logging (what happened) and monitoring (what is happening right now)?</li>
+<li>Which events are worth alerting on immediately versus which ones just need to be logged?</li>
+<li>How do you structure alerts so the right person gets them without alert fatigue?</li>
+<li>What does "auditable" mean in practice — and how do you prove it to a third party?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>CloudTrail, CloudWatch, SNS and IAM</h2></div>
+<ul class="feature-list">
+<li><strong>CloudTrail (deep dive)</strong> — multi-region trails, log file integrity validation, CloudTrail Insights, and what raw logs prove to an auditor</li>
+<li><strong>CloudWatch Logs + Insights query language</strong> — log storage, metric filters, and live log searching</li>
+<li><strong>CloudWatch Alarms + Composite Alarms</strong> — from simple thresholds to multi-condition intelligent alerting</li>
+<li><strong>SNS (structured routing)</strong> — two-topic alert architecture with message attribute filtering</li>
+<li><strong>IAM</strong> — supporting role: protecting audit infrastructure from tampering</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Audit trail</strong> — a chronological record of every action, preserved in a tamper-evident way</li>
+<li><strong>CloudTrail</strong> — AWS's audit logging service</li>
+<li><strong>CloudWatch Logs</strong> — log storage and analysis service that receives CloudTrail events in real time</li>
+<li><strong>Logs Insights</strong> — CloudWatch's query language for searching log data — like SQL for your logs</li>
+<li><strong>Metric filter</strong> — a rule that scans logs for specific patterns and turns matches into metrics</li>
+<li><strong>Composite alarm</strong> — a CloudWatch alarm that combines multiple alarms using AND/OR logic</li>
+<li><strong>CloudTrail Insights</strong> — automated anomaly detection that flags unusual API activity</li>
+<li><strong>Log file integrity validation</strong> — cryptographic signing of log files proving they haven't been tampered with</li>
+<li><strong>Alert fatigue</strong> — when too many alerts cause people to start ignoring all of them</li>
+<li><strong>Due diligence</strong> — the investigation a partner or investor conducts before committing</li>
+<li><strong>MTTR</strong> — Mean Time To Resolution: how long it takes to fix a problem after detection</li>
+<li><strong>Message attribute</strong> — metadata attached to an SNS message that enables subscriber filtering</li>
+<li><strong>Digest file</strong> — the cryptographic hash file CloudTrail creates alongside each log file</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+[Every AWS action in Pamoja's account]
+              │
+              ▼
+[CloudTrail: multi-region, integrity validation, Insights]
+              │
+    ┌─────────┴──────────┐
+    ▼                    ▼
+[S3: audit logs]   [CloudWatch Logs Group]
+tamper-evident          │
+90-day S3 lifecycle     ├── [Metric Filters × 4]
+                        │         │
+                        │         ▼
+                        │   [CloudWatch Alarms × 6]
+                        │         │
+                        │   [Composite Alarm × 1]
+                        │         │
+                        │    ┌────┴────┐
+                        │    ▼         ▼
+                        │ [SNS:      [SNS:
+                        │  critical]  ops]
+                        │  Wanjiru   Engineering
+                        │
+                        └── [Logs Insights queries]
+                                  │
+                          [CloudWatch Dashboard]
+                          [Evidence Package: 5 screenshots]
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Logging vs Monitoring</h2></div>
+<p class="hero-text">These two concepts are often confused. Clarify them now:</p>
+<div class="info-card"><strong>Logging answers: "What happened?"</strong>
+<p>Records every action, stores it durably, makes it retrievable later. CloudTrail is your logging system. Useful for investigations, audits, forensics — after the fact.</p>
+<p>Example: "Who deleted that S3 bucket on Tuesday?" → check CloudTrail.</p></div>
+<div class="info-card"><strong>Monitoring answers: "What is happening right now?"</strong>
+<p>Watches live metrics, detects anomalies, triggers alerts. CloudWatch is your monitoring system. Useful for detecting problems in real time before donors notice.</p>
+<p>Example: "CPU is at 95% right now" → alarm fires → SNS alert → engineer responds.</p></div>
+<div class="info-card"><strong>For GlobalGive's three questions</strong>
+<ul>
+<li>"Are administrative actions logged and auditable?" → CloudTrail (logging)</li>
+<li>"Real-time monitoring and alerting?" → CloudWatch + SNS (monitoring)</li>
+<li>"How are you notified if the portal goes down?" → CloudWatch alarms + SNS (monitoring)</li>
+</ul>
+<p>You need both. Today you build both.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1 — Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: Explain the difference between logging and monitoring to Wanjiru in 3-4 sentences using an everyday life analogy — no AWS terminology. Then map each of GlobalGive's three questions to either logging or monitoring.</span>
+<textarea data-doc-title="Checkpoint 1 - Logging vs Monitoring"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>What Does an Auditor Actually Look For?</h2></div>
+<p class="hero-text">Before touching the console, understand what GlobalGive's technical reviewer will actually do when they receive Pamoja Foundation's compliance responses — because this reframes everything you build from "AWS services" to "evidence."</p>
+<p class="hero-text"><em>An auditor doesn't just read your answers — they verify them. They'll ask for:</em></p>
+<ul class="feature-list">
+<li>Screenshots of your CloudTrail trail settings</li>
+<li>A sample log file showing a specific event they choose</li>
+<li>Evidence that log files haven't been modified — the digest files</li>
+<li>A live demonstration of an alert firing</li>
+<li>A timestamp showing when monitoring was first enabled</li>
+</ul>
+<p class="hero-text"><em>"We have monitoring" is not an answer. "Here is our CloudWatch dashboard, here is a CloudTrail log from last Tuesday showing the specific event you requested, and here is the SNS alert that fired when our CPU exceeded 60% during the radio feature" — that is an answer.</em></p>
+<p class="hero-text">Throughout this lab, every screenshot you take goes into your GlobalGive-Compliance-Evidence folder. By Block 13 you'll have a complete, packageable compliance submission.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Resolution of a Story</p><h2>Lab 5 → Lab 7</h2></div>
+<p class="hero-text">Before building, connect today to Lab 5. In Lab 5, Baraka deleted a production S3 bucket and you couldn't answer "who, when, from where" because CloudTrail wasn't enabled before the incident. Today you build the system that would have answered all three questions within 60 seconds.</p>
+<p class="hero-text">Sit with this scenario for 2 minutes:</p>
+<p class="hero-text"><em>"Imagine Baraka's incident happened today — after everything in Lab 7 is built. Walk through exactly how it plays out: Which alarm fires first? Who gets the SNS alert and how fast? What do you search for in CloudWatch Logs Insights? What does the CloudTrail event show? How long from the deletion to Wanjiru knowing about it?"</em></p>
+<p class="hero-text">Write your predicted answer now — before building. You'll revisit it in Checkpoint 8 with the actual numbers.</p>
+<label class="doc-card"><span>Your predicted answer — written before building</span>
+<textarea data-doc-title="Prediction - Baraka Incident Replay"></textarea></label>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Production CloudTrail</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Live Event Search</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Metric Filters</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Logs Insights</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>SNS Routing</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Alarms</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Fire An Alert</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Composite Alarm</small></label>
+<label><input type="checkbox" data-progress="block9"> Block 9<small>Log Retention</small></label>
+<label><input type="checkbox" data-progress="block10"> Block 10<small>Dashboard</small></label>
+<label><input type="checkbox" data-progress="block11"> Block 11<small>Insights</small></label>
+<label><input type="checkbox" data-progress="block12"> Block 12<small>Log Integrity</small></label>
+<label><input type="checkbox" data-progress="block13"> Block 13<small>Evidence Package</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>CloudTrail: Production-Grade Audit Logging</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>In Lab 5 you enabled a basic single-region trail. That's not enough for compliance. GlobalGive needs evidence that all activity across all AWS services and all regions is logged — and that those logs cannot be tampered with after the fact.</p></div>
+<div class="info-card"><strong>Do</strong>
+<p>Check what already exists:</p>
+<ol>
+<li>AWS Console → CloudTrail</li>
+<li>If pamoja-audit-trail from Lab 5 exists, click on it and check:
+<ul>
+<li>Is Multi-region trail enabled?</li>
+<li>Is Log file validation enabled?</li>
+<li>Is CloudWatch Logs integration enabled?</li>
+</ul></li>
+<li>Whether upgrading or creating fresh, ensure all three are on. Create <code>pamoja-production-trail</code> if starting fresh.</li>
+</ol>
+<p>Create or upgrade the production trail:</p>
+<ol start="4">
+<li>Name: <code>pamoja-production-trail</code></li>
+<li>Storage: New S3 bucket → <code>pamoja-audit-logs-yourname</code></li>
+<li>Log file validation: Enable</li>
+</ol>
+<p>💡 <strong>What log file integrity validation proves:</strong> Every hour, CloudTrail creates a digest file — a SHA-256 cryptographic hash of all log files delivered in that hour, signed with AWS's private key. If anyone modifies or deletes a log file after delivery — even one character — the hash won't match and you'll know the logs were tampered with. This is what makes CloudTrail logs legally admissible as evidence and what distinguishes "we have logs" from "we have tamper-evident logs." This is the single most important compliance feature in this lab.</p>
+<ol start="7">
+<li>CloudWatch Logs: Enable
+<ul>
+<li>New log group: <code>pamoja-cloudtrail-logs</code></li>
+<li>New IAM role: <code>CloudTrailCloudWatchRole</code></li>
+</ul></li>
+<li>Multi-region trail: Enable</li>
+<li>Management events: All (Read + Write)</li>
+<li>Data events: Add S3 → All current and future buckets → Read + Write</li>
+</ol>
+<p>💡 <strong>Why data events matter:</strong> Management events log "who created a bucket." Data events log "who read or wrote which specific file." For a donation portal handling donor information, you need to know if someone read the donor letters file — not just who created the bucket. Data events are off by default because of volume. For compliance, enable them on your most sensitive buckets.</p>
+<ol start="12">
+<li>Insights events: Enable → API call rate + API error rate</li>
+<li>Create trail</li>
+</ol></div>
+<div class="success-card">✅ Check: Trail Active. CloudWatch Logs shows log group. Log file validation: Enabled. Multi-region: Enabled.</div>
+<p class="hero-text">📁 Save to compliance folder: Screenshot of trail details page showing all four settings confirmed.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot (→ GlobalGive-Compliance-Evidence): CloudTrail trail details showing multi-region, log file validation, CloudWatch Logs integration, and Insights all enabled</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="CloudTrail Trail Details Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What does log file integrity validation prove to GlobalGive that a trail without it cannot prove? Why does multi-region logging matter even if Pamoja Foundation only uses one region today?</span>
+<textarea data-doc-title="Block 1 - Integrity Validation"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Live CloudTrail Event Search</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>You just enabled CloudTrail. Now generate a real event deliberately and find it in the logs — because CloudTrail should feel like a tool you've personally interrogated, not a background service you've configured and never looked at.</p></div>
+<div class="info-card"><strong>Do</strong>
+<p>Generate a real event:</p>
+<ol>
+<li>Go to S3 → Create bucket → name it <code>pamoja-cloudtrail-test-yourname</code> → Create bucket</li>
+<li>Immediately go back to CloudTrail → Event history</li>
+<li>Lookup attribute: Event name → type <code>CreateBucket</code></li>
+</ol>
+<p>Wait up to 15 minutes for the event to appear. While waiting, fill in Checkpoint 1.</p>
+<p>When it appears:</p>
+<ol start="4">
+<li>Click on the CreateBucket event → read every field carefully:</li>
+</ol>
+<table>
+<thead><tr><th>Field</th><th>What it tells you</th></tr></thead>
+<tbody>
+<tr><td>Event time</td><td>Exactly when the bucket was created</td></tr>
+<tr><td>User name</td><td>Which IAM identity did it</td></tr>
+<tr><td>Source IP address</td><td>From which IP address</td></tr>
+<tr><td>userAgent</td><td>Which tool was used — console or CLI?</td></tr>
+<tr><td>requestParameters</td><td>What bucket name was requested</td></tr>
+<tr><td>responseElements</td><td>What AWS returned</td></tr>
+</tbody>
+</table>
+<ol start="5">
+<li>Answer: <strong>What does the userAgent field show?</strong> Console events show signin.amazonaws.com or AWS Console. CLI events show aws-cli/[version]. This single field tells a forensic investigator whether someone used the browser or a script — critical in a breach investigation.</li>
+<li>Now delete the test bucket: S3 → select pamoja-cloudtrail-test-yourname → Delete → confirm</li>
+<li>Go back to CloudTrail Event History → search for <code>DeleteBucket</code> → find and click on it</li>
+<li>Compare the two events — CreateBucket and DeleteBucket — and note the userAgent is the same: you used the console for both</li>
+</ol></div>
+<div class="success-card">✅ Check: You found both events in CloudTrail within 15 minutes. You can read the userAgent field.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: CloudTrail showing the DeleteBucket event with userAgent field visible</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="DeleteBucket Event Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What does the userAgent field tell a forensic investigator that no other field does? In Lab 5, Baraka used the AWS Console — how would you have known that from CloudTrail even before he told you?</span>
+<textarea data-doc-title="Block 2 - userAgent Field"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>CloudWatch Logs: Metric Filters for High-Value Events</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>CloudTrail logs everything — thousands of events per day. An auditor doesn't read every line. Metric filters scan the log stream for specific high-value events and surface them automatically — turning raw logs into actionable signals.</p></div>
+<div class="info-card"><strong>The four events worth alerting on immediately</strong>
+<table>
+<thead><tr><th>Event</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Root account login</td><td>Root should never be used for daily tasks — any login is suspicious</td></tr>
+<tr><td>IAM policy change</td><td>Someone changed who can do what — may indicate privilege escalation</td></tr>
+<tr><td>S3 bucket deletion</td><td>A production bucket deleted — immediate investigation</td></tr>
+<tr><td>Console login failures</td><td>Multiple failures may indicate a brute force attempt</td></tr>
+</tbody>
+</table></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudWatch → Logs → Log groups → <code>pamoja-cloudtrail-logs</code></li>
+<li>Metric filters → Create metric filter</li>
+</ol>
+<p><strong>Filter 1: Root account login</strong></p>
+<ol start="3">
+<li>Filter pattern:</li>
+</ol>
+<pre>{ $.userIdentity.type = "Root" &amp;&amp; $.userIdentity.invokedBy NOT EXISTS &amp;&amp; $.eventType != "AwsServiceEvent" }</pre>
+<ol start="4">
+<li>Test pattern using the log data shown — verify it matches</li>
+<li>Next → Namespace: <code>PamojaCompliance</code> → Metric name: <code>RootAccountLogin</code> → Value: 1 → Create</li>
+</ol>
+<p><strong>Filter 2: IAM policy changes</strong></p>
+<ol start="6">
+<li>New filter:</li>
+</ol>
+<pre>{ ($.eventName = DeleteGroupPolicy) || ($.eventName = DeleteRolePolicy) || ($.eventName = DeleteUserPolicy) || ($.eventName = PutGroupPolicy) || ($.eventName = PutRolePolicy) || ($.eventName = PutUserPolicy) || ($.eventName = CreatePolicy) || ($.eventName = DeletePolicy) || ($.eventName = AttachRolePolicy) || ($.eventName = DetachRolePolicy) }</pre>
+<ol start="7">
+<li>Metric name: <code>IAMPolicyChanges</code> → Create</li>
+</ol>
+<p><strong>Filter 3: S3 bucket deletion</strong></p>
+<ol start="8">
+<li>Pattern: <code>{ ($.eventName = DeleteBucket) }</code></li>
+<li>Metric name: <code>S3BucketDeletion</code> → Create</li>
+</ol>
+<p><strong>Filter 4: Console login failures</strong></p>
+<ol start="10">
+<li>Pattern: <code>{ ($.eventName = ConsoleLogin) &amp;&amp; ($.errorMessage = "Failed authentication") }</code></li>
+<li>Metric name: <code>ConsoleLoginFailures</code> → Create</li>
+</ol>
+<p>💡 <strong>The complete chain — plain English:</strong> CloudTrail writes a log entry → metric filter reads it → "does this match my pattern?" → if yes, increment a counter → CloudWatch alarm watches the counter → counter exceeds threshold → alarm fires → SNS sends alert → Wanjiru receives email in under 60 seconds. This is the chain from "something happened in AWS" to "the right human knows about it."</p></div>
+<div class="success-card">✅ Check: Four metric filters visible in pamoja-cloudtrail-logs.</div>
+<p class="hero-text">📁 Save to compliance folder: Screenshot of all four metric filters.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot (→ GlobalGive-Compliance-Evidence): all four metric filters in the CloudWatch log group</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Metric Filters Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Choose one filter and trace the complete path from "the event happens in AWS" to "Wanjiru receives an email" — name every service involved and what each one contributes.</span>
+<textarea data-doc-title="Block 3 - Filter To Email Path"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>CloudWatch Logs Insights: Live Log Querying</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Metric filters catch known patterns automatically. Logs Insights lets you ask ad hoc questions of your log data — like an analyst investigating an incident, or an auditor verifying a specific claim. Most learners never know this tool exists, and it's free.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudWatch → Logs → Logs Insights</li>
+<li>Select log group: <code>pamoja-cloudtrail-logs</code></li>
+<li>Run this query — finds all IAM-related events in the last hour:</li>
+</ol>
+<pre>fields @timestamp, eventName, userIdentity.userName
+| filter eventSource = "iam.amazonaws.com"
+| sort @timestamp desc
+| limit 20</pre>
+<ol start="4">
+<li>Click Run query → review the results</li>
+<li>Run this query — finds all S3 deletion events ever logged:</li>
+</ol>
+<pre>fields @timestamp, eventName, requestParameters.bucketName, sourceIPAddress
+| filter eventName = "DeleteBucket" or eventName = "DeleteObject"
+| sort @timestamp desc
+| limit 50</pre>
+<ol start="6">
+<li>You should see the DeleteBucket event from your test bucket in Block 2</li>
+<li>Now run the most powerful query for a compliance audit — all events by a specific user:</li>
+</ol>
+<pre>fields @timestamp, eventName, sourceIPAddress, userAgent
+| filter userIdentity.userName = "baraka-intern-sim"
+| sort @timestamp desc
+| limit 100</pre>
+<p>💡 If baraka-intern-sim still exists in your account from Lab 5, this query returns their complete activity history across all time. This is exactly what a security analyst runs after an incident — the full timeline of one identity's actions, in chronological order. This is the query that would have solved Lab 5's mystery in 30 seconds.</p>
+<ol start="8">
+<li>Try one more — find any events that generated errors (potential reconnaissance or access issues):</li>
+</ol>
+<pre>fields @timestamp, eventName, errorCode, errorMessage, userIdentity.userName
+| filter ispresent(errorCode)
+| sort @timestamp desc
+| limit 50</pre></div>
+<div class="success-card">✅ Check: All four queries return results or an empty set (empty is valid — it means no matching events exist yet in your fresh trail).</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: Logs Insights showing query results for the S3 deletion query</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Logs Insights Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is the difference between a CloudTrail metric filter and a Logs Insights query? Which one would you use during a live incident investigation — and which one runs continuously in the background without anyone asking it to?</span>
+<textarea data-doc-title="Block 4 - Filter vs Query"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>SNS: Structured Alert Routing with Message Attributes</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>In Labs 3 and 6, everyone got the same SNS alerts. In a real organisation, a root account login at 2am should wake up Wanjiru immediately — but a scale-down event at 3am should not. Structured alert routing means the right alert reaches the right person at the right time.</p></div>
+<div class="info-card"><strong>Do</strong>
+<p><strong>Create two SNS topics.</strong> Topic 1 — critical alerts (immediate, any time):</p>
+<ol>
+<li>SNS → Topics → Create topic → Standard</li>
+<li>Name: <code>pamoja-critical-alerts</code> → Create topic</li>
+<li>Create subscription → Protocol: Email → your email address → Create</li>
+<li>Create a second subscription on the same topic (simulating Wanjiru + Kamau receiving the same critical alerts)</li>
+<li>Confirm both subscriptions</li>
+</ol>
+<p>Topic 2 — operational alerts (business hours, engineering):</p>
+<ol start="6">
+<li>Create topic: <code>pamoja-ops-alerts</code></li>
+<li>One subscription → your email → confirm</li>
+</ol>
+<p>💡 <strong>Alert fatigue is a genuine operational danger.</strong> If every event — scaling events, routine S3 reads, successful logins — sends an email to Wanjiru, she'll start ignoring all of them within a week. When the real critical alert arrives, it looks like the 47 non-critical ones she's been deleting. The two-topic structure solves this: pamoja-critical-alerts fires only for events needing immediate human decision-making. pamoja-ops-alerts handles operational events the engineering team reviews during working hours. Wanjiru never sees a scale-up notification. The engineering team gets paged at 2am only for genuine security events.</p>
+<p><strong>Test with message attributes:</strong></p>
+<ol start="8">
+<li>SNS → pamoja-critical-alerts → Publish message</li>
+<li>Subject: <code>[CRITICAL] Pamoja Foundation — Root Account Login Detected</code></li>
+<li>Message: <code>A root account login was detected in your AWS environment at 02:14 UTC. Immediate investigation required. If this was not you, contact your security team immediately.</code></li>
+<li>Expand Message attributes → Add attribute: Name: severity, Type: String, Value: CRITICAL</li>
+<li>Publish message</li>
+<li>SNS → pamoja-ops-alerts → Publish message</li>
+<li>Subject: <code>[OPS] Pamoja Foundation — Auto Scaling Event</code></li>
+<li>Message: <code>Auto Scaling added 1 instance to pamoja-portal-asg at 14:32 UTC. Current capacity: 3 instances. CPU was 67% at trigger time. No action required.</code></li>
+<li>Add message attribute: severity = OPERATIONAL</li>
+<li>Publish message</li>
+<li>Check your email — note how different the two messages feel in tone and urgency</li>
+</ol>
+<p><strong>Where message attribute filtering lives:</strong></p>
+<ol start="19">
+<li>SNS → select pamoja-critical-alerts → Subscriptions tab → click on one subscription → Edit</li>
+<li>Scroll to Subscription filter policy — this is where you'd paste JSON like <code>{"severity": ["CRITICAL"]}</code> to make a subscriber only receive messages with that attribute</li>
+<li>Don't apply a filter now — just note it exists and understand what it enables: one topic, multiple subscribers, each receiving only the message types relevant to them</li>
+</ol></div>
+<div class="success-card">✅ Check: Both topics exist, test messages arrived, you found the subscription filter policy location.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: both SNS topics in the Topics list</span>
+<input type="file" accept="image/*" data-screenshot="block-5-a"><img class="screenshot-preview" data-preview="block-5-a" alt="SNS Topics Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot: both test alert emails in your inbox</span>
+<input type="file" accept="image/*" data-screenshot="block-5-b"><img class="screenshot-preview" data-preview="block-5-b" alt="Alert Emails Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is alert fatigue and how does the two-topic structure prevent it? What would a subscription filter policy enable that the two-topic structure alone doesn't?</span>
+<textarea data-doc-title="Block 5 - Alert Fatigue"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>CloudWatch Alarms: Connecting Filters to Alerts</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Metric filters count events. Alarms watch those counts and fire when thresholds are exceeded. This block connects the four filters from Block 3 to the right SNS topics from Block 5.</p></div>
+<div class="info-card"><strong>Do</strong>
+<p><strong>Alarm 1: Root account login (critical)</strong></p>
+<ol>
+<li>CloudWatch → Alarms → Create alarm → Select metric → Custom namespaces → PamojaCompliance → RootAccountLogin</li>
+<li>Period: 5 minutes</li>
+<li>Condition: Greater than or equal to 1</li>
+<li>SNS topic: pamoja-critical-alerts</li>
+<li>Name: <code>CRITICAL-RootAccountLogin</code> → Create</li>
+</ol>
+<p><strong>Alarm 2: IAM policy changes (critical)</strong></p>
+<ol start="6">
+<li>Metric: IAMPolicyChanges → threshold ≥ 1 → pamoja-critical-alerts → Name: <code>CRITICAL-IAMPolicyChange</code></li>
+</ol>
+<p><strong>Alarm 3: S3 bucket deletion (critical)</strong></p>
+<ol start="7">
+<li>Metric: S3BucketDeletion → threshold ≥ 1 → pamoja-critical-alerts → Name: <code>CRITICAL-S3BucketDeletion</code></li>
+</ol>
+<p><strong>Alarm 4: Console login failures (ops)</strong></p>
+<ol start="8">
+<li>Metric: ConsoleLoginFailures → threshold ≥ 3 (3 failures in 5 minutes = suspicious, not a typo) → pamoja-ops-alerts → Name: <code>OPS-ConsoleLoginFailures</code></li>
+</ol>
+<p><strong>Alarm 5: Portal down (critical)</strong></p>
+<ol start="9">
+<li>Metric: ApplicationELB → your ALB from Lab 6 → HealthyHostCount</li>
+<li>Condition: Less than 1 (zero healthy instances = portal down)</li>
+<li>Treat missing data as: breaching</li>
+<li>SNS topic: pamoja-critical-alerts</li>
+<li>Name: <code>CRITICAL-PortalDown</code></li>
+</ol>
+<p><strong>Alarm 6: High error rate (ops)</strong></p>
+<ol start="14">
+<li>Metric: ApplicationELB → HTTPCode_Target_5XX_Count</li>
+<li>Condition: Greater than 10 per minute</li>
+<li>SNS topic: pamoja-ops-alerts</li>
+<li>Name: <code>OPS-HighErrorRate</code></li>
+</ol></div>
+<div class="info-card"><strong>Alarm routing summary</strong>
+<table>
+<thead><tr><th>Alarm</th><th>Trigger</th><th>Severity</th><th>Who gets it</th></tr></thead>
+<tbody>
+<tr><td>CRITICAL-RootAccountLogin</td><td>Any root login</td><td>🔴 Critical</td><td>Wanjiru + Kamau</td></tr>
+<tr><td>CRITICAL-IAMPolicyChange</td><td>Any IAM policy edit</td><td>🔴 Critical</td><td>Wanjiru + Kamau</td></tr>
+<tr><td>CRITICAL-S3BucketDeletion</td><td>Any bucket deleted</td><td>🔴 Critical</td><td>Wanjiru + Kamau</td></tr>
+<tr><td>CRITICAL-PortalDown</td><td>0 healthy instances</td><td>🔴 Critical</td><td>Wanjiru + Kamau</td></tr>
+<tr><td>OPS-ConsoleLoginFailures</td><td>3+ failures in 5 min</td><td>🟡 Ops</td><td>Engineering team</td></tr>
+<tr><td>OPS-HighErrorRate</td><td>10+ 5xx/min</td><td>🟡 Ops</td><td>Engineering team</td></tr>
+</tbody>
+</table></div>
+<div class="success-card">✅ Check: Six alarms exist — four CRITICAL routing to Wanjiru, two OPS routing to engineering.</div>
+<p class="hero-text">📁 Save to compliance folder: Screenshot of all six alarms.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot (→ GlobalGive-Compliance-Evidence): all six alarms in CloudWatch with names and states visible</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Six Alarms Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Why does the console login failure alarm trigger at 3 failures rather than 1? What is the real-world cost of a false positive that wakes Wanjiru at 3am for a legitimate staff member who mistyped their password twice?</span>
+<textarea data-doc-title="Block 6 - Alarm Thresholds"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Simulate an Alert Firing for Real</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Configuring the alarm-to-SNS chain proves nothing until you watch it fire on a real trigger. This exercise proves the complete chain — metric filter → CloudWatch alarm → SNS topic → your email inbox — actually works end to end. Most learners configure this and never watch it fire. You're not most learners.</p></div>
+<div class="info-card"><strong>Do</strong>
+<p>Temporarily lower the S3 bucket deletion alarm threshold to trigger immediately:</p>
+<ol>
+<li>CloudWatch → Alarms → click CRITICAL-S3BucketDeletion → Actions → Edit</li>
+<li>Change threshold from 1 to 0 (fires even with zero events — immediately goes In alarm)</li>
+<li>Update alarm</li>
+<li>Watch the alarm status change from OK → In alarm (takes up to 60 seconds)</li>
+<li>Check your email — the critical alert arrives with subject line [CRITICAL] Pamoja Foundation — Root Account Login Detected (or whichever SNS message you configured)</li>
+</ol>
+<p>The complete chain just fired:</p>
+<pre>
+Threshold set to 0
+    ↓
+CloudWatch evaluates metric (value = 0, threshold = 0, condition: ≥ 0)
+    ↓
+Alarm state: In Alarm
+    ↓
+SNS topic: pamoja-critical-alerts
+    ↓
+Email delivered to Wanjiru (your inbox)
+    ↓
+Time elapsed: under 60 seconds
+</pre>
+<p>Now restore the alarm:</p>
+<ol start="6">
+<li>Edit alarm → change threshold back to 1 → Update alarm</li>
+<li>Alarm returns to OK within 60 seconds</li>
+<li>Time the full cycle: from the moment you changed the threshold to the moment the email arrived in your inbox — write that time down. This is your actual alert delivery speed for GlobalGive's questionnaire.</li>
+</ol></div>
+<div class="success-card">✅ Check: Email arrived. Time recorded. Alarm restored to OK.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot 1: the alarm showing "In alarm" state</span>
+<input type="file" accept="image/*" data-screenshot="block-7-a"><img class="screenshot-preview" data-preview="block-7-a" alt="In Alarm Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 2: the alert email in your inbox with timestamp visible</span>
+<input type="file" accept="image/*" data-screenshot="block-7-b"><img class="screenshot-preview" data-preview="block-7-b" alt="Alert Email Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: How long did the complete alert chain take from trigger to email? Now revisit the Lab 5 Baraka scenario — if today's system had been in place, how long from the moment Baraka deleted the bucket to the moment Wanjiru's phone received the critical alert?</span>
+<textarea data-doc-title="Block 7 - Alert Chain Timing"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Composite Alarm: Smarter Triggering</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>A single metric doesn't always tell the full story. CPU at 80% alone is concerning. Portal down alone could be a 60-second blip. Both simultaneously means something is genuinely wrong. A composite alarm combines multiple conditions using AND/OR logic, reducing false positives and creating smarter triggers.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudWatch → Alarms → Create alarm → Composite alarm</li>
+<li>Rule:</li>
+</ol>
+<pre>ALARM("OPS-HighErrorRate") AND ALARM("CRITICAL-PortalDown")</pre>
+<ol start="3">
+<li>SNS topic: pamoja-critical-alerts</li>
+<li>Name: <code>CRITICAL-PortalUnderAttackOrFailing</code></li>
+<li>Create alarm</li>
+</ol>
+<p>💡 <strong>Why AND matters here:</strong></p>
+<ul>
+<li>High error rate alone → could be a misconfigured client sending bad requests. Not an emergency.</li>
+<li>Portal down alone → could be a 60-second health check blip during a deployment. Not an emergency.</li>
+<li>Both simultaneously → real production incident. Page Wanjiru. Now.</li>
+</ul>
+<p>The composite alarm fires only when the situation genuinely warrants waking someone at 2am. This is the engineering version of "don't cry wolf."</p></div>
+<div class="success-card">✅ Check: Composite alarm CRITICAL-PortalUnderAttackOrFailing appears in the alarms list showing its two child alarms.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: composite alarm showing its rule with both child alarms referenced</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Composite Alarm Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Give a real scenario where CRITICAL-PortalDown alone would be a false positive — and explain how the composite alarm catches that while still alerting on genuine incidents.</span>
+<textarea data-doc-title="Block 8 - Composite Alarm"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 9 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 9</p><h2>Log Retention Policy</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>CloudWatch Logs keeps data forever by default — which sounds good but creates cost and compliance problems. Some regulations require logs to be deleted after a set period; others require minimum retention. Setting retention explicitly shows GlobalGive you've thought about your log lifecycle, not just your log creation.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudWatch → Logs → Log groups → pamoja-cloudtrail-logs</li>
+<li>Actions → Edit retention setting</li>
+<li>Set to 90 days → Save</li>
+</ol>
+<p>💡 <strong>The retention strategy</strong></p>
+<ul>
+<li>CloudWatch Logs (pamoja-cloudtrail-logs): 90 days — operational lookback window. Enough for incident investigation, not paying for multi-year operational log storage.</li>
+<li>CloudTrail S3 logs (pamoja-audit-logs-yourname): indefinite, with S3 lifecycle policy moving to Glacier after 90 days (from Lab 3) — long-term audit archive at near-zero cost.</li>
+</ul>
+<p>Two different retention strategies for two different purposes. This is the kind of nuance that distinguishes a thoughtful compliance posture from someone who just turned everything on.</p>
+<p>Now set the S3 lifecycle policy for audit logs:</p>
+<ol start="4">
+<li>S3 → pamoja-audit-logs-yourname → Management → Create lifecycle rule</li>
+<li>Name: <code>audit-log-archival</code></li>
+<li>Apply to all objects</li>
+<li>Transition: After 90 days → S3 Glacier Instant Retrieval</li>
+<li>Create rule</li>
+</ol></div>
+<div class="success-card">✅ Check: CloudWatch log group shows 90-day retention. S3 lifecycle rule created.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 10</h3>
+<label class="doc-card"><span>✍️ In your own words: Why are the retention periods different for CloudWatch Logs versus CloudTrail S3 logs? What compliance consideration might require a minimum retention period — and which regulation might require a maximum?</span>
+<textarea data-doc-title="Block 9 - Retention Periods"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 10 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 10</p><h2>Import the CloudWatch Dashboard</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Individual alarms call you when something is wrong. A dashboard shows everything at once — it's the screen Kamau watches during the radio show, that Wanjiru checks every morning, and that GlobalGive's technical team will want to see in your compliance submission.</p></div>
+<div class="info-card"><strong>Do</strong>
+<p>Measure baseline performance first:</p>
+<ol>
+<li>Open your ALB DNS name from Lab 6 in a browser</li>
+<li>Press F12 (Windows) or Cmd+Option+I (Mac) → go to Network tab</li>
+<li>Hard refresh the page (Ctrl+Shift+R / Cmd+Shift+R)</li>
+<li>Find the main document request (the first item) → note the Time value in milliseconds</li>
+<li>This is your baseline page load time — write it down</li>
+</ol>
+<p>Now import the dashboard:</p>
+<ol start="6">
+<li>CloudWatch → Dashboards → Create dashboard</li>
+<li>Name: <code>Pamoja-Operations</code> → Create dashboard</li>
+<li>On the widget type selector → click Cancel</li>
+<li>Click Actions → View/edit source</li>
+<li>Delete the empty [] → paste the entire contents of pamoja-dashboard.json</li>
+<li>Update → Save dashboard</li>
+</ol>
+<p>The dashboard shows six panels:</p>
+<ul>
+<li><strong>EC2 CPU Utilization</strong> — with scale-up/down threshold lines from Lab 6</li>
+<li><strong>ALB Request Count</strong> — donor traffic volume in real time</li>
+<li><strong>HTTP 5xx Errors</strong> — server errors with alert threshold line</li>
+<li><strong>Target Response Time</strong> — how fast pages load for donors</li>
+<li><strong>Healthy Host Count</strong> — healthy vs unhealthy instances at a glance</li>
+<li><strong>S3 Bucket Size</strong> — storage growth over time</li>
+</ul>
+<ol start="12">
+<li>Find the Target Response Time panel → compare the value shown to your baseline measurement from the browser DevTools</li>
+<li>They should match closely — confirming the dashboard reflects reality, not abstract metrics</li>
+<li>Change the time range to Last 3 hours → watch the graphs update in real time</li>
+</ol>
+<p>💡 <strong>Alarms vs dashboards:</strong> An alarm calls you when something goes wrong. A dashboard shows you everything at once so you can see patterns, spot trends, and answer questions like "was last Tuesday's slow response time correlated with higher traffic?" Alarms are reactive. Dashboards enable proactive thinking. Kamau needs both during the radio show.</p></div>
+<div class="success-card">✅ Check: Dashboard saved with all six panels visible. Response time panel matches your DevTools baseline.</div>
+<p class="hero-text">📁 Save to compliance folder: Screenshot of full dashboard.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 11</h3>
+<label class="upload-card"><span>📸 Screenshot (→ GlobalGive-Compliance-Evidence): your completed Pamoja-Operations dashboard showing all panels</span>
+<input type="file" accept="image/*" data-screenshot="block-10"><img class="screenshot-preview" data-preview="block-10" alt="Operations Dashboard Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What three questions can Wanjiru answer by spending 2 minutes on this dashboard every morning that she couldn't answer before today? Write them as actual questions she would ask — not abstract concepts.</span>
+<textarea data-doc-title="Block 10 - Wanjiru's Questions"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 11 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 11</p><h2>CloudTrail Insights: Automated Anomaly Detection</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Your metric filters catch specific known events. Insights catches unknown anomalies — unusual patterns in API call rates that don't match established normal behaviour. It's the difference between "alert me if the front door opens" and "alert me if the front door opens 50 times more than usual today."</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudTrail → pamoja-production-trail → Edit</li>
+<li>CloudTrail Insights → Enable both: API call rate, API error rate</li>
+<li>Save</li>
+<li>Review what Insights detects in practice:</li>
+</ol>
+<table>
+<thead><tr><th>Real scenario</th><th>What Insights flags</th></tr></thead>
+<tbody>
+<tr><td>Baraka's incident (Lab 5)</td><td>Sudden spike in DeleteObject calls — 3 files in 10 seconds vs 0/day baseline</td></tr>
+<tr><td>Credential compromise</td><td>Unusual RunInstances volume — someone mining crypto</td></tr>
+<tr><td>Data exfiltration</td><td>Unusual GetObject volume from S3 — someone copying files</td></tr>
+<tr><td>Reconnaissance</td><td>High AccessDenied error rate — someone probing permissions</td></tr>
+</tbody>
+</table>
+<ol start="5">
+<li>Note where Insights findings appear: CloudTrail → Insights in the left panel</li>
+<li>Each finding shows: which API, the normal baseline rate, the observed rate, and the exact time window of the anomaly</li>
+</ol>
+<p>⚠️ <strong>Insights takes 36 hours to establish a baseline</strong> before detecting anomalies. Your fresh account won't show findings immediately — this is expected. The exercise is knowing where to look and understanding what it catches.</p></div>
+<div class="success-card">✅ Check: CloudTrail trail shows Insights enabled for both API call rate and API error rate.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 12</h3>
+<label class="upload-card"><span>📸 Screenshot (→ GlobalGive-Compliance-Evidence): CloudTrail trail details showing Insights enabled</span>
+<input type="file" accept="image/*" data-screenshot="block-11"><img class="screenshot-preview" data-preview="block-11" alt="Insights Enabled Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is the difference between a metric filter (Block 3) and CloudTrail Insights — and why do you need both rather than just one? Which one would have caught Baraka's incident faster?</span>
+<textarea data-doc-title="Block 11 - Filter vs Insights"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 12 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 12</p><h2>Log File Integrity: The Tamper-Evident Proof</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>GlobalGive doesn't just want logs. They want trustworthy logs. Log file integrity validation is what makes CloudTrail logs credible — legally, auditorially, and forensically.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>S3 → pamoja-audit-logs-yourname → navigate to: <code>AWSLogs/[account-id]/CloudTrail/[region]/[year]/[month]/[day]/</code></li>
+<li>You'll see two file types:
+<ul>
+<li>[timestamp]_CloudTrail_[region].json.gz — the actual log file</li>
+<li>[timestamp]_CloudTrail-Digest_[region].json.gz — the cryptographic digest</li>
+</ul></li>
+<li>Download both files</li>
+<li>Open the digest file in a text editor — it contains SHA-256 hashes of each log file delivered in that period, signed with AWS's private key</li>
+<li>Open CloudShell (top right AWS console toolbar — the &gt;_ icon)</li>
+<li>Run the integrity validation command:</li>
+</ol>
+<pre>aws cloudtrail validate-logs \
+  --trail-arn arn:aws:cloudtrail:YOUR-REGION:YOUR-ACCOUNT-ID:trail/pamoja-production-trail \
+  --start-time $(date -u -d '1 hour ago' '+%Y-%m-%dT%H:%M:%SZ') \
+  --verbose</pre>
+<ol start="7">
+<li>Output confirms each log file as valid or flags any that have been modified after delivery</li>
+</ol>
+<p>💡 <strong>What this proves to GlobalGive:</strong> "Our CloudTrail logs are cryptographically signed. Any modification to any log file after delivery can be detected by running a single validation command. We can prove to you, or to any court, that the logs you're reading are exactly what AWS recorded — no more, no less, unchanged." That is a fundamentally different statement than "we have logs."</p></div>
+<div class="success-card">✅ Check: Both log and digest files visible in S3. CloudShell validation command returns output.</div>
+<p class="hero-text">📁 Save to compliance folder: Screenshot of S3 bucket showing both log file and digest file.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 13</h3>
+<label class="upload-card"><span>📸 Screenshot (→ GlobalGive-Compliance-Evidence): S3 bucket showing a log file and its corresponding digest file side by side</span>
+<input type="file" accept="image/*" data-screenshot="block-12"><img class="screenshot-preview" data-preview="block-12" alt="Log And Digest Files Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Explain log file integrity validation to GlobalGive's technical reviewer in two sentences — what it proves, and why it matters more than simply "we have logs."</span>
+<textarea data-doc-title="Block 12 - Integrity Explained"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 13 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 13</p><h2>Assembling the Compliance Evidence Package</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>All of this is only valuable if you can communicate it clearly. The final block is not a console step — it's translating everything you built into the language that opens a $500,000 funding door.</p></div>
+<div class="info-card"><strong>Your GlobalGive-Compliance-Evidence folder should now contain</strong>
+<table>
+<thead><tr><th>#</th><th>Screenshot</th><th>Lab block</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>CloudTrail trail settings (multi-region, log validation, Insights, CloudWatch Logs)</td><td>Block 1</td></tr>
+<tr><td>2</td><td>CloudWatch Logs metric filters (all four)</td><td>Block 3</td></tr>
+<tr><td>3</td><td>CloudWatch Alarms list (all six + composite)</td><td>Block 6</td></tr>
+<tr><td>4</td><td>Alert email in inbox with timestamp</td><td>Block 7</td></tr>
+<tr><td>5</td><td>CloudWatch Operations Dashboard (full view)</td><td>Block 10</td></tr>
+<tr><td>6</td><td>S3 bucket showing log file + digest file</td><td>Block 12</td></tr>
+</tbody>
+</table>
+<p><strong>If you have all six — you have a compliance submission.</strong></p></div>
+<div class="info-card"><strong>Do — Draft written responses to GlobalGive's three questions</strong>
+<p><strong>Question 1:</strong> <em>"Provide evidence that all administrative actions in your cloud environment are logged and auditable."</em></p>
+<p>Your response references:</p>
+<ul>
+<li>Trail name pamoja-production-trail, enabled [date], multi-region</li>
+<li>Log file integrity validation: SHA-256 digest files, validated via aws cloudtrail validate-logs</li>
+<li>Data events enabled on all S3 buckets containing donor information</li>
+<li>CloudTrail Insights for automated anomaly detection</li>
+<li>S3 audit log storage with 90-day lifecycle to Glacier, CloudWatch Logs with 90-day retention</li>
+<li>Evidence: Screenshot 1, Screenshot 6</li>
+</ul>
+<p><strong>Question 2:</strong> <em>"Describe your real-time monitoring and alerting setup for your production systems."</em></p>
+<p>Your response references:</p>
+<ul>
+<li>CloudWatch dashboard Pamoja-Operations showing six real-time metric panels</li>
+<li>Four metric filters scanning CloudTrail logs continuously for security events</li>
+<li>Six CloudWatch alarms: four critical, two operational</li>
+<li>One composite alarm combining error rate and healthy host count</li>
+<li>Two SNS topics: pamoja-critical-alerts (immediate, Wanjiru + Kamau) and pamoja-ops-alerts (business hours, engineering)</li>
+<li>Alert delivery time: [your measured time from Block 7] from trigger to email</li>
+<li>Evidence: Screenshot 2, Screenshot 3, Screenshot 5</li>
+</ul>
+<p><strong>Question 3:</strong> <em>"How are you notified if your donation portal goes down or behaves abnormally?"</em></p>
+<p>Your response references:</p>
+<ul>
+<li>CRITICAL-PortalDown alarm: triggers when healthy instance count drops below 1, routes to pamoja-critical-alerts, treats missing data as breaching</li>
+<li>OPS-HighErrorRate alarm: triggers on 10+ HTTP 5xx errors per minute</li>
+<li>CRITICAL-PortalUnderAttackOrFailing composite alarm: fires when both conditions are true simultaneously</li>
+<li>Delivery time: under 60 seconds from event to email based on tested chain</li>
+<li>Evidence: Screenshot 3, Screenshot 4</li>
+</ul></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 14</h3>
+<label class="doc-card"><span>✍️ Question 1 response — "Provide evidence that all administrative actions in your cloud environment are logged and auditable."</span>
+<textarea data-doc-title="Block 13 - Response to Question 1"></textarea></label>
+<label class="doc-card"><span>✍️ Question 2 response — "Describe your real-time monitoring and alerting setup for your production systems."</span>
+<textarea data-doc-title="Block 13 - Response to Question 2"></textarea></label>
+<label class="doc-card"><span>✍️ Question 3 response — "How are you notified if your donation portal goes down or behaves abnormally?"</span>
+<textarea data-doc-title="Block 13 - Response to Question 3"></textarea></label>
+<p class="hero-text">Professional language, specific enough to be credible, no AWS jargon in the responses themselves. This is the deliverable.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Service</th><th>Free Tier</th><th>Production cost</th></tr></thead>
+<tbody>
+<tr><td>CloudTrail management events</td><td>First trail free/region</td><td>$0.00</td></tr>
+<tr><td>CloudTrail data events</td><td>—</td><td>$0.10/100,000 events</td></tr>
+<tr><td>CloudTrail Insights</td><td>—</td><td>$0.35/100,000 events analysed</td></tr>
+<tr><td>CloudWatch Logs ingestion</td><td>5GB free</td><td>$0.50/GB after</td></tr>
+<tr><td>CloudWatch metric filters</td><td>10 custom metrics free</td><td>$0.00</td></tr>
+<tr><td>CloudWatch alarms (7 total)</td><td>10 alarms free</td><td>$0.00</td></tr>
+<tr><td>CloudWatch dashboard</td><td>3 dashboards free</td><td>$0.00</td></tr>
+<tr><td>SNS email alerts</td><td>1,000/month free</td><td>$0.00</td></tr>
+</tbody>
+</table>
+<p class="hero-text"><strong>Total during free tier: ~$0.00</strong> · <strong>Total in production: ~$3-5/month</strong></p>
+<div class="info-card"><strong>💰 Long-Term Cost Projection Exercise — do this yourself</strong>
+<p>Pamoja Foundation's S3 buckets receive approximately 10,000 requests per day from donors loading images and staff uploading content.</p>
+<pre>Data events cost:
+10,000 requests/day × 365 days = 3,650,000 events
+3,650,000 ÷ 100,000 × $0.10 = $3.65/year</pre>
+<p>Now calculate for scale: what if the GlobalGive partnership generates 1,000,000 S3 requests per day?</p>
+<pre>1,000,000 requests/day × 365 days = 365,000,000 events
+365,000,000 ÷ 100,000 × $0.10 = $365/year</pre>
+<p>Still reasonable — but directionally important. At what daily request volume would you reconsider enabling data events on all buckets and scope them more narrowly to only the most sensitive ones? Write your threshold and your reasoning.</p></div>
+<label class="doc-card"><span>Your threshold and reasoning</span>
+<textarea data-doc-title="Cost Projection Exercise"></textarea></label>
+<div class="info-card"><strong>Business framing for Wanjiru</strong>
+<p>A proper compliance and monitoring stack costs Pamoja Foundation approximately $5/month. The GlobalGive partnership it makes possible is worth $500,000 over three years. The ROI of $5/month is $499,940 in funding. Present it that way.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Manager callback: CRITICAL-PortalDown treats missing data as breaching. If CloudWatch has a brief metric delivery delay, this triggers a false alarm waking Wanjiru at 3am unnecessarily. What configuration change reduces false positives — and what is the risk of being less aggressive about missing data?</span>
+<textarea data-doc-title="Debrief 1 - Missing Data"></textarea></label>
+<label class="doc-card"><span>2. You enabled data events on all S3 buckets. For a bucket with 1 million reads per day, what does this mean for CloudTrail log volume and cost — and how would you scope data events more narrowly to only the buckets that genuinely need auditing?</span>
+<textarea data-doc-title="Debrief 2 - Data Event Scope"></textarea></label>
+<label class="doc-card"><span>3. Your SNS topics use email delivery. Email can take 1-5 minutes and might land in spam. What other SNS delivery mechanisms would you add for truly critical alerts — and what are the trade-offs of each?</span>
+<textarea data-doc-title="Debrief 3 - Delivery Mechanisms"></textarea></label>
+<label class="doc-card"><span>4. CloudTrail Insights takes 36 hours to establish a baseline. During that window, what events would go undetected — and what compensates during baselining?</span>
+<textarea data-doc-title="Debrief 4 - Baselining Window"></textarea></label>
+<label class="doc-card"><span>5. You've built detection. You haven't built a response process. What would a weekly compliance review look like for Wanjiru's team — and what would you automate versus leave manual?</span>
+<textarea data-doc-title="Debrief 5 - Weekly Review"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
+<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to a GlobalGive board member who wants to know if Pamoja Foundation's technology is trustworthy.</span>
+<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Labs 1-7</h2></div>
+<div class="architecture-card">
+<pre>
+Lab 1: [Visitor] → [S3 public] → (static site)
+Lab 2: [Manager] → [DynamoDB] ← [IAM policy] → [S3 backup]
+Lab 3: [Client] ← [Pre-signed URL] ← [S3 tiered vault + lifecycle]
+Lab 4: [Donor] → [EC2] ← [IAM role] ← [S3 assets]
+Lab 5: [CloudTrail basic] + [IAM groups] + [MFA] + [Object Lock]
+Lab 6: [ALB] → [EC2 × 2-4] ← [ASG] ← [CloudWatch CPU alarms]
+
+Lab 7: [Every AWS action]
+              ↓
+    [CloudTrail: multi-region, integrity validation,
+     data events, Insights, 90-day lifecycle]
+              ↓                    ↓
+    [S3: audit logs         [CloudWatch Logs: 90-day retention]
+     + digest files]              ↓
+                         [Metric Filters × 4]
+                                  ↓
+                         [CloudWatch Alarms × 6
+                          + Composite alarm × 1]
+                                  ↓
+                    ┌─────────────┴─────────────┐
+                    ▼                           ▼
+          [SNS: pamoja-critical]    [SNS: pamoja-ops]
+          Wanjiru + Kamau           Engineering team
+          &lt; 60 seconds             Business hours
+                    +
+          [CloudWatch Dashboard: Pamoja-Operations]
+          [Logs Insights: ad hoc query capability]
+          [GlobalGive Evidence Package: 6 screenshots + 3 written responses]
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">CloudTrail multi-region trails · log file integrity validation · digest files · SHA-256 hashing · data events vs management events · CloudTrail Insights · CloudWatch Logs · 90-day retention policy · metric filters · custom namespaces · Logs Insights query language · CloudWatch alarms on custom metrics · composite alarms · alert fatigue · two-tier SNS routing · SNS message attributes · subscription filter policies · CloudWatch dashboard import · DevTools response time measurement · S3 Glacier lifecycle for audit logs · compliance evidence packaging · written compliance response drafting · cost projection at scale · CloudShell usage</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">If GlobalGive Asks a Fourth Question</p><h2>Incident Response</h2></div>
+<p class="hero-text"><em>"What is your incident response process if a security breach is detected?"</em></p>
+<p class="hero-text">Today you built the detection layer. You don't yet have a documented response process — who gets called in what order, what actions are taken, what is communicated to donors. That's an operational process, not just a technical one. As homework: draft a one-page incident response runbook for Pamoja Foundation using today's detection triggers as the starting point. Who does Wanjiru call after receiving a CRITICAL-RootAccountLogin alert? What are the first three actions? What gets communicated to donors if data was accessed?</p>
+<label class="doc-card"><span>Your one-page incident response runbook draft</span>
+<textarea data-doc-title="Homework - Incident Response Runbook"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Enable AWS Config</h2></div>
+<p class="hero-text">Enable AWS Config for continuous compliance checking:</p>
+<ol>
+<li>AWS Console → Config → Get started</li>
+<li>Record all resources → create S3 bucket for Config data → Confirm</li>
+<li>Rules → Add rule → search s3-bucket-public-read-prohibited</li>
+<li>This rule continuously checks that no S3 bucket allows public read access</li>
+<li>Your Lab 1 bucket will flag as non-compliant — correctly, since it's intentionally public. Document it as an intentional exception in your compliance notes.</li>
+</ol>
+<p class="hero-text">The difference for GlobalGive: CloudTrail answers "what happened?" Config answers "are we currently following our own rules?" Both answers together are significantly more compelling than either alone.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Your compliance evidence package is your portfolio piece for this lab. Your GlobalGive-Compliance-Evidence folder contains six screenshots and three written responses. That is a professional compliance submission — not a collection of lab screenshots.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>CloudWatch → Dashboards → Pamoja-Operations → Delete</li>
+<li>CloudWatch → Alarms → delete all six alarms and the composite alarm</li>
+<li>CloudWatch → Logs → pamoja-cloudtrail-logs → Delete log group</li>
+<li>SNS → Topics → delete pamoja-critical-alerts and pamoja-ops-alerts</li>
+<li>SNS → Subscriptions → delete all email subscriptions</li>
+<li>CloudTrail → pamoja-production-trail → Delete trail</li>
+<li>S3 → pamoja-audit-logs-yourname → Empty → Delete</li>
+</ol>
+<div class="success-card">✅ Check: No active trails, no log groups, no alarms, no SNS topics, no audit buckets.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 8: The Global Customer Complaint</h2></div>
+<p class="hero-text">Lab 8 brings a performance problem. Pamoja Foundation's diaspora donors in London, Toronto, and Dubai report the portal loads slowly compared to donors in Nairobi. The infrastructure is solid — but it's in one region, and physics doesn't care about your SLA. You'll introduce CloudFront: a global CDN that puts Pamoja Foundation's portal within milliseconds of donors anywhere in the world.</p>
+<a class="button button-primary" href="lab-8.html">Continue To Lab 8 →</a>
+</section>
+
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 6 - The App That Got Too Popular</title>
+<meta name="description" content="Replace a single EC2 instance with a load-balanced, auto-scaling, self-healing, CloudWatch-monitored donation portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="lab-minimal">
+<div class="page-shell">
+<header class="topbar">
+<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 6</small></span></a>
+<a class="button button-secondary" href="labs.html">Back To Labs</a>
+</header>
+
+<main class="lab-detail" data-lab-id="lab-6">
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<h1>Lab 6: The App That Got Too Popular</h1>
+<p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab — from a single overloaded EC2 instance to a load-balanced, auto-scaling, self-healing, CloudWatch-monitored donation portal</p>
+<p class="hero-text"><em>Maps to AWS Cloud Practitioner Domain 3 (Cloud Technology &amp; Services) and Domain 1 (Cloud Concepts — High Availability and Scalability)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 120–135 Minutes</span>
+<span>💰 $0.00 (Free Tier)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: Lab 4 (EC2, S3, IAM roles) and Lab 5 (CloudWatch, SNS concepts) — prior labs strongly recommended</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"> Your AWS Free Tier account</label>
+<label><input type="checkbox"> A modern browser</label>
+<label><input type="checkbox"> donation-portal-lb.html — [download it here] — the updated Pamoja portal with instance metadata placeholders that prove load balancing is working in real time</label>
+<label><input type="checkbox"> lab6-userdata.sh — [download it here] — the EC2 startup script. Open it in a text editor and replace YOUR-BUCKET-NAME with pamoja-lb-assets-yourname before using it</label>
+<label><input type="checkbox"> A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</label>
+<label><input type="checkbox"> A notebook or doc open on the side for your Checkpoint writing</label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
+<ol>
+<li>Go to console.aws.amazon.com</li>
+<li>Sign in with your AWS account</li>
+<li>Confirm your region — use the same region as Labs 1-5</li>
+</ol>
+<div class="success-card">✅ Check: You can see the AWS Console homepage.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Fixed Capacity, Unlimited Demand</h2></div>
+<p class="hero-text">In 2021, the NHS COVID-19 vaccination booking site crashed within minutes of going live — millions trying to book simultaneously overwhelmed a system built for normal traffic. In 2022, a major African fintech platform went down during a viral social media promotion — thousands of customers couldn't transact for 4 hours. The technical cause in both cases: no automatic scaling. Fixed capacity trying to absorb unlimited demand. Today you build the solution to that exact problem.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>200,000 Listeners Tomorrow</h2></div>
+<div class="scenario-card">
+<p>It's been three weeks since you hardened Pamoja Foundation's AWS environment in Lab 5. The donation portal is live on a single EC2 instance. This morning, Kamau called with exciting and terrifying news: a national radio station wants to feature Pamoja Foundation live tomorrow. The presenter will give out the donation portal URL during the show. Expected audience: 200,000 listeners.</p>
+<p>Kamau remembered what happened last time. <em>"If the site goes down while we're live on national radio, it's over. Tell me we're ready."</em></p>
+<p>You're not ready. One t2.micro cannot handle a sudden flood of 10,000 simultaneous donors. But you have until tomorrow morning.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Scale, Heal, Monitor</h2></div>
+<div class="success-card">Replace the single EC2 instance with a load-balanced, auto-scaling architecture that distributes traffic across multiple instances, scales up automatically when donors surge, scales back down when traffic drops, heals itself when an instance dies, and alerts you via CloudWatch when anything goes wrong — all before the radio feature goes live.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What is the difference between scaling up (bigger server) and scaling out (more servers) — and which is right here?</li>
+<li>How does a load balancer decide which instance handles each request?</li>
+<li>At what threshold should Auto Scaling add a new instance?</li>
+<li>How do you prove to Kamau that load balancing is actually working?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>ALB, Auto Scaling and CloudWatch</h2></div>
+<ul class="feature-list">
+<li><strong>Application Load Balancer (ALB)</strong> — sits between the internet and your EC2 instances, receives every incoming request, and distributes them across all available healthy instances</li>
+<li><strong>Auto Scaling Group (ASG)</strong> — manages a fleet of EC2 instances, maintaining desired capacity and responding to CloudWatch metrics by adding or removing instances</li>
+<li><strong>Launch Template</strong> — a saved blueprint defining exactly what each new EC2 instance looks like when Auto Scaling creates one</li>
+<li><strong>CloudWatch</strong> — AWS's monitoring service. Today you build real alarms: when CPU exceeds a threshold, CloudWatch triggers Auto Scaling to add instances</li>
+<li><strong>Target Group</strong> — the connection between the ALB and your EC2 instances, including health checks that confirm each instance is alive before sending donor traffic to it</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Scaling up (vertical)</strong> — replacing a small server with a bigger one. Has a ceiling.</li>
+<li><strong>Scaling out (horizontal)</strong> — adding more servers of the same size. No practical ceiling.</li>
+<li><strong>Load balancer</strong> — distributes incoming traffic across multiple servers</li>
+<li><strong>Health check</strong> — the ALB's way of asking each instance "are you alive?" every 30 seconds</li>
+<li><strong>Target group</strong> — the list of EC2 instances the ALB sends traffic to</li>
+<li><strong>Launch template</strong> — the blueprint Auto Scaling uses to create new instances</li>
+<li><strong>Desired capacity</strong> — the number of instances Auto Scaling tries to maintain</li>
+<li><strong>Min/Max capacity</strong> — the floor and ceiling Auto Scaling will never cross</li>
+<li><strong>Cooldown period</strong> — a pause after a scaling event to prevent rapid oscillation</li>
+<li><strong>DNS name</strong> — a readable address instead of an IP. Load balancers always use DNS because their underlying IPs change.</li>
+<li><strong>Connection draining</strong> — the ALB's grace period that allows in-flight requests to finish before an instance is terminated</li>
+<li><strong>Deregistration delay</strong> — the AWS name for connection draining (default 300 seconds)</li>
+<li><strong>VPC</strong> — Virtual Private Cloud: your private section of the AWS network (explained in full below)</li>
+<li><strong>Subnet</strong> — a subdivision of a VPC, tied to a specific Availability Zone</li>
+<li><strong>Availability Zone (AZ)</strong> — a physically separate data centre within a region</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+Before (Lab 4):                    After (this lab):
+
+[Donors]                           [Donors]
+    │                                  │
+    ▼                          ┌───────▼────────┐
+[1 EC2 instance]               │  Application   │
+  crashes under load           │ Load Balancer  │
+                               └───────┬────────┘
+                                       │ distributes traffic
+                           ┌───────────┼───────────┐
+                           ▼           ▼           ▼
+                       [EC2 #1]    [EC2 #2]   [EC2 #3]
+                       [AZ-1a]    [AZ-1b]    (auto-added)
+                           │
+                   [Auto Scaling Group]
+                   min:1 desired:2 max:4
+                           │
+                   [CloudWatch Alarm]
+                   CPU &gt; 60% → add instance
+                   CPU &lt; 20% → remove instance
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Scale Up or Scale Out?</h2></div>
+<p class="hero-text">When Kamau said "the site goes down," you have two options:</p>
+<div class="info-card">
+<strong>Option A — Scale Up (Vertical Scaling)</strong>
+<p>Replace the t2.micro with a t2.large or t2.2xlarge. More powerful single server, faster response under load.</p>
+<p>Problems: still one server — still a single point of failure. There is a ceiling to how large one server can get. When it needs maintenance, everything goes down.</p>
+</div>
+<div class="info-card">
+<strong>Option B — Scale Out (Horizontal Scaling)</strong>
+<p>Keep t2.micro but run 2, 3, or 10 simultaneously. A load balancer distributes traffic across all of them. If one goes down, the others keep running. When traffic spikes, add more. When it drops, remove extras and stop paying for them.</p>
+</div>
+<p class="hero-text">For Pamoja Foundation — unpredictable traffic spikes, need for high availability, cost sensitivity — <strong>scale out wins</strong>. This is how Netflix, Amazon, and every major web platform handles traffic. Not bigger boxes. More boxes.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1 — Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: Explain the difference between scaling up and scaling out to Kamau in plain language. Which would you recommend and why? What is the main risk that scaling out eliminates that scaling up doesn't?</span>
+<textarea data-doc-title="Checkpoint 1 - Scale Up vs Scale Out"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Read Before Block 5</p><h2>What Is a VPC?</h2></div>
+<p class="hero-text">The ALB setup in Block 5 will ask you to select a VPC and subnets. Here is what those terms mean before you hit them:</p>
+<p class="hero-text"><em>A VPC (Virtual Private Cloud) is your private section of the AWS network — like a gated neighbourhood inside the larger AWS city. Every resource you've built across Labs 1-5 lives inside your default VPC without you realising it — S3 buckets, EC2 instances, DynamoDB tables, all of it.</em></p>
+<p class="hero-text"><em>A subnet is a subdivision of that neighbourhood, tied to one specific Availability Zone. When the ALB asks you to select subnets, you're telling it which zones to operate in.</em></p>
+<p class="hero-text"><em>For this lab, always select the default VPC and its default subnets. AWS created these for you automatically when you opened your account. You don't need to create or configure anything — just select what's already there.</em></p>
+<p class="hero-text">This is enough VPC knowledge for today. Lab 10 goes deeper into VPC architecture when the scenario genuinely needs it.</p>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>S3 Assets</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>IAM Role</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Launch Template</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Target Group</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Load Balancer</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Auto Scaling</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Prove Balancing</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Self-Healing</small></label>
+<label><input type="checkbox" data-progress="block9"> Block 9<small>AZ Failure</small></label>
+<label><input type="checkbox" data-progress="block10"> Block 10<small>CloudWatch</small></label>
+<label><input type="checkbox" data-progress="block11"> Block 11<small>Traffic Spike</small></label>
+<label><input type="checkbox" data-progress="block12"> Block 12<small>Live Dashboard</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Upload Assets to S3</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Each new EC2 instance Auto Scaling creates needs to fetch the donation portal HTML from a shared location. S3 is that shared source of truth — every instance pulls from it when it starts, so every instance serves identical content.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Open lab6-userdata.sh in a text editor → find:
+<pre>aws s3 cp s3://YOUR-BUCKET-NAME/donation-portal-lb.html /tmp/portal.html</pre>
+Replace YOUR-BUCKET-NAME with <code>pamoja-lb-assets-yourname</code> → save the file</li>
+<li>AWS Console → S3 → Create bucket</li>
+<li>Name: <code>pamoja-lb-assets-yourname</code></li>
+<li>Leave Block all public access checked</li>
+<li>Create bucket</li>
+<li>Upload donation-portal-lb.html</li>
+</ol></div>
+<div class="success-card">✅ Check: donation-portal-lb.html is in your S3 bucket.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: S3 bucket with donation-portal-lb.html uploaded</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="S3 Bucket Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Why does the HTML file live in S3 rather than being baked into the instance AMI itself? If you update the HTML in S3 and Auto Scaling launches a new instance the next day, does it get the old version or the new one?</span>
+<textarea data-doc-title="Block 1 - Why S3"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Create the IAM Role for EC2</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Every instance Auto Scaling creates needs permission to read from S3. Same pattern as Lab 4 — but now it applies to a whole fleet.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>IAM → Roles → Create role</li>
+<li>Trusted entity: AWS service → Use case: EC2 → Next</li>
+<li>Attach: <code>AmazonS3ReadOnlyAccess</code> → Next</li>
+<li>Name: <code>PamojaLBEC2Role</code> → Create role</li>
+</ol></div>
+<div class="success-card">✅ Check: PamojaLBEC2Role appears in your IAM Roles list.</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Create the Launch Template</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>A Launch Template is the blueprint Auto Scaling reads every time it needs to create a new instance — same AMI, same instance type, same startup script, every time, even at 3am when no one is watching.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>EC2 → left panel → Launch Templates → Create launch template</li>
+<li>Name: <code>pamoja-portal-template</code></li>
+<li>AMI: Amazon Linux 2023 AMI (Free tier eligible)</li>
+<li>Instance type: t2.micro</li>
+<li>Key pair: select pamoja-key from Lab 4 (or create new)</li>
+<li>Security groups → Create security group
+<ul>
+<li>Name: <code>pamoja-lb-instance-sg</code></li>
+<li>Inbound rules:
+<ul>
+<li>HTTP, Port 80, Source: Anywhere</li>
+<li>SSH, Port 22, Source: My IP</li>
+</ul></li>
+</ul></li>
+<li>Advanced details → IAM instance profile: <code>PamojaLBEC2Role</code></li>
+<li>Advanced details → User data: paste the full contents of your updated lab6-userdata.sh</li>
+<li>Create launch template</li>
+</ol>
+<p>💡 <strong>Why not just launch instances manually?</strong> With Auto Scaling, instances are created and terminated automatically — sometimes overnight without anyone watching. The Launch Template guarantees every instance is identical regardless of when it was created.</p></div>
+<div class="success-card">✅ Check: pamoja-portal-template appears in Launch Templates.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: your Launch Template in the Launch Templates list</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Launch Template Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is a Launch Template, and what would go wrong if two instances in the same Auto Scaling Group had slightly different configurations — for example, different user data scripts?</span>
+<textarea data-doc-title="Block 3 - Launch Template"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Create the Target Group</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>The ALB needs to know which instances to send traffic to — and it needs to continuously verify those instances are healthy before sending donors to them. The Target Group is that list, plus the health checking mechanism.</p></div>
+<div class="info-card"><strong>The health check lifecycle — visualised</strong>
+<pre>
+T+0s:    ALB sends HTTP GET / to Instance #1
+T+0.1s:  Instance responds 200 OK → healthy ✓
+
+T+30s:   ALB sends HTTP GET / to Instance #1
+T+30.1s: Instance responds 200 OK → healthy ✓
+
+T+60s:   ALB sends HTTP GET / to Instance #1
+T+60.1s: No response (instance crashed) → check 1 failed ✗
+
+T+90s:   ALB sends HTTP GET / to Instance #1
+T+90.1s: No response → check 2 failed ✗ → UNHEALTHY
+
+T+90.2s: ALB stops routing traffic to Instance #1
+T+90.3s: All donor traffic redirected to Instance #2
+</pre>
+<p>This is why the unhealthy threshold of 2 matters — one blip doesn't pull an instance. Two consecutive failures do. A donor hitting the site during that 60-second window still gets Instance #2. They never know anything happened.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>EC2 → left panel → Target Groups → Create target group</li>
+<li>Target type: Instances</li>
+<li>Name: <code>pamoja-portal-tg</code></li>
+<li>Protocol: HTTP, Port: 80</li>
+<li>Health check path: <code>/</code></li>
+<li>Health check settings:
+<ul>
+<li>Healthy threshold: 2</li>
+<li>Unhealthy threshold: 2</li>
+<li>Interval: 30 seconds</li>
+</ul></li>
+<li>Next → skip registering targets → Create target group</li>
+</ol></div>
+<div class="info-card"><strong>Connection Draining — a concept worth knowing now</strong>
+<p>When the ALB removes an instance (scale-down or unhealthy), what happens to a donor mid-request on that instance? AWS uses <strong>Deregistration Delay</strong> (connection draining) — the ALB stops sending new requests to the instance but allows existing connections up to 300 seconds to finish before termination. Find this setting:</p>
+<ul>
+<li>Click on pamoja-portal-tg → Attributes tab → find Deregistration delay</li>
+<li>Default is 300 seconds — appropriate for a donation portal where mid-form requests should complete</li>
+</ul></div>
+<div class="success-card">✅ Check: pamoja-portal-tg exists. Deregistration delay confirmed at 300 seconds.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ In your own words: What is a health check, and what does a donor experience when the instance that was about to receive their request fails a health check at that exact moment? Use the timeline diagram above to walk through your answer. Also explain connection draining in one sentence — what problem does it solve?</span>
+<textarea data-doc-title="Block 4 - Health Checks and Draining"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Create the Application Load Balancer</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>The ALB is the single public entry point for all traffic. Donors go to one DNS name. The ALB decides which healthy instance handles each request. It operates across multiple AZs — making it itself highly available without you managing anything.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>EC2 → Load Balancers → Create load balancer</li>
+<li>Select Application Load Balancer → Create</li>
+<li>Name: <code>pamoja-portal-alb</code></li>
+<li>Scheme: Internet-facing</li>
+<li>IP address type: IPv4</li>
+<li>Network mapping:
+<ul>
+<li>Select your default VPC (the one AWS created automatically — see the VPC explainer above)</li>
+<li>Select at least 2 Availability Zones and their default subnets</li>
+</ul></li>
+</ol>
+<p>💡 <strong>Why 2 Availability Zones?</strong> An AZ is a physically separate data centre. By spanning 2 AZs, if one data centre has an issue, your ALB and instances in the other AZ keep running. This is true high availability — not just multiple instances, but multiple physical locations.</p>
+<ol start="7">
+<li>Security groups → create new:
+<ul>
+<li>Name: <code>pamoja-alb-sg</code></li>
+<li>Inbound: HTTP, Port 80, Anywhere</li>
+</ul></li>
+<li>Listeners and routing:
+<ul>
+<li>Protocol: HTTP, Port: 80</li>
+<li>Default action: Forward to pamoja-portal-tg</li>
+</ul></li>
+<li>Create load balancer</li>
+<li>Wait 2-3 minutes → state changes to Active</li>
+<li>Note the DNS name (e.g. pamoja-portal-alb-123456.us-east-1.elb.amazonaws.com)</li>
+</ol>
+<p><strong>The 503 moment:</strong></p>
+<ol start="12">
+<li>Open the ALB DNS name in a browser right now</li>
+<li>You get a 503 Service Unavailable — the ALB is running but has no instances to send traffic to yet</li>
+</ol>
+<p>This is expected and instructive. The ALB is working perfectly — it just has an empty Target Group. Auto Scaling fixes this in the next block.</p></div>
+<div class="success-card">✅ Check: ALB shows Active with a DNS name. Browser shows 503.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"The ALB has a DNS name but not a custom domain. If Kamau gives out the ALB DNS name on air, donors have to type something like pamoja-portal-alb-123456.us-east-1.elb.amazonaws.com — is that acceptable?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: your ALB showing Active state with DNS name visible</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="ALB Active Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Why does the ALB use a DNS name instead of an IP address — and what would happen to every donor who bookmarked the URL if the ALB used an IP address that changed?</span>
+<textarea data-doc-title="Block 5 - DNS vs IP"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Create the Auto Scaling Group</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>The Auto Scaling Group is the brain. It reads the Launch Template to know what to build, registers new instances with the Target Group so the ALB routes to them, and responds to CloudWatch alarms by adding or removing instances. This block ties the entire architecture together.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>EC2 → Auto Scaling Groups → Create Auto Scaling group</li>
+<li>Name: <code>pamoja-portal-asg</code></li>
+<li>Launch template: pamoja-portal-template → Next</li>
+<li>Network: default VPC → select the same AZs as your ALB → Next</li>
+<li>Load balancing:
+<ul>
+<li>Attach to existing load balancer</li>
+<li>Choose from target groups → select pamoja-portal-tg</li>
+<li>Enable ELB health checks</li>
+<li>Next</li>
+</ul></li>
+<li>Group size:
+<ul>
+<li>Desired: 2</li>
+<li>Minimum: 1</li>
+<li>Maximum: 4</li>
+</ul></li>
+<li>Scaling policy: Target tracking
+<ul>
+<li>Metric: Average CPU utilization</li>
+<li>Target: 60%</li>
+</ul></li>
+<li>Instance warmup: 60 seconds</li>
+<li>Create Auto Scaling group</li>
+</ol></div>
+<div class="info-card"><strong>💡 What each capacity number means — and why you chose them</strong>
+<table>
+<thead><tr><th>Setting</th><th>Value</th><th>Reasoning</th></tr></thead>
+<tbody>
+<tr><td>Desired</td><td>2</td><td>Normal traffic needs 2 instances — one per AZ for redundancy</td></tr>
+<tr><td>Minimum</td><td>1</td><td>Portal must always be up — never zero instances</td></tr>
+<tr><td>Maximum</td><td>4</td><td>Cost control — don't auto-scale to 50 instances and a surprise bill</td></tr>
+<tr><td>CPU target</td><td>60%</td><td>Headroom before a new instance is needed — 100% would mean scaling when already overloaded</td></tr>
+<tr><td>Warmup</td><td>60s</td><td>Gives user data script time to finish before traffic arrives</td></tr>
+</tbody>
+</table></div>
+<div class="info-card"><strong>Watch the ASG work</strong>
+<ol start="10">
+<li>EC2 → Instances — 2 new instances launch automatically</li>
+<li>Wait 2-3 minutes → both show Running</li>
+<li>Target Groups → pamoja-portal-tg → Targets → both show Healthy</li>
+</ol></div>
+<div class="success-card">✅ Check: 2 instances Running. Both Healthy in Target Group.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: Target Group showing 2 healthy registered instances</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Healthy Targets Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is the difference between Desired, Minimum, and Maximum capacity? What happens if Pamoja sets Minimum to 0 to save money overnight — and a donor tries to access the portal at 2am?</span>
+<textarea data-doc-title="Block 6 - Capacity Settings"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Proving Load Balancing Works</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Trust but verify. Kamau needs more than "I set it up" — he needs to see it working. This block gives you two forms of proof: the visual instance badge, and the ALB access logs.</p></div>
+<div class="info-card"><strong>Proof 1 — The Instance Badge</strong>
+<ol>
+<li>Open your ALB DNS name in a browser</li>
+<li>The Pamoja Foundation donation portal loads</li>
+<li>Look at the instance badge at the bottom of the page:
+<ul>
+<li>Instance ID — the specific EC2 that served this request</li>
+<li>Availability Zone — which data centre it came from</li>
+<li>Region — your deployment region</li>
+</ul></li>
+<li>Hard refresh 6-8 times (Ctrl+Shift+R / Cmd+Shift+R)</li>
+<li>Watch the Instance ID alternate between your two instances</li>
+<li>Watch the Availability Zone alternate between your two AZs</li>
+</ol>
+<p>💡 <strong>Why doesn't the instance change on every single refresh?</strong> Browsers use connection keep-alive, which can stick to the same instance for a few requests. A hard refresh forces a new connection. In production, you'd configure session stickiness if a user's session state needed to stay on one instance throughout a multi-step process like a donation form.</p></div>
+<div class="info-card"><strong>Proof 2 — ALB Access Logs</strong>
+<ol>
+<li>EC2 → Load Balancers → select pamoja-portal-alb → Attributes → Edit</li>
+<li>Enable Access logs → create a new S3 bucket <code>pamoja-alb-logs-yourname</code> as the destination → Save</li>
+<li>Reload the portal 10 times to generate traffic</li>
+<li>Wait 5 minutes → go to your pamoja-alb-logs-yourname S3 bucket</li>
+<li>Navigate through the folder structure → download a log file</li>
+<li>Open it in a text editor — each line is one HTTP request showing:
+<ul>
+<li>Timestamp</li>
+<li>Client IP</li>
+<li>Target IP (which instance handled it — you'll see two different IPs alternating)</li>
+<li>Response code</li>
+<li>Response time in milliseconds</li>
+</ul></li>
+</ol>
+<p>The access log is the raw data version of what the instance badge shows visually — proof of load balancing in two completely different forms.</p></div>
+<div class="success-card">✅ Check: You can show two different Instance IDs from two refreshes, and the access log confirms two different target IPs handling requests.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot 1: portal loading with Instance ID of first instance</span>
+<input type="file" accept="image/*" data-screenshot="block-7-a"><img class="screenshot-preview" data-preview="block-7-a" alt="First Instance Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 2: portal loading with a DIFFERENT Instance ID after hard refresh</span>
+<input type="file" accept="image/*" data-screenshot="block-7-b"><img class="screenshot-preview" data-preview="block-7-b" alt="Second Instance Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 3: ALB access log in a text editor showing two different target IPs</span>
+<input type="file" accept="image/*" data-screenshot="block-7-c"><img class="screenshot-preview" data-preview="block-7-c" alt="Access Log Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What do the two screenshots prove, and how does the access log confirm the same thing? How would you present this evidence to Kamau in 30 seconds before he goes on air?</span>
+<textarea data-doc-title="Block 7 - Proof of Balancing"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>The Self-Healing Test</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Auto Scaling's most powerful and least appreciated feature is not scaling up — it's self-healing. If an instance dies, Auto Scaling replaces it automatically, maintaining desired capacity without human intervention. This is the feature that would have saved Pamoja Foundation during every historical outage. You're going to experience it now.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Note your two running instance IDs from the EC2 dashboard</li>
+<li>Select one instance → Instance state → Terminate instance → confirm</li>
+<li>Open your ALB DNS name in a browser — portal still loads (traffic went to the surviving instance)</li>
+<li>Watch the Target Group → Targets — the terminated instance goes Unhealthy within 60 seconds, then Draining, then disappears</li>
+<li>Watch EC2 → Instances — within 2-3 minutes a new instance launches automatically</li>
+<li>Watch the Target Group → the new instance registers and shows Healthy</li>
+<li>Hard refresh the portal — you see the new instance ID in the badge</li>
+</ol>
+<p>The portal never went down. Kamau never knew anything happened.</p></div>
+<div class="info-card"><strong>💡 What just happened — the full sequence</strong>
+<pre>
+You terminated Instance #1
+↓
+ALB health check failed twice (60 seconds)
+↓
+ALB stopped sending traffic to Instance #1
+↓
+All traffic redirected to Instance #2
+↓
+ASG noticed: desired=2, running=1 → below desired capacity
+↓
+ASG launched new Instance #3 from Launch Template
+↓
+Instance #3 ran user data script (60 second warmup)
+↓
+Instance #3 registered with Target Group → Healthy
+↓
+ALB started sending traffic to Instance #3
+↓
+Desired capacity restored: 2 healthy instances
+</pre></div>
+<div class="success-card">✅ Check: After terminating one instance, Auto Scaling launched a replacement. Portal never went down.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot 1: EC2 dashboard showing one instance Terminated and one Running</span>
+<input type="file" accept="image/*" data-screenshot="block-8-a"><img class="screenshot-preview" data-preview="block-8-a" alt="Terminated Instance Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 2: a new instance in Initializing/Running state (the auto-replacement)</span>
+<input type="file" accept="image/*" data-screenshot="block-8-b"><img class="screenshot-preview" data-preview="block-8-b" alt="Replacement Instance Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 3: Target Group showing the new instance as Healthy</span>
+<input type="file" accept="image/*" data-screenshot="block-8-c"><img class="screenshot-preview" data-preview="block-8-c" alt="New Healthy Target Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Walk through the full self-healing sequence in your own words. What would have happened at this exact point in Lab 4 if the single EC2 instance had been terminated? Why is self-healing arguably more important than auto-scaling for a donation portal?</span>
+<textarea data-doc-title="Block 8 - Self-Healing"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 9 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 9</p><h2>Availability Zone Failure: The Thought Experiment</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>You deployed across 2 AZs. Before the stress test, think through what AZ failure means — because it reveals an important gap in your current minimum capacity setting.</p></div>
+<p class="hero-text">Read and answer this before moving on:</p>
+<p class="hero-text"><em>"Imagine AWS has a power issue at one physical data centre — us-east-1a goes offline entirely. Your Instance #1 (in us-east-1a) becomes unreachable. The ALB health checks fail it. Traffic immediately routes to Instance #2 (in us-east-1b). The site stays up.</em></p>
+<p class="hero-text"><em>Auto Scaling notices: desired=2, running=1 (in a healthy AZ). It tries to launch a replacement. Since us-east-1a is unavailable, it launches in us-east-1b instead. Now you have 2 instances — both in us-east-1b.</em></p>
+<p class="hero-text"><em>Us-east-1a comes back online. You still have 2 instances, both in us-east-1b. Your multi-AZ redundancy is gone until the next scaling event naturally redistributes."</em></p>
+<div class="info-card"><strong>Reflection questions — write your answers</strong>
+<ul>
+<li>Given this scenario, is Minimum capacity of 1 actually safe? What if the surviving instance is also in the unavailable AZ?</li>
+<li>What minimum capacity would you recommend for a truly AZ-resilient system?</li>
+<li>What AWS feature automatically rebalances instances across AZs after a failure? (Hint: look at your ASG's Instance distribution settings)</li>
+</ul></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="doc-card"><span>✍️ In your own words: Why is minimum capacity of 1 technically risky even when you have 2 AZs configured? What would you change about the ASG configuration to guarantee the portal stays up even if an entire AZ goes offline?</span>
+<textarea data-doc-title="Block 9 - AZ Failure"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 10 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 10</p><h2>CloudWatch: Monitoring the Fleet</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Auto Scaling reacts to CloudWatch metrics. CloudWatch watches the instances and decides "CPU is too high — time to scale." Without alarms, Auto Scaling has no trigger. Without SNS, no one knows when scaling happens.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudWatch → Alarms → Create alarm</li>
+<li>Select metric → EC2 → By Auto Scaling Group → pamoja-portal-asg → CPUUtilization → Select metric</li>
+<li>Period: 1 minute</li>
+<li>Threshold: Greater than 60</li>
+<li>Next → Create new topic
+<ul>
+<li>Name: <code>pamoja-scaling-alerts</code></li>
+<li>Email: your address</li>
+<li>Create topic → confirm the subscription email</li>
+</ul></li>
+<li>Alarm name: <code>pamoja-high-cpu-scale-up</code> → Create alarm</li>
+</ol>
+<p>Create scale-down alarm:</p>
+<ol start="7">
+<li>Repeat but: Less than 20% CPU → reuse pamoja-scaling-alerts topic → name: <code>pamoja-low-cpu-scale-down</code></li>
+</ol></div>
+<div class="info-card"><strong>💡 The complete automated scaling logic you've built</strong>
+<pre>
+CPU &gt; 60% sustained for 1 minute
+→ CloudWatch alarm: In Alarm
+→ SNS email to Kamau's team
+→ Auto Scaling launches new instance (from Launch Template)
+→ Instance warms up for 60 seconds
+→ Registers with Target Group
+→ ALB starts sending traffic
+
+CPU &lt; 20% sustained for 1 minute
+→ CloudWatch alarm: In Alarm
+→ SNS email to Kamau's team
+→ Auto Scaling terminates one instance
+→ ALB connection draining: 300 seconds
+→ Instance terminates cleanly
+→ You stop paying for it
+</pre></div>
+<div class="success-card">✅ Check: Both alarms exist. SNS email confirmed.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 10</h3>
+<label class="upload-card"><span>📸 Screenshot: both CloudWatch alarms visible in the Alarms dashboard</span>
+<input type="file" accept="image/*" data-screenshot="block-10"><img class="screenshot-preview" data-preview="block-10" alt="CloudWatch Alarms Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Walk through the complete sequence from the moment the radio presenter says "visit pamojafoundation.org" to the moment Auto Scaling adds a third instance and the CPU stabilises. Tell it as a story, in order, using what you've built today.</span>
+<textarea data-doc-title="Block 10 - Radio Show Story"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 11 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 11</p><h2>Simulate a Traffic Spike</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>You've built the system. Now stress-test it so you can tell Kamau "I tested this, not just built it."</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Connect to one instance via EC2 Instance Connect</li>
+<li>Install and run the stress tool:</li>
+</ol>
+<pre>sudo yum install -y stress
+sudo stress --cpu 2 --timeout 300</pre>
+<ol start="3">
+<li>While this runs, watch:
+<ul>
+<li>CloudWatch → Alarms → pamoja-high-cpu-scale-up moves from OK to In alarm</li>
+<li>EC2 → Instances → a third instance launches automatically</li>
+<li>Target Groups → Targets → the new instance registers as Healthy</li>
+<li>Your email → SNS alert arrives</li>
+</ul></li>
+<li>Open the portal in a browser during the stress test — what do you experience as a donor?</li>
+</ol>
+<p>💡 <strong>The donor experience during scaling:</strong> While the third instance is in its 60-second warmup, donors are still being served by instances 1 and 2. The new capacity absorbs load only after warmup completes. A donor hitting the site during this window gets slightly slower responses but never an error — the existing instances are under load but still responding. This is the key difference between scaling out and the old single-instance crash.</p>
+<ol start="5">
+<li>After 5 minutes, the stress test ends → CPU drops → wait for the scale-down alarm → third instance terminates</li>
+</ol>
+<p>⚠️ <strong>Cooldown period:</strong> Auto Scaling waits 300 seconds between scaling events to prevent oscillation. The scale-down alarm may take 10+ minutes to trigger after the stress test ends.</p></div>
+<div class="success-card">✅ Check: A third instance launched automatically during the stress test and terminated after it ended.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 11</h3>
+<label class="upload-card"><span>📸 Screenshot 1: CloudWatch alarm showing In Alarm state during stress test</span>
+<input type="file" accept="image/*" data-screenshot="block-11-a"><img class="screenshot-preview" data-preview="block-11-a" alt="In Alarm Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 2: 3 instances running during the spike</span>
+<input type="file" accept="image/*" data-screenshot="block-11-b"><img class="screenshot-preview" data-preview="block-11-b" alt="Three Instances Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 3: back to 2 instances after the spike ended</span>
+<input type="file" accept="image/*" data-screenshot="block-11-c"><img class="screenshot-preview" data-preview="block-11-c" alt="Back To Two Instances Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What did a donor experience during the stress test — and how is that different from what happened to Pamoja Foundation's old single-server setup under traffic? Be specific about the difference.</span>
+<textarea data-doc-title="Block 11 - Donor Experience"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 12 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 12</p><h2>Kamau's Live Dashboard</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Monitoring is for humans making decisions, not just automated systems reacting to thresholds. Before you close this lab, design what Kamau would actually watch during the radio show.</p></div>
+<p class="hero-text"><strong>Reflection — write your answers:</strong></p>
+<p class="hero-text"><em>"If Kamau had a second screen open during the radio feature, what three metrics would you show him — not you, him — and why each one is more useful than a simple 'site is up' green light?"</em></p>
+<p class="hero-text">Consider from this list:</p>
+<ul class="feature-list">
+<li>Average CPU across all instances</li>
+<li>Number of healthy instances in the Target Group</li>
+<li>Number of active connections to the ALB</li>
+<li>ALB response time (latency)</li>
+<li>HTTP 5xx error rate (server errors)</li>
+<li>Number of instances currently scaling up</li>
+</ul>
+<p class="hero-text">Write your chosen three and your reasoning. Then consider: at what value of each metric would you tell Kamau "we have a problem"?</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 12</h3>
+<label class="doc-card"><span>✍️ In your own words: Which three metrics would you show Kamau during the radio show, why those three, and at what threshold for each would you pick up the phone and call the engineering team?</span>
+<textarea data-doc-title="Block 12 - Kamau's Three Metrics"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<div class="info-card"><strong>The cost comparison Kamau needs</strong>
+<table>
+<thead><tr><th>Option</th><th>Cost</th><th>Reliability</th></tr></thead>
+<tbody>
+<tr><td>Old shared hosting</td><td>~$15/month</td><td>No SLA, crashed 3 times</td></tr>
+<tr><td>Lab 4 single EC2</td><td>~$8.50/month</td><td>99.99% SLA, single point of failure</td></tr>
+<tr><td>Today's architecture</td><td>~$33/month steady state</td><td>99.99% SLA, self-healing, auto-scaling</td></tr>
+</tbody>
+</table>
+<p><strong>During free tier: $0.00</strong></p></div>
+<div class="info-card"><strong>💰 Cost Optimisation: Spot Instances</strong>
+<p>Today you used On-Demand EC2 instances (~$0.0116/hour for t2.micro). AWS also offers Spot Instances — spare capacity sold at up to 90% discount (~$0.003/hour). The catch: AWS can reclaim them with 2 minutes notice.</p>
+<p>For Pamoja Foundation, would you use Spot Instances?</p>
+<p>Consider the trade-off:</p>
+<ul>
+<li><strong>On-Demand for minimum capacity (1 instance):</strong> guaranteed always-on, never reclaimed</li>
+<li><strong>Spot for scaled-up instances (instances 2-4):</strong> if AWS reclaims one, the ALB routes around it and Auto Scaling replaces it. The risk is acceptable because the minimum capacity instance is always On-Demand.</li>
+</ul>
+<p>This mixed approach — On-Demand for the floor, Spot for the ceiling — is how mature engineering teams cut Auto Scaling costs by 60-70% without sacrificing reliability. File it away for intermediate labs.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. You set desired capacity to 2 and minimum to 1. Based on the AZ failure thought experiment in Block 9, is minimum 1 actually safe? What would you change?</span>
+<textarea data-doc-title="Debrief 1 - Minimum Capacity"></textarea></label>
+<label class="doc-card"><span>2. Health check interval is 30 seconds, unhealthy threshold is 2. A dead instance can receive traffic for up to 60 seconds. How would you reduce this window — and what is the cost of checking too frequently?</span>
+<textarea data-doc-title="Debrief 2 - Health Check Window"></textarea></label>
+<label class="doc-card"><span>3. You used CPU as the scaling metric. What other metric might better signal donor load on a web application? What actually slows down first when 3,000 people hit a web server simultaneously?</span>
+<textarea data-doc-title="Debrief 3 - Better Scaling Metric"></textarea></label>
+<label class="doc-card"><span>4. Maximum capacity is 4. If the radio interview generates 50,000 simultaneous visitors, 4 instances won't be enough. What would you change — and what risk does raising the maximum create?</span>
+<textarea data-doc-title="Debrief 4 - Maximum Capacity"></textarea></label>
+<label class="doc-card"><span>5. You're on HTTP (port 80). For a real donation portal collecting payment card data, what one change is non-negotiable before going live — and which stretch goal below addresses it?</span>
+<textarea data-doc-title="Debrief 5 - HTTPS"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
+<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to the radio show presenter who is about to give out Pamoja's URL to 200,000 listeners.</span>
+<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Labs 1-6</h2></div>
+<div class="architecture-card">
+<pre>
+Lab 1: [Visitor] → [S3 public] → (static site)
+
+Lab 2: [Manager] → [DynamoDB] ← [IAM policy]
+                       ↓ [S3 private backup]
+
+Lab 3: [Client] ← [Pre-signed URL] ← [S3 tiered vault]
+                   [SNS alert] → email
+
+Lab 4: [Donor] → [EC2 single] ← [IAM role] ← [S3]
+
+Lab 5: [CloudTrail] + [IAM groups] + [MFA] + [Object Lock]
+
+Lab 6: [Donor]
+          ↓
+   [Application Load Balancer — 2 AZs]
+          ↓ health checks every 30s
+   [EC2 #1 AZ-1a] [EC2 #2 AZ-1b] → [EC2 #3 auto-added]
+   [Auto Scaling: min 1, desired 2, max 4]
+   [Launch Template — blueprint for new instances]
+   [Connection Draining — 300s graceful shutdown]
+          ↓ triggered by
+   [CloudWatch: CPU &gt; 60% → scale up]
+   [CloudWatch: CPU &lt; 20% → scale down]
+          ↓ notifies via
+   [SNS → Kamau's email]
+          ↓ logged to
+   [S3: ALB access logs]
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">ALB · Target Groups · health checks · health check lifecycle · connection draining · deregistration delay · Launch Templates · Auto Scaling Groups · desired/min/max capacity · target tracking · instance warmup · self-healing · AZ redundancy · AZ failure implications · CloudWatch alarms · SNS integration · horizontal vs vertical scaling · DNS vs IP for load balancers · VPC and subnets basics · ALB access logs · CPU stress testing · donor experience during scaling events · Spot vs On-Demand trade-offs · operational dashboard design</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Kamau's Pre-Show Brief</p><h2>Write It Before You Leave</h2></div>
+<p class="hero-text">Write Kamau a 5-bullet brief he can read 30 minutes before going on air — plain language, no jargon, honest about what the system can and can't handle:</p>
+<ul class="feature-list">
+<li>What you built and how it's different from before</li>
+<li>What happens when thousands of donors hit the site simultaneously</li>
+<li>What happens if one server goes down mid-show</li>
+<li>What the system does automatically versus what you'd monitor manually</li>
+<li>The one thing that still needs to be done before the site handles real payment card data</li>
+</ul>
+<label class="doc-card"><span>Kamau's 5-bullet pre-show brief</span>
+<textarea data-doc-title="Consultant Summary - Kamau's Pre-Show Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">If Pamoja Wanted to Go Global</p><h2>What Comes Next</h2></div>
+<p class="hero-text">Today's architecture handles East African traffic well — instances in one region, low latency for local donors. International donors (diaspora communities in the UK, US, Gulf states) would experience higher latency. Next step: CloudFront (from Lab 3's teaser) in front of the ALB, caching static content at edge locations worldwide. And for true global high availability, a multi-region active-active setup with Route 53 health-based routing. That's advanced territory — but you now have the foundation to understand why it exists.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goals (Optional)</p><h2>Go Further</h2></div>
+<div class="info-card"><strong>Add HTTPS to the Load Balancer</strong>
+<ol>
+<li>Request a free SSL certificate via AWS Certificate Manager (ACM)</li>
+<li>Add an HTTPS listener (port 443) to the ALB</li>
+<li>Add a redirect rule: HTTP port 80 → HTTPS port 443</li>
+<li>Verify the portal loads on https:// and shows a padlock</li>
+</ol>
+<p>This is the most important production readiness step for a real donation portal. ACM certificates are free with ALB.</p></div>
+<div class="info-card"><strong>Enable Auto Scaling Instance Rebalancing</strong>
+<ol>
+<li>EC2 → your ASG → Advanced configurations</li>
+<li>Find Capacity rebalance → enable it</li>
+<li>This tells Auto Scaling to proactively replace Spot Instances before AWS reclaims them, launching replacements before terminating the at-risk instance — zero-downtime Spot replacement</li>
+</ol></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, architectural decisions, and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Avoid Unexpected Charges</h2></div>
+<p class="hero-text">Delete in this exact order:</p>
+<ol>
+<li>EC2 → Auto Scaling Groups → pamoja-portal-asg → Delete → confirm</li>
+<li>Wait for all instances to fully terminate</li>
+<li>EC2 → Load Balancers → pamoja-portal-alb → Actions → Delete</li>
+<li>EC2 → Target Groups → pamoja-portal-tg → Delete</li>
+<li>EC2 → Launch Templates → pamoja-portal-template → Delete template</li>
+<li>EC2 → Security Groups → delete pamoja-alb-sg and pamoja-lb-instance-sg</li>
+<li>CloudWatch → Alarms → delete both alarms</li>
+<li>SNS → Topics → delete pamoja-scaling-alerts</li>
+<li>SNS → Subscriptions → delete your email subscription</li>
+<li>S3 → pamoja-lb-assets-yourname → Empty → Delete</li>
+<li>S3 → pamoja-alb-logs-yourname → Empty → Delete</li>
+<li>IAM → Roles → delete PamojaLBEC2Role</li>
+</ol>
+<div class="success-card">✅ Check: No running instances, no ALB, no ASG, no target group, no launch template, no alarms, no leftover buckets.</div>
+<div class="info-card"><p>⚠️ <strong>Always delete the ASG before the Load Balancer.</strong> The ASG holds references to the Target Group. Wrong order causes dependency errors that require manual untangling.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 7: The Compliance Audit</h2></div>
+<p class="hero-text">Lab 7 brings the compliance problem. A potential international donor partner has asked Pamoja Foundation for evidence their AWS environment is properly monitored and auditable. You'll build a real-time monitoring and alerting system using CloudTrail, CloudWatch dashboards, and SNS — answering "what is happening in our environment right now, and who gets called when something goes wrong?"</p>
+<a class="button button-primary" href="lab-7.html">Continue To Lab 7 →</a>
+</section>
+
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

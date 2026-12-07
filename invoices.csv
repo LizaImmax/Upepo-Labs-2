@@ -1,0 +1,13 @@
+invoice_id,client_name,client_business,client_email,service_description,amount_kes,issue_date,due_date,status,days_overdue
+INV-101,Amani Wafula,Kawa Coffee,amani@kawacoffee.example,Brand refresh + menu design,45000,2026-05-01,2026-05-15,Paid,0
+INV-102,Founder,Two (meal-kit startup),hello@twomealkit.example,Landing page visual design,38000,2026-06-01,2026-06-15,Unpaid,33
+INV-103,Zara Mwenda,Zara Photography Studio,zara@zaraphoto.example,Logo + business card design,22000,2026-06-20,2026-07-04,Unpaid,14
+INV-104,Wanjiru Kamau,Pamoja Foundation,wanjiru@pamojafoundation.example,Annual report layout design,60000,2026-06-25,2026-07-09,Unpaid,9
+INV-105,Josephine Achieng,Baraka Tech Conference,josephine@barakatech.example,Conference branding package,75000,2026-05-10,2026-05-24,Paid,0
+INV-106,David Otieno,Otieno & Sons Hardware,david@otienohardware.example,Storefront signage design,18000,2026-07-01,2026-07-15,Unpaid,3
+INV-107,Faith Mumbi,Mumbi's Bakery,faith@mumbisbakery.example,Packaging label redesign,26000,2026-06-10,2026-06-24,Unpaid,24
+INV-108,Samuel Kiptoo,Kiptoo Fitness Studio,samuel@kiptoofitness.example,Social media template set,15000,2026-07-05,2026-07-19,Unpaid,0
+INV-109,Grace Nyambura,Nyambura Legal Associates,grace@nyamburalegal.example,Website redesign,90000,2026-04-15,2026-04-29,Paid,0
+INV-110,Peter Mwangi,Mwangi Auto Repair,peter@mwangiauto.example,Business card + invoice template,12000,2026-06-05,2026-06-19,Unpaid,29
+INV-111,Aisha Hassan,Coastal Crafts Co-op,aisha@coastalcrafts.example,Product catalog design,34000,2026-07-08,2026-07-22,Unpaid,0
+INV-112,Two Founder Team,Two (meal-kit startup),hello@twomealkit.example,Investor pitch deck design,50000,2026-06-28,2026-07-12,Unpaid,6

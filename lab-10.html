@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 10 - The Disaster Recovery Wake-Up Call</title>
+<meta name="description" content="The capstone lab: design, build, and test recovery from both infrastructure failure and bad data with RDS Multi-AZ and point-in-time recovery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="lab-minimal">
+<div class="page-shell">
+<header class="topbar">
+<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 10</small></span></a>
+<a class="button button-secondary" href="labs.html">Back To Labs</a>
+</header>
+
+<main class="lab-detail" data-lab-id="lab-10">
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • Capstone • AWS</p>
+<h1>Lab 10: The Disaster Recovery Wake-Up Call</h1>
+<p class="hero-text"><strong>The capstone lab — a regional outage takes Kawa Coffee's ordering system down for 18 hours during its biggest sales week. Design, build, and actually test recovery from BOTH infrastructure failure and bad data — then connect all ten labs into one story.</strong></p>
+<p class="hero-text"><em>Maps to AWS Cloud Practitioner Domain 1, 2, 3 &amp; 4 — the full exam blueprint</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 150–170 Minutes</span>
+<span>💰 $0.00–$1 Free Tier</span>
+<span>🎓 Beginner (capstone)</span>
+</div>
+<p class="hero-text">🔗 Builds on: every prior lab — this is where it all connects</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"> Your AWS Free Tier account</label>
+<label><input type="checkbox"> A modern browser</label>
+<label><input type="checkbox"> dr-runbook-template.md — [download it here] — now with a communications plan, a bad-data recovery drill, and a full-series service inventory</label>
+<label><input type="checkbox"> kawa-orders-schema.sql — [download it here] — includes the exact statement you'll use for the deliberate data-loss drill</label>
+<label><input type="checkbox"> A way to take screenshots</label>
+<label><input type="checkbox"> A notebook or doc for Checkpoint writing</label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
+<ol>
+<li>console.aws.amazon.com → sign in → confirm your region matches Labs 1–9</li>
+</ol>
+<div class="success-card">✅ Check: AWS Console homepage visible.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Two Flavours Of Disaster</h2></div>
+<p class="hero-text">In 2021, a fire at a French data centre (OVHcloud) destroyed servers permanently for thousands of businesses with no backup outside that facility. In 2017, a single mistyped command took down a significant portion of the internet's S3-dependent services for hours — not a hardware failure, a human one. Disasters come in two flavours: things breaking, and people (or code) making mistakes. A real DR plan tests recovery from both.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>KES 940,000 In Lost Sales</h2></div>
+<div class="scenario-card">
+<p>Kawa Coffee has grown. Since Amani first called you in Lab 2, the business expanded from 3 to 8 locations and launched a full online ordering system. It runs on a single EC2 instance and a single RDS database, both in one Availability Zone.</p>
+<p>Last week, during Kawa's biggest sales period — a national coffee festival sponsorship — a regional connectivity issue took their database offline for 18 hours. Amani estimates KES 940,000 in lost sales.</p>
+<p><em>"I built this business up from one dying spreadsheet,"</em> Amani tells you, referencing Lab 2. <em>"I need to know — really know, not just hope — that we can recover fast next time. And I need to know what happens if someone on my team makes a mistake, not just if AWS has a bad day."</em></p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Plan, Build, Break, Recover</h2></div>
+<div class="success-card">Migrate Kawa's ordering data to RDS, design a disaster recovery plan with real RTO/RPO targets, build Multi-AZ redundancy, then <strong>simulate two different disasters</strong> — an infrastructure failure and a human data mistake — and prove recovery works for both, not just on paper.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why does an ordering system need a relational database when Lab 2's inventory didn't?</li>
+<li>How much downtime, and how much data loss, can Kawa Coffee actually tolerate?</li>
+<li>What's the difference between a backup that exists and a backup that's been tested?</li>
+<li>What does disaster recovery mean beyond "the servers turned back on"?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>RDS And Friends</h2></div>
+<ul class="feature-list">
+<li><strong>Amazon RDS</strong> — a managed relational database service. Real tables, real relationships, real SQL joins — AWS manages patching, backups, and Multi-AZ failover.</li>
+<li><strong>RDS Multi-AZ</strong> — a synchronized standby database in a second Availability Zone, ready to take over automatically.</li>
+<li><strong>RDS Automated Backups, Snapshots &amp; Point-in-Time Recovery</strong> — protection against infrastructure failure AND against bad data — two different tools for two different disasters.</li>
+<li><strong>EC2, S3, CloudWatch, IAM</strong> (all returning) — every service from the series comes together into one architecture.</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Service Decision</p><h2>Why RDS Now, When Lab 2 Chose DynamoDB</h2></div>
+<p class="hero-text">Lab 2's inventory was independent items — no item needed to know about any other. DynamoDB was correct.</p>
+<p class="hero-text">Today's ordering system is different: an <strong>order</strong> belongs to a <strong>customer</strong> and <strong>contains multiple order items</strong>, each referencing a <strong>product</strong>. Open kawa-orders-schema.sql and find the commented join query — it pulls from four tables in one operation. Recreating that in DynamoDB requires multiple round-trip queries stitched together in application code.</p>
+<p class="hero-text"><strong>The rule:</strong> independent, flexible records → DynamoDB. Related records queried together → RDS. Same principle as Lab 2, opposite conclusion — because the data shape is genuinely different.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>RTO</strong> — maximum acceptable downtime before serious business damage</li>
+<li><strong>RPO</strong> — maximum acceptable data loss, measured in time</li>
+<li><strong>Multi-AZ</strong> — a database spanning two Availability Zones with automatic failover</li>
+<li><strong>Failover</strong> — switching from a failed primary to a healthy standby</li>
+<li><strong>Snapshot</strong> — a full point-in-time copy, restorable independently</li>
+<li><strong>Point-in-time recovery</strong> — restoring a database to any specific second within the backup retention window — the tool for undoing a mistake, not a hardware failure</li>
+<li><strong>Automated backups</strong> — RDS's continuous backup feature enabling point-in-time recovery</li>
+<li><strong>Read replica</strong> — a separate, synchronized copy of your database used to offload read queries, distinct from a Multi-AZ standby</li>
+<li><strong>Cross-region replication</strong> — copying data to a second AWS region entirely, protecting against a disaster affecting a whole region, not just one data centre</li>
+<li><strong>Game day</strong> — a planned exercise simulating a disaster to test whether recovery actually works</li>
+<li><strong>Runbook</strong> — a written, step-by-step procedure for a specific operational event</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+BEFORE:
+[EC2: single instance] → [RDS: single AZ, no automated failover, no tested recovery]
+
+AFTER:
+[EC2 × 2, multi-AZ — Lab 6 pattern reapplied]
+        │
+        ▼
+[RDS Primary: AZ-1a] ⟷ sync replication ⟷ [RDS Standby: AZ-1b]
+        │                                          │
+        └───────── automatic failover ─────────────┘
+        │
+        ▼
+[Automated backups: 7-day retention, point-in-time recovery]
+[Manual snapshot: pre-drill recovery point]
+        │
+        ▼
+[CloudWatch: RDS dashboard — CPU, connections, memory, replica lag]
+        │
+        ▼
+[TWO tested disasters: infrastructure failure AND bad data]
+[Full-series SPOF audit + service inventory + communications plan]
+</pre>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Recovery Objectives</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Create RDS</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Schema + Connect</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Multi-AZ</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Backups + Snapshot</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Game Day A</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Game Day B</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Compute Resilience</small></label>
+<label><input type="checkbox" data-progress="block9"> Block 9<small>RDS Dashboard</small></label>
+<label><input type="checkbox" data-progress="block10"> Block 10<small>Regional Disaster</small></label>
+<label><input type="checkbox" data-progress="block11"> Block 11<small>Security Audit</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Setting Recovery Objectives Before Touching AWS</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Every decision that follows depends on two numbers you must define first, grounded in business impact — not in whatever AWS makes technically easiest.</p></div>
+<div class="info-card"><strong>Do</strong>
+<p>Open dr-runbook-template.md and complete <strong>Section 1 and Section 2</strong> now:</p>
+<ul>
+<li>What is the actual business impact of downtime during a sales peak?</li>
+<li>What RTO feels right?</li>
+<li>What RPO feels right — can Kawa Coffee tolerate losing 5 minutes of orders? An hour?</li>
+</ul></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1 — Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: State your RTO and RPO for Kawa Coffee, justifying each with one sentence tied to real business impact.</span>
+<textarea data-doc-title="Checkpoint 1 - RTO and RPO"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Creating the RDS Database</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Your first RDS instance in the series — a real managed relational database.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>RDS → Create database → Standard create → Engine: MySQL → Templates: Free tier</li>
+<li>DB instance identifier: <code>kawa-orders-db</code> → Master username: <code>admin</code> → set and record a strong password</li>
+<li>Leave instance configuration at the free-tier default</li>
+<li>Multi-AZ deployment: No for now — you'll upgrade deliberately in Block 4 to feel the before/after</li>
+<li>Connectivity → Public access: Yes (lab simplicity only)</li>
+<li>New security group: <code>kawa-rds-sg</code> → Create database (5–10 min)</li>
+</ol></div>
+<div class="success-card">✅ Check: Status shows Available.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: your RDS instance showing Available</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="RDS Available Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What does "managed" mean here? Compare to what you had to do yourself with EC2 in Lab 4.</span>
+<textarea data-doc-title="Block 2 - What Managed Means"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Loading the Schema and Connecting</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Confirm you can query real related data — a different connection skill than S3 or EC2.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Note the RDS Endpoint and Port (3306)</li>
+<li>Edit kawa-rds-sg → add inbound rule: MySQL/Aurora, port 3306, Source: My IP</li>
+<li>Connect via CloudShell:</li>
+</ol>
+<pre>mysql -h YOUR-RDS-ENDPOINT -P 3306 -u admin -p</pre>
+<ol start="4">
+<li>Create and use the database:</li>
+</ol>
+<pre>CREATE DATABASE kawa_orders;
+USE kawa_orders;</pre>
+<ol start="5">
+<li>Paste the entire contents of kawa-orders-schema.sql (this creates all four tables and loads seed data — <strong>skip the commented-out DELETE statement</strong>, that's for Block 7)</li>
+<li>Run the join query at the bottom (uncomment first) to confirm it works</li>
+</ol></div>
+<div class="success-card">✅ Check: Query returns Amina Yusuf's order history across joined tables.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: successful join query results</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Join Query Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Why would this specific question be significantly harder to answer in DynamoDB, referencing Lab 2's Scan and Query operations?</span>
+<textarea data-doc-title="Block 3 - Join vs DynamoDB"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Enabling Multi-AZ</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>This single change would have prevented most of the 18-hour outage. A synchronized standby in a second AZ, ready in seconds if the primary fails.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>RDS → your database → Modify</li>
+<li>Multi-AZ deployment → Create a standby instance</li>
+<li>Apply immediately → Continue → Confirm (several minutes)</li>
+</ol>
+<p>💡 A Multi-AZ standby is fundamentally different from a backup — a backup is a snapshot of the past; a standby is a live, current copy ready to take over now.</p></div>
+<div class="success-card">✅ Check: Multi-AZ shows Yes with a second Availability Zone listed.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: Multi-AZ configuration with both AZs listed</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Multi-AZ Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What's the difference between a Multi-AZ standby and a snapshot backup? Why do you need both?</span>
+<textarea data-doc-title="Block 4 - Standby vs Snapshot"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Automated Backups and a Manual Snapshot</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Multi-AZ protects against infrastructure failure. Backups protect against a completely different disaster — bad data. If someone runs a wrong DELETE, Multi-AZ instantly replicates that mistake to the standby too. Only a backup taken <em>before</em> the mistake can undo it — which is exactly what Block 7 will prove.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>RDS → Maintenance &amp; backups → confirm Automated backups enabled, retention 7 days</li>
+<li>Note the backup window</li>
+<li>Take a manual snapshot: Actions → Take snapshot → name <code>kawa-orders-pre-drill-snapshot</code></li>
+<li>Wait for Available</li>
+</ol></div>
+<div class="success-card">✅ Check: Automated backups confirmed. Snapshot Available.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ Complete Section 4 of your runbook: backup retention period and snapshot confirmation. Why take a manual snapshot when automated backups were already running?</span>
+<textarea data-doc-title="Block 5 - Why A Manual Snapshot"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Game Day, Part A: Infrastructure Failure</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>This is the disaster type Multi-AZ actually solves. Deliberately fail your own database and time the real recovery.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Note the time → record in <strong>Section 6</strong> of your runbook</li>
+<li>RDS → Actions → Reboot → check Reboot with failover? → Confirm</li>
+<li>Watch the status dip and recover; try <code>SELECT COUNT(*) FROM orders;</code> during the window</li>
+<li>Once reconnected, re-run the Amina Yusuf join query — confirm data intact</li>
+<li>RDS → Monitoring → observe the connection dip around your failover time</li>
+<li>Record time restored, calculate actual downtime, complete Section 6</li>
+</ol></div>
+<div class="success-card">✅ Check: Automatic recovery observed. Actual downtime recorded against your RTO target.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"Your failover took under two minutes. The original incident took 18 hours. Was that purely a technology gap, or something else?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: RDS Monitoring graph showing the dip and recovery</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Failover Graph Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Compare measured downtime to your RTO target. Did you meet it? What surprised you?</span>
+<textarea data-doc-title="Block 6 - Downtime vs RTO"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>The Game Day, Part B: Bad Data and Point-in-Time Recovery</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Your debrief in Block 6 will ask what Multi-AZ does NOT protect against. Here's the answer, tested rather than just discussed: a human mistake that replicates perfectly to the standby, and the completely different tool needed to undo it.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Note the exact current time — write it in <strong>Section 6B</strong> of your runbook as "Time the bad change was made"</li>
+<li>Reconnect via CloudShell → run the deliberate mistake:</li>
+</ol>
+<pre>DELETE FROM orders WHERE order_id = 3;</pre>
+<ol start="3">
+<li>Confirm it's gone: <code>SELECT * FROM orders WHERE order_id = 3;</code> returns nothing</li>
+<li><strong>Do not simply re-run the INSERT statement.</strong> The point is testing real recovery.</li>
+<li>RDS console → your database → Actions → Restore to point in time</li>
+<li>Choose Custom time → select a timestamp from 1–2 minutes before you ran the DELETE</li>
+<li>This creates a <strong>new</strong> RDS instance (point-in-time recovery always restores to a new instance, never overwrites the original — an intentional AWS safety design)</li>
+<li>Wait for the new instance to become Available (several minutes)</li>
+<li>Connect to the new restored instance's endpoint → run <code>SELECT * FROM orders WHERE order_id = 3;</code> → the order is back</li>
+<li>Record the restore point selected and time recovery completed in Section 6B</li>
+</ol></div>
+<div class="success-card">✅ Check: The deleted order exists again in the newly restored instance.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"Point-in-time recovery created a brand new database instance rather than fixing the original in place. Why might AWS have designed it that way, rather than restoring destructively over your existing database?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7 — The Second Most Important Checkpoint in the Series</h3>
+<label class="upload-card"><span>📸 Screenshot: the restored order visible in the new instance after point-in-time recovery</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Restored Order Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Complete Section 6B fully. How much data — measured in time — would have been lost in a real scenario if this mistake had been discovered immediately? Did you meet your RPO target? What's the difference between what this drill tested and what Block 6 tested?</span>
+<textarea data-doc-title="Block 7 - Section 6B and RPO"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Compute Resilience: Closing the Other Gap</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Multi-AZ RDS fixes the database half. The scenario also mentioned a single EC2 instance — the same SPOF pattern from Lab 6, applied again.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>Apply Lab 6's pattern: ALB + Auto Scaling Group across at least 2 AZs, minimum capacity 1, desired capacity 2 — rebuild if time allows, or document the decision clearly in your runbook if not</li>
+<li>Either way, complete the <strong>SPOF Audit Trail table</strong> now in Section 3 of your runbook — mapping every gap found across the whole series back to the lab that closed it</li>
+</ol></div>
+<div class="success-card">✅ Check: Either rebuilt or clearly documented as a deliberate carry-over decision. SPOF audit table complete.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="doc-card"><span>✍️ In your own words: Why would fixing only the database and not the compute layer still leave Kawa Coffee vulnerable? What's the weakest remaining link today?</span>
+<textarea data-doc-title="Block 8 - Weakest Remaining Link"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 9 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 9</p><h2>Monitoring: A Real RDS Dashboard</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Lab 7 taught dashboard-building for compliance. A production database deserves the same depth, not just one alarm.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>CloudWatch → Dashboards → Create → name <code>Kawa-Orders-Operations</code></li>
+<li>Add widgets for RDS metrics: CPUUtilization, DatabaseConnections, FreeableMemory, and (since you're Multi-AZ) ReplicaLag</li>
+<li>Create at least one alarm — e.g. DatabaseConnections dropping unexpectedly to 0 — routed via SNS to Amani's email (reusing the Lab 3/6/7 pattern)</li>
+</ol></div>
+<div class="success-card">✅ Check: Dashboard exists with all four RDS metrics. At least one alarm connected to SNS.</div>
+</section>
+
+<!-- BLOCK 10 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 10</p><h2>Regional Disaster: Naming the Next Gap</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Multi-AZ protects against a data centre failure within a region. It does nothing if the entire region has an issue — a different, larger category of disaster.</p></div>
+<p class="hero-text">Read and answer, no implementation needed:</p>
+<p class="hero-text"><em>Two AWS features solve this next-level problem: a <strong>cross-region read replica</strong> (a synchronized copy of your database running in an entirely different AWS region), or <strong>cross-region automated backup copying</strong> (snapshots copied to a second region automatically). Neither is needed at Kawa Coffee's current 8-location scale — but both are the direct answer to "what if Kawa Coffee grows to 50 locations across multiple countries?"</em></p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="doc-card"><span>✍️ In your own words: Name the specific AWS feature you'd reach for if Kawa Coffee needed to survive an entire AWS region becoming unavailable, not just one Availability Zone.</span>
+<textarea data-doc-title="Block 10 - Regional Disaster Feature"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 11 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 11</p><h2>Full-Series Security Audit</h2></div>
+<div class="info-card"><strong>Why</strong>
+<p>Least privilege isn't a one-lab lesson from Lab 5 — it's an ongoing practice. Use the capstone to prove that.</p></div>
+<div class="info-card"><strong>Do</strong>
+<ol>
+<li>IAM → Users and Roles → review everything created across all ten labs</li>
+<li>Identify anything still active that shouldn't be — leftover test users like baraka-intern-sim from Lab 5, overly broad roles, unused policies</li>
+<li>Delete or document anything found</li>
+</ol></div>
+<div class="success-card">✅ Check: A clean IAM audit, or a documented list of what needs cleanup.</div>
+<label class="doc-card"><span>What you found, and what you deleted or documented</span>
+<textarea data-doc-title="Block 11 - IAM Audit Findings"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Service</th><th>Configuration</th><th>Free Tier</th><th>Cost after</th></tr></thead>
+<tbody>
+<tr><td>RDS db.t3.micro, Single-AZ</td><td>750 hrs/month free (12 mo)</td><td>—</td><td>~$12–15/month</td></tr>
+<tr><td>RDS db.t3.micro, <strong>Multi-AZ</strong></td><td>Not free-tier covered</td><td>—</td><td>~$25–30/month</td></tr>
+<tr><td>RDS storage + backups</td><td>20GB free</td><td>—</td><td>~$0.115/GB-month</td></tr>
+<tr><td>Point-in-time recovery instance</td><td>Temporary, delete after drill</td><td>—</td><td>Same hourly rate while it exists</td></tr>
+<tr><td>EC2 + ALB (if rebuilt)</td><td>Partial free tier</td><td>—</td><td>~$33/month steady</td></tr>
+</tbody>
+</table>
+<div class="info-card"><strong>The cost of doing nothing</strong>
+<p>In Lab 4, Pamoja's single EC2 instance was a single point of failure. Kawa's single-AZ database was the exact same pattern, a different service. "It hasn't failed yet" was never evidence it was safe — it was evidence the disaster hadn't happened <em>yet</em>.</p>
+<p>Multi-AZ roughly doubles database cost (~$13/month more). The single outage this plan prevents cost an estimated KES 940,000 (~$6,500). <strong>Complete Section 7 now</strong> with your own numbers.</p></div>
+<label class="doc-card"><span>Your Section 7 numbers: Multi-AZ cost versus the cost of one outage</span>
+<textarea data-doc-title="Cost Receipt - Section 7 Numbers"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Multi-AZ protects against infrastructure failure but replicates bad data instantly. You tested both today — which single change (Multi-AZ vs. automated backups) protects against which disaster, precisely?</span>
+<textarea data-doc-title="Debrief 1 - Which Protects Against What"></textarea></label>
+<label class="doc-card"><span>2. Point-in-time recovery created a new instance rather than modifying the original in place. What operational step would you need to add before customer traffic could actually use the recovered data?</span>
+<textarea data-doc-title="Debrief 2 - Using Recovered Data"></textarea></label>
+<label class="doc-card"><span>3. You set Public access to Yes on RDS for lab simplicity. Why does that matter more for a database than it did for S3 buckets in earlier labs?</span>
+<textarea data-doc-title="Debrief 3 - Public Database Access"></textarea></label>
+<label class="doc-card"><span>4. If Kawa Coffee expands to 50 locations, does today's single-region Multi-AZ setup still fully protect them, or does a new category of disaster enter the picture? (You named the answer in Block 10.)</span>
+<textarea data-doc-title="Debrief 4 - Expansion To 50 Locations"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
+<label class="doc-card"><span>In 1–2 sentences, explain what you built and tested today. Pretend you're explaining it to Amani, who wants to know her business won't go dark again.</span>
+<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Final Architecture</p><h2>The Complete Picture</h2></div>
+<div class="architecture-card">
+<pre>
+Lab 1: [S3 static hosting]                    Lab 6: [ALB + Auto Scaling + self-healing]
+Lab 2: [DynamoDB + backups]                   Lab 7: [CloudTrail + Dashboards + SNS routing]
+Lab 3: [S3 tiers + pre-signed URLs]           Lab 8: [CloudFront global CDN]
+Lab 4: [EC2 + IAM roles]                      Lab 9: [Lambda + EventBridge serverless]
+Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested disasters]
+
+                    ┌─────────────────────────────┐
+                    │   Storage · Database ·      │
+                    │   Compute · Security ·      │
+                    │   Availability · Compliance ·│
+                    │   Global delivery ·         │
+                    │   Automation · Recovery     │
+                    └─────────────────────────────┘
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Amazon RDS · relational vs NoSQL modeling · SQL joins · RDS Multi-AZ · automatic failover · RTO and RPO — both measured, not just stated · automated backups vs snapshots vs point-in-time recovery · the difference between infrastructure disasters and data disasters · read replicas and cross-region replication concepts · game day drills · RDS-specific dashboarding · full-series IAM security audit · disaster recovery runbook writing with a communications plan</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Amani's Board Update</p><h2>Write It Using Your Runbook</h2></div>
+<p class="hero-text">Using your completed runbook, write Amani a short update: what happened, what you built, what you tested (both drills), and what confidence her partners should have going into the next sales peak.</p>
+<label class="doc-card"><span>Amani's board update</span>
+<textarea data-doc-title="Consultant Summary - Amani's Board Update"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>The Capstone Portfolio Piece</h2></div>
+<p class="hero-text">Your completed dr-runbook-template.md — now with a communications plan, two tested disaster drills, an SPOF audit trail, and a full-series service inventory — is the single most impressive document in your portfolio from this series.</p>
+<p class="hero-text"><strong>This is the lab to lead with when applying for roles.</strong> It shows judgment, technical depth, and — critically — verification of two distinct disaster types, not just one.</p>
+<p class="hero-text">Your full-series service inventory (Section 7B) is 17 AWS services, one sentence each on the problem it solved.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>RDS → delete the point-in-time-recovery instance from Block 7 first</li>
+<li>RDS → your main database → Modify → disable Multi-AZ if desired → or proceed directly to delete</li>
+<li>RDS → Actions → Delete → decide on a final snapshot → confirm</li>
+<li>RDS → Snapshots → delete kawa-orders-pre-drill-snapshot if not keeping it</li>
+<li>Security Groups → delete kawa-rds-sg</li>
+<li>CloudWatch → delete the dashboard and alarm from Block 9</li>
+<li>SNS → delete the associated topic/subscription if created fresh</li>
+</ol>
+<div class="success-card">✅ Check: No RDS instances or snapshots remain unless deliberately kept.</div>
+<div class="info-card"><p>⚠️ You now have TWO RDS instances if you completed Block 7 — the original and the point-in-time recovery copy. Both need deleting separately.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">You've Completed the Series</p><h2>The Upepo Labs AWS Series</h2></div>
+<p class="hero-text">Ten labs. Seventeen AWS services. Every one introduced because a real scenario needed it. You've built static websites, databases, tiered storage, compute, security hardening, high availability, compliance monitoring, global content delivery, serverless automation, and disaster recovery — tested twice, for two different kinds of disaster.</p>
+<p class="hero-text">Your completed Section 7B is the artifact that proves it: not a certificate claiming you know AWS, but your own words on why each service earned its place.</p>
+<a class="button button-primary" href="labs.html">Back To All Labs</a>
+</section>
+
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

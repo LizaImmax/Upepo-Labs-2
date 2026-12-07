@@ -1,0 +1,36 @@
+file_id,file_name,client_name,event_type,event_date,file_size_mb,file_type,status,delivered_to_client,storage_notes
+001,ZM_2024_001_RAW.cr2,Amara & Kofi Wedding,Wedding,2024-01-15,45,RAW,Final,Yes,Keep forever - hero shots
+002,ZM_2024_002_RAW.cr2,Amara & Kofi Wedding,Wedding,2024-01-15,44,RAW,Final,Yes,Keep forever - hero shots
+003,ZM_2024_003_RAW.cr2,Amara & Kofi Wedding,Wedding,2024-01-15,46,RAW,Final,Yes,Keep forever - hero shots
+004,ZM_2024_004_EDIT.jpg,Amara & Kofi Wedding,Wedding,2024-01-15,8,JPEG,Final,Yes,Delivered gallery
+005,ZM_2024_005_EDIT.jpg,Amara & Kofi Wedding,Wedding,2024-01-15,7,JPEG,Final,Yes,Delivered gallery
+006,ZM_2024_006_RAW.cr2,Amara & Kofi Wedding,Wedding,2024-01-15,45,RAW,Unedited,No,Backup only
+007,ZM_2024_007_RAW.cr2,Amara & Kofi Wedding,Wedding,2024-01-15,43,RAW,Unedited,No,Backup only
+008,ZM_2024_008_RAW.cr2,Amara & Kofi Wedding,Wedding,2024-01-15,47,RAW,Unedited,No,Backup only
+009,ZM_2024_009_RAW.cr2,Naledi Corporate Shoot,Corporate,2024-02-10,42,RAW,Final,Yes,Can archive after 90 days
+010,ZM_2024_010_RAW.cr2,Naledi Corporate Shoot,Corporate,2024-02-10,41,RAW,Final,Yes,Can archive after 90 days
+011,ZM_2024_011_EDIT.jpg,Naledi Corporate Shoot,Corporate,2024-02-10,6,JPEG,Final,Yes,Delivered gallery
+012,ZM_2024_012_EDIT.jpg,Naledi Corporate Shoot,Corporate,2024-02-10,7,JPEG,Final,Yes,Delivered gallery
+013,ZM_2024_013_RAW.cr2,Naledi Corporate Shoot,Corporate,2024-02-10,43,RAW,Unedited,No,Backup only
+014,ZM_2024_014_RAW.cr2,Siti & James Engagement,Engagement,2024-03-05,44,RAW,Final,Yes,Keep 1 year minimum
+015,ZM_2024_015_RAW.cr2,Siti & James Engagement,Engagement,2024-03-05,45,RAW,Final,Yes,Keep 1 year minimum
+016,ZM_2024_016_EDIT.jpg,Siti & James Engagement,Engagement,2024-03-05,8,JPEG,Final,Yes,Delivered gallery
+017,ZM_2024_017_RAW.cr2,Siti & James Engagement,Engagement,2024-03-05,46,RAW,Unedited,No,Backup only
+018,ZM_2024_018_RAW.cr2,Siti & James Engagement,Engagement,2024-03-05,44,RAW,Unedited,No,Backup only
+019,ZM_2024_019_RAW.cr2,Fatuma Graduation,Graduation,2024-04-20,40,RAW,Final,Yes,Can archive after 60 days
+020,ZM_2024_020_RAW.cr2,Fatuma Graduation,Graduation,2024-04-20,41,RAW,Final,Yes,Can archive after 60 days
+021,ZM_2024_021_EDIT.jpg,Fatuma Graduation,Graduation,2024-04-20,6,JPEG,Final,Yes,Delivered gallery
+022,ZM_2024_022_RAW.cr2,Fatuma Graduation,Graduation,2024-04-20,42,RAW,Unedited,No,Backup only
+023,ZM_2024_023_RAW.cr2,Wanjiku Family Portrait,Family,2024-05-12,39,RAW,Final,Yes,Keep 1 year minimum
+024,ZM_2024_024_RAW.cr2,Wanjiku Family Portrait,Family,2024-05-12,40,RAW,Final,Yes,Keep 1 year minimum
+025,ZM_2024_025_EDIT.jpg,Wanjiku Family Portrait,Family,2024-05-12,7,JPEG,Final,Yes,Delivered gallery
+026,ZM_2024_026_RAW.cr2,Wanjiku Family Portrait,Family,2024-05-12,41,RAW,Unedited,No,Backup only
+027,ZM_2024_027_RAW.cr2,Osei & Ama Wedding,Wedding,2024-06-08,46,RAW,Final,Yes,Keep forever - hero shots
+028,ZM_2024_028_RAW.cr2,Osei & Ama Wedding,Wedding,2024-06-08,45,RAW,Final,Yes,Keep forever - hero shots
+029,ZM_2024_029_EDIT.jpg,Osei & Ama Wedding,Wedding,2024-06-08,9,JPEG,Final,Yes,Delivered gallery
+030,ZM_2024_030_EDIT.jpg,Osei & Ama Wedding,Wedding,2024-06-08,8,JPEG,Final,Yes,Delivered gallery
+031,ZM_2024_031_RAW.cr2,Osei & Ama Wedding,Wedding,2024-06-08,47,RAW,Unedited,No,Backup only
+032,ZM_2024_032_RAW.cr2,Osei & Ama Wedding,Wedding,2024-06-08,44,RAW,Unedited,No,Backup only
+033,ZM_2024_033_RAW.cr2,Baraka Tech Conference,Corporate,2024-07-22,38,RAW,Final,Yes,Can archive after 90 days
+034,ZM_2024_034_RAW.cr2,Baraka Tech Conference,Corporate,2024-07-22,39,RAW,Final,Yes,Can archive after 90 days
+035,ZM_2024_035_EDIT.jpg,Baraka Tech Conference,Corporate,2024-07-22,6,JPEG,Final,Yes,Delivered gallery

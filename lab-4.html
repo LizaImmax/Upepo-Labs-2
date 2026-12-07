@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 4 - The NGO's Donation Portal Goes Down</title>
+<meta name="description" content="Deploy a donation portal on EC2 with S3 asset storage, IAM roles, security groups, and real server inspection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="lab-minimal">
+<div class="page-shell">
+<header class="topbar">
+<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 4</small></span></a>
+<a class="button button-secondary" href="labs.html">Back To Labs</a>
+</header>
+
+<main class="lab-detail" data-lab-id="lab-4">
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<h1>Lab 4: The NGO's Donation Portal Goes Down</h1>
+<p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab — from a single crashing server to a cloud-hosted EC2 web server with S3 asset storage, IAM roles, and real server inspection</p>
+<p class="hero-text"><em>Maps to AWS Cloud Practitioner Domain 3 (Cloud Technology &amp; Services) and Domain 1 (Cloud Concepts)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 105–120 Minutes</span>
+<span>💰 $0.00 (Free Tier)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: Labs 1-3 (S3, IAM, SNS) — prior labs strongly recommended</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"> Your AWS Free Tier account</label>
+<label><input type="checkbox"> A modern browser</label>
+<label><input type="checkbox"> The donation-portal.html file — [download it here] — Pamoja Foundation's donation page. You'll deploy this to your EC2 instance.</label>
+<label><input type="checkbox"> A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</label>
+<label><input type="checkbox"> A notebook or doc open on the side for your Checkpoint writing</label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
+<ol>
+<li>Go to console.aws.amazon.com</li>
+<li>Sign in with your AWS account</li>
+<li>Confirm your region — use the same region as Labs 1-3</li>
+</ol>
+<div class="success-card">✅ Check: You can see the AWS Console homepage.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>One Failure Point, Total Outage</h2></div>
+<p class="hero-text">In 2021, a single Facebook outage lasting 6 hours cost them an estimated $60 million in lost revenue — caused by one misconfigured server taking down everything connected to it. Pamoja Foundation's situation is the same problem at a smaller scale. And the architectural solution is identical: stop relying on one thing.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Three Outages, Three Lost Campaigns</h2></div>
+<div class="scenario-card">
+<p>Pamoja Foundation is a Nairobi-based NGO connecting East African communities with clean water, education, and economic opportunity. Their donation portal runs on a single shared server hosted by a local web company — KES 2,000/month, no SLA, no support line.</p>
+<p>Three times in the past year, their site went down during their biggest fundraising moments: once when a national newspaper featured them, once when a government minister tweeted about their water project, and once during their year-end giving campaign. Each outage lasted between 2 and 6 hours. Each one cost them donations they'll never recover.</p>
+<p>Their tech-savvy board member Kamau has been pushing for a move to the cloud. The executive director finally agreed after the third outage. Kamau referred you.</p>
+<p><em>"We need a site that doesn't go down when people actually want to donate. And I need to explain to the board in plain language why it kept failing and why this is different."</em></p>
+<p>You're the cloud consultant. You have their donation portal HTML file. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Diagnose, Deploy, Explain</h2></div>
+<div class="success-card">Diagnose why the portal kept crashing, deploy it onto AWS using EC2, store its assets on S3 with an IAM role connecting the two — and give Kamau the plain-language brief he needs for the board meeting tomorrow.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why did a single server keep failing under traffic — and what is a "single point of failure"?</li>
+<li>Why EC2 now, when Lab 1 used S3 for a website?</li>
+<li>How do you configure a server so the internet can actually reach it?</li>
+<li>How do you securely connect EC2 to S3 without storing any passwords on the server?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>EC2, S3 and IAM Roles</h2></div>
+<ul class="feature-list">
+<li><strong>EC2 (Elastic Compute Cloud)</strong> — AWS's virtual server service. You rent a computer in the cloud, control it completely, and install whatever you need. This is EC2 earning its introduction — the donation portal needs real compute, not just file hosting.</li>
+<li><strong>S3</strong> — returning from Labs 1-3, today as a private static asset store connected to EC2 via an IAM role.</li>
+<li><strong>IAM Roles</strong> — you've used IAM policies for people. Today you use a role for a <em>service</em> — giving your EC2 instance permission to access S3 without storing any credentials on the server itself.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Why EC2 and not S3 like Lab 1?</strong>
+<p>Lab 1's startup needed a static landing page — no logic, no backend. S3 handled that perfectly. Pamoja Foundation's donation portal will eventually need server-side logic: processing payments, storing donor records, sending receipts. That requires real compute. EC2 is the right tool here — and this is the moment it earns its place in the series.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Instance</strong> — a single virtual server running in EC2</li>
+<li><strong>AMI</strong> — Amazon Machine Image: a template defining what OS and software your instance starts with</li>
+<li><strong>Security group</strong> — a virtual firewall controlling what traffic can reach your instance</li>
+<li><strong>Key pair</strong> — cryptographic keys for secure server access. AWS holds the public key, you keep the private key.</li>
+<li><strong>User data</strong> — a startup script EC2 runs automatically when the instance first launches</li>
+<li><strong>IAM Role</strong> — permissions attached to a service (EC2) rather than a person</li>
+<li><strong>HTTP port 80</strong> — the standard port browsers use to load websites</li>
+<li><strong>Public IP</strong> — the address the internet uses to reach your EC2 instance</li>
+<li><strong>Terminate</strong> — permanently delete an EC2 instance (different from Stop — see Block 8)</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+[Donor's Browser]
+       │
+       │ HTTP port 80
+       ▼
+[EC2 Instance: t2.micro]
+  └── Apache web server
+  └── donation-portal.html
+       │
+       │ reads via IAM role (no passwords)
+       ▼
+[S3 Bucket: pamoja-assets]
+  └── donation-portal.html
+       ↑
+[IAM Role: PamojaEC2S3Role]
+  └── attached to EC2 instance
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Diagnosing the Real Problem</h2></div>
+<p class="hero-text">Before touching the console, understand what actually happened — because your job isn't just to redeploy the site, it's to explain to Kamau why it failed and why this solution is different.</p>
+<div class="info-card">
+<strong>What happened</strong>
+<p>The local web host ran Pamoja's site on one physical server. When the newspaper article went live, hundreds of donors hit the site simultaneously. The server ran out of memory and CPU — and went down. One server, one failure point, total outage.</p>
+<p><strong>The term for this:</strong> Single Point of Failure (SPOF). Any system where one component failing causes everything to fail.</p>
+<pre>
+Old setup:                        What happened under traffic:
+[Donors] → [1 server] ✓          [1,000 donors] → [1 server] 💥 → site down
+</pre>
+<p>What you're building today fixes the reliability problem — proper cloud infrastructure with an AWS SLA underneath it. It doesn't yet solve the scaling problem (one EC2 instance can still be overwhelmed under extreme traffic) — that's Lab 6 (load balancing + auto-scaling). You'll be honest about that gap with Kamau at the end of this lab.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1 — Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: Write 3-4 sentences explaining to Kamau what a "single point of failure" is and why Pamoja Foundation's old setup had one. No jargon — this is the explanation you'll read out at the board meeting.</span>
+<textarea data-doc-title="Checkpoint 1 - Single Point of Failure"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Read This Before Block 4</p><h2>What Is a Server?</h2></div>
+<p class="hero-text">The word "server" appears constantly in this lab. Before you launch one, here's what it actually is:</p>
+<p class="hero-text"><em>A server is just a computer that waits for requests and responds to them. When you type a URL into your browser, your browser sends a request to a server somewhere in the world. That server reads a file and sends it back to your browser as a web page. Today you're building that server — not on hardware you own, but rented from AWS by the minute, running in a data centre, accessible from anywhere in the world.</em></p>
+<p class="hero-text">That's it. EC2 is the service that lets you rent that computer. Everything else in this lab is about configuring it correctly.</p>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>S3 Asset Bucket</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>IAM Role</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Security Group</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Launch EC2</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Inside the Server</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Debug Moment</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>EC2 Reads S3</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Stop / Reboot / Terminate</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Creating the S3 Asset Bucket</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before launching the server, create the S3 bucket that holds Pamoja's files. Separating static files from the server is a good architectural habit — assets stay accessible even if the server restarts, and the server stays lean.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the AWS Console search bar, type S3 → click the service</li>
+<li>Click Create bucket → name it <code>pamoja-assets-yourname</code></li>
+<li>Leave Block all public access checked — the EC2 instance accesses this via an IAM role, not a public URL</li>
+<li>Click Create bucket</li>
+<li>Open the bucket → Upload → upload <code>donation-portal.html</code></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: donation-portal.html appears in your S3 bucket with no public URL.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: your S3 bucket with donation-portal.html uploaded</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="S3 Bucket Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: In Lab 1 you made an S3 bucket public. Why is this one staying private — and how will EC2 access it without a public URL?</span>
+<textarea data-doc-title="Block 1 - Private Bucket"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Creating an IAM Role for EC2</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Your EC2 instance needs to read files from S3. You could give it AWS access keys — but if those keys are ever exposed in the server's config files, someone could access your entire AWS account. An IAM role grants permissions directly to the EC2 instance with no credentials stored anywhere.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the AWS Console search bar, type IAM → click the service</li>
+<li>Left panel → Roles → Create role</li>
+<li>Trusted entity type → AWS service</li>
+<li>Use case → EC2 → click Next</li>
+<li>Search for <code>AmazonS3ReadOnlyAccess</code> → check the box → Next</li>
+<li>Name the role <code>PamojaEC2S3Role</code> → Create role</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Plain English Translation — line by line</strong>
+<table>
+<thead><tr><th>What you configured</th><th>What it actually means</th></tr></thead>
+<tbody>
+<tr><td>Trusted entity: EC2</td><td>An EC2 instance can wear this role</td></tr>
+<tr><td>AmazonS3ReadOnlyAccess</td><td>It can read from S3 — but not write, not delete</td></tr>
+<tr><td>No access keys</td><td>No username or password stored anywhere</td></tr>
+</tbody>
+</table>
+</div>
+<div class="success-card">✅ Check: PamojaEC2S3Role appears in your IAM Roles list.</div>
+<div class="info-card">
+<strong>👔 What Would Your Manager Ask?</strong>
+<p>"You gave EC2 read-only S3 access. If a bad actor somehow got into the EC2 instance, could they delete files from S3 using this role?"</p>
+<p>No — read-only means read-only. Least privilege, exactly as in Lab 2.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: your PamojaEC2S3Role in the IAM Roles list</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="IAM Role Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is an IAM role, and how is it different from the IAM policy you created in Lab 2? Why is a role safer than storing AWS access keys directly on the server?</span>
+<textarea data-doc-title="Block 2 - IAM Role"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>The Security Group Firewall (Read Before You Build)</h2></div>
+<p class="hero-text">Before you launch the instance, understand the security group — because a misconfigured one will cause the debug moment in Block 6, and you'll fix it faster if you understand the concept first.</p>
+<p class="hero-text">A security group is a virtual firewall. It sits between the internet and your EC2 instance and controls exactly which traffic is allowed in and out.</p>
+<div class="architecture-card">
+<pre>
+Internet
+    │
+    ▼
+[Security Group: pamoja-web-sg]
+    ├── Port 22 (SSH)  ✓ — your IP only (for server management)
+    ├── Port 80 (HTTP) ✗ — BLOCKED by default
+    └── Port 443 (HTTPS) ✗ — not configured yet
+    │
+    ▼
+[EC2 Instance]
+</pre>
+</div>
+<p class="hero-text">In Block 4 you'll intentionally leave port 80 closed — and in Block 6 you'll experience what happens and fix it yourself. Knowing this diagram before you hit the error means you'll understand what caused it instead of just following fix-it steps blindly.</p>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Launching Your EC2 Instance</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You're starting a real virtual computer in the cloud, installing a web server on it, and deploying Pamoja's portal. Every step is deliberate — one misconfiguration will cause a real error that teaches more than a smooth run-through ever could.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the AWS Console search bar, type EC2 → click the service</li>
+<li>Click Launch instance</li>
+<li>Name: <code>pamoja-donation-server</code></li>
+<li>AMI: Select Amazon Linux 2023 AMI (Free tier eligible)</li>
+<li>Instance type: Select t2.micro (Free tier eligible — 1 vCPU, 1GB RAM)</li>
+</ol>
+<p>💡 <strong>What is t2.micro?</strong> One virtual CPU and 1GB of RAM — enough to run a simple web server. In production Pamoja would need something larger for donation traffic spikes, but for this lab it's perfect and free.</p>
+<ol start="6">
+<li>Key pair: Click Create new key pair
+<ul>
+<li>Name: <code>pamoja-key</code></li>
+<li>Type: RSA</li>
+<li>Format: .pem</li>
+<li>Click Create key pair — a .pem file downloads automatically</li>
+</ul></li>
+</ol>
+<p>⚠️ <strong>Save this file. You cannot download it again.</strong> The key pair is your only way to SSH into the server. In production, key management is a serious security practice. For this lab, save it somewhere you can find it.</p>
+<ol start="7">
+<li>Network settings → click Edit
+<ul>
+<li>Security group name: <code>pamoja-web-sg</code></li>
+<li>Inbound rules:
+<ul>
+<li>Rule 1: Type SSH, Port 22, Source My IP</li>
+<li>Do NOT add port 80 yet — this is intentional. You'll discover why it matters in Block 6.</li>
+</ul></li>
+</ul></li>
+<li>Advanced details → IAM instance profile: Select <code>PamojaEC2S3Role</code></li>
+<li>User data (still in Advanced details — scroll down): Paste this startup script:</li>
+</ol>
+<pre>
+#!/bin/bash
+yum update -y
+yum install -y httpd
+systemctl start httpd
+systemctl enable httpd
+aws s3 cp s3://pamoja-assets-yourname/donation-portal.html /var/www/html/index.html
+</pre>
+<ol start="10">
+<li>Click Launch instance</li>
+<li>Click View all instances — status shows Initialising then Running (1-3 minutes)</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Plain English — what each line does</strong>
+<table>
+<thead><tr><th>Script line</th><th>What it actually does</th></tr></thead>
+<tbody>
+<tr><td><code>yum update -y</code></td><td>Update all the server's software packages</td></tr>
+<tr><td><code>yum install -y httpd</code></td><td>Install Apache — a web server program that listens for browser requests</td></tr>
+<tr><td><code>systemctl start httpd</code></td><td>Turn Apache on right now</td></tr>
+<tr><td><code>systemctl enable httpd</code></td><td>Make Apache start automatically every time the server reboots</td></tr>
+<tr><td><code>aws s3 cp ...</code></td><td>Copy the HTML file from S3 onto the server's web directory</td></tr>
+</tbody>
+</table>
+</div>
+<div class="success-card">✅ Check: pamoja-donation-server shows Running in green with a Public IPv4 address assigned.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: your EC2 instance showing Running status with the Public IPv4 address visible</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="EC2 Instance Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Explain the user data script to Kamau — what happened inside the server in the first 60 seconds after it launched? Write it as a step-by-step story, not a list of commands.</span>
+<textarea data-doc-title="Block 4 - User Data Story"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Looking Inside the Server</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before testing the site, look inside the instance — this is what real engineers do first when troubleshooting a new server. Most learners never do this and treat EC2 as a black box. It isn't.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In EC2 → select your instance → click Connect</li>
+<li>Select EC2 Instance Connect → click Connect (a browser terminal opens — no .pem file needed for this method)</li>
+<li>In the terminal, run these three commands one at a time:</li>
+</ol>
+<pre>free -h</pre>
+<p>Shows memory usage — how much of your 1GB RAM is in use and how much is free.</p>
+<pre>df -h</pre>
+<p>Shows disk space — how much storage the server has and how much is used.</p>
+<pre>top</pre>
+<p>Shows all running processes — you'll see httpd (Apache) in the list, confirming the web server is running. Press q to exit.</p>
+<ol start="4">
+<li>Now check the system boot log to see your user data script in action:
+<ul>
+<li>Go back to EC2 dashboard → select your instance → Actions → Monitor and troubleshoot → Get system log</li>
+<li>Scroll through the log — look for lines mentioning httpd starting and the aws s3 cp command running</li>
+<li>This is the actual boot sequence of your virtual server — kernel loading, services starting, your script executing</li>
+</ul></li>
+</ol>
+</div>
+<div class="success-card">💡 Why this matters: The system log is the first thing a real engineer checks when a new instance misbehaves. Knowing it exists — and being able to read it — separates someone who can launch an instance from someone who can diagnose one.</div>
+<div class="success-card">✅ Check: free -h, df -h, and top all return output. You can see httpd running in the process list.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: your EC2 Instance Connect terminal showing the output of free -h or top</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Terminal Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What did looking inside the server tell you that the EC2 dashboard couldn't? Why would a real engineer always check the system log after launching a new instance?</span>
+<textarea data-doc-title="Block 5 - Inside the Server"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Debug Moment: Why Can't Anyone See the Site?</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Your server is running. Apache is running. Your HTML file is deployed. But go to <code>http://YOUR-PUBLIC-IP</code> right now and nothing loads. This is the most common EC2 beginner mistake — and you're going to fix it yourself.</p>
+</div>
+<div class="info-card">
+<strong>🪲 Debug It Yourself</strong>
+<ol>
+<li>Copy your instance's Public IPv4 address from the EC2 dashboard</li>
+<li>Open a new browser tab → type <code>http://YOUR-PUBLIC-IP</code> → press Enter</li>
+<li>The page times out</li>
+</ol>
+<p>Look at the firewall diagram from Block 3. Your security group only has port 22 (SSH) open. Port 80 (HTTP) is blocked. Apache is running and ready — but the firewall isn't letting anyone in.</p>
+<p><strong>Fix it:</strong></p>
+<ol>
+<li>EC2 → left panel → Security Groups → find <code>pamoja-web-sg</code></li>
+<li>Inbound rules tab → Edit inbound rules → Add rule
+<ul><li>Type: HTTP, Port: 80, Source: Anywhere-IPv4 (0.0.0.0/0)</li></ul></li>
+<li>Save rules</li>
+<li>Reload <code>http://YOUR-PUBLIC-IP</code></li>
+<li>Pamoja Foundation's donation portal loads</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The donation portal is live and visible at the EC2 public IP address.</div>
+<div class="info-card">
+<strong>👔 What Would Your Manager Ask?</strong>
+<p>"You opened port 80 to the entire internet. What additional security layer would you add between the internet and EC2 in a production donation portal handling real payment data?"</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot 1: browser timing out before the security group fix</span>
+<input type="file" accept="image/*" data-screenshot="block-6-a"><img class="screenshot-preview" data-preview="block-6-a" alt="Timeout Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 2: the donation portal loading successfully after adding port 80</span>
+<input type="file" accept="image/*" data-screenshot="block-6-b"><img class="screenshot-preview" data-preview="block-6-b" alt="Portal Live Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is a security group, and what caused the timeout? Explain it as if you're teaching a fellow learner who is stuck at this exact step right now.</span>
+<textarea data-doc-title="Block 6 - Security Group"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Verify EC2 Is Reading from S3</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Your user data script copied the HTML from S3 onto the server at launch. Verify the full chain — EC2 → IAM role → S3 → file — actually worked. This is what separates someone who followed steps from someone who understood what they built.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create a test file on your computer called <code>test-connection.txt</code> — type "EC2 to S3 connection confirmed" inside it</li>
+<li>Upload it to your <code>pamoja-assets-yourname</code> S3 bucket</li>
+<li>Go back to your EC2 Instance Connect terminal and run:</li>
+</ol>
+<pre>aws s3 ls s3://pamoja-assets-yourname</pre>
+<p>You'll see both files listed — donation-portal.html and test-connection.txt.</p>
+<ol start="4">
+<li>Now copy the test file to the server:</li>
+</ol>
+<pre>aws s3 cp s3://pamoja-assets-yourname/test-connection.txt /tmp/test.txt
+cat /tmp/test.txt</pre>
+<p>The terminal prints: "EC2 to S3 connection confirmed." The IAM role is working — no credentials anywhere on the server.</p>
+</div>
+<div class="success-card">✅ Check: aws s3 ls lists your bucket files from inside the EC2 terminal.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: your EC2 terminal showing the aws s3 ls output</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="S3 List Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Trace the full permission chain that allowed EC2 to read from S3 — starting from the IAM role. How does this work without any username or password on the server?</span>
+<textarea data-doc-title="Block 7 - Permission Chain"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Stop, Reboot, Terminate: Understanding the Difference</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>These three actions look similar in the EC2 dashboard. In production they have completely different consequences. Confusing them is one of the most common — and costly — mistakes beginners make in their first cloud job.</p>
+</div>
+<div class="info-card">
+<strong>The table first, then you'll experience it</strong>
+<table>
+<thead><tr><th>Action</th><th>Server state</th><th>Your files</th><th>Public IP</th><th>Billing</th></tr></thead>
+<tbody>
+<tr><td><strong>Reboot</strong></td><td>Restarts</td><td>Kept</td><td>Kept</td><td>Continues</td></tr>
+<tr><td><strong>Stop</strong></td><td>Powered off</td><td>Kept on disk</td><td><strong>Lost</strong> (new IP on start)</td><td>Stops (storage still billed)</td></tr>
+<tr><td><strong>Terminate</strong></td><td>Deleted forever</td><td><strong>Gone</strong></td><td>Gone</td><td>Stops completely</td></tr>
+</tbody>
+</table>
+</div>
+<div class="info-card">
+<strong>Do — experience each one</strong>
+<p><strong>Test 1: Reboot</strong></p>
+<ol>
+<li>EC2 → Instance state → Reboot instance → confirm</li>
+<li>Wait 1-2 minutes → status returns to Running</li>
+<li>Reload <code>http://YOUR-PUBLIC-IP</code> — portal still loads, same IP</li>
+</ol>
+<p><strong>Test 2: Stop and Start</strong></p>
+<ol start="4">
+<li>EC2 → Instance state → Stop instance → confirm</li>
+<li>Wait until status shows Stopped</li>
+<li>Try <code>http://YOUR-PUBLIC-IP</code> — nothing loads (server is off)</li>
+<li>EC2 → Instance state → Start instance → wait for Running</li>
+<li>Look at the Public IPv4 address — it has changed</li>
+</ol>
+<p>⚠️ <strong>This is a real production problem.</strong> Every time an EC2 instance stops and starts, it gets a new public IP by default. Any donor who bookmarked the old URL gets a broken link. In production you'd fix this with an Elastic IP (a static IP that stays the same) or a load balancer. This is one of the honest gaps between "it works in a lab" and "it works in production."</p>
+<ol start="9">
+<li>Load the portal on the new IP to confirm it's still running</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Portal loads on the new IP after stop/start. You can explain why the IP changed.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: your EC2 dashboard showing the new Public IPv4 address after stop/start</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="New IP Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is the difference between Stop and Terminate — and what would happen to Pamoja's donor data if someone accidentally terminated the instance instead of stopping it? What does this tell you about where important data should live?</span>
+<textarea data-doc-title="Block 8 - Stop vs Terminate"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<div class="info-card">
+<strong>Business framing first</strong>
+<p>Pamoja Foundation was paying KES 2,000/month (~$15) for unreliable shared hosting with no SLA. Here's what today's AWS setup costs:</p>
+<table>
+<thead><tr><th>Service</th><th>Free Tier</th><th>Cost after free tier</th></tr></thead>
+<tbody>
+<tr><td>EC2 t2.micro</td><td>750 hours/month free for 12 months</td><td>~$8.50/month</td></tr>
+<tr><td>S3</td><td>5GB free</td><td>$0.00 for these files</td></tr>
+<tr><td>IAM</td><td>Always free</td><td>$0.00</td></tr>
+</tbody>
+</table>
+<p><strong>Total during free tier: $0.00</strong></p>
+<p><strong>Total after free tier: ~$8.50/month</strong></p>
+</div>
+<div class="info-card">
+<strong>💰 Cost Calculator Exercise — do this yourself</strong>
+<p>If Pamoja runs this EC2 instance 24/7 for a full year after the free tier expires, what does it cost?</p>
+<pre>730 hours/month × $0.0116/hour × 12 months = ?</pre>
+<p>Now calculate the same if they run it only 12 hours/day (peak donation hours):</p>
+<pre>(730 ÷ 2) hours/month × $0.0116/hour × 12 months = ?</pre>
+<p>The difference is the business case for scheduling — and the foundation for why auto-scaling (Lab 6) saves money as well as handling traffic.</p>
+</div>
+<label class="doc-card"><span>Your calculations: 24/7 for a year versus 12 hours/day</span>
+<textarea data-doc-title="Cost Calculator Exercise"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Side-by-Side Comparison</p><h2>Old Setup vs What You Built</h2></div>
+<table>
+<thead><tr><th></th><th>Pamoja's old hosting</th><th>What you built today</th></tr></thead>
+<tbody>
+<tr><td>Server location</td><td>One physical machine</td><td>AWS data centre, multiple redundancy layers</td></tr>
+<tr><td>Uptime guarantee</td><td>None</td><td>99.99% AWS SLA</td></tr>
+<tr><td>Under traffic spike</td><td>Crashes</td><td>Still at risk — fixed in Lab 6</td></tr>
+<tr><td>Cost</td><td>~$15/month</td><td>~$8.50/month</td></tr>
+<tr><td>IP stability</td><td>Static</td><td>Changes on stop/start — needs Elastic IP</td></tr>
+<tr><td>File backup</td><td>None</td><td>S3 (separate from server)</td></tr>
+<tr><td>Security</td><td>Unknown</td><td>Security groups, IAM roles, key pair</td></tr>
+</tbody>
+</table>
+<p class="hero-text">Notice the honest gap: "still at risk under traffic spike." You fixed the reliability and cost problem. The scaling problem is Lab 6.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Manager callback: You opened port 80 to the entire internet. In a production donation portal handling real payment data, what other ports would you close — and what sits between the internet and EC2 in a proper production setup?</span>
+<textarea data-doc-title="Debrief 1 - Ports and Production"></textarea></label>
+<label class="doc-card"><span>2. The IP address changes on stop/start. You mentioned Elastic IP as a fix. What's another solution that would also give Pamoja a proper domain like donate.pamojafoundation.org? (You touched something relevant in Lab 1 and Lab 3.)</span>
+<textarea data-doc-title="Debrief 2 - IP and Domain"></textarea></label>
+<label class="doc-card"><span>3. Your user data script runs once — at first launch only. If Pamoja's team updates the portal HTML next month, would you repeat this whole launch process? What's a better deployment approach?</span>
+<textarea data-doc-title="Debrief 3 - Deployment Approach"></textarea></label>
+<label class="doc-card"><span>4. You calculated the cost difference between 24/7 and 12 hours/day operation. What AWS feature would let the server automatically turn off during quiet hours and back on during peak hours without anyone manually doing it?</span>
+<textarea data-doc-title="Debrief 4 - Scheduling"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
+<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to the executive director, who just wants to know donors won't see a broken page next time Pamoja is on the news.</span>
+<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Labs 1-4</h2></div>
+<div class="architecture-card">
+<pre>
+Lab 1: [Visitor] → [S3 public] → (static site)
+
+Lab 2: [Manager] → [DynamoDB] ← [IAM policy]
+                       ↓ [S3 private backup]
+
+Lab 3: [Client] ← [Pre-signed URL] ← [S3 tiered vault]
+                                           ↑ lifecycle policy
+                   [SNS alert] → [Zara's email]
+
+Lab 4: [Donor's Browser]
+              ↓ HTTP port 80
+       [EC2: pamoja-donation-server]
+       [Security group firewall]
+              ↓ IAM role (no passwords)
+       [S3: pamoja-assets] (private)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">EC2 instances · AMIs · t2.micro · key pairs · security groups · port 80 vs port 22 · user data scripts · Apache web server · IAM roles for services · EC2 Instance Connect · system logs · free -h, df -h, top commands · Stop vs Reboot vs Terminate · Elastic IP concept · single point of failure · cost calculation by usage</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Kamau's Board Brief</h2></div>
+<p class="hero-text">Kamau has a board meeting tomorrow. Write him a 3-sentence brief he can read out loud — explaining what changed technically and why donors won't see a broken page next time Pamoja is on the news. Language a board member with no tech background would immediately understand.</p>
+<p class="hero-text">This is the most important thing you'll write in this lab. A cloud architect who can explain technical decisions in business language is worth twice one who can't.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> The scaling problem (5,000 simultaneous donors) is not fully solved yet. Tell Kamau that today's work fixes the reliability problem — the site now runs on infrastructure with a 99.99% uptime guarantee. The traffic spike problem gets a dedicated solution in the next phase of work.</p></div>
+<label class="doc-card"><span>Kamau's 3-sentence board brief</span>
+<textarea data-doc-title="Consultant Summary - Kamau's Board Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">If Pamoja Expanded</p><h2>Processing Real Payments</h2></div>
+<p class="hero-text">A real donation portal needs HTTPS (SSL certificate, port 443), payment processing (Stripe or Flutterwave), a database for donor records (DynamoDB from Lab 2), and email receipts (SNS from Lab 3). Everything across Labs 1-4 is a component of that full architecture. By Lab 10 you'll have touched every piece needed to make it real.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Elastic IP and SSH</h2></div>
+<div class="info-card">
+<strong>Allocate an Elastic IP so the IP address doesn't change on stop/start</strong>
+<ol>
+<li>EC2 → left panel → Elastic IPs → Allocate Elastic IP address → Allocate</li>
+<li>Select the new Elastic IP → Actions → Associate Elastic IP address → select your instance → Associate</li>
+<li>Stop and start the instance — IP stays the same</li>
+<li>Verify the portal still loads on the same address</li>
+</ol>
+<p>Note: Elastic IPs are free when attached to a running instance but cost ~$0.005/hour when unattached. Release it after the lab.</p>
+</div>
+<div class="info-card">
+<strong>SSH via Terminal (for learners who want to go deeper)</strong>
+<p>Instead of EC2 Instance Connect, try connecting via your actual terminal using the .pem key file:</p>
+<pre>chmod 400 pamoja-key.pem
+ssh -i pamoja-key.pem ec2-user@YOUR-PUBLIC-IP</pre>
+<p>This is how real engineers connect to servers — key-based authentication with no browser in the way.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, architectural decisions, and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>EC2 → select pamoja-donation-server → Instance state → Terminate instance → confirm</li>
+<li>If you created an Elastic IP → EC2 → Elastic IPs → Actions → Release Elastic IP address</li>
+<li>EC2 → Security Groups → select pamoja-web-sg → Delete security group</li>
+<li>EC2 → Key Pairs → select pamoja-key → Delete → also delete the .pem from your computer</li>
+<li>S3 → open pamoja-assets-yourname → Empty → Delete bucket</li>
+<li>IAM → Roles → select PamojaEC2S3Role → Delete</li>
+</ol>
+<div class="success-card">✅ Check: No EC2 instances, no Elastic IPs, no leftover buckets or roles in your dashboards.</div>
+<div class="info-card"><p>⚠️ <strong>Always terminate, never just stop.</strong> A stopped EC2 instance keeps consuming your free tier hours even when it's not serving traffic. Terminate when a lab is done — your files are in S3, and that's where they belong.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 5: The Intern Who Deleted Production</h2></div>
+<p class="hero-text">Lab 5 brings a different kind of problem — not availability, but security. A junior developer accidentally deleted a production S3 bucket and leadership wants to know who did it, when, and how to make sure it never happens again. You'll go deep on IAM, MFA, versioning, and CloudTrail — your first audit trail.</p>
+<a class="button button-primary" href="lab-5.html">Continue To Lab 5 →</a>
+</section>
+
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

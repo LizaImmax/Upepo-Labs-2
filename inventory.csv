@@ -1,0 +1,16 @@
+item_id,item_name,category,quantity,unit,reorder_level,supplier,last_updated
+001,Arabica Coffee Beans,Beans,45,kg,10,FreshRoast Imports,2026-06-01
+002,Robusta Coffee Beans,Beans,30,kg,10,FreshRoast Imports,2026-06-01
+003,Oat Milk,Dairy Alternatives,60,litres,20,GreenFarm Co,2026-06-03
+004,Whole Milk,Dairy,80,litres,25,GreenFarm Co,2026-06-03
+005,Almond Milk,Dairy Alternatives,40,litres,15,GreenFarm Co,2026-06-03
+006,White Sugar,Sweeteners,25,kg,8,BulkSupply Ltd,2026-05-28
+007,Brown Sugar,Sweeteners,15,kg,5,BulkSupply Ltd,2026-05-28
+008,Vanilla Syrup,Syrups,12,bottles,4,SweetDrops Co,2026-06-02
+009,Caramel Syrup,Syrups,10,bottles,4,SweetDrops Co,2026-06-02
+010,Hazelnut Syrup,Syrups,8,bottles,4,SweetDrops Co,2026-06-02
+011,Paper Cups (Small),Packaging,500,units,100,PackRight Ltd,2026-05-30
+012,Paper Cups (Large),Packaging,400,units,100,PackRight Ltd,2026-05-30
+013,Lids,Packaging,900,units,200,PackRight Ltd,2026-05-30
+014,Napkins,Packaging,1000,units,250,PackRight Ltd,2026-05-30
+015,Coffee Filters,Equipment,200,units,50,BrewTech Supplies,2026-06-01

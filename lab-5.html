@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 5 - The Intern Who Deleted Production</title>
+<meta name="description" content="Investigate an accidental deletion with CloudTrail, then harden AWS with least privilege, MFA, versioning, Object Lock, and Access Analyzer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="lab-minimal">
+<div class="page-shell">
+<header class="topbar">
+<a class="brand" href="labs.html"><span class="brand-mark">UL</span><span class="brand-text"><strong>Upepo Labs</strong><small>Lab 5</small></span></a>
+<a class="button button-secondary" href="labs.html">Back To Labs</a>
+</header>
+
+<main class="lab-detail" data-lab-id="lab-5">
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<h1>Lab 5: The Intern Who Deleted Production</h1>
+<p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab — from a catastrophic accidental deletion to a hardened AWS environment with audit trails, least privilege, MFA, and deletion protection</p>
+<p class="hero-text"><em>Maps to AWS Cloud Practitioner Domain 2 (Security &amp; Compliance) and Domain 3 (Cloud Technology &amp; Services)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 120–135 Minutes</span>
+<span>💰 $0.00 (Free Tier)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: Labs 1-4 (S3, IAM, EC2, CloudTrail concepts) — prior labs strongly recommended</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"> Your AWS Free Tier account</label>
+<label><input type="checkbox"> A modern browser with the ability to open a private/incognito window</label>
+<label><input type="checkbox"> The incident-report.md file — [download it here] — fill this in throughout the lab. By the end it becomes a real security document you can publish as a portfolio piece.</label>
+<label><input type="checkbox"> A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</label>
+<label><input type="checkbox"> A notebook or doc open on the side for your Checkpoint writing</label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
+<ol>
+<li>Go to console.aws.amazon.com</li>
+<li>Sign in with your AWS account</li>
+<li>Confirm your region — use the same region as Labs 1-4</li>
+</ol>
+<div class="success-card">✅ Check: You can see the AWS Console homepage.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Missing Guardrails</h2></div>
+<p class="hero-text">In 2017, an AWS S3 misconfiguration at a major US intelligence contractor exposed 100GB of sensitive government data — not because of a hack, but because someone gave too many people too much access. In 2019, Capital One suffered a breach affecting 100 million customers — traced to an overpermissioned IAM role. The pattern is almost always the same: the right guardrails weren't in place before something went wrong.</p>
+<p class="hero-text">The most expensive security failures aren't sophisticated attacks. They're missing guardrails. Today you build them — after experiencing exactly what happens without them.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Baraka's Third Day</h2></div>
+<div class="scenario-card">
+<p>Pamoja Foundation's AWS environment has grown. After Lab 4, their donation portal is live on EC2. Last week, their executive director Wanjiru approved giving a new intern, Baraka, access to the AWS account so he could help upload images for the website.</p>
+<p>Baraka was given full administrator access — nobody thought to restrict it. It was his third day.</p>
+<p>While trying to delete a test file, Baraka accidentally ran a delete command on the wrong resource and wiped the entire pamoja-assets S3 bucket — including the donation portal's HTML file, three months of campaign images, and a folder of donor acknowledgement letters.</p>
+<p>The donation portal went down. The images are gone. Leadership is furious.</p>
+<p>They've called you in for two things: <em>"Tell us exactly what happened and who did it — and then make sure it can never happen again."</em></p>
+<p>You have two jobs today: <strong>investigator</strong> and <strong>security architect</strong>.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Investigate, Then Harden</h2></div>
+<div class="success-card">Simulate the incident from Baraka's perspective, investigate it using CloudTrail, identify exactly what happened and when, then redesign Pamoja's AWS access controls with least privilege, MFA enforcement, S3 versioning, and deletion protection — so the next intern can't cause a disaster even if they try.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>How do you find out who deleted what and when in an AWS account?</li>
+<li>What permissions should an intern actually have versus a senior engineer?</li>
+<li>How do you make S3 deletion require more than one click — or impossible entirely?</li>
+<li>What should be in place in every AWS account before the first user logs in?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>CloudTrail, IAM, S3 and Access Analyzer</h2></div>
+<ul class="feature-list">
+<li><strong>CloudTrail</strong> — AWS's audit logging service. Every API call made in your account — every button clicked, every command run — is recorded with a timestamp, user identity, source IP, and affected resource. It's the CCTV system for your AWS environment.</li>
+<li><strong>IAM (deep dive)</strong> — you've used IAM policies and roles in Labs 2-4. Today you go deeper: user groups, password policies, MFA enforcement, and the critical difference between IAM users and IAM roles.</li>
+<li><strong>S3 (versioning + Object Lock)</strong> — you enabled versioning in Lab 3. Today you understand it deeply, plus Object Lock — the compliance-grade feature that makes deletion literally impossible for a defined period.</li>
+<li><strong>IAM Access Analyzer</strong> — a free AWS tool that scans your account and flags resources accessible from outside it. Proactive scanning, not reactive firefighting.</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>CloudTrail</strong> — the AWS service that records every action taken in your account</li>
+<li><strong>Event</strong> — a single recorded action in CloudTrail (e.g. one S3 deletion = one event)</li>
+<li><strong>IAM User</strong> — a permanent identity (username + password) for a human needing AWS access</li>
+<li><strong>IAM User Group</strong> — a collection of users sharing the same permissions</li>
+<li><strong>IAM Role</strong> — a temporary identity assumed by a service or user on demand — no password</li>
+<li><strong>MFA</strong> — Multi-Factor Authentication: a second verification step beyond a password</li>
+<li><strong>Versioning</strong> — S3 feature keeping every version of every file so deletion can be undone</li>
+<li><strong>Object Lock</strong> — S3 feature making files undeletable for a defined period</li>
+<li><strong>Least privilege</strong> — giving users exactly the permissions they need and nothing more</li>
+<li><strong>SCP</strong> — Service Control Policy: a permission ceiling applied above all IAM policies</li>
+<li><strong>Blast radius</strong> — the maximum damage possible if a set of credentials is compromised</li>
+<li><strong>Access Analyzer</strong> — AWS tool that flags overpermissive or publicly exposed resources</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+BEFORE (what Baraka had):
+[Baraka] → [AdministratorAccess] → can do ANYTHING ❌
+
+AFTER (what you'll build):
+[Baraka] → [InternGroup] → [ReadOnly: specific resources only]
+                    ↑
+[CloudTrail] → records every action, stored in S3
+                    ↑
+[S3 versioning + Object Lock] → deletion reversible or impossible
+                    ↑
+[MFA enforcement] → destructive actions require phone verification
+                    ↑
+[IAM Access Analyzer] → proactive scanning for exposed resources
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Know the Difference Before You Build</p><h2>IAM Users vs IAM Roles</h2></div>
+<p class="hero-text">By Lab 5 you've used both. Most beginners carry a fuzzy understanding of the difference. Clear it up now before Block 4:</p>
+<div class="architecture-card">
+<pre>
+IAM User                           IAM Role
+──────────────────────────────     ──────────────────────────────
+A permanent identity               A temporary identity
+Has username + password            No password — assumed on demand
+For humans logging into AWS        For services (EC2, Lambda) or
+                                   users needing temporary access
+Credentials don't expire           Credentials expire after 1-12 hours
+Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
+</pre>
+</div>
+<p class="hero-text">One rule covers most cases: if it's a human logging in, use a User. If it's an AWS service doing something on your behalf, use a Role.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>The Blast Radius Exercise</h2></div>
+<p class="hero-text">Before touching the console, sit with this question for 3 minutes and write your answers:</p>
+<p class="hero-text"><em>"If Baraka's AdministratorAccess credentials were stolen by an attacker — not just misused accidentally — what is the worst thing that attacker could do?"</em></p>
+<p class="hero-text">Write as many things as you can think of. Common answers include:</p>
+<ul class="feature-list">
+<li>Spin up 100 EC2 instances for crypto mining</li>
+<li>Access and exfiltrate every S3 bucket in the account</li>
+<li>Create new admin IAM users (backdoors)</li>
+<li>Delete CloudTrail to cover tracks</li>
+<li>Run up a $50,000 AWS bill</li>
+<li>Delete every resource in the account</li>
+<li>Access donor payment data</li>
+</ul>
+<p class="hero-text">This is the blast radius of AdministratorAccess. Everything on that list becomes impossible once you finish this lab — not because attacks stopped, but because the permissions that make them possible no longer exist.</p>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1 — Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: What is "least privilege" and why does it matter in this scenario? List the 3 most damaging things on your blast radius list — and for each one, which specific IAM permission would need to be removed to prevent it?</span>
+<textarea data-doc-title="Checkpoint 1 - Least Privilege and Blast Radius"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Before CloudTrail</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Simulate Baraka</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Investigation</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>IAM Groups</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Password + MFA</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Versioning + Object Lock</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Access Analyzer</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Attacker View</small></label>
+<label><input type="checkbox" data-progress="block9"> Block 9<small>Incident Report</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>The "Before CloudTrail" Gap</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Most learners enable CloudTrail and immediately understand why it's useful. But they never feel what it's like without it. This block makes you feel that absence before filling it — because the lesson lands completely differently when you experience the gap rather than just read about it.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the AWS Console search bar, type S3 → click the service</li>
+<li>Create a bucket named <code>pamoja-production-yourname</code></li>
+<li>Leave all defaults — no versioning, no CloudTrail enabled yet</li>
+<li>Upload three test files:
+<ul>
+<li><code>donation-portal.html</code></li>
+<li><code>campaign-images.txt</code> — type "Hero images for Clean Water campaign — 847 files"</li>
+<li><code>donor-letters.txt</code> — type "Q1 2026 donor acknowledgement letters — 847 records"</li>
+</ul></li>
+<li>Delete all three files: select all → Delete → confirm</li>
+<li>Delete the bucket itself: select pamoja-production-yourname → Delete → confirm</li>
+</ol>
+<p>Now try to answer these questions using only the AWS Console:</p>
+<ul>
+<li>Who deleted the bucket?</li>
+<li>When exactly did it happen?</li>
+<li>From what IP address?</li>
+<li>Was it the console or a command line tool?</li>
+</ul>
+<p><strong>Spend 3 minutes genuinely trying to find this information in the S3 dashboard, the IAM dashboard, anywhere you can think of.</strong></p>
+<p>The answer: you cannot. There is no native AWS console view showing deletion history without CloudTrail. The bucket is gone and there is no evidence of who did it, when, or how.</p>
+<p><strong>Fill in Section 6 of your incident-report.md now</strong> — what would a real investigation look like without CloudTrail? Write it before enabling CloudTrail, while the absence of evidence is fresh.</p>
+</div>
+<div class="success-card">✅ Check: You've confirmed there is no way to answer "who, when, from where" using only the S3 dashboard.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ In your own words: What specific questions can you NOT answer right now — and why does this matter for Wanjiru when she has to brief the board about what happened? What does "no evidence" mean for accountability?</span>
+<textarea data-doc-title="Block 1 - No Evidence"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Simulating Baraka's Exact Mistake</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Investigating your own actions in CloudTrail teaches you the tool, but it doesn't teach forensics. When you investigate your own actions, you already know the answer. This block creates a real investigation — a different user identity, a different session, a real trail to follow.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<p>First, enable CloudTrail so what you're about to simulate gets recorded:</p>
+<ol>
+<li>In the AWS Console search bar, type CloudTrail → click the service</li>
+<li>Click Create trail</li>
+<li>Name it <code>pamoja-audit-trail</code></li>
+<li>Create a new S3 bucket for logs: <code>pamoja-cloudtrail-logs-yourname</code></li>
+<li>Leave all other settings default → Create trail</li>
+</ol>
+<p>Now create Baraka's account with the wrong permissions:</p>
+<ol start="6">
+<li>Go to IAM → Users → Create user</li>
+<li>Username: <code>baraka-intern-sim</code></li>
+<li>Check Provide user access to the AWS Management Console</li>
+<li>Select I want to create an IAM user</li>
+<li>Set a temporary password: <code>BarakaDay3!</code></li>
+<li>Uncheck "User must create a new password at next sign-in"</li>
+<li>Click Next → Next (don't add to any group yet)</li>
+<li>Click Create user</li>
+</ol>
+<p>Now attach the wrong policy directly:</p>
+<ol start="14">
+<li>Click on baraka-intern-sim → Add permissions → Attach policies directly</li>
+<li>Search for AdministratorAccess → check it → Add permissions</li>
+</ol>
+<p>Now recreate the production bucket:</p>
+<ol start="16">
+<li>Go back to S3 → create <code>pamoja-production-yourname</code> again</li>
+<li>Upload the same three files</li>
+</ol>
+<p>Now simulate the incident:</p>
+<ol start="18">
+<li>Open a private/incognito browser window</li>
+<li>Go to console.aws.amazon.com</li>
+<li>Sign in as baraka-intern-sim with password <code>BarakaDay3!</code></li>
+<li>Navigate to S3 → open pamoja-production-yourname</li>
+<li>Select all files → Delete → type "permanently delete" → Delete objects</li>
+<li>Go back → select the bucket → Delete → type the bucket name → confirm</li>
+</ol>
+<p>The bucket is gone — but this time it was deleted by a different user identity, from a different session, at a specific time. CloudTrail captured it.</p>
+<ol start="24">
+<li>Close the incognito window → return to your main browser session</li>
+</ol>
+<p>Now wait 10-15 minutes for CloudTrail to deliver the log files.</p>
+</div>
+<div class="info-card"><p>⚠️ <strong>The honest operational reality:</strong> CloudTrail delivers log files within approximately 15 minutes of events. This is near-real-time, not instant. In a live incident you'd be waiting for logs while the damage is fresh. Use this time to fill in Sections 1 and 2 of your incident report with what you know so far.</p></div>
+<div class="success-card">✅ Check: CloudTrail trail is active and the simulation is complete. You're waiting for logs.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: CloudTrail trail showing Active status</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="CloudTrail Active Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: Why does simulating this as a different user (baraka-intern-sim) make the CloudTrail investigation more realistic than investigating your own actions? What would a real forensic investigator need to verify before trusting the identity shown in the logs?</span>
+<textarea data-doc-title="Block 2 - Realistic Investigation"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>The CloudTrail Investigation</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now CloudTrail has had time to log Baraka's actions. You're going to investigate the incident the way a real security analyst would — first using the Event History UI, then by reading the raw log file directly.</p>
+</div>
+<div class="info-card">
+<strong>Do — Investigation Part 1: Event History UI</strong>
+<ol>
+<li>CloudTrail → left panel → Event history</li>
+<li>Lookup attributes dropdown → select Event name → type <code>DeleteBucket</code></li>
+<li>Find the event → click on it</li>
+</ol>
+<p>Read every field:</p>
+<ul>
+<li><strong>Event time</strong> — exactly when the bucket was deleted</li>
+<li><strong>User name</strong> — baraka-intern-sim</li>
+<li><strong>Source IP address</strong> — the IP of the incognito browser session</li>
+<li><strong>Request parameters</strong> — which bucket was deleted</li>
+<li><strong>AWS region</strong> — where the bucket lived</li>
+</ul>
+<ol start="4">
+<li>Go back → search for <code>DeleteObjects</code> — find the file deletion events</li>
+<li>Note: there may be multiple events — one per file, or one bulk event</li>
+</ol>
+<p><strong>Fill in Section 2 of your incident-report.md</strong> with every field you found.</p>
+</div>
+<div class="info-card">
+<strong>Do — Investigation Part 2: The Raw Log File</strong>
+<ol start="6">
+<li>Go to S3 → open pamoja-cloudtrail-logs-yourname</li>
+<li>Navigate through the folder structure: <code>AWSLogs/[account-id]/CloudTrail/[region]/[year]/[month]/[day]/</code></li>
+<li>Find a .json.gz log file → click Download</li>
+<li>Open it in a text editor (it may need to be decompressed — on Mac: double-click; on Windows: use 7-Zip or an online JSON viewer)</li>
+<li>Find the DeleteBucket event record and read these fields the UI doesn't show prominently:</li>
+</ol>
+<pre>
+"userAgent": "..."          ← was this the console or CLI?
+"requestParameters": {...}  ← exactly what was requested
+"responseElements": {...}   ← what AWS returned
+"sourceIPAddress": "..."    ← the raw IP address
+"errorCode": "..."          ← if the action failed, why
+</pre>
+<ol start="11">
+<li>Answer: <strong>Which field tells you whether Baraka used the AWS console or the command line?</strong></li>
+</ol>
+<p>(Answer: userAgent — console events show signin.amazonaws.com or AWS Console, CLI events show aws-cli/version)</p>
+</div>
+<div class="success-card">✅ Check: You found the DeleteBucket and DeleteObjects events in both the UI and the raw log file.</div>
+<div class="info-card">
+<strong>🪲 Debug It Yourself</strong>
+<p>If you don't see events after 15 minutes: first check you're in the correct region — CloudTrail events are region-specific. Switch to the region where you created the bucket and search again. If still nothing, check the trail is Active (not Paused) and that the S3 log bucket has received files.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot 1: CloudTrail Event History showing the DeleteBucket event with baraka-intern-sim as the user</span>
+<input type="file" accept="image/*" data-screenshot="block-3-a"><img class="screenshot-preview" data-preview="block-3-a" alt="Event History Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 2: the raw JSON log file open in a text editor showing the event record</span>
+<input type="file" accept="image/*" data-screenshot="block-3-b"><img class="screenshot-preview" data-preview="block-3-b" alt="Raw Log Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What did the raw log file show that the Event History UI didn't?</span>
+<textarea data-doc-title="Block 3 - Raw Log vs UI"></textarea></label>
+<label class="doc-card"><span>Complete the timeline reconstruction (see template below):
+[____] — baraka-intern-sim account created with AdministratorAccess
+[____] — baraka-intern-sim first console login (find in CloudTrail: ConsoleLogin)
+[____] — DeleteObjects event (files deleted)
+[____] — DeleteBucket event (bucket deleted)
+[____] — You began investigation</span>
+<textarea data-doc-title="Block 3 - Timeline Reconstruction"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>IAM Deep Dive: Fixing the Access Problem</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The technical cause was one wrong command. The root cause was AdministratorAccess given to someone who didn't need it. You're now building the access structure Pamoja should have had from day one — groups with appropriate permissions, separating interns from engineers from administrators.</p>
+</div>
+<div class="info-card">
+<strong>Understanding the account hierarchy</strong>
+<pre>
+Root Account (email + password)
+    │ — Can do EVERYTHING including close the account
+    │ — Should NEVER be used for daily tasks
+    │ — Should have MFA enabled immediately
+    │
+    ├── IAM Admin User (for account management only)
+    ├── IAM Developer User (for building)
+    └── IAM Intern User (read-only, limited scope)
+</pre>
+<p>💡 <strong>The rule every AWS account should follow from day one:</strong> Lock the root account away. Create an IAM admin user for daily admin work. Create separate users for everyone else. Never share credentials. Never.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<p>Create user groups — permissions live on groups, not individuals:</p>
+<ol>
+<li>IAM → User groups → Create group</li>
+<li>Name: <code>pamoja-interns</code></li>
+<li>Attach policies: <code>AmazonS3ReadOnlyAccess</code>, <code>CloudWatchReadOnlyAccess</code></li>
+<li>Create group</li>
+<li>Create group <code>pamoja-developers</code></li>
+<li>Attach: <code>AmazonS3FullAccess</code>, <code>AmazonDynamoDBFullAccess</code>, <code>CloudWatchReadOnlyAccess</code></li>
+<li>Create group</li>
+<li>Create group <code>pamoja-admins</code></li>
+<li>Attach: <code>AdministratorAccess</code></li>
+<li>Create group</li>
+</ol>
+<p>Move Baraka to the correct group:</p>
+<ol start="11">
+<li>IAM → Users → click baraka-intern-sim</li>
+<li>Permissions tab → remove the directly attached AdministratorAccess policy</li>
+<li>Groups tab → Add user to groups → select pamoja-interns → Add to groups</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>The before and after</strong>
+<table>
+<thead><tr><th></th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>Policy</td><td>AdministratorAccess</td><td>S3ReadOnlyAccess</td></tr>
+<tr><td>Can delete buckets?</td><td>✅ Yes</td><td>❌ No</td></tr>
+<tr><td>Can delete objects?</td><td>✅ Yes</td><td>❌ No</td></tr>
+<tr><td>Can spin up EC2?</td><td>✅ Yes</td><td>❌ No</td></tr>
+<tr><td>Can create new IAM users?</td><td>✅ Yes</td><td>❌ No</td></tr>
+<tr><td>Can view S3 files?</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+<tr><td>Blast radius if compromised</td><td>Catastrophic</td><td>Minimal</td></tr>
+</tbody>
+</table>
+</div>
+<div class="success-card">✅ Check: Three user groups exist. baraka-intern-sim is in pamoja-interns with no direct policies attached.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: your three IAM user groups in the User Groups list</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="IAM Groups Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is an IAM user group and why is it better to attach permissions to groups rather than individuals? What happens when the real Baraka finishes his internship and a new intern joins — how does the group structure make that easier?</span>
+<textarea data-doc-title="Block 4 - IAM Groups"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Password Policy and MFA: The Second Lock</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A strong password means credentials are hard to guess. MFA means even a stolen password isn't enough. Together they close the gap between "someone got Baraka's password" and "someone got into Pamoja's AWS account."</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<p>Set a password policy for the entire account:</p>
+<ol>
+<li>IAM → left panel → Account settings</li>
+<li>Password policy → Edit</li>
+<li>Configure:
+<ul>
+<li>Minimum length: 12 characters</li>
+<li>Require uppercase: ✅</li>
+<li>Require lowercase: ✅</li>
+<li>Require numbers: ✅</li>
+<li>Require special characters: ✅</li>
+<li>Password expiration: 90 days</li>
+<li>Prevent password reuse: 5 passwords</li>
+</ul></li>
+<li>Save changes</li>
+</ol>
+<p>Create and attach an MFA enforcement policy:</p>
+<ol start="5">
+<li>IAM → Policies → Create policy → JSON tab</li>
+<li>Paste:</li>
+</ol>
+<pre>
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyDeleteWithoutMFA",
+      "Effect": "Deny",
+      "Action": [
+        "s3:DeleteBucket",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "BoolIfExists": {
+          "aws:MultiFactorAuthPresent": "false"
+        }
+      }
+    }
+  ]
+}
+</pre>
+<ol start="7">
+<li>Name: <code>RequireMFAForDeletion</code> → Create policy</li>
+<li>Attach to pamoja-developers group</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Plain English Translation</strong>
+<table>
+<thead><tr><th>JSON line</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><code>"Effect": "Deny"</code></td><td>Block this action completely</td></tr>
+<tr><td><code>"Action": "s3:DeleteBucket"</code></td><td>Any attempt to delete a bucket</td></tr>
+<tr><td><code>"Action": "s3:DeleteObject"</code></td><td>Any attempt to delete a file</td></tr>
+<tr><td><code>"Condition": "MultiFactorAuthPresent: false"</code></td><td>Only if the user hasn't authenticated with MFA</td></tr>
+<tr><td>Combined</td><td>You cannot delete anything in S3 without MFA — full stop</td></tr>
+</tbody>
+</table>
+</div>
+<div class="success-card">✅ Check: RequireMFAForDeletion exists and is attached to pamoja-developers.</div>
+<div class="info-card">
+<strong>💡 SCP: The Permission Ceiling (concept only — no implementation needed)</strong>
+<p>There's one more layer above everything you've built: a Service Control Policy (SCP). An SCP is set at the AWS Organisation level — above all accounts, above all IAM policies. Even AdministratorAccess cannot exceed an SCP. An SCP saying "nobody in this account can delete S3 buckets" would have prevented Baraka's incident regardless of what IAM policy he had. You don't need to implement this today — it requires AWS Organizations. But know it exists, because it's the ultimate guardrail for enterprise environments.</p>
+</div>
+<div class="info-card">
+<strong>👔 What Would Your Manager Ask?</strong>
+<p>"This MFA policy blocks deletion without MFA. But what if an engineer's phone is lost or broken during a live incident where they urgently need to delete a compromised resource? What's your contingency plan?"</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: your RequireMFAForDeletion policy in the IAM Policies list</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="MFA Policy Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What does MFA add that a strong password alone doesn't? And explain the SCP concept in one sentence — what makes it different from any IAM policy you've created so far?</span>
+<textarea data-doc-title="Block 5 - MFA and SCP"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>S3 Versioning + Object Lock: The Last Line of Defence</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Even with perfect IAM policies, humans make mistakes. Versioning and Object Lock are the storage-layer defence — making deletions reversible or impossible regardless of who tries.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<p>Recreate the production bucket with full protections:</p>
+<ol>
+<li>S3 → Create bucket → <code>pamoja-production-protected-yourname</code></li>
+<li>Enable Bucket Versioning</li>
+<li>Enable Object Lock → acknowledge the warning</li>
+<li>Create bucket</li>
+</ol>
+<p>Upload the three files again.</p>
+<p>Apply Object Lock to the most critical file:</p>
+<ol start="5">
+<li>Click donor-letters.txt → Object actions → Edit Object Lock</li>
+<li>Retention mode: Governance</li>
+<li>Retention period: 30 days</li>
+<li>Save</li>
+</ol>
+<p>Test versioning — recover a deleted file:</p>
+<ol start="9">
+<li>Delete campaign-images.txt → confirm</li>
+<li>File disappears from normal view</li>
+<li>Toggle Show versions ON (top right of bucket view)</li>
+<li>Find campaign-images.txt with a Delete marker on top and the original underneath</li>
+<li>Select the Delete marker → Delete → confirm</li>
+<li>Toggle Show versions OFF → file is fully restored</li>
+</ol>
+<p>Test Object Lock:</p>
+<ol start="15">
+<li>Try to delete donor-letters.txt → AWS blocks it with an error</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>💡 Two Object Lock modes — know the difference</strong>
+<table>
+<thead><tr><th>Mode</th><th>Who can override?</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td>Governance</td><td>Users with special IAM permission</td><td>Internal policy compliance — recoverable in emergencies</td></tr>
+<tr><td>Compliance</td><td>Nobody. Not root. Not AWS.</td><td>Legal/regulatory requirements — GDPR, financial records, medical data</td></tr>
+</tbody>
+</table>
+</div>
+<div class="success-card">✅ Check: Versioned file recovered successfully. Object Lock blocked deletion of the protected file.</div>
+<div class="info-card">
+<strong>🪲 Debug It Yourself</strong>
+<p>Can't see the Delete marker? Make sure Show versions is toggled ON — it's easy to miss. Delete markers only appear when version display is enabled. If Object Lock deletion isn't being blocked, check that you set the retention date at least 30 days into the future from today.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot 1: the bucket showing the Delete marker on campaign-images.txt with Show versions ON</span>
+<input type="file" accept="image/*" data-screenshot="block-6-a"><img class="screenshot-preview" data-preview="block-6-a" alt="Delete Marker Screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot 2: the error message blocking deletion of donor-letters.txt</span>
+<input type="file" accept="image/*" data-screenshot="block-6-b"><img class="screenshot-preview" data-preview="block-6-b" alt="Object Lock Error Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is the difference between versioning and Object Lock? For Pamoja's specific files — portal HTML, campaign images, donor letters — which protection would you apply to each one and why? Would you use Governance or Compliance mode for donor letters, and what is your reasoning?</span>
+<textarea data-doc-title="Block 6 - Versioning vs Object Lock"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>IAM Access Analyzer: Proactive Scanning</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Everything you've built so far is reactive — fixing what went wrong. Access Analyzer is proactive: it scans your entire account right now and flags anything that's publicly exposed or accessible from outside your account. Real security teams run this continuously. You're going to run it once and see what it surfaces.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>IAM → left panel → Access Analyzer</li>
+<li>Click Create analyzer</li>
+<li>Name: <code>pamoja-account-analyzer</code></li>
+<li>Zone of trust: Current account</li>
+<li>Create analyzer</li>
+<li>Wait 1-2 minutes for the initial scan to complete</li>
+<li>Review the Findings tab</li>
+</ol>
+<p>💡 <strong>What to look for:</strong> Any S3 bucket, IAM role, or other resource that is accessible from outside your account will appear as a finding. In a lab environment you may see your Lab 1 public website bucket flagged — that's correct behaviour, since it IS publicly accessible. In a production account, unexpected public findings are often the first sign of a misconfiguration or breach.</p>
+<ol start="8">
+<li>For each finding, click on it and review:
+<ul>
+<li>What resource is exposed?</li>
+<li>Who can access it from outside?</li>
+<li>Is this intentional or a misconfiguration?</li>
+</ul></li>
+<li>If you see your Lab 1 S3 bucket: that public access was intentional (it's a website). In your incident-report.md, note how you would document an intentional finding to distinguish it from an accidental one.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Access Analyzer has completed a scan and the Findings tab is visible (even if empty — no findings is a good result).</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: Access Analyzer findings tab (showing findings or showing "No findings")</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Access Analyzer Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: What is the difference between Access Analyzer and CloudTrail? One is proactive, one is reactive — which is which, and why do you need both rather than just one?</span>
+<textarea data-doc-title="Block 7 - Analyzer vs CloudTrail"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>You Are Now the Attacker</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You spent the last four blocks building defences from the defender's perspective. Now switch sides. Log in as Baraka under the new permissions and try to cause the same damage. Experiencing the guardrails from the attacker's perspective is completely different from building them — and the moment they block you is when the hardening truly lands.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open a new private/incognito browser window</li>
+<li>Go to console.aws.amazon.com</li>
+<li>Sign in as baraka-intern-sim with password <code>BarakaDay3!</code></li>
+</ol>
+<p>Now try each of these — record what happens:</p>
+<table>
+<thead><tr><th>Action</th><th>Expected result</th><th>Actual result</th></tr></thead>
+<tbody>
+<tr><td>Navigate to S3 → try to delete a file</td><td>Blocked by IAM</td><td></td></tr>
+<tr><td>Try to delete the bucket</td><td>Blocked by IAM</td><td></td></tr>
+<tr><td>Try to open CloudTrail</td><td>Blocked by IAM</td><td></td></tr>
+<tr><td>Try to launch an EC2 instance</td><td>Blocked by IAM</td><td></td></tr>
+<tr><td>Try to create a new IAM user</td><td>Blocked by IAM</td><td></td></tr>
+<tr><td>Try to VIEW files in S3</td><td>Allowed (read-only works)</td><td></td></tr>
+<tr><td>Try to view the S3 bucket list</td><td>Allowed (read-only works)</td><td></td></tr>
+</tbody>
+</table>
+<ol start="4">
+<li>Fill in the "Actual result" column from your own experience</li>
+<li>Close the incognito window</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Every destructive action was blocked. Read-only actions succeeded.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: one of the "Access Denied" errors Baraka's account received when trying a blocked action</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Access Denied Screenshot"></label>
+<label class="doc-card"><span>Your "Actual result" column from the table above</span>
+<textarea data-doc-title="Block 8 - Actual Results"></textarea></label>
+<label class="doc-card"><span>✍️ In your own words: How did it feel to be blocked by the policies you built? Which specific block felt most important — the one that would have prevented the actual incident — and why?</span>
+<textarea data-doc-title="Block 8 - Being Blocked"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 9 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 9</p><h2>The Human Side: Completing the Incident Report</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Technical fixes without documentation repeat themselves. And documentation without human accountability analysis misses the real root cause. Before you close this lab, address both — and address them honestly.</p>
+</div>
+<div class="info-card">
+<strong>A note on blame before you write</strong>
+<p>Baraka didn't cause this incident. The person who gave him AdministratorAccess did. Good security culture fixes systems and processes, not people. Your incident report should reflect this clearly — not to protect Baraka from consequences, but because blaming individuals for structural failures is how organisations stay vulnerable.</p>
+<p>The structural failure was: no policy requiring least privilege before a new user was created. Fix the policy. The individual made a human error inside a system that allowed catastrophic human errors. Fix the system.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open incident-report.md</li>
+<li>Complete every remaining section:
+<ul>
+<li>Section 3: Root cause — technical cause (wrong permission) AND process cause (no least privilege policy before account creation)</li>
+<li>Section 4: All remediation steps from Blocks 4-8</li>
+<li>Section 5: Recommendations to leadership in plain language — no jargon</li>
+<li>Section 7: Lessons learned including the human side reflection</li>
+</ul></li>
+</ol>
+<p><strong>For Section 5, your recommendations should include:</strong></p>
+<ul>
+<li>What to implement immediately in every new AWS account before the first user logs in (your security checklist)</li>
+<li>What the new onboarding process for any new user should look like going forward</li>
+<li>How to communicate what happened to Baraka in a way that is fair and constructive</li>
+</ul>
+<p><strong>Fill in Wanjiru's board brief</strong> — 4 bullets in plain language covering what happened, what was found, what changed, and what the board should approve as standing policy.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 10</h3>
+<label class="upload-card"><span>📸 Screenshot: your completed incident-report.md with at least Sections 3 and 5 visible</span>
+<input type="file" accept="image/*" data-screenshot="block-9"><img class="screenshot-preview" data-preview="block-9" alt="Incident Report Screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: How would you explain to Wanjiru that Baraka is not the root cause — without minimising what happened or removing accountability from the person who assigned his permissions?</span>
+<textarea data-doc-title="Block 9 - Root Cause Not Baraka"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Service</th><th>Usage</th><th>Free Tier</th><th>Your Cost</th></tr></thead>
+<tbody>
+<tr><td>CloudTrail</td><td>1 trail, &lt;100 events</td><td>First trail free per region</td><td>$0.00</td></tr>
+<tr><td>S3 (log storage)</td><td>CloudTrail logs, &lt;1MB</td><td>5GB free</td><td>$0.00</td></tr>
+<tr><td>S3 (production bucket)</td><td>3 test files</td><td>5GB free</td><td>$0.00</td></tr>
+<tr><td>IAM</td><td>Users, groups, policies</td><td>Always free</td><td>$0.00</td></tr>
+<tr><td>IAM Access Analyzer</td><td>1 analyzer, 1 scan</td><td>30 days free trial</td><td>$0.00</td></tr>
+</tbody>
+</table>
+<p class="hero-text"><strong>Total: $0.00</strong></p>
+<div class="info-card"><strong>Business framing</strong>
+<p>The average cost of a data breach in 2024 was $4.88 million (IBM Cost of a Data Breach Report). The cost of CloudTrail, IAM user groups, versioning, MFA, and Access Analyzer: $0.00. The conversation writes itself.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Security Checklist</p><h2>For Every New AWS Account</h2></div>
+<p class="hero-text">Here is what should exist before the first non-admin user logs in:</p>
+<div class="checklist">
+<label><input type="checkbox"> Root account MFA enabled</label>
+<label><input type="checkbox"> Root account access keys deleted</label>
+<label><input type="checkbox"> CloudTrail enabled in every region</label>
+<label><input type="checkbox"> Password policy configured (12+ chars, expiry, no reuse)</label>
+<label><input type="checkbox"> IAM user groups created before any users</label>
+<label><input type="checkbox"> No user has AdministratorAccess unless genuinely required</label>
+<label><input type="checkbox"> S3 versioning on all production buckets</label>
+<label><input type="checkbox"> Object Lock on compliance-critical data</label>
+<label><input type="checkbox"> MFA required for destructive actions</label>
+<label><input type="checkbox"> IAM Access Analyzer enabled</label>
+<label><input type="checkbox"> Billing alerts configured (SNS from Lab 3)</label>
+</div>
+<p class="hero-text">How many did Pamoja Foundation have before the incident? Zero.</p>
+<p class="hero-text">How many do they have now? All of them.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Manager callback: Object Lock in Governance mode means users with special IAM permissions can override it. What if Pamoja genuinely needs to delete an incorrect donor letter during the 30-day retention window — what is the exact process and how long does it take?</span>
+<textarea data-doc-title="Debrief 1 - Governance Override"></textarea></label>
+<label class="doc-card"><span>2. CloudTrail has a 10-15 minute delivery delay. In a live incident where an attacker is actively deleting resources right now, how would you detect it in real time rather than 15 minutes later? (Teaser: CloudWatch alarms + SNS from Lab 3.)</span>
+<textarea data-doc-title="Debrief 2 - Real-Time Detection"></textarea></label>
+<label class="doc-card"><span>3. You created three user groups. What happens when a developer is promoted to admin — is updating their group membership enough, or are there other permissions to check and revoke?</span>
+<textarea data-doc-title="Debrief 3 - Promotion"></textarea></label>
+<label class="doc-card"><span>4. Object Lock in Compliance mode means even root can't delete a file during retention. Describe a scenario where this causes a serious problem rather than solving one.</span>
+<textarea data-doc-title="Debrief 4 - Compliance Mode Problem"></textarea></label>
+<label class="doc-card"><span>5. Access Analyzer flagged your Lab 1 public S3 bucket. How do you document an intentional public resource so future security reviewers know it was deliberate and not a misconfiguration?</span>
+<textarea data-doc-title="Debrief 5 - Documenting Intentional Exposure"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Explain It Like I'm 5</p><h2>No Jargon Allowed</h2></div>
+<label class="doc-card"><span>In 1-2 sentences, explain what you built today — no jargon. Pretend you're explaining it to Baraka himself, so he understands why these guardrails exist and doesn't feel personally blamed for what happened.</span>
+<textarea data-doc-title="Explain It Like I'm 5"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Labs 1-5</h2></div>
+<div class="architecture-card">
+<pre>
+Lab 1: [Visitor] → [S3 public] → (static site)
+
+Lab 2: [Manager] → [DynamoDB] ← [IAM policy]
+                       ↓ [S3 private backup]
+
+Lab 3: [Client] ← [Pre-signed URL] ← [S3 tiered vault]
+                   [SNS alert] → [Zara's email]
+
+Lab 4: [Donor] → [EC2] ← [IAM role] ← [S3 assets]
+
+Lab 5: [Every AWS action]
+              ↓
+       [CloudTrail] → [S3: raw audit logs]
+              ↓
+       [IAM groups: intern / dev / admin]
+       [Password policy + MFA enforcement]
+       [S3 versioning + Object Lock]
+       [IAM Access Analyzer: proactive scanning]
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">CloudTrail · event history · raw JSON log files · userAgent field · blast radius thinking · IAM users vs roles · IAM user groups · least privilege · password policies · MFA enforcement · IAM policy conditions · S3 versioning · delete markers · version recovery · S3 Object Lock · Governance vs Compliance mode · IAM Access Analyzer · SCP concept · incident report writing · attacker perspective testing · human vs systemic root cause analysis</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Wanjiru's Board Brief</p><h2>Write It In Plain Language</h2></div>
+<p class="hero-text">Write Wanjiru's 4-bullet brief in plain language — what happened, what the investigation found, what changed, and what the board should approve as standing policy. Include the honest note: CloudTrail wasn't enabled before the incident, so the exact timestamp of Baraka's actions was reconstructed from the simulation, not from a live audit trail. Going forward, CloudTrail is permanently enabled and will capture every action from this point on.</p>
+<label class="doc-card"><span>Wanjiru's 4-bullet board brief</span>
+<textarea data-doc-title="Consultant Summary - Wanjiru's Board Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">If Pamoja Grew to 20 Staff Members</p><h2>What Changes At Scale</h2></div>
+<p class="hero-text">With 20 people accessing the same account, IAM user groups scale naturally. But at 20 people you'd also want AWS Organizations (managing multiple accounts from a central policy layer, where SCPs live), AWS IAM Identity Center (Single Sign-On so people use one identity for all AWS accounts), and a formal access review process every quarter. All intermediate lab territory.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Enable CloudTrail Insights</h2></div>
+<p class="hero-text">Automated detection of unusual API activity:</p>
+<ol>
+<li>CloudTrail → select pamoja-audit-trail → Edit</li>
+<li>Enable API call rate and API error rate insights</li>
+<li>Save</li>
+</ol>
+<p class="hero-text">Insights uses machine learning to baseline normal activity and alert you when something unusual happens — like a sudden spike in DeleteObject calls (exactly what Baraka's incident looked like). It costs $0.35 per 100,000 events analysed after free tier, but for a lab with minimal activity it costs nothing.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, architectural decisions, and reflections for your portfolio. Your completed incident-report.md is the main portfolio piece for this lab.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>S3 → pamoja-production-protected-yourname → remove Object Lock from donor-letters.txt first (edit retention to a past date) → Empty bucket → Delete bucket</li>
+<li>S3 → pamoja-cloudtrail-logs-yourname → Empty → Delete</li>
+<li>CloudTrail → pamoja-audit-trail → Delete</li>
+<li>IAM → Users → select baraka-intern-sim → Delete</li>
+<li>IAM → User groups → delete pamoja-interns, pamoja-developers, pamoja-admins</li>
+<li>IAM → Policies → find RequireMFAForDeletion → Delete</li>
+<li>IAM → Access Analyzer → select pamoja-account-analyzer → Delete</li>
+</ol>
+<div class="success-card">✅ Check: No trails, no IAM users, no custom policies, no analyzers, no leftover buckets.</div>
+<div class="info-card"><p>⚠️ <strong>Object Lock note:</strong> You cannot delete a bucket containing Object Lock protected objects until the retention period expires or the lock is removed. If you get an error, go back to the file, edit the Object Lock retention to a past date, then retry.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 6: The App That Got Too Popular</h2></div>
+<p class="hero-text">Lab 6 returns to Pamoja Foundation's donation portal — but with a different problem. Kamau just confirmed a national radio interview next week. Last time traffic spikes took them down. This time you'll build the real solution: a load balancer distributing traffic across multiple EC2 instances, with auto-scaling that adds more capacity automatically when donations surge.</p>
+<a class="button button-primary" href="lab-6.html">Continue To Lab 6 →</a>
+</section>
+
+</main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
