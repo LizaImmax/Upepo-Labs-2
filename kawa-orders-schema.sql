@@ -97,6 +97,17 @@ INSERT INTO order_items (order_id, product_id, quantity) VALUES
 --
 -- DELETE FROM orders WHERE order_id = 3;
 --
+-- Expect that FIRST attempt to FAIL with:
+--   ERROR 1451 (23000): Cannot delete or update a parent row:
+--   a foreign key constraint fails (... order_items ...)
+-- Order 3 still has a line in order_items, and the foreign key
+-- refuses to leave that line pointing at nothing. That is the
+-- database protecting you. The careless "fix" a tired person makes
+-- at 2am is to delete the child rows too:
+--
+-- DELETE FROM order_items WHERE order_id = 3;
+-- DELETE FROM orders WHERE order_id = 3;
+--
 -- After running it for real during the drill, you will use RDS
 -- point-in-time recovery to restore to a timestamp from just before
 -- you ran it — NOT re-run this schema file. The whole point of the

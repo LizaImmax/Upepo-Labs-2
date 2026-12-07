@@ -7,7 +7,7 @@
       "width": 24,
       "height": 2,
       "properties": {
-        "markdown": "# Pamoja Foundation — AWS Operations Dashboard\n**Environment:** Production | **Region:** us-east-1 | **Last updated:** Live | *Upepo Labs — Lab 7: The Compliance Audit*"
+        "markdown": "# Pamoja Foundation — AWS Operations Dashboard\n**Environment:** Production | **Region:** us-east-1 (change every `\"region\"` value in this JSON if you built Labs 6–7 elsewhere) | *Upepo Labs — Lab 7: The Compliance Audit*"
       }
     },
     {
@@ -19,7 +19,12 @@
       "properties": {
         "title": "EC2 CPU Utilization — All Instances",
         "metrics": [
-          ["AWS/EC2", "CPUUtilization", {"stat": "Average", "period": 60, "label": "Average CPU %"}]
+          [
+            {
+              "expression": "SEARCH('{AWS/EC2,AutoScalingGroupName} MetricName=\"CPUUtilization\"', 'Average', 60)",
+              "id": "e1"
+            }
+          ]
         ],
         "view": "timeSeries",
         "stacked": false,
@@ -27,10 +32,19 @@
         "stat": "Average",
         "annotations": {
           "horizontal": [
-            {"label": "Scale-up threshold", "value": 60, "color": "#ff6600"},
-            {"label": "Scale-down threshold", "value": 20, "color": "#00aa00"}
+            {
+              "label": "Scale-up threshold",
+              "value": 60,
+              "color": "#ff6600"
+            },
+            {
+              "label": "Scale-down threshold",
+              "value": 20,
+              "color": "#00aa00"
+            }
           ]
-        }
+        },
+        "region": "us-east-1"
       }
     },
     {
@@ -42,12 +56,18 @@
       "properties": {
         "title": "ALB Request Count — Donations Traffic",
         "metrics": [
-          ["AWS/ApplicationELB", "RequestCount", {"stat": "Sum", "period": 60, "label": "Requests per minute"}]
+          [
+            {
+              "expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"RequestCount\"', 'Sum', 60)",
+              "id": "e2"
+            }
+          ]
         ],
         "view": "timeSeries",
         "stacked": false,
         "period": 60,
-        "stat": "Sum"
+        "stat": "Sum",
+        "region": "us-east-1"
       }
     },
     {
@@ -59,7 +79,12 @@
       "properties": {
         "title": "ALB HTTP 5xx Errors — Server Errors",
         "metrics": [
-          ["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", {"stat": "Sum", "period": 60, "color": "#d62728", "label": "5xx errors per minute"}]
+          [
+            {
+              "expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"HTTPCode_Target_5XX_Count\"', 'Sum', 60)",
+              "id": "e3"
+            }
+          ]
         ],
         "view": "timeSeries",
         "stacked": false,
@@ -67,9 +92,14 @@
         "stat": "Sum",
         "annotations": {
           "horizontal": [
-            {"label": "Alert threshold", "value": 10, "color": "#d62728"}
+            {
+              "label": "Alert threshold",
+              "value": 10,
+              "color": "#d62728"
+            }
           ]
-        }
+        },
+        "region": "us-east-1"
       }
     },
     {
@@ -79,9 +109,14 @@
       "width": 8,
       "height": 6,
       "properties": {
-        "title": "ALB Target Response Time (ms)",
+        "title": "ALB Target Response Time (seconds)",
         "metrics": [
-          ["AWS/ApplicationELB", "TargetResponseTime", {"stat": "Average", "period": 60, "label": "Avg response time (seconds)"}]
+          [
+            {
+              "expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer} MetricName=\"TargetResponseTime\"', 'Average', 60)",
+              "id": "e4"
+            }
+          ]
         ],
         "view": "timeSeries",
         "stacked": false,
@@ -89,9 +124,14 @@
         "stat": "Average",
         "annotations": {
           "horizontal": [
-            {"label": "Acceptable threshold", "value": 1, "color": "#ff6600"}
+            {
+              "label": "Acceptable threshold",
+              "value": 1,
+              "color": "#ff6600"
+            }
           ]
-        }
+        },
+        "region": "us-east-1"
       }
     },
     {
@@ -103,8 +143,18 @@
       "properties": {
         "title": "Healthy Host Count — Target Group",
         "metrics": [
-          ["AWS/ApplicationELB", "HealthyHostCount", {"stat": "Average", "period": 60, "color": "#2ca02c", "label": "Healthy instances"}],
-          ["AWS/ApplicationELB", "UnHealthyHostCount", {"stat": "Average", "period": 60, "color": "#d62728", "label": "Unhealthy instances"}]
+          [
+            {
+              "expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer,TargetGroup} MetricName=\"HealthyHostCount\"', 'Average', 60)",
+              "id": "e5"
+            }
+          ],
+          [
+            {
+              "expression": "SEARCH('{AWS/ApplicationELB,LoadBalancer,TargetGroup} MetricName=\"UnHealthyHostCount\"', 'Average', 60)",
+              "id": "e6"
+            }
+          ]
         ],
         "view": "timeSeries",
         "stacked": false,
@@ -112,9 +162,14 @@
         "stat": "Average",
         "annotations": {
           "horizontal": [
-            {"label": "Minimum healthy", "value": 1, "color": "#d62728"}
+            {
+              "label": "Minimum healthy",
+              "value": 1,
+              "color": "#d62728"
+            }
           ]
-        }
+        },
+        "region": "us-east-1"
       }
     },
     {
@@ -126,12 +181,18 @@
       "properties": {
         "title": "S3 Bucket Size — pamoja-assets",
         "metrics": [
-          ["AWS/S3", "BucketSizeBytes", "StorageType", "StandardStorage", {"stat": "Average", "period": 86400, "label": "Bucket size (bytes)"}]
+          [
+            {
+              "expression": "SEARCH('{AWS/S3,BucketName,StorageType} MetricName=\"BucketSizeBytes\" StorageType=\"StandardStorage\"', 'Average', 86400)",
+              "id": "e7"
+            }
+          ]
         ],
         "view": "timeSeries",
         "stacked": false,
         "period": 86400,
-        "stat": "Average"
+        "stat": "Average",
+        "region": "us-east-1"
       }
     },
     {
@@ -142,7 +203,8 @@
       "height": 4,
       "properties": {
         "title": "Active Alarms — Pamoja Foundation Production",
-        "alarms": []
+        "alarms": [],
+        "region": "us-east-1"
       }
     }
   ]

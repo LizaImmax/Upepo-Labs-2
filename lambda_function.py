@@ -18,6 +18,7 @@ for a few seconds, once a day, and costs a fraction of a cent to execute.
 
 import boto3
 import os
+import time
 from datetime import datetime, date
 
 # boto3 is AWS's Python SDK — it's how Python code talks to AWS services.
@@ -77,6 +78,16 @@ def lambda_handler(event, context):
     # (you learned the difference between Scan and Query in Lab 2).
     response = table.scan()
     invoices = response['Items']
+    print(f"Scanned {len(invoices)} invoices from {TABLE_NAME}")
+
+    # LAB-ONLY HOOK for Block 5's timeout drill: a test event such as
+    # {"simulate_delay_seconds": 3} makes the function pause here, the way a
+    # slow downstream call would. A real scheduled run never sends this key,
+    # so the pause never happens in normal use.
+    delay = event.get('simulate_delay_seconds') if isinstance(event, dict) else None
+    if delay:
+        print(f"Simulating a slow dependency: sleeping {delay} seconds...")
+        time.sleep(float(delay))
 
     reminders_sent = 0
     today = date.today()
@@ -86,6 +97,9 @@ def lambda_handler(event, context):
         if invoice.get('status') != 'Unpaid':
             continue
 
+        # days_overdue is stored in the table so the lab gives the same
+        # result on any date. A production version would calculate it:
+        #   (today - date.fromisoformat(invoice['due_date'])).days
         days_overdue = int(invoice.get('days_overdue', 0))
 
         # Check if this invoice matches one of our three reminder tiers exactly.

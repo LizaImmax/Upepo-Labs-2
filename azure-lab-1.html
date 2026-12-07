@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 1 - The Law Firm's Disappearing Documents | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: storage accounts, private Blob containers, soft delete, versioning, access tiers, lifecycle management and SAS links for a Nairobi law firm.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-1">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Beginner • Microsoft Azure • Free Account</p>
+<h1>Azure Lab 1: The Law Firm's Disappearing Documents</h1>
+<p class="hero-text">A scenario-based, beginner-friendly Azure hands-on lab: from a shared hard drive where signed affidavits get overwritten to a protected, versioned, cost-tiered document store with secure, expiring links for clients.</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 2 (Azure Architecture &amp; Services: storage, redundancy, access tiers) and Domain 1 (Cloud Concepts)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 90–105 Minutes</span>
+<span>💰 ~$0.00 (Free Account)</span>
+<span>🎓 Beginner</span>
+</div>
+<p class="hero-text">🔗 Builds on: nothing. This is the first Azure lab. If you have done AWS Lab 1 or Lab 3, you will recognise the ideas and learn how Azure names them.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>An Azure free account (see the <a href="azure.html">Azure path page</a> for safe setup, including MFA and a budget)</span></label>
+<label><input type="checkbox"><span>A modern browser, plus a private/incognito window for testing links as an outsider</span></label>
+<label><input type="checkbox"><span>The three sample case files: <a class="download-link" href="assets/labs/azure/affidavit-kamande-signed.txt" download>affidavit-kamande-signed.txt</a>, <a class="download-link" href="assets/labs/azure/affidavit-kamande-DRAFT.txt" download>affidavit-kamande-DRAFT.txt</a> and <a class="download-link" href="assets/labs/azure/closed-case-otieno-2019.txt" download>closed-case-otieno-2019.txt</a></span></label>
+<label><input type="checkbox"><span>A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</span></label>
+<label><input type="checkbox"><span>About 90 minutes without interruptions. Block 5 is where most of the learning happens, so do not rush it.</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Azure Portal</h2></div>
+<ol>
+<li>Go to <code>portal.azure.com</code> and sign in with your Azure account</li>
+<li>Look at the top bar: the search box is the fastest way to find any service. You will use it constantly.</li>
+<li>Click the gear icon (Settings) and note your default directory. Beginners usually have only one, and that is fine.</li>
+<li>Open <strong>Subscriptions</strong> from the search box and confirm you can see your free subscription (often called "Azure subscription 1" or "Free Trial").</li>
+</ol>
+<div class="success-card">✅ Check: You can see the Azure portal home page and at least one active subscription.</div>
+<div class="info-card">
+<strong>💡 How Azure is organised (read this once, it applies to every Azure lab)</strong>
+<pre>
+Microsoft Entra tenant      ← your organisation's identity directory
+  └── Subscription          ← the billing boundary (who pays)
+        └── Resource group  ← a folder for related resources
+              └── Resource  ← a storage account, a web app, a database…
+</pre>
+<p>Every resource lives in exactly one resource group. Delete the resource group and everything inside it is deleted too, which makes clean-up very easy.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Most Data Loss Is Not Hackers</h2></div>
+<p class="hero-text">When people imagine losing data they imagine cyber attacks. In practice, a large share of data loss in small organisations comes from ordinary human mistakes: overwriting the wrong file, deleting a folder, or losing a laptop with the only copy. The fix is rarely "be more careful". It is designing storage so that a mistake can be undone.</p>
+<p class="hero-text">That is the mindset for this lab. You will not try to stop the clerk from ever making a mistake. You will make sure every mistake is recoverable in minutes.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Affidavit That Became a Draft</h2></div>
+<div class="scenario-card">
+<p>Wanjiru &amp; Achieng Advocates is a six-lawyer firm on Kenyatta Avenue in Nairobi. All of their case files live on a 2 TB external hard drive plugged into the reception computer, shared over the office network as "S: drive".</p>
+<p>Last Tuesday, a clerk working late saved a working draft over the <em>signed and commissioned</em> affidavit for an upcoming hearing. Nobody noticed until the morning of the filing deadline. The signed version existed nowhere else. The client had to come back in, re-swear, and pay for the commissioner again. The firm absorbed the cost and the embarrassment.</p>
+<p>Two other things worry the managing partner, Achieng Otieno. Closed cases going back to 2012 take up most of the drive, and the firm's policy is to keep them for seven years. And clients regularly ask for documents, which are sent as email attachments that sit forever in inboxes nobody controls.</p>
+<p><em>"I don't need to understand the cloud. I need three things: when someone overwrites or deletes a file, we can get it back. Old files shouldn't cost us like new ones. And when I send a client a document, I want the link to stop working after a day."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Recoverable, Affordable, Shareable</h2></div>
+<div class="success-card">Build Wanjiru &amp; Achieng a private Azure storage account where overwritten and deleted files can be restored, closed cases move to cheaper storage automatically, and clients receive secure links that expire, then explain it to Achieng in plain language.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What is the difference between a <em>backup</em>, <em>soft delete</em> and <em>versioning</em>, and which one would have saved the affidavit?</li>
+<li>How many copies of the data should Azure keep, and in how many places?</li>
+<li>Why should a file from 2019 cost less to store than one from this morning, and what is the catch?</li>
+<li>How do you give a client access to one document, for one day, without giving them a password or making anything public?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Storage Accounts and Blob Storage</h2></div>
+<ul class="feature-list">
+<li><strong>Resource group</strong>: a logical folder for everything in this lab. One click deletes it all at the end.</li>
+<li><strong>Storage account</strong>: Azure's top-level container for data. One account can hold blobs (files), file shares, queues and tables. It has a globally unique name that becomes part of its web address.</li>
+<li><strong>Blob storage</strong>: Azure's object storage for unstructured files such as documents, images and backups. "Blob" stands for Binary Large OBject. It is Azure's equivalent of Amazon S3.</li>
+<li><strong>Data protection features</strong>: soft delete, blob versioning and lifecycle management, which protect data and move it to cheaper tiers automatically.</li>
+<li><strong>Shared Access Signatures (SAS)</strong>: signed, time-limited URLs that grant specific permissions on specific data.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from AWS?</strong>
+<p>Storage account + container ≈ an S3 bucket. Blob ≈ S3 object. SAS URL ≈ S3 pre-signed URL. Access tiers ≈ S3 storage classes. Lifecycle management ≈ S3 lifecycle rules. The ideas transfer; the names and some behaviours differ, and those differences come up in exam questions.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Region</strong>: a geographic area containing Azure datacentres, for example South Africa North or West Europe</li>
+<li><strong>LRS / ZRS / GRS</strong>: redundancy options. Locally redundant (3 copies in one datacentre), zone-redundant (3 copies across separate datacentres in a region), geo-redundant (LRS plus 3 more copies in a second region hundreds of kilometres away)</li>
+<li><strong>Container</strong>: a folder-like grouping of blobs inside a storage account</li>
+<li><strong>Soft delete</strong>: deleted items are kept for a retention period (for example 7 days) and can be undeleted</li>
+<li><strong>Versioning</strong>: every time a blob is overwritten, Azure keeps the previous version automatically</li>
+<li><strong>Access tier</strong>: Hot, Cool, Cold or Archive. Cheaper tiers cost less to store but more to read, and have minimum storage periods</li>
+<li><strong>Rehydration</strong>: bringing an Archive-tier blob back online before it can be read. It can take hours.</li>
+<li><strong>SAS token</strong>: a query string, signed with a key, that grants limited access to storage for a limited time</li>
+<li><strong>Account key</strong>: one of two master keys for a storage account. Whoever has it has full control, so treat it like a root password.</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+[Lawyers &amp; clerks] ── Azure portal (signed in) ──┐
+                                                  ▼
+Resource group: rg-wa-advocates
+  └── Storage account: waadvocates&lt;yourinitials&gt;  (Standard, LRS, private)
+        ├── Data protection: soft delete (7 days) + versioning
+        ├── Container: active-cases   (private, Hot tier)
+        │     └── affidavit-kamande-signed.txt  ← versions kept on overwrite
+        ├── Container: closed-cases   (private)
+        │     └── closed-case-otieno-2019.txt   ← Cool / Archive tier
+        └── Lifecycle rule: closed-cases → Cool after 30 days → Archive after 180
+
+[Client's browser] ── SAS URL (read-only, HTTPS, expires in 24h) ──▶ one blob
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Backup vs Soft Delete vs Versioning</h2></div>
+<p class="hero-text">These three words get used interchangeably. They are not the same, and choosing the wrong one is exactly how the affidavit was lost.</p>
+<table>
+<thead><tr><th>Feature</th><th>Protects against</th><th>Would it have saved the affidavit?</th></tr></thead>
+<tbody>
+<tr><td>Soft delete</td><td>Someone <em>deletes</em> a file</td><td>No. The file wasn't deleted, it was overwritten.</td></tr>
+<tr><td>Versioning</td><td>Someone <em>overwrites</em> a file</td><td>Yes. The signed version would be kept as a previous version.</td></tr>
+<tr><td>Backup (a separate copy)</td><td>Disaster, ransomware, deleting the whole account</td><td>Yes, if a backup ran after signing and before the overwrite.</td></tr>
+<tr><td>Redundancy (LRS/GRS)</td><td>Hardware or datacentre failure</td><td>No. Redundancy faithfully copies the mistake to every replica.</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> redundancy is not backup. Azure keeping three copies of your file means three copies of the <em>wrong</em> file if someone overwrites it. Many beginners, and some professionals, get this wrong.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words: explain to Achieng why the S: drive lost the affidavit, and which of the four features in the table would have prevented it. Write it the way you would say it across her desk, with no jargon.</span>
+<textarea data-doc-title="Checkpoint 1 - Why the Affidavit Was Lost"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Resource Group</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Storage Account</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Containers &amp; Upload</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Debug: Private Means Private</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Overwrite &amp; Delete Drill</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Access Tiers</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Lifecycle Rule</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>SAS Links &amp; Revocation</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create a Resource Group</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A resource group keeps everything for one project together. It also makes the end of the lab safe: you delete one thing and know nothing is left behind running up a bill. In a real firm you might have <code>rg-wa-documents-prod</code> and <code>rg-wa-documents-test</code>.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the portal search box type <strong>Resource groups</strong> and open it</li>
+<li>Click <strong>+ Create</strong></li>
+<li>Subscription: your free subscription</li>
+<li>Resource group name: <code>rg-wa-advocates</code></li>
+<li>Region: choose one near you (for example <strong>South Africa North</strong>) and use the same region for the rest of the lab</li>
+<li>Click <strong>Next: Tags</strong> and add a tag: Name <code>client</code>, Value <code>wa-advocates</code>. Tags are labels that help with cost reports later (Azure Lab 5 uses them heavily).</li>
+<li>Click <strong>Review + create</strong> → <strong>Create</strong></li>
+</ol>
+</div>
+<div class="success-card">✅ Check: <code>rg-wa-advocates</code> appears in your list of resource groups with the tag you added.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the resource group overview page</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Resource group screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: the resource group's region is where its <em>metadata</em> lives, but resources inside it can be in other regions. Why might a company still keep everything in one region?</span>
+<textarea data-doc-title="Block 1 - Resource Groups"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Create the Storage Account with Protection Switched On</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Protection features are easiest to turn on at creation time, before any data arrives. You will choose how many copies Azure keeps, make sure nothing can be made public by accident, and enable soft delete and versioning from day one.</p>
+</div>
+<div class="info-card">
+<strong>Do: Basics tab</strong>
+<ol>
+<li>Search <strong>Storage accounts</strong> → <strong>+ Create</strong></li>
+<li>Resource group: <code>rg-wa-advocates</code></li>
+<li>Storage account name: <code>waadvocates</code> + your initials + a number, for example <code>waadvocatesjm01</code>. It must be 3–24 characters, lowercase letters and numbers only, and unique across all of Azure.</li>
+<li>Region: the same region as your resource group</li>
+<li>Primary service: <strong>Azure Blob Storage or Azure Data Lake Storage Gen 2</strong> (if the portal asks)</li>
+<li>Performance: <strong>Standard</strong></li>
+<li>Redundancy: <strong>Locally-redundant storage (LRS)</strong>. This is the cheapest option and the one covered by the free account. You will discuss GRS with Achieng in the debrief.</li>
+</ol>
+<strong>Do: Advanced tab</strong>
+<ol>
+<li>Confirm <strong>Require secure transfer for REST API operations</strong> is checked (HTTPS only)</li>
+<li>Confirm <strong>Allow enabling anonymous access on individual containers</strong> is <strong>unchecked</strong>. This is the account-wide safety switch that prevents anyone making a container public.</li>
+<li>Minimum TLS version: <strong>Version 1.2</strong></li>
+<li>Access tier: <strong>Hot</strong> (the default for new data)</li>
+</ol>
+<strong>Do: Data protection tab</strong>
+<ol>
+<li>Check <strong>Enable soft delete for blobs</strong> and set the retention to <strong>7</strong> days</li>
+<li>Check <strong>Enable soft delete for containers</strong> and set the retention to <strong>7</strong> days</li>
+<li>Check <strong>Enable versioning for blobs</strong>. If asked, keep all versions.</li>
+<li>Leave point-in-time restore and change feed unchecked for now</li>
+</ol>
+<ol start="5">
+<li>Click <strong>Review + create</strong>, wait for validation to pass, then <strong>Create</strong>. Deployment takes under a minute. Click <strong>Go to resource</strong>.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: On the storage account's Overview page, you can see Redundancy: LRS, and under <strong>Data management → Data protection</strong> both soft delete options and versioning are enabled.</div>
+<div class="info-card">
+<strong>💡 What "LRS" really means</strong>
+<p>Azure is already keeping three synchronous copies of every file on separate hardware in one datacentre. A failed disk is a non-event. What LRS does <em>not</em> protect against is the whole datacentre going offline, which is what ZRS and GRS are for, at a higher price.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the Data protection page showing soft delete and versioning enabled</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Data protection screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: why did you uncheck anonymous access at the <em>account</em> level instead of just remembering to keep each container private?</span>
+<textarea data-doc-title="Block 2 - Account-Level Guardrails"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Create Containers and Upload Case Files</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Containers separate data with different rules. Active cases are read daily and must be fast. Closed cases are rarely read and should be cheap. Keeping them in separate containers lets you apply different policies to each.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In your storage account, open <strong>Data storage → Containers</strong></li>
+<li>Click <strong>+ Container</strong> (or <strong>+ Add container</strong>). Name: <code>active-cases</code>. Anonymous access level: <strong>Private (no anonymous access)</strong>, which is the only option because you disabled anonymous access. Click <strong>Create</strong>.</li>
+<li>Create a second container named <code>closed-cases</code> the same way</li>
+<li>Open <code>active-cases</code> → <strong>Upload</strong> → select <code>affidavit-kamande-signed.txt</code> → <strong>Upload</strong></li>
+<li>Open <code>closed-cases</code> → <strong>Upload</strong> → select <code>closed-case-otieno-2019.txt</code> → <strong>Upload</strong></li>
+<li>Click the affidavit blob and look at its properties: URL, access tier (Hot), size, and the <strong>Versions</strong> tab (one version so far)</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: Two private containers exist and each contains one file. You can open the affidavit in the portal using <strong>Edit</strong> or <strong>Download</strong>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the active-cases container with the signed affidavit uploaded</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Containers screenshot"></label>
+<label class="doc-card"><span>✍️ Copy the blob's URL from its properties. Write it down and label each part: which part is the storage account, which is the container, which is the blob name?</span>
+<textarea data-doc-title="Block 3 - Anatomy of a Blob URL"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment: Why Can't Anyone Open the Link?</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Achieng's first instinct will be "just send the client the link". Let's see what happens, read the error properly, and understand why it is the <em>correct</em> behaviour.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Copy the affidavit's URL from Block 3. It looks like <code>https://waadvocatesjm01.blob.core.windows.net/active-cases/affidavit-kamande-signed.txt</code></li>
+<li>Open a <strong>private/incognito</strong> browser window, which has no Azure sign-in, and paste the URL</li>
+<li>Read the XML error carefully. You should see an error code such as <code>PublicAccessNotPermitted</code> ("Public access is not permitted on this storage account") or <code>ResourceNotFound</code>.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>🔍 Reading the error like an engineer</strong>
+<p>Cloud errors are not failures to panic about. They are messages. This one tells you that the request reached Azure and Azure refused it because the caller is anonymous and the account forbids anonymous access. That is <em>exactly</em> what a law firm wants.</p>
+<p>The wrong fix is to re-enable anonymous access and make the container public. Then anyone who guesses or forwards the URL can read confidential court documents forever. The right fix, which you will build in Block 8, is to give the client a link that carries its own temporary permission.</p>
+</div>
+<div class="success-card">✅ Check: The URL fails in a private window but the file is still readable in the portal when you are signed in.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the error XML in the private window</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Access error screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: what is the error code, what does it tell you, and why would "make it public" be the wrong fix for a law firm?</span>
+<textarea data-doc-title="Block 4 - Debug: Private Means Private"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Replay the Disaster: The Overwrite and Delete Drill</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A protection feature you have never tested is a protection feature you cannot trust. You are going to recreate exactly what the clerk did, then recover from it. Then you will go further and delete the file entirely, and recover from that too.</p>
+</div>
+<div class="info-card">
+<strong>Do: Part A, the overwrite</strong>
+<ol>
+<li>On your computer, make a <strong>copy</strong> of <code>affidavit-kamande-DRAFT.txt</code> and rename the copy to <code>affidavit-kamande-signed.txt</code>. This is the clerk's mistake: a draft with the signed file's name.</li>
+<li>In <code>active-cases</code>, click <strong>Upload</strong>, choose your renamed draft, tick <strong>Overwrite if files already exist</strong>, and upload</li>
+<li>Click the blob → <strong>Edit</strong> (or Download) and confirm it now says <code>STATUS: DRAFT — NOT FOR FILING</code>. The signed affidavit appears to be gone.</li>
+<li>Open the blob's <strong>Versions</strong> tab. You should see two versions: the current one and an older one with an earlier timestamp.</li>
+<li>Select the older version → <strong>Make current version</strong> (or the <strong>…</strong> menu → Make current version)</li>
+<li>Open the blob again and confirm it says <code>SIGNED AND COMMISSIONED — FINAL</code></li>
+</ol>
+<strong>Do: Part B, the deletion</strong>
+<ol>
+<li>In <code>active-cases</code>, tick the affidavit blob → <strong>Delete</strong> → confirm. The container now looks empty.</li>
+<li>Turn on the <strong>Show deleted blobs</strong> toggle (sometimes in a "Show deleted objects" filter) above the blob list. The affidavit reappears, marked as deleted.</li>
+<li>Click the deleted blob's <strong>…</strong> menu → <strong>Undelete</strong>. If you only see versions, open the <strong>Versions</strong> tab and use <strong>Make current version</strong> on the latest one.</li>
+<li>Turn the toggle off and confirm the affidavit is back and still the signed version</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: After an overwrite <em>and</em> a deletion, the signed affidavit is back in <code>active-cases</code>, readable and correct.</div>
+<div class="info-card">
+<strong>💡 The cost of safety</strong>
+<p>Every version is a full copy that you pay to store. For legal documents that is worth it. For a folder of 10 GB video renders overwritten every hour, versioning without a lifecycle rule to delete old versions would quietly multiply the bill. Good architects always pair versioning with a clean-up policy.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the Versions tab showing more than one version of the affidavit</span>
+<input type="file" accept="image/*" data-screenshot="block-5a"><img class="screenshot-preview" data-preview="block-5a" alt="Versions screenshot"></label>
+<label class="upload-card"><span>📸 Screenshot: the deleted blob visible with "Show deleted blobs" switched on</span>
+<input type="file" accept="image/*" data-screenshot="block-5b"><img class="screenshot-preview" data-preview="block-5b" alt="Soft delete screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: write the 4-step "How to recover an overwritten file" instruction you would pin above the reception computer for the clerks. Keep it short enough to follow under deadline pressure.</span>
+<textarea data-doc-title="Block 5 - Recovery Instructions for Clerks"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Access Tiers: Why a 2019 File Shouldn't Cost Like Today's</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Closed matters are read perhaps once a year, if ever. Azure charges less to <em>store</em> data in cooler tiers but more to <em>read</em> it, and each cooler tier has a minimum period you pay for even if you move or delete the file early.</p>
+</div>
+<table>
+<thead><tr><th>Tier</th><th>Best for</th><th>Storage price</th><th>Read cost</th><th>Minimum period</th><th>Read delay</th></tr></thead>
+<tbody>
+<tr><td>Hot</td><td>Active cases, daily use</td><td>Highest</td><td>Lowest</td><td>None</td><td>Milliseconds</td></tr>
+<tr><td>Cool</td><td>Recently closed, monthly use</td><td>Lower</td><td>Higher</td><td>30 days</td><td>Milliseconds</td></tr>
+<tr><td>Cold</td><td>Rarely read, quarterly</td><td>Lower still</td><td>Higher still</td><td>90 days</td><td>Milliseconds</td></tr>
+<tr><td>Archive</td><td>Retention only, almost never read</td><td>Lowest</td><td>Highest, plus rehydration</td><td>180 days</td><td>Hours</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open <code>closed-cases</code> → click <code>closed-case-otieno-2019.txt</code></li>
+<li>Click <strong>Change tier</strong> → select <strong>Cool</strong> → <strong>Save</strong>. Note that you can still open the file instantly.</li>
+<li>Click <strong>Change tier</strong> again → select <strong>Archive</strong> → <strong>Save</strong></li>
+<li>Now try <strong>Edit</strong> or <strong>Download</strong>. Azure refuses, because archived blobs are offline.</li>
+<li>Click <strong>Change tier</strong> and look at the rehydrate options (Standard or High priority) but <strong>do not</strong> rehydrate. Close the panel.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The closed case file shows Access tier: Archive and cannot be downloaded without rehydration.</div>
+<div class="info-card"><p>⚠️ The free account's 5 GB of storage is for the Hot tier. A few kilobytes in Cool or Archive costs a fraction of a cent. Do not rehydrate: High priority rehydration is charged per GB and is the one action in this lab that could produce a visible charge.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the closed case blob showing Access tier: Archive</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Archive tier screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: a judge suddenly asks for a 2019 closed file by 2pm tomorrow. It is in Archive. What happens, and how would you explain the trade-off to Achieng before she approves archiving?</span>
+<textarea data-doc-title="Block 6 - Archive Trade-off"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>A Lifecycle Rule So Nobody Has to Remember</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You changed a tier by hand. A firm with thousands of files will never do that consistently. Lifecycle management applies tier changes, and deletes old versions, automatically, every day.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the storage account, open <strong>Data management → Lifecycle management</strong> → <strong>Add a rule</strong></li>
+<li>Rule name: <code>closed-cases-tiering</code>. Rule scope: <strong>Limit blobs with filters</strong>. Blob type: <strong>Block blobs</strong>. Blob subtype: <strong>Base blobs</strong> and <strong>Previous versions</strong>.</li>
+<li><strong>Base blobs</strong> tab: If base blobs were last modified more than <strong>30</strong> days ago → <strong>Move to cool storage</strong>. Click <strong>+ Add conditions</strong>: more than <strong>180</strong> days ago → <strong>Move to archive storage</strong>.</li>
+<li><strong>Previous versions</strong> tab: If version is older than <strong>90</strong> days → <strong>Delete the version</strong>. This stops versions from growing the bill forever.</li>
+<li><strong>Filter set</strong> tab: Blob prefix <code>closed-cases/</code></li>
+<li>Click <strong>Add</strong>. Then open the <strong>Code view</strong> tab and read the JSON policy Azure generated.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The rule appears in the list view, and the code view shows a <code>prefixMatch</code> of <code>closed-cases/</code> with tierToCool, tierToArchive and version delete actions.</div>
+<div class="info-card"><p><strong>Why nothing happens yet:</strong> lifecycle rules run roughly once a day, and your file is minutes old, not 30 days. In the real world you would come back in a month and see the effect. That is normal, and it is a good thing to tell a client so they do not think it is broken.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the lifecycle rule in Code view</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Lifecycle rule screenshot"></label>
+<label class="doc-card"><span>✍️ In your own words: why did you add a rule to delete previous versions after 90 days? What risk does that rule remove, and what risk does it add?</span>
+<textarea data-doc-title="Block 7 - Lifecycle Rule"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>SAS Links: Share One File, for One Day, and Revoke It</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Joseph Kamande, the client, needs a copy of his signed affidavit. A SAS URL is the blob's normal URL plus a signed token that says "read only, this file only, HTTPS only, until tomorrow at 5pm". Nobody needs an Azure account and nothing becomes public.</p>
+</div>
+<div class="info-card">
+<strong>Do: create the link</strong>
+<ol>
+<li>Open <code>active-cases</code> → click the affidavit → <strong>Generate SAS</strong></li>
+<li>Signing method: <strong>Account key</strong>. Signing key: <strong>Key 1</strong>.</li>
+<li>Permissions: <strong>Read</strong> only</li>
+<li>Start: now. Expiry: <strong>24 hours</strong> from now.</li>
+<li>Allowed protocols: <strong>HTTPS only</strong></li>
+<li>Click <strong>Generate SAS token and URL</strong> and copy the <strong>Blob SAS URL</strong></li>
+<li>Paste it into your private/incognito window. The signed affidavit opens.</li>
+<li>Look at the URL's query string and find <code>sp=r</code> (permission: read), <code>se=</code> (expiry), <code>spr=https</code> and <code>sig=</code> (the signature)</li>
+</ol>
+<strong>Do: the revocation problem</strong>
+<ol>
+<li>Imagine Achieng sent the link to the wrong email address. How do you stop it working before it expires?</li>
+<li>Go to <strong>Security + networking → Access keys</strong>. Next to <strong>key1</strong>, click <strong>Rotate key</strong> and confirm.</li>
+<li>Refresh the SAS URL in the private window. It now fails with <code>AuthenticationFailed</code>, because the signature was made with a key that no longer exists.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The SAS URL worked before the key rotation and fails after it.</div>
+<div class="info-card">
+<strong>💡 What a professional would add next</strong>
+<p>Rotating the account key revokes <em>every</em> SAS signed with it, which is a blunt instrument. In production you would prefer a <strong>user delegation SAS</strong> (signed with Microsoft Entra credentials instead of the account key) or a <strong>stored access policy</strong> on the container, so a single link can be revoked on its own. You will meet Entra ID properly in Azure Lab 2.</p>
+</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: the affidavit open in a private window via the SAS URL (blur the sig= part before sharing publicly)</span>
+<input type="file" accept="image/*" data-screenshot="block-8a"><img class="screenshot-preview" data-preview="block-8a" alt="SAS link working"></label>
+<label class="upload-card"><span>📸 Screenshot: the AuthenticationFailed error after rotating key1</span>
+<input type="file" accept="image/*" data-screenshot="block-8b"><img class="screenshot-preview" data-preview="block-8b" alt="SAS link revoked"></label>
+<label class="doc-card"><span>✍️ In your own words: compare emailing an attachment, making the file public, and sending a SAS link. Which one gives the firm control after the message has been sent, and why?</span>
+<textarea data-doc-title="Block 8 - Secure Sharing"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Hot LRS blob storage</td><td>A few KB (free account includes 5 GB for 12 months)</td><td>$0.00</td></tr>
+<tr><td>Versions and soft-deleted copies</td><td>A few KB</td><td>$0.00</td></tr>
+<tr><td>Cool / Archive storage</td><td>One small file</td><td>&lt; $0.01</td></tr>
+<tr><td>Read/write operations</td><td>Dozens</td><td>&lt; $0.01</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.00</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Wanjiru &amp; Achieng's 2 TB drive cost about KES 12,000 once, with no redundancy, no versioning and no off-site copy. In Azure, around 300 GB of active files in Hot plus 1.5 TB of closed files in Cool or Archive would typically cost in the region of a few thousand shillings a month, depending on region and tier mix. Use the <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">Azure pricing calculator</a> to produce a real estimate for your recommendation.</p>
+</div>
+<label class="doc-card"><span>✍️ Use the pricing calculator to estimate a monthly cost for 300 GB Hot + 1,500 GB Archive (LRS) in your region. Was the re-sworn affidavit, the lawyer's time and the reputational damage worth more or less than a year of that bill?</span>
+<textarea data-doc-title="Cost Receipt - Monthly Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. You chose LRS to stay in the free account. A fire at the datacentre would make the files unavailable. Would you recommend ZRS or GRS for a law firm? What would you say to justify the extra cost?</span>
+<textarea data-doc-title="Debrief 1 - Redundancy Choice"></textarea></label>
+<label class="doc-card"><span>2. Soft delete is set to 7 days. A partner deletes a folder on 1 December and nobody notices until 20 December. What happens, and what retention would you actually recommend?</span>
+<textarea data-doc-title="Debrief 2 - Retention Period"></textarea></label>
+<label class="doc-card"><span>3. Versioning and soft delete live inside the same storage account. If an attacker with the account key deleted the whole storage account, would they help? What else would you add?</span>
+<textarea data-doc-title="Debrief 3 - Beyond the Account"></textarea></label>
+<label class="doc-card"><span>4. Lawyers are used to a drive letter in Windows Explorer, not the Azure portal. Research Azure Files: how might it give them a familiar S: drive experience while keeping cloud protection?</span>
+<textarea data-doc-title="Debrief 4 - User Experience"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for the firm's managing partner: what now happens when someone saves over or deletes the wrong file, how quickly it can be recovered, and what it costs. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Azure Lab 1</h2></div>
+<div class="architecture-card">
+<pre>
+Azure Lab 1: [Firm staff] → [Storage account: LRS, private]
+                               ├── active-cases  (Hot, versioned, soft delete)
+                               └── closed-cases  (lifecycle → Cool → Archive)
+             [Client] ← SAS URL (read, 24h, HTTPS) ← one blob
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Tenants, subscriptions and resource groups · tags · storage accounts · LRS vs ZRS vs GRS · disabling anonymous access · blob containers · soft delete · blob versioning · redundancy is not backup · Hot / Cool / Cold / Archive tiers · early deletion periods · rehydration · lifecycle management · SAS tokens · account key rotation · user delegation SAS concept</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Achieng's One-Page Recommendation</h2></div>
+<p class="hero-text">Achieng will take your recommendation to the partners' meeting. Write a short note covering the three things she asked for: recovery, cost and sharing. Keep it under 150 words, in business language.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> today's setup protects against human mistakes, not against someone with full admin access deleting the entire account, and it keeps data in one datacentre. Say what you would add for production (GRS, longer retention, resource locks, a separate backup) and roughly what it would cost.</p></div>
+<label class="doc-card"><span>Achieng's recommendation</span>
+<textarea data-doc-title="Consultant Summary - Achieng's Recommendation"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Do It Again in Cloud Shell</h2></div>
+<div class="info-card">
+<strong>Create a second container and upload with the Azure CLI</strong>
+<ol>
+<li>Click the <strong>Cloud Shell</strong> icon (&gt;_) in the portal's top bar and choose <strong>Bash</strong>. If asked about storage, choose the option that does not create a storage account (ephemeral session) if offered.</li>
+<li>Run the commands below, replacing the account name with yours</li>
+</ol>
+<pre>ACCOUNT=waadvocatesjm01
+RG=rg-wa-advocates
+
+# Show the protection settings you enabled in the portal
+az storage account blob-service-properties show \
+  --account-name $ACCOUNT --resource-group $RG \
+  --query "{versioning:isVersioningEnabled, softDelete:deleteRetentionPolicy}"
+
+# Create a container, authorising with the account key (your Owner role can read it)
+az storage container create --account-name $ACCOUNT --name client-uploads --auth-mode key</pre>
+<p>Notice how the CLI output shows exactly what you configured. Infrastructure engineers use the CLI to check and repeat configuration reliably, rather than clicking through the portal.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-1">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A clerk saved a draft over the signed affidavit in Azure Blob Storage. Which feature, enabled beforehand, lets the firm restore the signed copy?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Storage account firewall</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Content Delivery Network</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Geo-redundant storage alone</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Blob versioning</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Versioning keeps the previous version when a blob is overwritten. Redundancy replicates the overwrite too, so it doesn't help with mistakes.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Closed case files from 2019 are opened perhaps once a year, and the firm accepts waiting several hours to retrieve one. Which access tier has the lowest storage cost?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cold</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Archive</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Hot</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Cool</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Archive is the cheapest to store but is offline: a blob must be rehydrated, which can take hours, before it can be read.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A client needs to download one document for 24 hours, without an Azure account and without the container becoming public. What should the firm use?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An Azure role assignment for the client</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A shared access signature (SAS) with an expiry time</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The storage account key, sent by email</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Anonymous public access on the container</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> A SAS grants scoped, time-limited access to a specific resource. The storage account key gives full control and should never be shared.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> The firm wants blobs moved to a cooler tier 90 days after they were last modified, without anyone remembering to do it. What should they configure?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An Azure Policy assignment</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A lifecycle management policy on the storage account</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Advisor</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A resource lock</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Lifecycle management rules tier or delete blobs automatically based on age or last access.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> What is an Azure resource group?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A logical container for resources that share a lifecycle and management settings</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A group of Microsoft Entra users</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A physical data centre</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A billing account</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Resource groups organise related resources so they can be managed, secured and deleted together.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Search <strong>Resource groups</strong> → open <code>rg-wa-advocates</code></li>
+<li>Click <strong>Delete resource group</strong>, type the name to confirm, then <strong>Delete</strong></li>
+<li>Wait for the notification that deletion finished, then refresh the resource group list</li>
+</ol>
+<div class="success-card">✅ Check: <code>rg-wa-advocates</code> no longer appears, and searching <strong>Storage accounts</strong> shows nothing from this lab.</div>
+<div class="info-card"><p>⚠️ <strong>Notice what just happened:</strong> soft delete and versioning did not stop you deleting the whole account. Container and blob protection does not protect the storage account itself. In production you would add a <strong>Delete lock</strong> on the resource group, which is a perfect answer for Debrief 3.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Azure Lab 2: The Clinic With One Shared Password</h2></div>
+<p class="hero-text">Your storage is safe from mistakes, but who should be allowed to make changes at all? In Azure Lab 2, a clinic in Kisumu has five staff sharing one admin login. You will replace it with individual Microsoft Entra ID accounts, groups, role-based access control and an audit trail that shows exactly who did what.</p>
+<a class="button button-primary" href="azure-lab-2.html">Continue To Azure Lab 2 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

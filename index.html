@@ -1,153 +1,277 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Upepo Labs - Where Innovation Takes Flight</title>
-  <meta name="description" content="Upepo Labs is a focused innovation hub for projects, experiments, and launch-ready ideas across cloud, AI, security, and open source.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upepo Labs | Scenario-based cloud labs for AWS, Azure and Google Cloud</title>
+<meta name="description" content="Upepo Labs teaches cloud by having beginners solve real-world problems for realistic clients on AWS, Microsoft Azure and Google Cloud, with notes and portfolio exports built in.">
+<meta property="og:title" content="Upepo Labs — the breath between theory and mastery">
+<meta property="og:description" content="Scenario-based, beginner-friendly cloud labs for AWS, Azure and Google Cloud.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
 </head>
-<body>
-  <div class="page-shell">
-    <header class="topbar">
-      <a class="brand" href="#home" aria-label="Upepo Labs home">
-        <span class="brand-mark" aria-hidden="true">UL</span>
-        <span class="brand-text">
-          <strong>Upepo Labs</strong>
-          <small>Where Innovation Takes Flight</small>
-        </span>
-      </a>
-
+<body data-nav-section="index">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span class="sr-only">Toggle navigation</span>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
       </button>
-
-      <nav class="site-nav" id="site-nav" data-site-nav>
-        <a href="#projects">Projects</a>
-        <a href="#launchpad">Launchpad</a>
-        <a href="#ecosystem">Ecosystem</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </header>
-
-    <main id="home">
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">Cloud. AWS. Azure. Security.</p>
-          <h1>A focused lab path for people who want to build, document, and ship.</h1>
-          <p class="hero-text">
-            Upepo Labs gives learners a practical environment for cloud and security labs, with a path to record
-            what they learn and keep moving toward more advanced work.
-          </p>
-
-          <div class="hero-actions">
-            <a class="button button-primary" href="labs.html">Get Started</a>
-            <a class="button button-secondary" href="#projects">See Projects</a>
-          </div>
-        </div>
-
-        <div class="hero-panel" aria-hidden="true">
-          <div class="panel-card panel-card-large">
-            <span class="panel-label">Lab track</span>
-            <strong>Cloud • AWS • Azure • Security</strong>
-            <p>Structured labs for learners who want hands-on practice and a clean way to capture progress.</p>
-          </div>
-          <div class="panel-metrics">
-            <div><span>10</span><small>Free labs</small></div>
-            <div><span>3</span><small>Upgrade tiers</small></div>
-            <div><span>1</span><small>Learning log</small></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="focus-grid" aria-labelledby="focus-title">
-        <div class="section-heading">
-          <p class="eyebrow">The core path</p>
-          <h2 id="focus-title">The Projects track is now centered on practical cloud learning.</h2>
-          <p>
-            The main flow is no longer a general innovation page. It is a lab-first path built around cloud,
-            AWS, Azure, and security skills.
-          </p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card" id="projects">
-            <div class="feature-top">
-              <span class="feature-icon">⚙️</span>
-              <span class="feature-tag">Upepo Labs Projects</span>
-            </div>
-            <h3>Hands-on sandbox for cloud, AWS, Azure, and security labs.</h3>
-            <p>
-              A practical learning space for cloud fundamentals, provider-specific exercises, and security
-              walkthroughs. Learners can work through free labs, keep notes, and export what they learned.
-            </p>
-            <ul class="feature-list">
-              <li>Cloud labs designed around real infrastructure and real workflows</li>
-              <li>AWS and Azure exercises that build practical platform confidence</li>
-              <li>Security-focused labs that support structured note-taking</li>
-            </ul>
-            <div class="feature-footer">
-              <span class="feature-note">Start with the free labs</span>
-              <a class="text-link" href="labs.html">Get started</a>
-            </div>
-          </article>
-
-          <article class="feature-card feature-card-accent" id="launchpad">
-            <div class="feature-top">
-              <span class="feature-icon">🚀</span>
-              <span class="feature-tag">Upepo Labs Launchpad</span>
-            </div>
-            <h3>The bridge from validated ideas to real ventures.</h3>
-            <p>
-              When a project proves it can solve a concrete need, Launchpad gives it the structure,
-              feedback, and momentum to become something venture-ready.
-            </p>
-            <ul class="feature-list">
-              <li>Validation support for promising technical concepts</li>
-              <li>Founder-friendly guidance for shaping a clearer market path</li>
-              <li>A direct route from lab momentum to Upepo Ventures</li>
-            </ul>
-            <div class="feature-footer">
-              <span class="feature-note">Where strong projects become startups</span>
-              <a class="text-link" href="#contact">Apply to launchpad</a>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="ecosystem" id="ecosystem">
-        <div class="section-heading section-heading-compact">
-          <p class="eyebrow">Why it works</p>
-          <h2>Built around a technical lifecycle, not a generic community page.</h2>
-        </div>
-
-        <div class="lifecycle">
-          <div><strong>Explore</strong><span>Try ideas in a focused sandbox.</span></div>
-          <div><strong>Build</strong><span>Ship useful systems with peers and feedback.</span></div>
-          <div><strong>Validate</strong><span>Stress-test what has real potential.</span></div>
-          <div><strong>Launch</strong><span>Move promising work toward Upepo Ventures.</span></div>
-        </div>
-      </section>
-
-      <section class="contact" id="contact">
-        <div>
-          <p class="eyebrow">Next step</p>
-          <h2>Join the build community or take a project into Launchpad.</h2>
-        </div>
-        <div class="contact-actions">
-          <a class="button button-primary" href="mailto:labs@upepo.io">Join community</a>
-          <a class="button button-secondary" href="#launchpad">Apply to Launchpad</a>
-        </div>
-      </section>
-    </main>
+    </div>
   </div>
+</header>
+<!-- /layout:header -->
 
-  <script src="script.js"></script>
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill"><b>New</b> Azure and Google Cloud learning paths are live</span>
+        <h1>Learn cloud by solving <span class="gradient-text">real problems</span> for real-feeling clients.</h1>
+        <p class="lead">Upepo Labs turns AWS, Azure and Google Cloud into hands-on consulting engagements. Every lab starts with a business in trouble and ends with a working system, a written recommendation and a portfolio you can show an employer.</p>
+        <div class="hero-actions">
+          <a class="button button-primary button-lg" href="signup.html">Start learning free</a>
+          <a class="button button-secondary button-lg" href="labs.html"><span>Browse all <span data-lab-count>20</span> labs</span></a>
+        </div>
+        <div class="hero-trust">
+          <span><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.3 13.3 4.9 9.9l-1.4 1.4 4.8 4.8 8.2-8.2-1.4-1.4z"/></svg>Built for free tiers</span>
+          <span><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.3 13.3 4.9 9.9l-1.4 1.4 4.8 4.8 8.2-8.2-1.4-1.4z"/></svg>No prior cloud experience needed</span>
+          <span><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M8.3 13.3 4.9 9.9l-1.4 1.4 4.8 4.8 8.2-8.2-1.4-1.4z"/></svg>Mapped to entry-level certifications</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="window-bar"><i></i><i></i><i></i><span>aws · lab-04 · pamoja-foundation</span></div>
+        <div class="window-body">
+          <p class="eyebrow">Client brief</p>
+          <h3 style="margin-bottom:.4rem">The NGO's donation portal keeps going down</h3>
+          <p class="muted small" style="margin-bottom:1rem">"We need a site that doesn't go down when people actually want to donate — and I need to explain it to the board in plain language."</p>
+          <div class="mini-step done"><span class="dot">✓</span><div><strong>Diagnose the single point of failure</strong><small>Checkpoint written · 4 sentences</small></div></div>
+          <div class="mini-step done"><span class="dot">✓</span><div><strong>Launch EC2 with an IAM role</strong><small>No passwords stored on the server</small></div></div>
+          <div class="mini-step"><span class="dot">3</span><div><strong>Debug: why can't donors see the site?</strong><small>Security group · port 80</small></div></div>
+          <div class="mini-step"><span class="dot">4</span><div><strong>Write the board brief</strong><small>Exported to your portfolio</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="stats-band reveal">
+        <div><strong class="gradient-text" data-lab-count>20</strong><span>Scenario-based labs</span></div>
+        <div><strong class="gradient-text">3</strong><span>Cloud providers</span></div>
+        <div><strong class="gradient-text">$0</strong><span>Designed around free tiers</span></div>
+        <div><strong class="gradient-text">100%</strong><span>Hands-on, in the real console</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROVIDERS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-heading center">
+        <p class="eyebrow">Learning paths</p>
+        <h2>One way of learning. Three clouds.</h2>
+        <p>Each path follows the same approach: a client with a real problem, a guided build in the provider's own console, and a write-up that proves you understood why.</p>
+      </div>
+      <div class="card-grid-3">
+        <a class="provider-card prov-aws reveal" href="aws.html">
+          <span class="prov-logo">AWS</span>
+          <h3>Amazon Web Services</h3>
+          <p>Ten connected labs that take you from a single S3 bucket to load balancing, serverless and a full disaster recovery drill.</p>
+          <div class="prov-meta"><span><b data-lab-count="aws">10</b> labs</span><span>Cloud Practitioner</span></div>
+          <span class="text-link">Explore AWS path</span>
+        </a>
+        <a class="provider-card prov-azure reveal" href="azure.html">
+          <span class="prov-logo">Az</span>
+          <h3>Microsoft Azure</h3>
+          <p>Five labs covering storage accounts, Entra ID and RBAC, App Service, Azure SQL and cost governance with Azure Policy.</p>
+          <div class="prov-meta"><span><b data-lab-count="azure">5</b> labs</span><span>AZ-900</span></div>
+          <span class="text-link">Explore Azure path</span>
+        </a>
+        <a class="provider-card prov-gcp reveal" href="gcp.html">
+          <span class="prov-logo">GC</span>
+          <h3>Google Cloud</h3>
+          <p>Five labs covering Cloud Storage, Compute Engine, Cloud Run, BigQuery and an IAM security review before a funding round.</p>
+          <div class="prov-meta"><span><b data-lab-count="gcp">5</b> labs</span><span>Cloud Digital Leader</span></div>
+          <span class="text-link">Explore Google Cloud path</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt" id="how-it-works">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">How a lab works</p>
+        <h2>Every lab is a small consulting engagement.</h2>
+        <p>You are not memorising services. You are the cloud consultant a business called because something went wrong.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><h3>Meet the client</h3><p>A coffee shop, an NGO, a clinic, a musician. Each has a concrete problem, a deadline and a person you need to explain things to.</p></div>
+        <div class="step reveal"><h3>Build it for real</h3><p>Work in the real AWS, Azure or Google Cloud console, block by block, with a "why", a "do" and a check at every step.</p></div>
+        <div class="step reveal"><h3>Capture the evidence</h3><p>Answer checkpoints in your own words and attach screenshots. Everything saves as you type.</p></div>
+        <div class="step reveal"><h3>Ship your portfolio</h3><p>Export a GitHub-ready README or a PDF report that shows employers what you built and why.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Why Upepo Labs</p>
+        <h2>The gap between watching a tutorial and doing the job.</h2>
+        <p class="lead">Upepo means "wind" in Swahili. Our labs are the breath between theory and mastery: the step where you move from knowing what a service is to knowing when, why and how to use it.</p>
+        <ul class="check-list">
+          <li>Scenarios grounded in East African businesses and real outages</li>
+          <li>Built-in debugging moments, because things break in real work</li>
+          <li>Cost receipts and clean-up steps in every lab, so there are no surprise bills</li>
+          <li>Plain-language "explain it to the client" writing in every lab</li>
+          <li>Mapped to AWS Cloud Practitioner, AZ-900 and Google Cloud Digital Leader</li>
+        </ul>
+        <a class="button button-primary" href="about.html#how-labs-work">See how labs are designed</a>
+      </div>
+      <div class="panel reveal">
+        <p class="eyebrow">Inside a checkpoint</p>
+        <h3>Checkpoint 1: Before you build</h3>
+        <p style="margin-bottom:1rem">In your own words, explain to Kamau what a "single point of failure" is and why Pamoja Foundation's old setup had one. No jargon: this is what you will read out at the board meeting.</p>
+        <div class="doc-card"><textarea readonly aria-label="Example answer">One server did everything. When the newspaper article went live, hundreds of donors arrived at once, it ran out of memory and the whole site went down…</textarea></div>
+        <p class="small muted" style="margin-top:.6rem">Answers save automatically and sync to your account when you are signed in.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="track-block-head">
+        <div>
+          <p class="eyebrow">Start here</p>
+          <h2>The first lab on every path</h2>
+        </div>
+        <a class="text-link" href="labs.html">View all labs</a>
+      </div>
+      <div class="labs-grid" data-lab-featured="lab-1,azure-lab-1,gcp-lab-1"></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container-narrow">
+      <div class="section-heading center">
+        <p class="eyebrow">Questions</p>
+        <h2>Before you begin</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Do I need any cloud experience?</summary><div>No. Lab 1 on each path assumes you have never opened the console. Every new term is explained in a glossary the first time it appears, and each block tells you why you are doing something before it tells you how.</div></details>
+        <details><summary>Will this cost me money?</summary><div>The labs are designed around the AWS Free Tier, the Azure free account and the Google Cloud free trial and Free Tier. Every lab ends with a cost receipt and a clean-up checklist. You are responsible for your own cloud account, so always complete the clean-up and set the budget alerts we show you.</div></details>
+        <details><summary>Do I need an account on Upepo Labs?</summary><div>No. You can start any lab right away and your notes, progress and screenshots save in your browser. A free account lets you sync that work across devices.</div></details>
+        <details><summary>What do I get at the end of a lab?</summary><div>A working system in your own cloud account, written answers to every checkpoint, and one-click exports: a README for GitHub and a PDF report for your portfolio or job applications.</div></details>
+        <details><summary>Which path should I start with?</summary><div>If you have no preference, start with AWS: it is the longest path and the labs build on each other. If your workplace or target employer uses Microsoft or Google, start there. The concepts transfer, and many learners do all three.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-tight" style="padding-bottom:5rem">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Your first client is waiting.</h2>
+          <p>A startup needs its website live before Friday's investor demo. Open Lab 1 and you could be done in under an hour.</p>
+        </div>
+        <div class="actions">
+          <a class="button button-primary button-lg" href="lab-1.html">Start Lab 1</a>
+          <a class="button button-secondary button-lg" href="signup.html">Create free account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
 </body>
 </html>

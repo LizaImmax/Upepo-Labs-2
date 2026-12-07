@@ -1,0 +1,12 @@
+[
+  { "adm": "MA2026-001", "name": "Achieng Atieno", "stream": "Form 4 East", "mean": "A-", "points": 76 },
+  { "adm": "MA2026-002", "name": "Brian Kiprotich", "stream": "Form 4 East", "mean": "B+", "points": 70 },
+  { "adm": "MA2026-003", "name": "Chebet Rotich", "stream": "Form 4 West", "mean": "A", "points": 81 },
+  { "adm": "MA2026-004", "name": "David Mwangi", "stream": "Form 4 West", "mean": "B", "points": 64 },
+  { "adm": "MA2026-005", "name": "Esther Wanjiku", "stream": "Form 4 North", "mean": "B-", "points": 58 },
+  { "adm": "MA2026-006", "name": "Faith Njoroge", "stream": "Form 4 North", "mean": "C+", "points": 52 },
+  { "adm": "MA2026-007", "name": "George Omondi", "stream": "Form 4 East", "mean": "A-", "points": 75 },
+  { "adm": "MA2026-008", "name": "Halima Hassan", "stream": "Form 4 West", "mean": "B+", "points": 69 },
+  { "adm": "MA2026-009", "name": "Ian Korir", "stream": "Form 4 North", "mean": "C", "points": 46 },
+  { "adm": "MA2026-010", "name": "Joy Mutua", "stream": "Form 4 East", "mean": "B", "points": 63 }
+]
