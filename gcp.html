@@ -31,6 +31,7 @@
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
       <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
       <a href="aws.html" data-nav="aws">AWS</a>
       <a href="azure.html" data-nav="azure">Azure</a>
       <a href="gcp.html" data-nav="gcp">Google Cloud</a>
@@ -115,13 +116,46 @@
       <div class="track-block">
         <div class="track-block-head">
           <div>
-            <p class="eyebrow">Module 4 · Pro roadmap</p>
-            <h2>Google Cloud Pro Labs <span class="pro-chip">Coming soon</span></h2>
-            <p>Five deeper labs, 6 to 10, in the same scenario style: networking, virtual machines, recovery, monitoring and secrets. Included in the Pro plan as each one is released.</p>
+            <p class="eyebrow">Module 4 · Foundational plan</p>
+            <h2>GCP Platforms &amp; Operations</h2>
+            <p>Labs 6 to 10 complete the Foundational pathway: Event-driven pipelines, Cloud SQL, global load balancing and CDN, GKE Autopilot, and SLO-based monitoring. Included in the <a href="pricing.html#plan-foundational">Foundational plan</a>.</p>
           </div>
-          <a class="button button-secondary" href="pricing.html">See Pro plan</a>
+          <a class="button button-secondary" href="pricing.html#plan-foundational">Foundational plan</a>
         </div>
-        <div class="labs-grid" data-lab-grid data-provider="gcp" data-track="GCP Pro"></div>
+        <div class="labs-grid" data-lab-grid data-provider="gcp" data-track="GCP Platforms &amp; Operations"></div>
+      </div>
+      <div class="track-block">
+        <div class="track-block-head">
+          <div>
+            <p class="eyebrow">Intermediate pathway · <span data-lab-planned="gcp:intermediate">10</span> labs</p>
+            <h2>Intermediate</h2>
+            <p>Associate-level architecture and administration. <a href="pathways.html#intermediate">About this pathway →</a></p>
+          </div>
+          <a class="button button-secondary" href="pricing.html#plan-intermediate">Intermediate plan</a>
+        </div>
+        <div class="labs-grid" data-lab-grid data-provider="gcp" data-pathway="intermediate"></div>
+      </div>
+      <div class="track-block">
+        <div class="track-block-head">
+          <div>
+            <p class="eyebrow">Expert pathway · <span data-lab-planned="gcp:expert">10</span> labs</p>
+            <h2>Expert</h2>
+            <p>Delivery pipelines, security, data and containers in depth. <a href="pathways.html#expert">About this pathway →</a></p>
+          </div>
+          <a class="button button-secondary" href="pricing.html#plan-expert">Expert plan</a>
+        </div>
+        <div class="labs-grid" data-lab-grid data-provider="gcp" data-pathway="expert"></div>
+      </div>
+      <div class="track-block">
+        <div class="track-block-head">
+          <div>
+            <p class="eyebrow">Professional pathway · <span data-lab-planned="gcp:professional">10</span> labs</p>
+            <h2>Professional</h2>
+            <p>Architect-level design, migration and multi-region resilience. <a href="pathways.html#professional">About this pathway →</a></p>
+          </div>
+          <a class="button button-secondary" href="pricing.html#plan-professional">Professional plan</a>
+        </div>
+        <div class="labs-grid" data-lab-grid data-provider="gcp" data-pathway="professional"></div>
       </div>
     </div>
   </section>
@@ -191,6 +225,7 @@
         <h4>Upepo Labs</h4>
         <a href="about.html">About</a>
         <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
@@ -203,6 +238,7 @@
 </footer>
 <script src="config.js"></script>
 <script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
 <script src="script.js"></script>
 <!-- /layout:footer -->
 </div>
