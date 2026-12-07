@@ -291,7 +291,7 @@ tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45
 .menu-button[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .menu-button[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1160px) {
   .menu-button { display: inline-flex; }
   .site-nav {
     position: fixed; inset: var(--header-h) 0 auto 0; margin: 0;
@@ -942,7 +942,7 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
 .cert-row b { color: var(--text-strong); margin-right: .35rem; }
 .filter-bar-secondary { margin-top: .75rem; align-items: center; }
 .filter-bar-secondary .text-link { margin-left: auto; font-size: .9rem; }
-@media (min-width: 1081px) and (max-width: 1320px) {
+@media (min-width: 1161px) and (max-width: 1320px) {
   .site-nav { margin-left: .25rem; gap: 0; }
   .site-nav a { padding: .45rem .5rem; font-size: .86rem; }
   .header-actions { gap: .4rem; }

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 8 - The Retailer's Lost Weekend | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: Recovery Services vaults, backup policies, on-demand backups, a simulated ransomware attack and restoring a VM, plus RPO, RTO and soft delete, for a supermarket chain.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-8">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational • Microsoft Azure • Backup &amp; Recovery</p>
+<h1>Azure Lab 8: The Retailer's Lost Weekend</h1>
+<p class="hero-text">A supermarket chain's sales server is hit by ransomware on a Saturday night, and the only copy of the weekend's takings is on that server. Protect a VM with Azure Backup, attack it on purpose, and restore it as a new machine while the damaged one is kept for the investigators.</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 2 (Azure Architecture &amp; Services: backup and disaster recovery) and AZ-104 (monitor and maintain Azure resources: back up and restore VMs)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 120–150 Minutes (including waiting for the first backup)</span>
+<span>💰 {'rows': [('2 × B1s VMs', 'About 2.5 hours (free-account hours)', '$0.00–0.05'), ('Azure Backup protected instance', 'One VM under 50 GB for a few hours', '≈ $0.02'), ('Backup storage (LRS) and snapshots', 'A few GB for a few hours', '&lt; $0.05'), ('Staging storage account', 'Temporary restore data', '&lt; $0.02'), ('<strong>Total</strong>', '', '<strong>≈ $0.10–0.40</strong>')], 'note': 'Protecting one VM under 50 GB costs about $5 a month plus backup storage, roughly $10–15 a month for a small server. Duka Bora lost two days of takings, a weekend of staff time and an audit headache, and nearly paid a ransom with no guarantee of a key. Check the Azure pricing calculator for your region.', 'prompt': "Estimate a month of backup for Duka Bora's server (one VM, 64 GB disk, daily backups kept 30 days, LRS) in your region. Then compare GRS. Is the extra cost worth it for sales records?"}</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: Azure Lab 7 (scale sets). Lab 7 survived servers failing. Today's problem is different: the server is fine, the data is destroyed, and every copy of a bad change is just as bad.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Azure free account with Cloud Shell (Bash)</span></label>
+<label><input type="checkbox"><span>About 2.5 hours, although around 40 minutes of it is waiting for the first backup. The page tells you what to read while you wait</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>The clean-up section open in a second tab: backups are deliberately hard to delete, and this lab teaches you the steps</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Set Your Variables</h2></div>
+<pre>RG=rg-dukabora-recovery
+LOC=southafricanorth            # the vault must be in the same region as the VM
+VAULT=rsv-dukabora-$RANDOM
+VM=vm-sales
+echo "Vault name: $VAULT"
+az group create --name $RG --location $LOC --tags client=dukabora -o none</pre>
+<div class="success-card">✅ Check: the vault name prints with a random number. Write it down: if Cloud Shell times out, you'll set <code>VAULT</code> again by hand.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Redundancy Is Not a Backup</h2></div>
+<p class="hero-text">Labs 6 and 7 made systems survive hardware failure: more servers, more zones. None of that helps when the data itself is damaged. If ransomware encrypts a database, or someone runs the wrong delete, every redundant copy faithfully receives the damage within seconds.</p>
+<p class="hero-text">A backup is a copy taken at a point in time and stored separately, so you can go back to before the damage. Two numbers describe every backup plan: the <strong>recovery point objective (RPO)</strong>, meaning how much recent data you can afford to lose, and the <strong>recovery time objective (RTO)</strong>, meaning how long you can afford to be down while you restore.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Monday Morning at Duka Bora</h2></div>
+<div class="scenario-card">
+<p>Duka Bora runs eleven supermarkets across Nakuru and Naivasha. Every till sends its sales to one server in Azure, which produces the daily takings report that the finance team reconciles with the bank every Monday.</p>
+<p>On a Saturday night, an attacker used a reused password to sign in to the server and encrypted every sales file. A note demanded payment in cryptocurrency. On Monday, the finance director, Mercy Wanjiru, found two days of sales she couldn't prove and a bank reconciliation she couldn't finish.</p>
+<p>Mercy's questions are blunt: <em>"Can we get Friday night back without paying? How much would we lose if it happened again tomorrow? And how long would we be closed for?"</em> She wants a tested answer, not a promise.</p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Back Up, Attack, Restore, Prove</h2></div>
+<div class="success-card">Protect Duka Bora's sales server with Azure Backup, take a backup, simulate the ransomware attack, restore the server as a new VM from the clean recovery point while the attacked one is kept as evidence, and measure the actual RPO and RTO so Mercy gets numbers instead of reassurance.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why don't the redundancy designs from Labs 6 and 7 protect against ransomware?</li>
+<li>What is the difference between RPO and RTO, and which one does a backup schedule control?</li>
+<li>Where should backups live so that an attacker who controls the server can't delete them too?</li>
+<li>When you restore, should you overwrite the attacked server or create a new one, and why?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Azure Backup</h2></div>
+<ul class="feature-list">
+<li><strong>Recovery Services vault</strong>: a storage container, managed by Azure and separate from your VMs, that holds backup copies and the policies that create them.</li>
+<li><strong>Backup policy</strong>: when backups run and how long each copy is kept. Every new vault includes <code>DefaultPolicy</code>: daily, kept for 30 days.</li>
+<li><strong>Recovery point</strong>: one restorable copy from a point in time.</li>
+<li><strong>Instant restore snapshot</strong>: the first stage of each backup, a disk snapshot kept for a few days for fast restores, before the data is copied into the vault.</li>
+<li><strong>Soft delete</strong>: deleted backup data is kept for 14 more days, so an attacker (or a mistake) can't destroy your backups in one click.</li>
+<li><strong>Azure Site Recovery</strong>: a different service that continuously replicates whole VMs to another region for disaster recovery. You won't build it today, but you'll compare it with backup.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>AWS: Recovery Services vault ≈ AWS Backup vault, backup policy ≈ backup plan, soft delete ≈ vault lock / retention. Google Cloud: Backup and DR service, or scheduled disk snapshots.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>RPO (recovery point objective)</strong>: the maximum amount of data, measured in time, you're willing to lose. Daily backups mean an RPO of up to 24 hours</li>
+<li><strong>RTO (recovery time objective)</strong>: the maximum time you're willing to be down while you recover</li>
+<li><strong>Ransomware</strong>: malicious software that encrypts your files and demands payment for the key</li>
+<li><strong>Storage redundancy (LRS/GRS)</strong>: whether the vault keeps its copies in one region (locally redundant) or also in a paired region (geo-redundant). It can only be changed before you protect anything</li>
+<li><strong>Restore as new VM</strong>: creating a separate virtual machine from a recovery point, leaving the original untouched</li>
+<li><strong>Staging location</strong>: a storage account the restore uses temporarily while it builds the new disks</li>
+<li><strong>Forensics</strong>: investigating an attack. Keeping the attacked machine preserves the evidence</li>
+<li><strong>3-2-1 rule</strong>: three copies of your data, on two kinds of storage, with one copy kept somewhere else</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ vm-sales (the tills report here)            Recovery Services vault  rsv-dukabora-NNNN
+   └─ /srv/sales/*.csv  ── daily backup ───▶    ├─ DefaultPolicy (daily, keep 30 days)
+                                                ├─ recovery point: snapshot tier (fast)
+   🔒 Saturday: ransomware encrypts files        └─ recovery point: vault tier (separate, soft-delete protected)
+                                                          │
+                                restore as new VM ◀───────┘
+                                   vm-sales-restored  ── verify takings ──▶ Mercy's reconciliation
+   vm-sales (attacked) kept switched off for the investigators
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>RPO, RTO and the 3-2-1 Rule</h2></div>
+<table>
+<thead><tr><th>Question Mercy asks</th><th>Name</th><th>What controls it</th></tr></thead>
+<tbody>
+<tr><td>How much would we lose?</td><td>RPO</td><td>How often you back up (or replicate)</td></tr>
+<tr><td>How long would we be closed?</td><td>RTO</td><td>How fast you can restore and switch over, and whether you've practised</td></tr>
+<tr><td>Could the attacker delete the backups too?</td><td>Isolation</td><td>A separate vault, separate permissions, soft delete and immutability</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> a backup you've never restored is a hope, not a plan. Today's real deliverable is the restore, and the measured time it took.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Duka Bora's tills upload sales every 15 minutes. If the server is backed up once a day at 10pm and ransomware strikes at 9pm, how many hours of sales could be lost? What would you need to change to lose less?</span>
+<textarea data-doc-title="Checkpoint 1 - RPO, RTO and the 3-2-1 Rule"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Sales Server</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Vault</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Backup Now</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>The Attack</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Contain</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Restore</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Verify</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Debug: Soft Delete</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Build the Sales Server and Its Data</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You need something worth protecting. You'll create a small Linux VM with no public IP (Lab 6's lesson) and write a weekend of fictional till files to it, plus a checksum file so you can prove later that the restored data is exactly right.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the VM (2–3 minutes):</li>
+</ol>
+<pre>az vm create -g $RG --name $VM --location $LOC --image Ubuntu2204 --size Standard_B1s \
+  --admin-username azureuser --generate-ssh-keys --public-ip-address "" --nsg "" -o none</pre>
+<ol start="2">
+<li>Write the weekend's sales files and a checksum of each one:</li>
+</ol>
+<pre>az vm run-command invoke -g $RG -n $VM --command-id RunShellScript --scripts '
+mkdir -p /srv/sales
+for shop in nakuru-west nakuru-cbd naivasha-town; do
+  for day in fri sat; do
+    printf "till,receipt,amount_kes\n" &gt; /srv/sales/$shop-$day.csv
+    for i in $(seq 1 40); do echo "T$((i%4+1)),R$day$i,$(( (i*137)%2500 + 120 ))" &gt;&gt; /srv/sales/$shop-$day.csv; done
+  done
+done
+cd /srv/sales &amp;&amp; sha256sum *.csv &gt; /srv/CHECKSUMS
+ls /srv/sales; wc -l /srv/CHECKSUMS' --query "value[0].message" -o tsv</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>[stdout]
+naivasha-town-fri.csv  nakuru-cbd-fri.csv  nakuru-west-fri.csv
+naivasha-town-sat.csv  nakuru-cbd-sat.csv  nakuru-west-sat.csv
+6 /srv/CHECKSUMS</pre>
+</div>
+<div class="success-card">✅ Check: Six sales files and a checksum file with six lines.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ The checksum file records a fingerprint of each sales file. How will that help you prove to Mercy that the restored files weren't altered?</span>
+<textarea data-doc-title="Block 1 - Why Checksums?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Create the Vault and Choose Where Copies Live</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The vault is separate from the server, so whoever controls the server doesn't automatically control the backups. Storage redundancy must be chosen before anything is protected: afterwards it's locked. For a lab you'll choose locally redundant (LRS) to keep costs down; for Duka Bora's real data you'd weigh geo-redundant.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the vault and set its redundancy:</li>
+</ol>
+<pre>az backup vault create -g $RG --name $VAULT --location $LOC -o none
+az backup vault backup-properties set -g $RG --name $VAULT --backup-storage-redundancy LocallyRedundant -o none
+az backup vault backup-properties show -g $RG --name $VAULT -o yaml | grep -iE "storageModelType|softDeleteFeatureState"</pre>
+<ol start="2">
+<li>Read the default policy the vault came with:</li>
+</ol>
+<pre>az backup policy show -g $RG --vault-name $VAULT --name DefaultPolicy \
+  --query "{schedule:properties.schedulePolicy.scheduleRunFrequency, time:properties.schedulePolicy.scheduleRunTimes[0], keepDays:properties.retentionPolicy.dailySchedule.retentionDuration.count, snapshotDays:properties.instantRpRetentionRangeInDays}" -o table</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>  softDeleteFeatureState: Enabled
+  storageModelType: LocallyRedundant
+
+Schedule    Time                  KeepDays    SnapshotDays
+----------  --------------------  ----------  --------------
+Daily       2026-12-07T19:30:00Z  30          2</pre><p>The time of day differs by vault. Soft delete may show as <code>Enabled</code> or <code>AlwaysON</code>, and the lines may appear in a different order.</p>
+</div>
+<div class="success-card">✅ Check: The vault shows LocallyRedundant storage and soft delete enabled, and DefaultPolicy runs daily with 30 days' retention.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ With DefaultPolicy, what is Duka Bora's worst-case RPO? Would you recommend a different policy for sales data, and what would it cost them in storage?</span>
+<textarea data-doc-title="Block 2 - Mercy's RPO"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Protect the Server and Take a Backup Now</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Enabling protection schedules future backups, but the first scheduled one might be hours away. An on-demand backup gives you a clean recovery point right now, before the attack. In real life, you'd also take one before every risky change.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Enable protection with the default policy (1–2 minutes):</li>
+</ol>
+<pre>az backup protection enable-for-vm -g $RG --vault-name $VAULT --vm $VM --policy-name DefaultPolicy -o none</pre>
+<ol start="2">
+<li>Start an on-demand backup kept for 30 days:</li>
+</ol>
+<pre>az backup protection backup-now -g $RG --vault-name $VAULT \
+  --container-name $VM --item-name $VM --backup-management-type AzureIaasVM \
+  --retain-until $(date -d '+30 days' +%d-%m-%Y) -o none
+az backup job list -g $RG --vault-name $VAULT \
+  --query "[].{op:properties.operation, status:properties.status, start:properties.startTime}" -o table</pre>
+<ol start="3">
+<li>In the portal: vault → <strong>Backup items → Azure Virtual Machine → vm-sales</strong>. Watch the job move through <em>Take Snapshot</em> and then <em>Transfer data to vault</em>. The first backup copies the whole disk and often takes 30–60 minutes. <strong>While you wait</strong>, answer the debrief questions and read Block 7.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Op               Status      Start
+---------------  ----------  --------------------------------
+Backup           InProgress  2026-12-07T09:14:22.511904+00:00
+ConfigureBackup  Completed   2026-12-07T09:12:03.004182+00:00</pre>
+</div>
+<div class="success-card">✅ Check: A ConfigureBackup job has completed and a Backup job is in progress.</div>
+<div class="info-card"><p>💡 <strong>You don't have to wait for the whole job.</strong> Once the <em>Take Snapshot</em> sub-task completes (usually 5–15 minutes), a recovery point exists in the snapshot tier and you can carry on to Block 4. Check with <code>az backup recoverypoint list -g $RG --vault-name $VAULT --container-name $VM --item-name $VM --backup-management-type AzureIaasVM --query "[].{name:name, time:properties.recoveryPointTime, tier:properties.recoveryPointTierDetails[0].type}" -o table</code>. One row means you're ready.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the backup job in progress, or the recovery point list showing one row</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Saturday Night: Simulate the Ransomware Attack</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>To prove the backup works, you need real damage. This harmless simulation does what ransomware does: it scrambles every sales file so it can't be read, deletes the originals, and leaves a note. Nothing leaves the VM, and it only touches the lab's fictional files.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Run the simulated attack (wait until Block 3's recovery point exists first):</li>
+</ol>
+<pre>az vm run-command invoke -g $RG -n $VM --command-id RunShellScript --scripts '
+cd /srv/sales
+for f in *.csv; do base64 "$f" | rev &gt; "$f.locked" &amp;&amp; rm "$f"; done
+echo "Your files are encrypted. Pay 2 BTC to recover them." &gt; /srv/sales/README-RECOVER.txt
+ls /srv/sales; head -c 60 nakuru-cbd-sat.csv.locked; echo' --query "value[0].message" -o tsv</pre>
+<ol start="2">
+<li>Confirm the damage: the checksums no longer match anything:</li>
+</ol>
+<pre>az vm run-command invoke -g $RG -n $VM --command-id RunShellScript \
+  --scripts "cd /srv/sales &amp;&amp; sha256sum -c /srv/CHECKSUMS 2&gt;&amp;1 | tail -3" --query "value[0].message" -o tsv</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>naivasha-town-fri.csv.locked  ...  nakuru-west-sat.csv.locked  README-RECOVER.txt
+(a line of scrambled characters)
+
+sha256sum: nakuru-west-sat.csv: No such file or directory
+nakuru-west-sat.csv: FAILED open or read
+sha256sum: WARNING: 6 listed files could not be read</pre>
+</div>
+<div class="success-card">✅ Check: Every sales file is replaced by an unreadable <code>.locked</code> file and the checksum check fails for all six.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"The attacker had full control of that server. Why couldn't they just delete the backups as well?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the .locked files and the failed checksum check</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Contain First: Keep the Attacked Server as Evidence</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The instinct is to restore over the top of the attacked server as fast as possible. A professional response contains first: stop the machine so the attacker loses their foothold, and keep its disk for the investigators who need to learn how the attacker got in. Otherwise you restore straight back into the same open door.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Stop and deallocate the attacked server (its disk is kept):</li>
+</ol>
+<pre>az vm deallocate -g $RG -n $VM
+az vm update -g $RG -n $VM --set tags.status=compromised-do-not-delete -o none
+az vm get-instance-view -g $RG -n $VM --query "instanceView.statuses[1].displayStatus" -o tsv</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>VM deallocated</pre>
+</div>
+<div class="success-card">✅ Check: vm-sales is deallocated and tagged as compromised.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ List two things the investigators could learn from the attacked server's disk, and one reason restoring over it would be a mistake.</span>
+<textarea data-doc-title="Block 5 - Contain Before You Restore"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Restore as a New VM From the Clean Recovery Point</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You'll restore the pre-attack recovery point as a brand-new VM. The portal is the clearest way to do this the first time: it shows exactly what you're choosing. Start a timer when you click <em>Restore</em>: you're measuring Duka Bora's real RTO.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>The restore needs a temporary staging storage account in the same region:</li>
+</ol>
+<pre>STAGE=stdukastage$RANDOM
+az storage account create -g $RG -n $STAGE -l $LOC --sku Standard_LRS -o none
+echo "Staging account: $STAGE"</pre>
+<ol start="2">
+<li>In the portal: vault → <strong>Backup items → Azure Virtual Machine → vm-sales → Restore VM</strong>.</li>
+<li>Pick the recovery point from Block 3 (before the attack). Choose <strong>Create new</strong> → <strong>Restore Type: Create new virtual machine</strong>. Name: <code>vm-sales-restored</code>. Resource group: <code>rg-dukabora-recovery</code>. Virtual network and subnet: the ones created with vm-sales (<code>vm-salesVNET</code>, <code>vm-salesSubnet</code>). Staging location: your <code>stdukastage…</code> account.</li>
+<li>Click <strong>Restore</strong> and note the time. Follow progress:</li>
+</ol>
+<pre>az backup job list -g $RG --vault-name $VAULT \
+  --query "[?properties.operation=='Restore'].{status:properties.status, duration:properties.duration}" -o table</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<p>A Restore job that completes in roughly 10–25 minutes from a snapshot-tier point (longer from the vault tier). A new VM, <code>vm-sales-restored</code>, appears in the resource group.</p>
+</div>
+<div class="success-card">✅ Check: The Restore job shows Completed and vm-sales-restored is running.</div>
+<div class="info-card"><p>💡 <strong>Snapshot tier vs vault tier:</strong> restoring from the instant restore snapshot is faster because the data hasn't left the region's disk storage. The vault-tier copy is slower to restore but is the one that survives if the snapshots are deleted. That trade-off is RTO against isolation.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the completed Restore job and its duration</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Prove the Takings Are Back, Byte for Byte</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>"The VM booted" isn't the same as "the data is right". The checksum file you made in Block 1 lets you prove that every sales file is exactly what the tills sent, which is what Mercy's auditors will ask for.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Check the restored server's files against the checksums:</li>
+</ol>
+<pre>az vm run-command invoke -g $RG -n vm-sales-restored --command-id RunShellScript \
+  --scripts "ls /srv/sales; cd /srv/sales &amp;&amp; sha256sum -c /srv/CHECKSUMS; awk -F, 'NR&gt;1{s+=\$3} END{print \"Total KES:\", s}' /srv/sales/*-sat.csv" \
+  --query "value[0].message" -o tsv</pre>
+<ol start="2">
+<li>Write down your measured RTO: the time from clicking Restore to this check passing.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>[stdout]
+naivasha-town-fri.csv  nakuru-cbd-fri.csv  nakuru-west-fri.csv
+naivasha-town-sat.csv  nakuru-cbd-sat.csv  nakuru-west-sat.csv
+naivasha-town-fri.csv: OK
+...
+nakuru-west-sat.csv: OK
+Total KES: 156420</pre><p>The total is the sum of Saturday's fictional receipts across the three shops. Six <code>OK</code> lines are what matter.</p>
+</div>
+<div class="success-card">✅ Check: All six files report <code>OK</code> and no <code>.locked</code> files or ransom note exist on the restored server.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: six OK lines on vm-sales-restored</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="block-7 screenshot"></label>
+<label class="doc-card"><span>✍️ Record your real numbers: when was the recovery point taken (RPO), and how long did restore plus verification take (RTO)? Are they good enough for a supermarket?</span>
+<textarea data-doc-title="Block 7 - Measured RPO and RTO"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>The Debug Moment: Why You Can't Just Delete Backups</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>An attacker with your admin password will try to delete your backups before encrypting anything. You'll play the attacker: stop protection and delete the backup data, and see what soft delete does about it. Then you'll undo it, as Duka Bora's administrator would.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>As "the attacker", stop protection and delete the backup data:</li>
+</ol>
+<pre>az backup protection disable -g $RG --vault-name $VAULT --container-name $VM --item-name $VM \
+  --backup-management-type AzureIaasVM --delete-backup-data true --yes -o none
+az backup item list -g $RG --vault-name $VAULT \
+  --query "[].{item:properties.friendlyName, state:properties.protectionState, deleted:properties.isScheduledForDeferredDelete}" -o table</pre>
+<ol start="2">
+<li>The data isn't gone. As the administrator, undelete it:</li>
+</ol>
+<pre>az backup protection undelete -g $RG --vault-name $VAULT --container-name $VM --item-name $VM \
+  --backup-management-type AzureIaasVM -o none
+az backup item list -g $RG --vault-name $VAULT --query "[].{item:properties.friendlyName, state:properties.protectionState}" -o table</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Item      State          Deleted
+--------  -------------  ---------
+vm-sales  ProtectionStopped  True
+
+Item      State
+--------  -----------------
+vm-sales  ProtectionStopped</pre><p>The item is marked for deferred deletion and kept for 14 days, then restored by undelete. Its recovery points are intact. Column widths may differ.</p>
+</div>
+<div class="success-card">✅ Check: The item showed <code>Deleted True</code> and then came back after undelete.</div>
+<div class="info-card"><p>💡 <strong>Defence in depth:</strong> soft delete stops a fast deletion, but an attacker with enough rights could disable soft delete first. Production vaults add <em>multi-user authorisation</em> (a second person must approve risky changes), <em>immutability</em>, and backup admins who are different people from server admins.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="doc-card"><span>✍️ Answer the manager's question from Block 4 in two or three sentences, using what you just saw.</span>
+<textarea data-doc-title="Block 8 - The Attacker's Playbook"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>2 × B1s VMs</td><td>About 2.5 hours (free-account hours)</td><td>$0.00–0.05</td></tr>
+<tr><td>Azure Backup protected instance</td><td>One VM under 50 GB for a few hours</td><td>≈ $0.02</td></tr>
+<tr><td>Backup storage (LRS) and snapshots</td><td>A few GB for a few hours</td><td>&lt; $0.05</td></tr>
+<tr><td>Staging storage account</td><td>Temporary restore data</td><td>&lt; $0.02</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.10–0.40</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Protecting one VM under 50 GB costs about $5 a month plus backup storage, roughly $10–15 a month for a small server. Duka Bora lost two days of takings, a weekend of staff time and an audit headache, and nearly paid a ransom with no guarantee of a key. Check the Azure pricing calculator for your region.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate a month of backup for Duka Bora's server (one VM, 64 GB disk, daily backups kept 30 days, LRS) in your region. Then compare GRS. Is the extra cost worth it for sales records?</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Azure Site Recovery replicates a VM to another region every few minutes. Why would replication alone not have saved Duka Bora from ransomware, and why might they want both Site Recovery and backup?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Mercy wants an RPO of 1 hour for sales. A VM backup policy can run at most every few hours (Enhanced policy). What else could lower the RPO: think about where the tills' data could also land.</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. Who at Duka Bora should be allowed to delete backups? Write the rule as you'd put it in their IT policy.</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. The attacker came in with a reused password. Which earlier labs give you the controls that would have stopped the attack before backup was needed?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Mercy and the board: how much data the business could lose now, how long recovery took in the test, what the protection costs per month, and the one decision they still need to make. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Azure Lab 8</h2></div>
+<div class="architecture-card">
+<pre>
+Azure Lab 6: segmented VNets ⇄ peering
+Azure Lab 7: Load Balancer → scale set across zones (survives server failure)
+Azure Lab 8: vm-sales ── daily backup ──▶ Recovery Services vault (soft delete)
+                                         └── restore as new VM (survives data destruction)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Redundancy vs backup · RPO and RTO · 3-2-1 rule · Recovery Services vaults · storage redundancy (LRS/GRS, set before protection) · backup policies and retention · on-demand backup · snapshot tier vs vault tier · simulated ransomware · contain before restore · restore as new VM with a staging account · checksum verification · soft delete and undelete · multi-user authorisation and immutability · Azure Site Recovery vs Azure Backup</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Mercy's Recovery Report</h2></div>
+<p class="hero-text">In under 150 words, tell Mercy what you tested, your measured RPO and RTO, and what you recommend next.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> this test restored one server from a backup taken minutes earlier. The real worst case depends on the backup schedule, and the restore time will grow with the size of the data. Recovery must be rehearsed regularly, and the way the attacker got in must be fixed, or the restored server will be attacked again.</p></div>
+<label class="doc-card"><span>Mercy's Recovery Report</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Restore a Single File Instead of a Whole Server</h2></div>
+<div class="info-card">
+<p>Most recoveries are one deleted file, not a whole server. In the portal, open the backup item → <strong>File Recovery</strong>, pick the recovery point and download the script. Run it on a Linux machine you control (for example a temporary VM in the same VNet) to mount the backup as a drive, copy one CSV back, then <strong>Unmount Disks</strong> in the portal. Compare the time with a full VM restore.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-8">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Duka Bora's VMs run in a zone-redundant scale set. Ransomware encrypts their data. Why doesn't redundancy help?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Redundancy only covers networking</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Scale sets don't support data disks</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Redundant copies receive the damaging change too; only a point-in-time backup can go back before it</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Zones are in different regions</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Replication and redundancy copy every change, good or bad. Backups preserve earlier states.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> What does the recovery point objective (RPO) describe?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The maximum amount of data, measured in time, that can be lost</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>How long it takes to restore service</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The cost of backup storage</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The number of backup copies kept</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> RPO is how much recent data you can afford to lose; it's controlled mainly by backup frequency. RTO is the time to recover.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> You're creating a Recovery Services vault and want locally redundant storage to reduce cost. When must you set this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>After the first backup completes</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Any time, it can be changed freely</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Before protecting any item in the vault</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Only when creating a restore</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Storage redundancy can only be changed before items are protected in the vault.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> An attacker with admin rights stops protection on a VM and deletes its backup data. What lets the company recover the backups?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The VM's boot diagnostics</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Advisor</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A resource tag</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Soft delete, which keeps deleted backup data for 14 days</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Soft delete retains deleted backup data so it can be undeleted. Multi-user authorisation and immutability add further protection.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> After a ransomware attack, why restore as a new VM rather than overwrite the attacked one?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>New VMs are cheaper</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The attacked VM is kept as evidence for investigation, and the restored copy can be verified before use</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Overwriting is not supported</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Restoring in place deletes the vault</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Containing and preserving the attacked system supports forensics and avoids restoring into the same compromised state.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Turn off soft delete so the lab's backup data can be removed today (if it shows <code>AlwaysON</code>, it can't be turned off: the data then expires after 14 days at a few cents' cost): <code>az backup vault backup-properties set -g $RG --name $VAULT --soft-delete-feature-state Disable</code></li>
+<li>Stop protection and delete the backup data: <code>az backup protection disable -g $RG --vault-name $VAULT --container-name $VM --item-name $VM --backup-management-type AzureIaasVM --delete-backup-data true --yes</code>. If the item is still marked as soft-deleted from Block 8, run <code>az backup protection undelete</code> (Block 8) first, then this command again</li>
+<li>Delete the vault: <code>az backup vault delete -g $RG --name $VAULT --yes</code></li>
+<li>Delete the resource group (both VMs, disks, network, staging account): <code>az group delete --name $RG --yes --no-wait</code></li>
+<li>Azure Backup keeps instant-restore snapshots in its own resource group named like <code>AzureBackupRG_southafricanorth_1</code>. Find it with <code>az group list --query "[?starts_with(name,'AzureBackupRG')].name" -o tsv</code> and delete it with <code>az group delete --name &lt;that name&gt; --yes</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>az group list --query "[?contains(name,'dukabora') || starts_with(name,'AzureBackupRG')].name" -o tsv</code> prints nothing.</div>
+<div class="info-card"><p>If the vault refuses to delete, the error names what's still inside it. The most common cause is a soft-deleted backup item: undelete it, disable soft delete, stop protection with delete data, then delete the vault again. This is the protection you tested in Block 8, working as designed.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Azure Lab 9: The Fintech's Silent Failures</h2></div>
+<p class="hero-text">You can now survive failures and recover from attacks, but only if someone notices. In Azure Lab 9, a payments startup's API quietly fails one request in five and nobody knows for days. You'll send its logs to Log Analytics, query them with KQL, and build an alert that wakes the right person.</p>
+<a class="button button-primary" href="azure-lab-9.html">Continue To Azure Lab 9 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

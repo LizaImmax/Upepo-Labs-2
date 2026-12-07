@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCP Lab 6 - The Logistics Fleet's Event Pipeline | Upepo Labs</title>
+<meta name="description" content="A scenario-based Google Cloud lab: Pub/Sub topics and subscriptions, event-driven Cloud Run functions, retries, poison messages and dead-letter topics for a trucking company's GPS pings.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="gcp">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="gcp-lab-6">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational • Google Cloud • Events &amp; Messaging</p>
+<h1>GCP Lab 6: The Logistics Fleet's Event Pipeline</h1>
+<p class="hero-text">A trucking company's tracking system goes down every time one truck sends a garbled GPS ping, because one broken message blocks everything behind it. Rebuild it as an event pipeline with Pub/Sub and a Cloud Run function, feed it a poison message on purpose, and give bad messages somewhere safe to go.</p>
+<p class="hero-text"><em>Maps to Google Cloud Associate Cloud Engineer (deploy and implement event-driven and serverless solutions) and Cloud Digital Leader (application modernisation)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 90–110 Minutes</span>
+<span>💰 {'rows': [('Pub/Sub', 'Well under 1 MB of messages', '$0.00 (first 10 GB a month free)'), ('Cloud Run functions', 'A few hundred invocations', '$0.00 (free tier)'), ('Cloud Build and Artifact Registry', 'Two builds, one small image', '$0.00–0.05'), ('Cloud Logging', 'A few hundred log lines', '$0.00 (first 50 GB free)'), ('<strong>Total</strong>', '', '<strong>≈ $0.00–0.10</strong>')], 'note': "140 trucks × one ping a minute is about 6 million messages a month: a few hundred megabytes, which stays at or near Pub/Sub's free tier. The function's cost depends on run time; at a fraction of a second each, it's a few dollars a month. Last week's three-hour blackout meant an operations room taking customer calls blind.", 'prompt': "Use the Google Cloud pricing calculator to estimate a month of Safiri's pipeline: 6 million messages of 200 bytes, two subscriptions, and a function that runs for 100 ms per message with 256 MB of memory."}</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: GCP Lab 3 (Cloud Run for a delivery app's lunch rush). Lab 3 answered web requests; today nothing waits for an answer: events arrive and are processed in the background.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Google Cloud project with billing enabled, and Cloud Shell</span></label>
+<label><input type="checkbox"><span>The Safiri ping processor (you'll download it in Block 2). For reference: <a class="download-link" href="assets/labs/gcp/safiri-pings/index.js" download>index.js</a>, <a class="download-link" href="assets/labs/gcp/safiri-pings/package.json" download>package.json</a></span></label>
+<label><input type="checkbox"><span>About 1 hour 45 minutes</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Cloud Shell Variables and APIs</h2></div>
+<pre>PROJECT=$(gcloud config get-value project)
+REGION=africa-south1           # Johannesburg; use us-central1 if a command says the region isn't supported
+PNUM=$(gcloud projects describe $PROJECT --format="value(projectNumber)")
+gcloud config set functions/region $REGION
+gcloud services enable pubsub.googleapis.com cloudfunctions.googleapis.com run.googleapis.com \
+  cloudbuild.googleapis.com artifactregistry.googleapis.com eventarc.googleapis.com logging.googleapis.com
+echo "Project $PROJECT ($PNUM) in $REGION"</pre>
+<div class="info-card"><p>💡 Enabling APIs takes 1–2 minutes the first time. Cloud Shell forgets variables when the session restarts: paste this block again if a command later complains about an empty value.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Events Instead of Requests</h2></div>
+<p class="hero-text">In the labs so far, something asked a question and waited for an answer: a browser asked for a page. Many systems don't work like that. Sensors, payments, uploads and GPS trackers produce <em>events</em>: facts about something that happened. Nobody waits for a reply; the events just need to be handled reliably, eventually, and in large numbers.</p>
+<p class="hero-text">A <strong>message queue</strong> or <strong>publish/subscribe</strong> service sits in the middle. Producers publish events and move on. Consumers process them at their own pace. If a consumer is slow or down, the events wait instead of being lost. This separation, called <em>decoupling</em>, is one of the most important ideas in modern cloud design.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Ping That Stopped the Fleet</h2></div>
+<div class="scenario-card">
+<p>Safiri Freight runs 140 trucks between Mombasa, Nairobi, Kampala and Kigali. Each truck sends a GPS ping every minute: position and speed. The operations room uses the pings to answer customers' "where's my container?" calls and to catch drivers speeding through towns.</p>
+<p>Today the trucks post pings directly to one server, which processes them one at a time in order. Last week a tracker with a failing SIM card started sending garbled text instead of proper data. The server crashed on it, restarted, read the same broken ping, and crashed again. For three hours, no truck appeared on the map.</p>
+<p>The operations manager, Esther Nyambura, puts it simply: <em>"One broken tracker shouldn't blind me to 139 good ones. And when the server is down for maintenance, I don't want to lose the pings, I want them to wait."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Publish, Subscribe, Survive the Poison</h2></div>
+<div class="success-card">Build Safiri's ping pipeline on Pub/Sub with a Cloud Run function that processes each ping, add a second independent subscriber for the audit team, prove that messages wait when nobody is reading, then send a poison message, watch it retry, and route it to a dead-letter topic so the good pings keep flowing.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What's the difference between a topic and a subscription, and why can one topic have many subscriptions?</li>
+<li>What should happen to a message the consumer can't process: retry it, drop it, or set it aside?</li>
+<li>Why might the same message be delivered twice, and what does that mean for your code?</li>
+<li>How do you stop one bad message from costing money and attention forever?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Pub/Sub and Event-Driven Functions</h2></div>
+<ul class="feature-list">
+<li><strong>Pub/Sub topic</strong>: a named channel that publishers send messages to.</li>
+<li><strong>Subscription</strong>: a named stream of a topic's messages for one consumer. Every subscription receives its own copy of every message published after it was created.</li>
+<li><strong>Pull vs push</strong>: with pull, the consumer asks for messages; with push, Pub/Sub sends each message to an HTTPS endpoint.</li>
+<li><strong>Cloud Run functions</strong>: small pieces of code that run when an event happens. With <code>--trigger-topic</code>, Google creates a push subscription (through Eventarc) that calls your function for each message.</li>
+<li><strong>Acknowledgement and retry</strong>: a message is done when the consumer acknowledges it. If the function fails and retries are on, Pub/Sub delivers it again with increasing delays.</li>
+<li><strong>Dead-letter topic</strong>: where Pub/Sub sends a message after a set number of failed delivery attempts, so it stops blocking attention and spending money.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>AWS: Pub/Sub topic ≈ SNS topic, a subscription ≈ an SQS queue subscribed to it, dead-letter topic ≈ SQS dead-letter queue, Cloud Run function ≈ Lambda. Azure: Service Bus topics and subscriptions, Event Grid, and Azure Functions.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Event</strong>: a record that something happened, such as "truck KDA 412M was at this position at 10:02"</li>
+<li><strong>Publisher / subscriber</strong>: the sender of messages and the receiver of them; neither needs to know about the other</li>
+<li><strong>Decoupling</strong>: designing parts of a system so one can be slow, down or replaced without breaking the others</li>
+<li><strong>Ack (acknowledge)</strong>: the consumer's signal that a message has been handled and can be removed</li>
+<li><strong>Poison message</strong>: a message that fails every time it's processed, no matter how often it's retried</li>
+<li><strong>At-least-once delivery</strong>: every message is delivered, but occasionally more than once</li>
+<li><strong>Idempotent</strong>: safe to run twice: processing the same message again doesn't change the result</li>
+<li><strong>Backlog</strong>: messages waiting in a subscription that haven't been acknowledged yet</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ 140 trucks ── publish ──▶ Pub/Sub topic: truck-pings
+                                 │
+                 ┌───────────────┼────────────────────────────┐
+                 ▼               ▼                            ▼
+   push subscription (Eventarc)   pull subscription: audit-log    (more teams can subscribe later)
+                 │                 read by the audit team at their own pace
+                 ▼
+   Cloud Run function: safiri-ping  ── logs ──▶ Cloud Logging (map, speeding alerts)
+                 │ fails 5 times
+                 ▼
+   dead-letter topic: truck-pings-dead ──▶ pull subscription: dead-review (a human looks later)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Queue, Topic or Direct Call?</h2></div>
+<table>
+<thead><tr><th>Design</th><th>When the consumer is down</th><th>When one message is broken</th><th>Adding a second consumer</th></tr></thead>
+<tbody>
+<tr><td>Trucks call the server directly (today)</td><td>Pings are lost</td><td>Can block everything</td><td>Change every truck</td></tr>
+<tr><td>Pub/Sub topic + subscriptions</td><td>Pings wait (up to 7 days by default)</td><td>Retried, then set aside</td><td>Add a subscription; trucks don't change</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> the trucks shouldn't know or care who reads their pings. Once they only talk to a topic, Safiri can add, remove or repair consumers without touching 140 trucks.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Esther's server processed pings one at a time, in order. Explain in your own words why one broken ping stopped every truck from appearing on the map.</span>
+<textarea data-doc-title="Checkpoint 1 - Queue, Topic or Direct Call?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Topic</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Function</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Fan-Out</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Backlog</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Debug: Poison</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Dead Letter</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Validate</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create the Topic and the Audit Team's Subscription</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The topic is where trucks will publish. The audit team wants its own copy of every ping to keep for compliance, at its own pace, so it gets its own pull subscription. A subscription only receives messages published after it exists, so you create it first.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the topic and the audit subscription:</li>
+</ol>
+<pre>gcloud pubsub topics create truck-pings
+gcloud pubsub subscriptions create audit-log --topic truck-pings --ack-deadline 30
+gcloud pubsub topics list-subscriptions truck-pings</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>---
+  projects/your-project/subscriptions/audit-log</pre>
+</div>
+<div class="success-card">✅ Check: The topic <code>truck-pings</code> has one subscription, <code>audit-log</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ Explain to Esther, without technical words, why the audit team gets its own subscription instead of reading the same one as the map.</span>
+<textarea data-doc-title="Block 1 - Topics vs Subscriptions"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Deploy the Ping Processor</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The function receives one ping per call, checks it and logs it (in a real system it would also update the map database). Deploying it with <code>--trigger-topic</code> makes Google create a second subscription that pushes every message to the function. <code>--retry</code> means failed messages are redelivered, which you want for temporary failures.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Download the code and read it (it's 20 lines):</li>
+</ol>
+<pre>mkdir -p ~/safiri &amp;&amp; cd ~/safiri
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/safiri-pings
+curl -fsSO $BASE/index.js
+curl -fsSO $BASE/package.json
+cat index.js</pre>
+<ol start="2">
+<li>Deploy it (3–5 minutes the first time). If you're asked to enable an API or grant a role, answer <code>y</code>:</li>
+</ol>
+<pre>gcloud functions deploy safiri-ping --gen2 --runtime nodejs22 --region $REGION \
+  --source . --entry-point processPing --trigger-topic truck-pings --retry \
+  --memory 256Mi --max-instances 3</pre>
+<ol start="3">
+<li>See the subscription Google created for it:</li>
+</ol>
+<pre>gcloud pubsub topics list-subscriptions truck-pings</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>state: ACTIVE
+...
+---
+  projects/your-project/subscriptions/audit-log
+  projects/your-project/subscriptions/eventarc-africa-south1-safiri-ping-123456-sub-789</pre>
+</div>
+<div class="success-card">✅ Check: The function's state is <code>ACTIVE</code> and the topic now has two subscriptions.</div>
+<div class="info-card"><p>💡 <strong>If deploy fails with a permissions error</strong> mentioning the Compute Engine default service account or Cloud Build, wait two minutes (new projects take a while to set up their service accounts) and run the deploy again. If it says the runtime isn't supported, run <code>gcloud functions runtimes list --region $REGION</code> and use the newest <code>nodejs</code> listed.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the topic with its two subscriptions</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Send Pings and Watch Both Subscribers</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Publish a few pings as trucks would. The function processes them immediately; the audit team's copies wait in their subscription until someone pulls them. Same messages, two independent consumers.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Publish three pings, one of them speeding:</li>
+</ol>
+<pre>gcloud pubsub topics publish truck-pings --message '{"truck":"KDA 412M","lat":-1.2921,"lng":36.8219,"speed":62}'
+gcloud pubsub topics publish truck-pings --message '{"truck":"KCB 908T","lat":-4.0435,"lng":39.6682,"speed":91}'
+gcloud pubsub topics publish truck-pings --message '{"truck":"UBA 330K","lat":0.3476,"lng":32.5825,"speed":48}'</pre>
+<ol start="2">
+<li>Wait 30 seconds and read the function's logs:</li>
+</ol>
+<pre>gcloud functions logs read safiri-ping --region $REGION --limit 10 | grep "\[ping\]"</pre>
+<ol start="3">
+<li>Now be the audit team and pull their copies:</li>
+</ol>
+<pre>gcloud pubsub subscriptions pull audit-log --limit 5 --auto-ack</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>[ping] truck=UBA 330K lat=0.3476 lng=32.5825 speed=48 id=1234567890
+[ping] truck=KCB 908T lat=-4.0435 lng=39.6682 speed=91 SPEEDING id=1234567889
+[ping] truck=KDA 412M lat=-1.2921 lng=36.8219 speed=62 id=1234567888</pre><p>The pull shows a table with the same three messages. The order may differ: Pub/Sub doesn't guarantee order unless you ask for it with ordering keys.</p>
+</div>
+<div class="success-card">✅ Check: All three pings appear in the function's logs, including one marked SPEEDING, and the audit pull returns the same three messages.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the function logs and the audit pull side by side</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Messages Wait When Nobody Is Reading</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Esther's second wish: when a consumer is down, pings should wait, not vanish. The audit team only checks once a day. Publish while nobody pulls, and see the backlog grow.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Publish 20 pings in a loop (about 30 seconds):</li>
+</ol>
+<pre>for i in $(seq 1 20); do
+  gcloud pubsub topics publish truck-pings --message "{\"truck\":\"KDA 4${i}M\",\"lat\":-1.$i,\"lng\":36.8,\"speed\":5$((i%9))}" &gt; /dev/null
+done; echo published</pre>
+<ol start="2">
+<li>Without pulling, look at the audit subscription in the console: <strong>Pub/Sub → Subscriptions → audit-log → Metrics</strong>, chart <em>Unacked messages</em>. It can take 2–3 minutes for the chart to show the backlog.</li>
+<li>Then pull them all:</li>
+</ol>
+<pre>gcloud pubsub subscriptions pull audit-log --limit 20 --auto-ack --format="value(message.data)" | wc -l</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>20</pre><p>Pub/Sub may return fewer than 20 in one pull. Run the pull again until it returns nothing. Every message arrives eventually.</p>
+</div>
+<div class="success-card">✅ Check: The audit subscription held the 20 pings until you pulled them, while the function processed the same 20 straight away.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ The map team's function and the audit team ran at completely different speeds today. What would have happened under Safiri's old design if the audit server had been slow?</span>
+<textarea data-doc-title="Block 4 - Decoupling"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>The Debug Moment: The Ping That Never Goes Away</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now reproduce last week's outage. You'll publish the garbled text the failing tracker sent. The function throws, Pub/Sub redelivers, the function throws again... Each attempt is a billed function call and a page of error logs, and it carries on for days.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Publish the poison message, then a good ping straight after it:</li>
+</ol>
+<pre>gcloud pubsub topics publish truck-pings --message 'lat=-1.29,lng=36.82'
+gcloud pubsub topics publish truck-pings --message '{"truck":"KDE 771B","lat":-0.4371,"lng":36.9580,"speed":55}'</pre>
+<ol start="2">
+<li>Wait 3–4 minutes, then look at the errors:</li>
+</ol>
+<pre>gcloud functions logs read safiri-ping --region $REGION --limit 50 | grep -E "SyntaxError|truck=KDE 771B" | head</pre>
+<ol start="3">
+<li>In the console: <strong>Cloud Run → safiri-ping → Logs</strong>. Watch new <em>SyntaxError</em> entries keep appearing, further and further apart.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>SyntaxError: Unexpected token 'l', "lat=-1.29,lng=36.82" is not valid JSON
+[ping] truck=KDE 771B lat=-0.4371 lng=36.958 speed=55 id=...
+SyntaxError: Unexpected token 'l', "lat=-1.29,lng=36.82" is not valid JSON
+SyntaxError: Unexpected token 'l', "lat=-1.29,lng=36.82" is not valid JSON</pre>
+</div>
+<div class="success-card">✅ Check: The same SyntaxError appears several times (one per retry), and the good ping published after it was still processed.</div>
+<div class="info-card"><p>💡 <strong>Better than last week, but not good enough.</strong> Pub/Sub delivers messages independently, so the good ping got through. That alone fixes Esther's "blinded by one tracker". But the poison message will keep being retried with growing delays for up to 7 days, costing money and burying real errors in noise.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: repeated SyntaxError entries with the good ping between them</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Give Bad Messages Somewhere to Go: a Dead-Letter Topic</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A dead-letter topic is a holding area. After a set number of failed attempts (minimum 5), Pub/Sub stops retrying and moves the message there for a human to look at. Pub/Sub's own service account needs permission to publish to the dead-letter topic and to acknowledge the original message.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the dead-letter topic and a subscription to review it:</li>
+</ol>
+<pre>gcloud pubsub topics create truck-pings-dead
+gcloud pubsub subscriptions create dead-review --topic truck-pings-dead</pre>
+<ol start="2">
+<li>Find the function's subscription and attach the dead-letter policy:</li>
+</ol>
+<pre>FSUB=$(gcloud pubsub subscriptions list --filter="name:eventarc AND topic:truck-pings" --format="value(name.basename())")
+echo $FSUB
+gcloud pubsub subscriptions update $FSUB --dead-letter-topic truck-pings-dead --max-delivery-attempts 5</pre>
+<ol start="3">
+<li>Grant Pub/Sub's service agent the two roles it needs:</li>
+</ol>
+<pre>PSA=serviceAccount:service-$PNUM@gcp-sa-pubsub.iam.gserviceaccount.com
+gcloud pubsub topics add-iam-policy-binding truck-pings-dead --member $PSA --role roles/pubsub.publisher &gt; /dev/null
+gcloud pubsub subscriptions add-iam-policy-binding $FSUB --member $PSA --role roles/pubsub.subscriber &gt; /dev/null
+echo granted</pre>
+<ol start="4">
+<li>Send a fresh poison message, wait about 5 minutes for five attempts, then check the review queue:</li>
+</ol>
+<pre>gcloud pubsub topics publish truck-pings --message 'GPS FAULT 0x3F'
+sleep 300
+gcloud pubsub subscriptions pull dead-review --limit 5 --auto-ack --format="table(message.data, message.attributes)"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>DATA            ATTRIBUTES
+GPS FAULT 0x3F  CloudPubSubDeadLetterSourceDeliveryCount=5;CloudPubSubDeadLetterSourceSubscription=eventarc-...</pre><p>The earlier poison message from Block 5 may also arrive, once its next retry counts towards the new limit. If the pull is empty, wait two more minutes: retries back off, so five attempts can take a while.</p>
+</div>
+<div class="success-card">✅ Check: The poison message is in <code>dead-review</code> with a delivery count of 5, and the function's logs stop showing new errors for it.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"Great, the bad pings are set aside. But who looks at them, and how will they know there's something to look at?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the dead-lettered message with its delivery count</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+<label class="doc-card"><span>✍️ Answer the manager: who at Safiri should review dead-lettered pings, how often, and what alert would tell them there's something waiting?</span>
+<textarea data-doc-title="Block 6 - Who Owns the Dead Letters?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Make the Code Defensive Too</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The dead-letter topic is the safety net. The better fix is not to throw for messages that will never succeed. Retrying only helps <em>temporary</em> failures (a database briefly down). A garbled ping is permanent: the function should log it clearly and acknowledge it, saving five wasted attempts.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open the code with <code>cloudshell edit index.js</code> (or <code>nano index.js</code>) and replace the line <code>const ping = JSON.parse(text);</code> with:</li>
+</ol>
+<pre>let ping;
+try {
+  ping = JSON.parse(text);
+} catch (e) {
+  console.error(`[rejected] unreadable ping id=${message.messageId}: ${text.slice(0, 60)}`);
+  return; // acknowledge: retrying can't fix a garbled message
+}</pre>
+<ol start="2">
+<li>Redeploy (the same command as Block 2) and test:</li>
+</ol>
+<pre>gcloud functions deploy safiri-ping --gen2 --runtime nodejs22 --region $REGION \
+  --source . --entry-point processPing --trigger-topic truck-pings --retry \
+  --memory 256Mi --max-instances 3
+gcloud pubsub topics publish truck-pings --message 'SIM ERROR'
+sleep 30
+gcloud functions logs read safiri-ping --region $REGION --limit 10 | grep rejected</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>[rejected] unreadable ping id=...: SIM ERROR</pre><p>One line, once. No retries, no dead letter.</p>
+</div>
+<div class="success-card">✅ Check: The garbled ping is logged once as rejected and isn't retried.</div>
+<div class="info-card"><p>💡 <strong>Rule of thumb:</strong> throw (and let Pub/Sub retry) for problems that might fix themselves; acknowledge and log for problems that never will. Keep the dead-letter topic anyway for the cases you didn't predict. Notice the invalid-coordinates check still throws: those pings now go to the dead-letter topic after five tries.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="doc-card"><span>✍️ Sort these into 'retry' or 'reject': the map database is restarting; a ping has no truck ID; the network to the database times out; a ping's speed is -40.</span>
+<textarea data-doc-title="Block 7 - Retry or Reject?"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Pub/Sub</td><td>Well under 1 MB of messages</td><td>$0.00 (first 10 GB a month free)</td></tr>
+<tr><td>Cloud Run functions</td><td>A few hundred invocations</td><td>$0.00 (free tier)</td></tr>
+<tr><td>Cloud Build and Artifact Registry</td><td>Two builds, one small image</td><td>$0.00–0.05</td></tr>
+<tr><td>Cloud Logging</td><td>A few hundred log lines</td><td>$0.00 (first 50 GB free)</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.00–0.10</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>140 trucks × one ping a minute is about 6 million messages a month: a few hundred megabytes, which stays at or near Pub/Sub's free tier. The function's cost depends on run time; at a fraction of a second each, it's a few dollars a month. Last week's three-hour blackout meant an operations room taking customer calls blind.</p>
+</div>
+<label class="doc-card"><span>✍️ Use the Google Cloud pricing calculator to estimate a month of Safiri's pipeline: 6 million messages of 200 bytes, two subscriptions, and a function that runs for 100 ms per message with 256 MB of memory.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Pub/Sub delivers at least once, so a ping can occasionally arrive twice. Would a duplicate ping cause a problem for Safiri's map? For a payment system? How would you make processing idempotent?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Esther now wants pings from each truck processed in order. Pub/Sub supports ordering keys. What would you use as the key, and what's the cost of ordering?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. The function has <code>--max-instances 3</code>. What happens to pings during a surge when all three instances are busy? Is that a problem?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. When would you choose a pull subscription with a long-running worker instead of a push-triggered function?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Esther: what happens now when a tracker sends garbage, what happens when a system is down for maintenance, what it costs, and the one process decision she needs to make. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>GCP Lab 6</h2></div>
+<div class="architecture-card">
+<pre>
+GCP Lab 3: Cloud Run web app (requests and responses)
+GCP Lab 6: trucks ─▶ Pub/Sub truck-pings ─┬─▶ function safiri-ping ─▶ logs
+                                          ├─▶ audit-log (pull, at its own pace)
+                                          └─ after 5 failures ─▶ truck-pings-dead ─▶ dead-review
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Events vs requests · publish/subscribe · decoupling · Pub/Sub topics and subscriptions · pull vs push · fan-out to independent subscribers · backlogs and message retention · Cloud Run functions with --trigger-topic and Eventarc · acknowledgement and retry with backoff · poison messages · dead-letter topics and max delivery attempts · the Pub/Sub service agent's roles · retry vs reject · at-least-once delivery and idempotency · ordering keys</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Esther's Pipeline Note</h2></div>
+<p class="hero-text">In under 150 words, explain what changed, what you tested, and what still needs a decision.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> dead-lettered pings are kept but nobody is told about them yet, and delivery is at-least-once, so the map must tolerate the occasional duplicate. Messages wait for up to 7 days by default; a longer outage than that would still lose data.</p></div>
+<label class="doc-card"><span>Esther's Pipeline Note</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Alert When Dead Letters Pile Up</h2></div>
+<div class="info-card">
+<p>Answer the manager's Block 6 question. In <strong>Monitoring → Alerting → Create policy</strong>, choose the metric <em>Pub/Sub Subscription → Unacked messages</em> filtered to <code>dead-review</code>, threshold above 0 for 5 minutes, with an email notification channel. Publish a ping with <code>"lat":"unknown"</code> (it still throws) and wait for the email after its five attempts. Delete the policy at clean-up.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-6">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Safiri's map processor and its audit team both need every truck ping, processed independently at different speeds. What's the right Pub/Sub design?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Two topics with one shared subscription</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>One topic with two subscriptions</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Cloud Storage with a lifecycle rule</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>One subscription read by both teams</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Each subscription receives its own copy of every message on the topic, so consumers are independent.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A garbled message makes a Pub/Sub-triggered function fail every time, and retries are enabled. What stops it retrying indefinitely?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increasing the function's memory</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A dead-letter topic with a maximum number of delivery attempts on the subscription</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Disabling Cloud Logging</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Moving the function to another region</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> After the maximum delivery attempts, Pub/Sub forwards the message to the dead-letter topic.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> After configuring a dead-letter topic, failed messages never arrive there. What's commonly missing?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A larger ack deadline</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The Pub/Sub service agent needs publisher on the dead-letter topic and subscriber on the source subscription</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A Cloud NAT gateway</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A firewall rule for port 443</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Pub/Sub's service account must be allowed to publish to the dead-letter topic and acknowledge from the original subscription.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Pub/Sub delivers each message at least once. What does that require of the processing code?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It must run on GKE</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It must use a pull subscription</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It must be idempotent, so processing a duplicate has no extra effect</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It must sort messages by time</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Occasional duplicates are possible, so handlers should tolerate them.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which flag deploys a Cloud Run function that runs for every message published to a topic?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>--max-instances</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>--trigger-topic</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>--trigger-http</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>--allow-unauthenticated</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> --trigger-topic creates an Eventarc trigger with a push subscription that invokes the function for each message.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the function: <code>gcloud functions delete safiri-ping --region $REGION --quiet</code> (this also removes its Eventarc trigger and push subscription)</li>
+<li>Delete the subscriptions and topics: <code>gcloud pubsub subscriptions delete audit-log dead-review</code> then <code>gcloud pubsub topics delete truck-pings truck-pings-dead</code></li>
+<li>The build left a container image in Artifact Registry. List repositories with <code>gcloud artifacts repositories list</code> and delete <code>gcf-artifacts</code> in your region if this is the only function you have: <code>gcloud artifacts repositories delete gcf-artifacts --location $REGION --quiet</code></li>
+<li>If you did the stretch goal, delete the alert policy in Monitoring → Alerting</li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud pubsub topics list</code> and <code>gcloud functions list</code> show nothing from this lab.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>GCP Lab 7: The Clinic Chain's Shared Database</h2></div>
+<p class="hero-text">Safiri's pings are safe in transit. In GCP Lab 7, a chain of clinics has the opposite problem: one shared database that everyone depends on, and a receptionist who just deleted every appointment. You'll build a highly available Cloud SQL database and restore it to the minute before the mistake.</p>
+<a class="button button-primary" href="gcp-lab-7.html">Continue To GCP Lab 7 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 10 - The Bank's Key Rotation Audit | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: Azure Key Vault with RBAC, managed identities, Key Vault references in App Service, secret rotation and soft-delete recovery for a credit company facing an audit.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-10">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational • Microsoft Azure • Security &amp; Secrets</p>
+<h1>Azure Lab 10: The Bank's Key Rotation Audit</h1>
+<p class="hero-text">A digital-credit company fails a bank's audit because its SMS provider key sits in plain text where anyone with portal access can read it. Move the key into Key Vault, let the app fetch it with its own managed identity, rotate it without a code change, and recover it after an accidental delete.</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 2 (Azure Architecture &amp; Services: Key Vault, Microsoft Entra ID) and AZ-104 (manage identities and governance: RBAC, managed identities)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 {'rows': [('App Service plan B1 (Linux)', 'About 2 hours', '≈ $0.03–0.05'), ('Key Vault (Standard) secret operations', 'A few dozen operations', '&lt; $0.01'), ('Managed identity and role assignments', '', '$0.00'), ('<strong>Total</strong>', '', '<strong>≈ $0.05–0.20</strong>')], 'note': 'Key Vault Standard charges per 10,000 operations (a few US cents), with no monthly fee per secret for ordinary secrets. Mkopo\'s audit finding put a bank partnership at risk; a leaked SMS key could let fraudsters send fake "repayment" messages in Mkopo\'s name.', 'prompt': "Mkopo's app reads the key at each restart and at most once a day otherwise. Estimate the yearly Key Vault cost for one secret read by 4 app instances. Compare it with the risk the auditor described."}</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: Azure Lab 2 (identity and RBAC) and Azure Lab 9 (app settings and monitoring). Today: the settings that must never be seen.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Azure free account with Cloud Shell (Bash)</span></label>
+<label><input type="checkbox"><span>Owner rights on your subscription (true for a free account you created yourself)</span></label>
+<label><input type="checkbox"><span>The Mkopo SMS service (you'll download it in Block 1). For reference: <a class="download-link" href="assets/labs/azure/mkopo-app/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/azure/mkopo-app/package.json" download>package.json</a></span></label>
+<label><input type="checkbox"><span>About 2 hours</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Set Your Variables</h2></div>
+<pre>RG=rg-mkopo-secrets
+LOC=southafricanorth
+APP=mkopo-sms-$RANDOM           # must be unique across Azure
+KV=kv-mkopo-$RANDOM             # 3–24 letters, numbers and hyphens, unique across Azure
+ME=$(az ad signed-in-user show --query id -o tsv)
+echo "App: $APP  Vault: $KV  Me: $ME"
+az group create --name $RG --location $LOC --tags client=mkopo -o none</pre>
+<div class="success-card">✅ Check: three values print, the last one a GUID (your user's object ID). Write the app and vault names down.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Secrets Don't Belong in Settings</h2></div>
+<p class="hero-text">Every app has secrets: database passwords, API keys, signing certificates. The easy place to put them is wherever configuration goes: a file in the code, an environment variable, an app setting. The trouble is that everyone who can read configuration can then read the secret, every copy of the code carries it, and changing it means touching every place it was pasted.</p>
+<p class="hero-text">A <strong>secrets manager</strong> keeps secrets in one guarded place, logs who reads them, keeps old versions, and lets apps fetch them at run time using an identity of their own rather than a password. In Azure, that's <strong>Key Vault</strong>, and the identity is a <strong>managed identity</strong>: credentials Azure creates, rotates and never shows to anyone.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Auditor's Finding</h2></div>
+<div class="scenario-card">
+<p>Mkopo Credit lends small amounts to market traders through a mobile app. When a repayment is due, an SMS reminder goes out through a bulk SMS provider whose API key is the company's most sensitive credential: anyone holding it can send messages in Mkopo's name.</p>
+<p>Mkopo is partnering with a commercial bank, and the bank's auditor, Grace Achieng, reviewed their Azure setup. Finding 4 of her report reads: <em>"The SMS provider API key is stored in plain text in App Service application settings, visible to all eleven staff with Contributor access. The key has not been changed since 2023. There is no record of who has viewed it."</em></p>
+<p>The CTO, Daniel Kiprop, has until Friday to close the finding: <em>"I need the key out of the settings, a way to change it without redeploying, and proof of who can read it."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Vault It, Grant It, Rotate It, Recover It</h2></div>
+<div class="success-card">Store Mkopo's SMS key in an Azure Key Vault that uses Azure RBAC, give the app a managed identity with read-only access to secrets, replace the plain-text setting with a Key Vault reference, rotate the key without changing code, and prove that an accidental deletion can be undone.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Who should be able to read a secret, who should be able to change it, and why are those different roles?</li>
+<li>Why is an app identity that has no password safer than an app holding a password to fetch its other passwords?</li>
+<li>What has to happen for a running app to pick up a rotated secret?</li>
+<li>What protects a vault from an accidental (or malicious) deletion?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Key Vault and Managed Identities</h2></div>
+<ul class="feature-list">
+<li><strong>Azure Key Vault</strong>: a managed service for storing secrets, encryption keys and certificates, with access control, versioning and audit logs.</li>
+<li><strong>Azure RBAC for Key Vault</strong>: the recommended permission model. Data roles such as <em>Key Vault Secrets User</em> (read) and <em>Key Vault Secrets Officer</em> (manage) are assigned like any other Azure role.</li>
+<li><strong>Managed identity</strong>: an identity in Microsoft Entra ID that Azure creates for a resource. The resource can request tokens with it; nobody ever sees a password.</li>
+<li><strong>Key Vault reference</strong>: an App Service setting whose value is a pointer, <code>@Microsoft.KeyVault(...)</code>. App Service fetches the real secret with the app's identity and hands it to the app as an ordinary environment variable.</li>
+<li><strong>Soft delete</strong>: deleted secrets and vaults are kept for a retention period and can be recovered. <strong>Purge protection</strong> additionally stops anyone permanently deleting them early.</li>
+<li><strong>Microsoft Defender for Cloud</strong>: checks your resources against security recommendations, such as "Key vaults should have deletion protection enabled".</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>AWS: Key Vault secrets ≈ Secrets Manager, managed identity ≈ IAM role attached to a service. Google Cloud: Secret Manager, with service accounts attached to Cloud Run or Compute Engine.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Secret</strong>: any value that grants access if someone else learns it: passwords, API keys, connection strings</li>
+<li><strong>Control plane vs data plane</strong>: managing the vault itself (create, delete, change settings) vs working with what's inside it (read or write secrets). Owning the vault doesn't automatically let you read its secrets</li>
+<li><strong>Principal</strong>: anything that can be granted access: a user, a group, or an app's identity</li>
+<li><strong>Least privilege</strong>: give each principal only the access it needs. The app reads; only people who rotate keys write</li>
+<li><strong>Secret version</strong>: each time you set a secret, Key Vault keeps the old value as a previous version</li>
+<li><strong>Rotation</strong>: replacing a secret with a new value on a schedule or after a suspected leak</li>
+<li><strong>Propagation delay</strong>: role assignments can take a minute or more to take effect</li>
+<li><strong>Audit trail</strong>: a record of who did what and when; Key Vault can send one to Log Analytics</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ BEFORE (audit finding 4)                     AFTER
+ App Service settings                          App Service setting
+   SMS_API_KEY = sk_live_… (plain text)          SMS_API_KEY = @Microsoft.KeyVault(VaultName=kv-mkopo-NNNN;SecretName=sms-api-key)
+   visible to 11 Contributors                        │ resolved at start-up using the app's managed identity
+                                                     ▼
+                                               Key Vault kv-mkopo-NNNN (Azure RBAC, soft delete)
+                                                 └─ secret sms-api-key: v1, v2 (rotated)
+                                               Roles:  app identity → Key Vault Secrets User (read only)
+                                                       you          → Key Vault Secrets Officer (manage)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Who Needs Which Access?</h2></div>
+<table>
+<thead><tr><th>Who</th><th>Needs to</th><th>Role at the vault</th></tr></thead>
+<tbody>
+<tr><td>The SMS app</td><td>Read the current key</td><td>Key Vault Secrets User</td></tr>
+<tr><td>The security lead who rotates keys</td><td>Create new versions, recover deletions</td><td>Key Vault Secrets Officer</td></tr>
+<tr><td>Developers</td><td>Deploy code</td><td>None on the vault</td></tr>
+<tr><td>The auditor</td><td>See who did what</td><td>Read access to the audit logs, not the secrets</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> today, everyone who can deploy can read the key. After this lab, deploying and reading are different permissions held by different identities.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Grace's finding names eleven staff with Contributor access. In your own words, explain why moving the key into Key Vault reduces that number, and to whom.</span>
+<textarea data-doc-title="Checkpoint 1 - Who Needs Which Access?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>The Finding</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Debug: RBAC</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Store Secret</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Identity &amp; Reference</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Least Privilege</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Rotate</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Soft Delete</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Reproduce the Audit Finding</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Start where Mkopo is today: the app deployed with its key pasted into an app setting. Then you'll do what the auditor did, and read it back with one command.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Download and deploy the app (3–5 minutes):</li>
+</ol>
+<pre>mkdir -p ~/mkopo &amp;&amp; cd ~/mkopo
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/azure/mkopo-app
+curl -fsSO $BASE/server.js
+curl -fsSO $BASE/package.json
+az webapp up --name $APP --resource-group $RG --location $LOC \
+  --sku B1 --os-type Linux --runtime "NODE:22-lts"</pre>
+<ol start="2">
+<li>Configure it the way Mkopo did, with the key in plain text:</li>
+</ol>
+<pre>az webapp config appsettings set -g $RG -n $APP --settings SMS_API_KEY=sk_live_mkopo_7Q2X9_v1a3 -o none
+sleep 30; curl -s https://$APP.azurewebsites.net/health; echo</pre>
+<ol start="3">
+<li>Now be the auditor. Anyone with Contributor access can run:</li>
+</ol>
+<pre>az webapp config appsettings list -g $RG -n $APP --query "[?name=='SMS_API_KEY'].value" -o tsv</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"status":"ok","smsKey":"loaded","key":"sk_live_…v1a3"}
+sk_live_mkopo_7Q2X9_v1a3</pre><p>The app shows only part of the key, but the platform shows all of it to anyone who asks.</p>
+</div>
+<div class="success-card">✅ Check: The app reports the key as loaded, and the settings list prints the full key.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the full key printed from the app settings</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="block-1 screenshot"></label>
+<label class="doc-card"><span>✍️ Name two ways the plain-text key could leave Mkopo without anyone noticing.</span>
+<textarea data-doc-title="Block 1 - The Risk"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>The Debug Moment: You Own the Vault but Can't Use It</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You'll create a vault that uses Azure RBAC. You're the subscription Owner, so you'd expect to be able to add a secret. You can't. Owning the vault is control-plane access; secrets are data-plane access and need a data role. This separation is the whole point: an administrator of the infrastructure isn't automatically a reader of secrets.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the vault with RBAC and a short soft-delete retention (keeps the clean-up quick):</li>
+</ol>
+<pre>az keyvault create -g $RG --name $KV --location $LOC \
+  --enable-rbac-authorization true --retention-days 7 -o none
+KVID=$(az keyvault show --name $KV --query id -o tsv)</pre>
+<ol start="2">
+<li>Try to store the key:</li>
+</ol>
+<pre>az keyvault secret set --vault-name $KV --name sms-api-key --value sk_live_mkopo_7Q2X9_v1a3 -o none</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>(Forbidden) Caller is not authorized to perform action on resource.
+...
+Action: 'Microsoft.KeyVault/vaults/secrets/setSecret/action'</pre><p>The wording may vary. The important part is <em>Forbidden</em> and the data action it names.</p>
+</div>
+<div class="success-card">✅ Check: You've seen the Forbidden error.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ Why is it good that a subscription Owner can't read secrets by default? Who at Mkopo benefits from this?</span>
+<textarea data-doc-title="Block 2 - Control Plane vs Data Plane"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Grant Yourself the Officer Role and Store the Secret</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Give yourself <em>Key Vault Secrets Officer</em>, scoped to this one vault, not the whole subscription. Then store the key. Role assignments can take a minute or two to take effect, so you'll retry until it works.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Assign the role at the vault's scope:</li>
+</ol>
+<pre>az role assignment create --role "Key Vault Secrets Officer" --assignee-object-id $ME \
+  --assignee-principal-type User --scope $KVID -o none</pre>
+<ol start="2">
+<li>Wait about a minute, then store the key (if you still get Forbidden, wait another minute and run it again):</li>
+</ol>
+<pre>az keyvault secret set --vault-name $KV --name sms-api-key --value sk_live_mkopo_7Q2X9_v1a3 \
+  --query "{name:name, version:id}" -o table</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Name         Version
+-----------  ----------------------------------------------------------------------------------------
+sms-api-key  https://kv-mkopo-NNNN.vault.azure.net/secrets/sms-api-key/3f9c…</pre>
+</div>
+<div class="success-card">✅ Check: The secret is created and has a version ID at the end of its URL.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the stored secret and its version</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Give the App an Identity and Point It at the Vault</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The app needs to read the secret without holding a password. A system-assigned managed identity gives it one. Then you replace the plain-text setting with a Key Vault reference. You'll do this in the order a hurried engineer would, before granting the identity any access, and see what that looks like.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Turn on the app's managed identity:</li>
+</ol>
+<pre>APPPID=$(az webapp identity assign -g $RG -n $APP --query principalId -o tsv)
+echo $APPPID</pre>
+<ol start="2">
+<li>Replace the plain-text value with a Key Vault reference (versionless, so it follows the latest version):</li>
+</ol>
+<pre>az webapp config appsettings set -g $RG -n $APP \
+  --settings "SMS_API_KEY=@Microsoft.KeyVault(VaultName=$KV;SecretName=sms-api-key)" -o none
+sleep 30; curl -s https://$APP.azurewebsites.net/health; echo</pre>
+<ol start="3">
+<li>In the portal: web app → <strong>Settings → Environment variables</strong> → <code>SMS_API_KEY</code>. The source says <em>Key vault</em> with a red error status.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"status":"degraded","smsKey":"unresolved","key":"Key Vault reference not resolved"}</pre><p>When App Service can't resolve a reference, the app receives the reference text itself instead of the secret. Mkopo's app spots that and pauses SMS reminders rather than sending with a broken key.</p>
+</div>
+<div class="success-card">✅ Check: The app reports <code>unresolved</code> and the portal shows the reference in an error state.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the Key Vault reference error in Environment variables</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Grant Read-Only Access and Watch It Resolve</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The app's identity needs to read secrets, and nothing more: <em>Key Vault Secrets User</em> on this vault only. After the role takes effect, a restart makes App Service fetch the reference again.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Grant the app identity read-only access:</li>
+</ol>
+<pre>az role assignment create --role "Key Vault Secrets User" --assignee-object-id $APPPID \
+  --assignee-principal-type ServicePrincipal --scope $KVID -o none</pre>
+<ol start="2">
+<li>Wait about 2 minutes, then restart and check (if it's still <code>unresolved</code>, wait a minute and restart again):</li>
+</ol>
+<pre>az webapp restart -g $RG -n $APP
+sleep 45; curl -s https://$APP.azurewebsites.net/health; echo</pre>
+<ol start="3">
+<li>Repeat the auditor's command from Block 1:</li>
+</ol>
+<pre>az webapp config appsettings list -g $RG -n $APP --query "[?name=='SMS_API_KEY'].value" -o tsv
+az role assignment list --scope $KVID --query "[].{who:principalName, type:principalType, role:roleDefinitionName}" -o table</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"status":"ok","smsKey":"loaded","key":"sk_live_…v1a3"}
+@Microsoft.KeyVault(VaultName=kv-mkopo-NNNN;SecretName=sms-api-key)
+
+Who                                   Type              Role
+------------------------------------  ----------------  -------------------------
+you@yourdomain.onmicrosoft.com        User              Key Vault Secrets Officer
+                                      ServicePrincipal  Key Vault Secrets User</pre><p>The app identity's name may be blank or show as its ID in this list.</p>
+</div>
+<div class="success-card">✅ Check: The app shows the key as loaded, the settings list now shows only the reference, and the vault has exactly two role assignments.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"Grace asked who can read the key. What's the answer now, and how would you prove it next quarter?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the settings showing only the reference, and the two role assignments</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Rotate the Key Without Touching the Code</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The key hasn't changed since 2023, so it must be rotated. With a versionless reference, rotation is one command in the vault. The running app keeps its old value until App Service refreshes the reference (within 24 hours) or the app restarts, so you'll restart to make it immediate.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>The SMS provider issues a new key. Store it as a new version:</li>
+</ol>
+<pre>az keyvault secret set --vault-name $KV --name sms-api-key --value sk_live_mkopo_K8M4R_v2b7 -o none
+az keyvault secret list-versions --vault-name $KV --name sms-api-key \
+  --query "[].{created:attributes.created, enabled:attributes.enabled}" -o table</pre>
+<ol start="2">
+<li>Check the app before and after a restart:</li>
+</ol>
+<pre>curl -s https://$APP.azurewebsites.net/health; echo
+az webapp restart -g $RG -n $APP
+sleep 45; curl -s https://$APP.azurewebsites.net/health; echo</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Created                    Enabled
+-------------------------  ---------
+2026-12-07T10:02:11+00:00  True
+2026-12-07T10:31:47+00:00  True
+
+{"status":"ok","smsKey":"loaded","key":"sk_live_…v1a3"}
+{"status":"ok","smsKey":"loaded","key":"sk_live_…v2b7"}</pre>
+</div>
+<div class="success-card">✅ Check: Two versions exist, and after the restart the app ends in <code>v2b7</code>, with no code change and no redeploy.</div>
+<div class="info-card"><p>💡 <strong>Finish the rotation:</strong> once the app uses the new key, ask the provider to revoke the old one, then disable the old version: <code>az keyvault secret set-attributes --id &lt;old version id&gt; --enabled false</code>. Until the old key is revoked at the provider, rotation isn't complete.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the app's key ending changing from v1a3 to v2b7</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+<label class="doc-card"><span>✍️ Write Mkopo's rotation runbook in five numbered steps, from "request a new key" to "confirm the old key is revoked".</span>
+<textarea data-doc-title="Block 6 - Rotation Runbook"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Delete the Secret by Mistake, Then Recover It</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A tired engineer deletes the wrong secret on a Friday evening. Without soft delete, every reminder SMS would stop until someone found the key again. With it, the secret, and all its versions, can be recovered.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Delete the secret, then list deleted secrets:</li>
+</ol>
+<pre>az keyvault secret delete --vault-name $KV --name sms-api-key -o none
+az keyvault secret list-deleted --vault-name $KV \
+  --query "[].{name:name, deleted:deletedDate, purgeAfter:scheduledPurgeDate}" -o table</pre>
+<ol start="2">
+<li>Recover it, and confirm both versions came back:</li>
+</ol>
+<pre>az keyvault secret recover --vault-name $KV --name sms-api-key -o none
+sleep 15
+az keyvault secret list-versions --vault-name $KV --name sms-api-key --query "length(@)"
+az webapp restart -g $RG -n $APP; sleep 45; curl -s https://$APP.azurewebsites.net/health; echo</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Name         Deleted                    PurgeAfter
+-----------  -------------------------  -------------------------
+sms-api-key  2026-12-07T10:40:02+00:00  2026-12-14T10:40:02+00:00
+
+2
+{"status":"ok","smsKey":"loaded","key":"sk_live_…v2b7"}</pre><p>The purge date is 7 days later because you set <code>--retention-days 7</code>. The default is 90.</p>
+</div>
+<div class="success-card">✅ Check: The deleted secret appears with a purge date, and after recovery it has both versions and the app loads it again.</div>
+<div class="info-card"><p>💡 <strong>Purge protection</strong> goes one step further: nobody, not even an Owner, can permanently delete a secret or vault before the retention period ends. It can't be turned off once on, which is why this lab leaves it off. A bank-grade production vault would turn it on.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="doc-card"><span>✍️ Would you enable purge protection for Mkopo's production vault? Give one benefit and one cost.</span>
+<textarea data-doc-title="Block 7 - Purge Protection"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>App Service plan B1 (Linux)</td><td>About 2 hours</td><td>≈ $0.03–0.05</td></tr>
+<tr><td>Key Vault (Standard) secret operations</td><td>A few dozen operations</td><td>&lt; $0.01</td></tr>
+<tr><td>Managed identity and role assignments</td><td></td><td>$0.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.05–0.20</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Key Vault Standard charges per 10,000 operations (a few US cents), with no monthly fee per secret for ordinary secrets. Mkopo's audit finding put a bank partnership at risk; a leaked SMS key could let fraudsters send fake "repayment" messages in Mkopo's name.</p>
+</div>
+<label class="doc-card"><span>✍️ Mkopo's app reads the key at each restart and at most once a day otherwise. Estimate the yearly Key Vault cost for one secret read by 4 app instances. Compare it with the risk the auditor described.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Key Vault references are resolved at start-up. What would happen to Mkopo's SMS reminders if the vault was unreachable while the app restarted? How would the Block 1 app design help?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Grace wants proof of who read the key. Which Key Vault diagnostic log category would you send to Log Analytics (Lab 9), and what would your KQL query look for?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. The app uses a system-assigned identity. When would Mkopo prefer a user-assigned managed identity instead?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. Developers still need the key to test locally. How would you give them access without putting the production key on their laptops?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Daniel to send to the bank's auditor: what changed, who can now read the key, how it's rotated, and what protects against accidental deletion. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Azure Lab 10</h2></div>
+<div class="architecture-card">
+<pre>
+Azure Lab 7: Load Balancer → scale set (survives server failure)
+Azure Lab 8: Recovery Services vault (survives data destruction)
+Azure Lab 9: Monitor → alerts → on-call (problems are noticed)
+Azure Lab 10: App Service ─ managed identity ─▶ Key Vault (RBAC, versions, soft delete)
+                                              secrets never in settings or code
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Secrets management · Azure Key Vault · Azure RBAC vs access policies · control plane vs data plane · Key Vault Secrets User and Secrets Officer · least privilege · role assignment scope and propagation · system-assigned managed identities · Key Vault references in App Service · versionless references and refresh · secret versions and rotation · revoking old keys · soft delete and recovery · purge protection · audit trails</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Daniel's Response to Finding 4</h2></div>
+<p class="hero-text">In under 150 words, write the response Mkopo sends to the auditor: what was done, how it was tested, and what remains.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the old key was visible for over two years and may already have been copied, so it must be revoked at the SMS provider, not just replaced. Read access is now limited to the app's identity, but owners can still grant themselves access: role changes should be reviewed and Key Vault audit logs kept.</p></div>
+<label class="doc-card"><span>Daniel's Response to Finding 4</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Turn On the Audit Trail and Check Defender</h2></div>
+<div class="info-card">
+<p>Create a diagnostic setting on the vault that sends the <strong>AuditEvent</strong> category to a Log Analytics workspace (reuse Lab 9's commands, with <code>--resource $KVID</code>). Restart the app, wait 10 minutes and run <code>AzureDiagnostics | where ResourceProvider == "MICROSOFT.KEYVAULT" and OperationName == "SecretGet" | project TimeGenerated, CallerIPAddress, identity_claim_oid_g</code>. The object ID should match <code>$APPPID</code>. Then open <strong>Microsoft Defender for Cloud → Recommendations</strong> and filter by your vault; new resources can take up to 24 hours to be assessed.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-10">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Mkopo's web app must read a secret from Key Vault without storing any credentials. What should you use?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A public endpoint with no authentication</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A shared access signature in the app settings</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The subscription Owner's password</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A managed identity for the web app with a Key Vault data role</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Managed identities let Azure resources obtain tokens without stored credentials; RBAC on the vault grants the access.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> You're the subscription Owner but get Forbidden when adding a secret to an RBAC-enabled Key Vault. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The vault is in another region</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Owner grants control-plane access; reading and writing secrets needs a data-plane role such as Key Vault Secrets Officer</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Secrets can only be added in the portal</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Key Vault requires a Premium SKU for secrets</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Key Vault separates management of the vault from access to its contents.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which role gives an application read-only access to secret values, following least privilege?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Key Vault Administrator</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Key Vault Secrets User</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Contributor</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Owner</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Key Vault Secrets User can read secret contents only; Secrets Officer can manage them.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> An app setting uses a versionless Key Vault reference. You add a new secret version. When does the app see it?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Never, the version is fixed at creation</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Only after redeploying the code</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Only after deleting the old version</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>When App Service next refreshes references (within 24 hours) or immediately after a restart or configuration change</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Versionless references follow the latest version and are refreshed periodically or on restart.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A secret was deleted by mistake. Which feature allows it to be recovered?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Resource tags</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Advisor</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Backup</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Soft delete</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Soft delete keeps deleted secrets for the retention period so they can be recovered; purge protection stops early permanent deletion.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the resource group (web app, plan, vault and role assignments): <code>az group delete --name $RG --yes</code></li>
+<li>The vault is now soft-deleted, which reserves its name. Purge it: <code>az keyvault purge --name $KV --location $LOC</code></li>
+<li>Remove the local copy if you like: <code>rm -rf ~/mkopo</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>az keyvault list-deleted --query "[?name=='$KV']" -o tsv</code> and <code>az group exists --name rg-mkopo-secrets</code> print nothing and <code>false</code>.</div>
+<div class="info-card"><p>Purging is only possible because purge protection was off. With it on, the vault would stay soft-deleted for its full retention period.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>You've Finished the Azure Foundational Track</h2></div>
+<p class="hero-text">You've built networks, highly available compute, backups, monitoring and secrets management, the five things every production Azure workload needs. The Azure Intermediate pathway goes deeper: infrastructure as code, private networking and governance at scale.</p>
+<a class="button button-primary" href="pathways.html#intermediate">Explore the Intermediate Pathway →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

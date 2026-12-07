@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCP Lab 8 - The Streaming Startup's Global Launch | Upepo Labs</title>
+<meta name="description" content="A scenario-based Google Cloud lab: instance templates, managed instance groups in two regions, a global external Application Load Balancer, health checks and firewall rules, and Cloud CDN for a music-streaming startup.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="gcp">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="gcp-lab-8">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational • Google Cloud • Global Load Balancing</p>
+<h1>GCP Lab 8: The Streaming Startup's Global Launch</h1>
+<p class="hero-text">A music-streaming startup is launching in Africa and Europe on the same day, from one server in Iowa. Build identical servers on two continents from one template, put a single global address in front of them, find out why the load balancer thinks every server is dead, and cache the album art at the edge.</p>
+<p class="hero-text"><em>Maps to Google Cloud Associate Cloud Engineer (deploy and implement compute and load balancing: managed instance groups, health checks, Cloud Load Balancing, Cloud CDN)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 {'rows': [('2 × e2-micro VMs', 'About 2 hours', '≈ $0.02–0.04'), ('Forwarding rule (global)', 'About 2 hours', '≈ $0.05'), ('Global static IP while in use', 'About 2 hours', '≈ $0.01'), ('Load balancer and CDN data', 'A few MB', '&lt; $0.01'), ('<strong>Total</strong>', '', '<strong>≈ $0.10–0.40</strong>')], 'note': "The load balancer's forwarding rule costs roughly $18 a month, plus data processed. CDN egress is cheaper than serving from VMs, and every cache hit is load your servers never see. One failed launch weekend would cost Sauti the artist's trust and the press coverage it was counting on.", 'prompt': 'Estimate a month for Sauti: 2 × e2-medium per region, one global load balancer, and 5 TB served of which 80% are CDN cache hits. Use the Google Cloud pricing calculator.'}</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: GCP Lab 2 (one VM with a startup script) and Azure Lab 7 (a load balancer and health probe in one region). Today the same ideas go global.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Google Cloud project with billing enabled, and Cloud Shell</span></label>
+<label><input type="checkbox"><span>The project's <code>default</code> VPC network (new projects have one; check with <code>gcloud compute networks list</code>)</span></label>
+<label><input type="checkbox"><span>About 2 hours. The load balancer takes 5–10 minutes to start serving after it's created</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Cloud Shell Variables and APIs</h2></div>
+<pre>PROJECT=$(gcloud config get-value project)
+ZONE_AF=africa-south1-a        # Johannesburg
+ZONE_EU=europe-west1-b         # Belgium
+gcloud services enable compute.googleapis.com
+gcloud compute networks list --format="value(name)"</pre>
+<div class="success-card">✅ Check: <code>default</code> is listed. If it isn't, create it with <code>gcloud compute networks create default --subnet-mode auto</code> and add an SSH firewall rule only if you need one later.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Close to the Listener</h2></div>
+<p class="hero-text">Every request travels: from a phone in Lagos to a server in Iowa and back is about 20,000 km and a quarter of a second, before the server does any work. For a web page it's noticeable; for music that should start instantly, it's the difference between a user staying and leaving.</p>
+<p class="hero-text">Google Cloud's <strong>global external Application Load Balancer</strong> gives you one IP address announced from Google's edge locations worldwide. A listener connects to the nearest edge, and Google's private network carries the request to the closest healthy servers. Add <strong>Cloud CDN</strong> and popular files are served from the edge itself without reaching your servers at all.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Launch Day for Sauti</h2></div>
+<div class="scenario-card">
+<p>Sauti is a Nairobi startup streaming music by African artists. After a successful year in Kenya, they're launching in Nigeria, South Africa and among the diaspora in the UK and France, all on the same Friday, with a well-known Afrobeats artist releasing an album exclusively on the platform.</p>
+<p>Their whole service runs on one VM in <code>us-central1</code>, chosen because it was the default. A load test from Lagos showed album pages taking over two seconds, and the VM fell over at a tenth of the expected launch traffic.</p>
+<p>The CTO, Wanjiku Mwangi, gives you the brief: <em>"Servers in Africa and Europe. One address for the apps, because I can't ship different app versions per country. If a region goes down, the other one takes over. And the album cover will be requested millions of times: don't make our servers send it millions of times."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Template, Groups, One Global Address, Cache</h2></div>
+<div class="success-card">Build Sauti's front end from an instance template into managed instance groups in Johannesburg and Belgium, put them behind a global Application Load Balancer with one IP address, fix the firewall rule that keeps every server "unhealthy", drain a region to prove failover, and enable Cloud CDN for the album art.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why build servers from a template instead of configuring each one?</li>
+<li>How does one IP address reach servers on two continents, and how does Google choose which one serves you?</li>
+<li>Where do health checks come from, and what has to allow them through?</li>
+<li>What content should be cached at the edge, and what shouldn't?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Instance Groups, Load Balancing and CDN</h2></div>
+<ul class="feature-list">
+<li><strong>Instance template</strong>: a saved recipe for a VM: machine type, image, network tags and startup script.</li>
+<li><strong>Managed instance group (MIG)</strong>: a group of identical VMs created from a template, which it can recreate when one fails and resize on demand.</li>
+<li><strong>Global external Application Load Balancer</strong>: a layer-7 (HTTP/HTTPS) load balancer with a single anycast IP served from Google's edge worldwide. It's built from parts: forwarding rule → target proxy → URL map → backend service → instance groups.</li>
+<li><strong>Health check</strong>: probes sent by Google's systems to each VM. Only healthy VMs get traffic.</li>
+<li><strong>Firewall rules and network tags</strong>: VPC rules that allow or deny traffic to VMs carrying a given tag.</li>
+<li><strong>Cloud CDN</strong>: caching at Google's edge, turned on per backend service.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>AWS: MIG ≈ Auto Scaling group, instance template ≈ launch template, global Application Load Balancer ≈ CloudFront + ALBs or Global Accelerator, Cloud CDN ≈ CloudFront. Azure: VM scale sets with Azure Front Door.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Anycast IP</strong>: one address announced from many places at once; the internet routes you to the nearest</li>
+<li><strong>Latency</strong>: the delay before data starts arriving, mostly caused by distance</li>
+<li><strong>Backend service</strong>: the load balancer's list of instance groups, plus its health check and settings like CDN</li>
+<li><strong>URL map</strong>: rules that send different paths (for example <code>/api</code> and <code>/static</code>) to different backends</li>
+<li><strong>Named port</strong>: a label (here <code>http</code> → 80) that tells the load balancer which port the group serves on</li>
+<li><strong>Edge location / PoP</strong>: one of Google's sites around the world where users' traffic enters Google's network</li>
+<li><strong>Cache hit / miss</strong>: whether the edge already had the file (hit) or had to fetch it from your servers (miss)</li>
+<li><strong>Draining</strong>: removing a backend from service on purpose, for maintenance or a test</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Listeners in Lagos, Joburg, London, Paris
+              │ one anycast IP (port 80)
+              ▼
+ Google edge ── Cloud CDN (album art cached here) ── forwarding rule fr-sauti
+                                                       └▶ target proxy ─▶ URL map ─▶ backend service be-sauti
+                                                                                       │ health check :80
+                                   ┌───────────────────────────────────────────────────┴───────────────┐
+                                   ▼                                                                   ▼
+                     MIG sauti-af (africa-south1-a)                                       MIG sauti-eu (europe-west1-b)
+                     VMs from template sauti-tpl                                          VMs from template sauti-tpl
+ Firewall: allow tcp:80 to tag "web" from 130.211.0.0/22 and 35.191.0.0/16 (Google's health checks and proxies)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>One Region, Many Regions, or the Edge?</h2></div>
+<table>
+<thead><tr><th>Design</th><th>Lagos listener's experience</th><th>If a region fails</th></tr></thead>
+<tbody>
+<tr><td>One VM in Iowa (today)</td><td>Slow: every request crosses the Atlantic twice</td><td>Total outage</td></tr>
+<tr><td>Regional load balancer in one region</td><td>Better if the region is close</td><td>Total outage</td></tr>
+<tr><td>Global load balancer, two regions</td><td>Enters Google's network nearby; served by the closest healthy region</td><td>The other region takes over</td></tr>
+<tr><td>Plus Cloud CDN</td><td>Popular files come straight from the edge</td><td>Cached files may still be served</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> the apps only ever see one address. Which servers answer is Google's decision, made per request, based on distance, health and capacity.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Wanjiku, in plain words, why a listener in Lagos might be served from Johannesburg while one in Paris is served from Belgium, through the same IP address.</span>
+<textarea data-doc-title="Checkpoint 1 - One Region, Many Regions, or the Edge?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Template</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>MIGs</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Load Balancer</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Debug: Firewall</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Fix Firewall</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Failover</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Cloud CDN</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Write the Recipe: an Instance Template</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Every Sauti server must be identical, wherever it runs. The template holds the recipe: a small machine, Debian, the <code>web</code> network tag your firewall rules will target, and a startup script that installs nginx, writes a page naming its zone, and adds an album cover image.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Write the startup script:</li>
+</ol>
+<pre>cat &gt; sauti-startup.sh &lt;&lt;'EOF'
+#!/bin/bash
+apt-get update -y &amp;&amp; apt-get install -y nginx
+ZONE=$(curl -s -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/zone | sed 's#.*/##')
+echo "&lt;h1&gt;Sauti&lt;/h1&gt;&lt;p&gt;Served by $(hostname) in $ZONE&lt;/p&gt;" &gt; /var/www/html/index.html
+mkdir -p /var/www/html/static
+cat &gt; /var/www/html/static/album-cover.svg &lt;&lt;'SVG'
+&lt;svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"&gt;&lt;rect width="600" height="600" fill="#0b3d91"/&gt;&lt;circle cx="300" cy="300" r="180" fill="#f5b700"/&gt;&lt;text x="300" y="320" font-size="48" text-anchor="middle" fill="#0b3d91" font-family="sans-serif"&gt;SAUTI&lt;/text&gt;&lt;/svg&gt;
+SVG
+EOF</pre>
+<ol start="2">
+<li>Create the template:</li>
+</ol>
+<pre>gcloud compute instance-templates create sauti-tpl --machine-type e2-micro \
+  --image-family debian-12 --image-project debian-cloud --tags web \
+  --metadata-from-file startup-script=sauti-startup.sh</pre>
+</div>
+<div class="success-card">✅ Check: The template <code>sauti-tpl</code> is created with the tag <code>web</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ Sauti's old server was set up by hand. List two problems that causes on launch day that a template avoids.</span>
+<textarea data-doc-title="Block 1 - Why a Template?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Create Instance Groups on Two Continents</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A managed instance group keeps the right number of VMs running from the template and replaces any that are deleted. You'll create one group in Johannesburg and one in Belgium, and label port 80 as <code>http</code> so the load balancer knows where to send traffic.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the two groups and set their named port:</li>
+</ol>
+<pre>gcloud compute instance-groups managed create sauti-af --template sauti-tpl --size 1 --zone $ZONE_AF
+gcloud compute instance-groups managed create sauti-eu --template sauti-tpl --size 1 --zone $ZONE_EU
+gcloud compute instance-groups set-named-ports sauti-af --named-ports http:80 --zone $ZONE_AF
+gcloud compute instance-groups set-named-ports sauti-eu --named-ports http:80 --zone $ZONE_EU</pre>
+<ol start="2">
+<li>See the VMs the groups created:</li>
+</ol>
+<pre>gcloud compute instances list --filter="name~sauti" --format="table(name, zone.basename(), status, tags.items)"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>NAME           ZONE            STATUS   ITEMS
+sauti-af-x7k2  africa-south1-a RUNNING  ['web']
+sauti-eu-q9m4  europe-west1-b  RUNNING  ['web']</pre>
+</div>
+<div class="success-card">✅ Check: Two VMs are running, one per group, both tagged <code>web</code>.</div>
+<div class="info-card"><p>💡 <strong>If <code>e2-micro</code> isn't available in a zone</strong>, try another zone in the same region (for example <code>africa-south1-b</code>) and update the variable, or use <code>e2-small</code>.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the two VMs in two regions</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Assemble the Global Load Balancer</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The global load balancer is built from five parts, each with one job. Building them one by one with the CLI is the clearest way to see how they connect; the console's wizard creates the same parts.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Health check and backend service, with both groups added:</li>
+</ol>
+<pre>gcloud compute health-checks create http hc-sauti --port 80 --request-path /
+gcloud compute backend-services create be-sauti --global --protocol HTTP --port-name http \
+  --health-checks hc-sauti --load-balancing-scheme EXTERNAL_MANAGED
+gcloud compute backend-services add-backend be-sauti --global --instance-group sauti-af --instance-group-zone $ZONE_AF
+gcloud compute backend-services add-backend be-sauti --global --instance-group sauti-eu --instance-group-zone $ZONE_EU</pre>
+<ol start="2">
+<li>URL map, target proxy, a global IP address and the forwarding rule:</li>
+</ol>
+<pre>gcloud compute url-maps create um-sauti --default-service be-sauti
+gcloud compute target-http-proxies create tp-sauti --url-map um-sauti
+gcloud compute addresses create ip-sauti --global --ip-version IPV4
+gcloud compute forwarding-rules create fr-sauti --global --load-balancing-scheme EXTERNAL_MANAGED \
+  --address ip-sauti --target-http-proxy tp-sauti --ports 80
+LBIP=$(gcloud compute addresses describe ip-sauti --global --format="value(address)")
+echo "Sauti's address: http://$LBIP"</pre>
+</div>
+<div class="success-card">✅ Check: All five parts exist and you have the global IP address.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ In one line each, write what the forwarding rule, target proxy, URL map, backend service and health check do.</span>
+<textarea data-doc-title="Block 3 - The Five Parts"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment: Every Server Is "Unhealthy"</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Give the load balancer 5 minutes, then try the address. It won't work, and the health status tells you why: every backend is unhealthy, yet the VMs are running nginx perfectly well. The probes come from Google's own health-checking systems, and the VPC firewall blocks them by default.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Try the site and check backend health:</li>
+</ol>
+<pre>curl -s -m 10 -o /dev/null -w "%{http_code}\n" http://$LBIP
+gcloud compute backend-services get-health be-sauti --global \
+  --format="table(backend.basename(), status.healthStatus[0].healthState)"</pre>
+<ol start="2">
+<li>Look at the firewall rules that exist:</li>
+</ol>
+<pre>gcloud compute firewall-rules list --filter="network=default" --format="table(name, sourceRanges.list(), allowed[].map().firewall_rule().list(), targetTags.list())"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>502
+
+BACKEND   HEALTH_STATE
+sauti-af  UNHEALTHY
+sauti-eu  UNHEALTHY</pre><p>You may see <code>404</code> or a connection error instead of 502 while the load balancer is still starting. In the firewall list, nothing allows port 80 from Google's health check ranges.</p>
+</div>
+<div class="success-card">✅ Check: Both backends are UNHEALTHY and no firewall rule allows the health checks in.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: both backends UNHEALTHY</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Fix the Firewall and Watch the Map Light Up</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Allow port 80 from Google's health check and proxy ranges, <code>130.211.0.0/22</code> and <code>35.191.0.0/16</code>, to VMs tagged <code>web</code> only. With this load balancer, user traffic also arrives from those ranges, so the VMs don't need to be open to the whole internet.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the rule:</li>
+</ol>
+<pre>gcloud compute firewall-rules create fw-allow-lb-hc --network default --direction INGRESS \
+  --action allow --rules tcp:80 --source-ranges 130.211.0.0/22,35.191.0.0/16 --target-tags web</pre>
+<ol start="2">
+<li>Wait about a minute, check health, then request the site ten times:</li>
+</ol>
+<pre>gcloud compute backend-services get-health be-sauti --global \
+  --format="table(backend.basename(), status.healthStatus[0].healthState)"
+for i in $(seq 1 10); do curl -s http://$LBIP | grep -o 'in [a-z0-9-]*'; done | sort | uniq -c</pre>
+<ol start="3">
+<li>Open <code>http://&lt;LBIP&gt;</code> in your own browser too. Which zone answers you?</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>BACKEND   HEALTH_STATE
+sauti-af  HEALTHY
+sauti-eu  HEALTHY
+
+     10 in europe-west1-b</pre><p>Cloud Shell runs in a Google data centre near you, so all requests usually go to the nearest healthy region. Your browser may get a different one. That's the global load balancer choosing by proximity.</p>
+</div>
+<div class="success-card">✅ Check: Both backends are HEALTHY and the site answers through the single global address.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"Could someone bypass the load balancer and hit a VM directly? What would they see?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: both backends HEALTHY and the site responding</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Drain a Region and Prove Failover</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Wanjiku asked what happens when a region goes down. You'll simulate it by shrinking the group that's serving you to zero. The health checks notice, and the load balancer sends everyone to the other continent with no change to the address.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Note which zone answered you in Block 5, and resize that group to 0 (the example uses Europe):</li>
+</ol>
+<pre>gcloud compute instance-groups managed resize sauti-eu --size 0 --zone $ZONE_EU
+sleep 60
+for i in $(seq 1 10); do curl -s http://$LBIP | grep -o 'in [a-z0-9-]*'; done | sort | uniq -c</pre>
+<ol start="2">
+<li>Bring it back:</li>
+</ol>
+<pre>gcloud compute instance-groups managed resize sauti-eu --size 1 --zone $ZONE_EU</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>     10 in africa-south1-a</pre><p>If Africa was serving you, resize <code>sauti-af</code> instead and expect Europe. A few requests may fail during the switch.</p>
+</div>
+<div class="success-card">✅ Check: With one region empty, every request is served by the other continent through the same IP address.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ What did the apps and listeners have to change during this failover? Why is that the most important property for Sauti on launch day?</span>
+<textarea data-doc-title="Block 6 - Failover Without Changes"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Cache the Album Art at the Edge</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The album cover will be requested millions of times and never changes. Cloud CDN stores it at Google's edge after the first request, so later requests never reach your VMs. You'll see the difference in the response headers.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Turn on Cloud CDN for the backend service:</li>
+</ol>
+<pre>gcloud compute backend-services update be-sauti --global --enable-cdn --cache-mode CACHE_ALL_STATIC</pre>
+<ol start="2">
+<li>Wait 2–3 minutes, then request the cover three times and compare the headers:</li>
+</ol>
+<pre>for i in 1 2 3; do
+  curl -s -o /dev/null -D - http://$LBIP/static/album-cover.svg | grep -iE "^(age|content-type):"
+  echo ---; sleep 2
+done</pre>
+<ol start="3">
+<li>In the console: <strong>Network services → Cloud CDN</strong> shows <code>be-sauti</code> as an origin, and after a few minutes its hit ratio.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>content-type: image/svg+xml
+---
+content-type: image/svg+xml
+age: 2
+---
+content-type: image/svg+xml
+age: 4
+---</pre><p>The first request is a miss. Later ones carry an <code>age</code> header: the number of seconds the edge has held the file. With <code>CACHE_ALL_STATIC</code>, static files are cached for an hour by default even though nginx sends no caching headers. If you don't see <code>age</code>, wait two more minutes and try again.</p>
+</div>
+<div class="success-card">✅ Check: Repeated requests for the album cover carry an <code>age</code> header, so they were served from the edge.</div>
+<div class="info-card"><p>💡 <strong>What not to cache:</strong> personalised pages, a user's playlists, and anything behind a login. <code>CACHE_ALL_STATIC</code> caches static file types such as images, CSS and JavaScript, and leaves HTML pages alone unless your server says they're cacheable.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the age header on the second and third requests</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="block-7 screenshot"></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>2 × e2-micro VMs</td><td>About 2 hours</td><td>≈ $0.02–0.04</td></tr>
+<tr><td>Forwarding rule (global)</td><td>About 2 hours</td><td>≈ $0.05</td></tr>
+<tr><td>Global static IP while in use</td><td>About 2 hours</td><td>≈ $0.01</td></tr>
+<tr><td>Load balancer and CDN data</td><td>A few MB</td><td>&lt; $0.01</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.10–0.40</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>The load balancer's forwarding rule costs roughly $18 a month, plus data processed. CDN egress is cheaper than serving from VMs, and every cache hit is load your servers never see. One failed launch weekend would cost Sauti the artist's trust and the press coverage it was counting on.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate a month for Sauti: 2 × e2-medium per region, one global load balancer, and 5 TB served of which 80% are CDN cache hits. Use the Google Cloud pricing calculator.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Sauti's apps need HTTPS. What would you add to the load balancer, and where would the certificate come from?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Each group has a fixed size of 1. How would you make each group grow on launch night, and which signal would you scale on?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. The firewall rule only admits Google's ranges. Why is that safer than allowing port 80 from <code>0.0.0.0/0</code>, and what would still reach the VMs?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. The new album's cover is cached for an hour. The label sends a corrected cover 10 minutes after launch. What do you do?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Wanjiku to share with investors: how listeners on two continents are served, what happens if a region fails, how the album art is delivered, and the monthly cost. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>GCP Lab 8</h2></div>
+<div class="architecture-card">
+<pre>
+GCP Lab 6: Pub/Sub event pipeline
+GCP Lab 7: Cloud SQL (HA + PITR)
+GCP Lab 8: one anycast IP ─▶ Cloud CDN ─▶ global Application LB ─┬─▶ MIG Johannesburg
+                                                                └─▶ MIG Belgium
+           firewall: only Google's health-check/proxy ranges on :80
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Latency and distance · instance templates · managed instance groups and named ports · the five parts of a global Application Load Balancer · anycast IPs · health checks and Google's source ranges · firewall rules with network tags · symptom vs cause (unhealthy backends with healthy servers) · cross-region failover by draining · Cloud CDN cache modes · cache hits, misses and the age header · what not to cache</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Sauti's Launch Readiness Note</h2></div>
+<p class="hero-text">In under 150 words, tell Wanjiku what's ready, what you tested and what's still missing before Friday.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the site still uses plain HTTP and fixed-size groups. Before launch it needs HTTPS with a managed certificate, autoscaling on each group, and a plan for replacing cached files quickly. The VMs also still have public IP addresses that could be removed.</p></div>
+<label class="doc-card"><span>Sauti's Launch Readiness Note</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Autoscale Each Region</h2></div>
+<div class="info-card">
+<p>Turn on autoscaling for both groups: <code>gcloud compute instance-groups managed set-autoscaling sauti-af --zone $ZONE_AF --min-num-replicas 1 --max-num-replicas 3 --target-load-balancing-utilization 0.6</code> (repeat for <code>sauti-eu</code>). Then set a capacity on each backend with <code>gcloud compute backend-services update-backend be-sauti --global --instance-group sauti-af --instance-group-zone $ZONE_AF --balancing-mode RATE --max-rate-per-instance 50</code>. Read about how the load balancer overflows to the next-closest region when one is full.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-8">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Sauti needs one IP address that serves users from the closest healthy region in Africa or Europe. Which load balancer fits?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A VM with nginx as a proxy</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Cloud NAT</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Regional internal passthrough Network Load Balancer</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Global external Application Load Balancer</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> The global external Application Load Balancer uses a single anycast IP and routes to the nearest healthy backend.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> All backends of a new global load balancer are UNHEALTHY although the VMs serve port 80. What's the most likely cause?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The URL map is in the wrong region</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The VMs have no service account</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>No firewall rule allows Google's health check ranges 130.211.0.0/22 and 35.191.0.0/16</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Cloud CDN is disabled</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Health checks come from Google's ranges, which the VPC firewall blocks by default.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> What does a managed instance group use to create identical VMs?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A firewall rule</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A URL map</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>An instance template</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A snapshot schedule</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> MIGs create, recreate and resize VMs from an instance template.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Sauti's album cover is requested millions of times and rarely changes. What reduces load on the backends?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use a larger health check interval</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Enable Cloud CDN on the backend service</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Add more firewall rules</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Switch to a regional load balancer</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Cloud CDN caches content at Google's edge so repeated requests don't reach the backends.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A load balancer backend service uses --port-name http. What must the instance groups have?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A Cloud SQL connection</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>An external IP on each VM</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A named port http mapped to the serving port, such as http:80</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A static internal IP</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Named ports tell the load balancer which port on each instance group to send traffic to.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the load balancer parts in this order: <code>gcloud compute forwarding-rules delete fr-sauti --global --quiet</code>, <code>gcloud compute target-http-proxies delete tp-sauti --quiet</code>, <code>gcloud compute url-maps delete um-sauti --quiet</code>, <code>gcloud compute backend-services delete be-sauti --global --quiet</code>, <code>gcloud compute health-checks delete hc-sauti --quiet</code></li>
+<li>Release the address: <code>gcloud compute addresses delete ip-sauti --global --quiet</code></li>
+<li>Delete the groups (and their VMs): <code>gcloud compute instance-groups managed delete sauti-af --zone $ZONE_AF --quiet</code> and the same for <code>sauti-eu</code> with <code>$ZONE_EU</code></li>
+<li>Delete the template and firewall rule: <code>gcloud compute instance-templates delete sauti-tpl --quiet</code> and <code>gcloud compute firewall-rules delete fw-allow-lb-hc --quiet</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud compute instances list --filter="name~sauti"</code> and <code>gcloud compute addresses list</code> show nothing from this lab.</div>
+<div class="info-card"><p>If a delete says a resource is in use, delete the item that uses it first (the order above follows that rule).</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>GCP Lab 9: The Ride-Hailing App on Kubernetes</h2></div>
+<p class="hero-text">Sauti scaled with whole VMs. In GCP Lab 9, a ride-hailing app ships updates several times a day and can't afford a bad release. You'll run it on GKE Autopilot, roll out a new version, catch a broken one before users see it, and roll back in seconds.</p>
+<a class="button button-primary" href="gcp-lab-9.html">Continue To GCP Lab 9 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>
