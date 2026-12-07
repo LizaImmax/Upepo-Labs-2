@@ -5,7 +5,7 @@ LAB = {
 "eyebrow": "Foundational • Google Cloud • Global Load Balancing",
 "hero": "A music-streaming startup is launching in Africa and Europe on the same day, from one server in Iowa. Build identical servers on two continents from one template, put a single global address in front of them, find out why the load balancer thinks every server is dead, and cache the album art at the edge.",
 "maps_to": "Google Cloud Associate Cloud Engineer (deploy and implement compute and load balancing: managed instance groups, health checks, Cloud Load Balancing, Cloud CDN)",
-"time": "100–120 Minutes", "cost": "~$0.10–0.40 if cleaned up the same day", "level": "Beginner+",
+"time": "100–120 Minutes", "cost_meta": "~$0.10–0.40 if cleaned up the same day", "level": "Foundational",
 "builds_on": "GCP Lab 2 (one VM with a startup script) and Azure Lab 7 (a load balancer and health probe in one region). Today the same ideas go global.",
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell",

@@ -1,0 +1,21 @@
+// Cloudflare Workers deployment for Upepo Labs.
+// The static site is served from this folder; worker/index.js runs first
+// so it can send paid lab pages only to learners with the right plan.
+// Fill in the two Supabase values (the same ones as config.js; both are
+// public) and redeploy. Until they are set, paid labs show their preview
+// to everyone.
+{
+  "name": "upepo-labs-2",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-08-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    "SUPABASE_URL": "",
+    "SUPABASE_ANON_KEY": ""
+  }
+}

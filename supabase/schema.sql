@@ -1,4 +1,5 @@
--- Upepo Labs schema. Run once in the Supabase SQL editor.
+-- Upepo Labs schema. Safe to run more than once in the Supabase SQL editor:
+-- tables are created only if missing, and each policy is dropped and recreated.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -76,25 +77,31 @@ alter table public.lab_notes enable row level security;
 alter table public.lab_screenshots enable row level security;
 alter table public.payments enable row level security;
 
+drop policy if exists "profiles read own" on public.profiles;
 create policy "profiles read own" on public.profiles
   for select using (auth.uid() = id);
 
 -- Learners may rename themselves but never change their own tier.
+drop policy if exists "profiles update own" on public.profiles;
 create policy "profiles update own" on public.profiles
   for update using (auth.uid() = id) with check (auth.uid() = id);
 revoke update on public.profiles from authenticated, anon;
 grant update (full_name) on public.profiles to authenticated;
 
+drop policy if exists "progress own" on public.lab_progress;
 create policy "progress own" on public.lab_progress
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+drop policy if exists "notes own" on public.lab_notes;
 create policy "notes own" on public.lab_notes
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+drop policy if exists "screenshots own" on public.lab_screenshots;
 create policy "screenshots own" on public.lab_screenshots
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- Payments are written only by the server with the service role key.
+drop policy if exists "payments read own" on public.payments;
 create policy "payments read own" on public.payments
   for select using (auth.uid() = user_id);
 
@@ -103,21 +110,25 @@ insert into storage.buckets (id, name, public)
 values ('screenshots', 'screenshots', false)
 on conflict (id) do nothing;
 
+drop policy if exists "screenshots read own" on storage.objects;
 create policy "screenshots read own" on storage.objects
   for select using (
     bucket_id = 'screenshots' and (storage.foldername(name))[1] = auth.uid()::text
   );
 
+drop policy if exists "screenshots write own" on storage.objects;
 create policy "screenshots write own" on storage.objects
   for insert with check (
     bucket_id = 'screenshots' and (storage.foldername(name))[1] = auth.uid()::text
   );
 
+drop policy if exists "screenshots update own" on storage.objects;
 create policy "screenshots update own" on storage.objects
   for update using (
     bucket_id = 'screenshots' and (storage.foldername(name))[1] = auth.uid()::text
   );
 
+drop policy if exists "screenshots delete own" on storage.objects;
 create policy "screenshots delete own" on storage.objects
   for delete using (
     bucket_id = 'screenshots' and (storage.foldername(name))[1] = auth.uid()::text
@@ -136,3 +147,148 @@ alter table public.profiles add constraint profiles_tier_check
 alter table public.payments drop constraint if exists payments_plan_check;
 alter table public.payments add constraint payments_plan_check
   check (plan in ('foundational', 'intermediate', 'expert', 'professional', 'premium'));
+
+-- ── Plan expiry (payments add 31 days at a time) ──────────────────────
+-- NULL means no expiry: use it for plans you grant by hand.
+alter table public.profiles add column if not exists tier_expires_at timestamptz;
+
+-- ── "This step didn't work" reports from lab pages ────────────────────
+create table if not exists public.lab_feedback (
+  id bigint generated always as identity primary key,
+  user_id uuid references auth.users(id) on delete set null,
+  lab_id text not null check (char_length(lab_id) <= 40),
+  block text not null check (char_length(block) <= 200),
+  message text not null check (char_length(message) between 3 and 2000),
+  contact text check (char_length(contact) <= 200),
+  page_url text check (char_length(page_url) <= 300),
+  created_at timestamptz not null default now()
+);
+alter table public.lab_feedback enable row level security;
+-- Anyone may send a report; nobody can read reports through the API.
+-- Read them in the Supabase dashboard (Table editor → lab_feedback).
+drop policy if exists "feedback insert" on public.lab_feedback;
+create policy "feedback insert" on public.lab_feedback
+  for insert to anon, authenticated
+  with check (user_id is null or user_id = auth.uid());
+grant insert on public.lab_feedback to anon, authenticated;
+
+-- ── "Notify me" waitlist for upcoming areas (security, AI, ...) ───────
+create table if not exists public.waitlist (
+  id bigint generated always as identity primary key,
+  email text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 200),
+  topic text not null check (topic in ('security', 'kubernetes', 'ai', 'data', 'devops', 'apis', 'multicloud', 'salesforce', 'teams', 'other')),
+  created_at timestamptz not null default now(),
+  unique (email, topic)
+);
+alter table public.waitlist enable row level security;
+drop policy if exists "waitlist insert" on public.waitlist;
+create policy "waitlist insert" on public.waitlist
+  for insert to anon, authenticated with check (true);
+grant insert on public.waitlist to anon, authenticated;
+
+-- ── Check My Work ─────────────────────────────────────────────────────
+-- Written only by the verify-lab Edge Function (service role). Learners can
+-- read their own rows. One row per check: the latest attempt.
+create table if not exists public.lab_checks (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lab_id text not null check (char_length(lab_id) <= 40),
+  check_id text not null check (char_length(check_id) <= 60),
+  mode text not null check (mode in ('paste', 'live')),
+  passed boolean not null,
+  evidence text check (char_length(evidence) <= 4000),
+  detail jsonb,
+  checked_at timestamptz not null default now(),
+  primary key (user_id, lab_id, check_id)
+);
+-- A lab is verified when every one of its checks has passed.
+-- method = 'live' when the lab includes a check the server fetched itself.
+create table if not exists public.lab_verifications (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lab_id text not null check (char_length(lab_id) <= 40),
+  method text not null check (method in ('paste', 'live')),
+  verified_at timestamptz not null default now(),
+  primary key (user_id, lab_id)
+);
+alter table public.lab_checks enable row level security;
+alter table public.lab_verifications enable row level security;
+drop policy if exists "checks read own" on public.lab_checks;
+create policy "checks read own" on public.lab_checks
+  for select using (auth.uid() = user_id);
+drop policy if exists "verifications read own" on public.lab_verifications;
+create policy "verifications read own" on public.lab_verifications
+  for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.lab_checks, public.lab_verifications from anon, authenticated;
+grant select on public.lab_checks, public.lab_verifications to authenticated;
+
+-- ── AI lab mentor: daily question allowance ───────────────────────────
+-- Counted by the lab-mentor Edge Function (service role) through
+-- mentor_take(). Learners can read their own count.
+create table if not exists public.mentor_usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null default (now() at time zone 'utc')::date,
+  questions int not null default 0,
+  primary key (user_id, day)
+);
+alter table public.mentor_usage enable row level security;
+drop policy if exists "mentor usage read own" on public.mentor_usage;
+create policy "mentor usage read own" on public.mentor_usage
+  for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.mentor_usage from anon, authenticated;
+grant select on public.mentor_usage to authenticated;
+
+-- Adds one question for today if the learner is under the limit.
+-- Returns the new count, or -1 when the limit is reached.
+create or replace function public.mentor_take(p_user uuid, p_limit int)
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare n int;
+begin
+  insert into public.mentor_usage as m (user_id, day, questions)
+  values (p_user, (now() at time zone 'utc')::date, 1)
+  on conflict (user_id, day) do update
+    set questions = m.questions + 1
+    where m.questions < p_limit
+  returning questions into n;
+  return coalesce(n, -1);
+end;
+$$;
+revoke all on function public.mentor_take(uuid, int) from public, anon, authenticated;
+grant execute on function public.mentor_take(uuid, int) to service_role;
+
+-- ── Public portfolio ──────────────────────────────────────────────────
+-- A learner picks a handle and chooses whether their portfolio is public.
+alter table public.profiles add column if not exists handle text;
+alter table public.profiles add column if not exists portfolio_public boolean not null default false;
+alter table public.profiles drop constraint if exists profiles_handle_check;
+alter table public.profiles add constraint profiles_handle_check
+  check (handle is null or handle ~ '^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$');
+create unique index if not exists profiles_handle_key on public.profiles (lower(handle));
+grant update (full_name, handle, portfolio_public) on public.profiles to authenticated;
+
+-- Anyone may read a public portfolio by handle: the learner's name and the
+-- labs they verified. Nothing else about the account is exposed.
+create or replace function public.get_portfolio(p_handle text)
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'handle', p.handle,
+    'name', coalesce(nullif(p.full_name, ''), p.handle),
+    'member_since', p.created_at,
+    'labs', coalesce((
+      select json_agg(json_build_object(
+        'lab_id', v.lab_id, 'method', v.method, 'verified_at', v.verified_at)
+        order by v.verified_at)
+      from public.lab_verifications v where v.user_id = p.id), '[]'::json)
+  )
+  from public.profiles p
+  where lower(p.handle) = lower(p_handle) and p.portfolio_public;
+$$;
+revoke all on function public.get_portfolio(text) from public;
+grant execute on function public.get_portfolio(text) to anon, authenticated;

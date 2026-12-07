@@ -5,7 +5,7 @@ LAB = {
 "eyebrow": "Foundational • Microsoft Azure • Compute &amp; Availability",
 "hero": "A courier firm's dispatch system lives on one virtual machine, and every reboot strands drivers at the depot. Rebuild it as a scale set spread across availability zones, put a load balancer with a health probe in front, break a server on purpose, and let Azure route around it and grow when the midnight rush arrives.",
 "maps_to": "AZ-900 Domain 2 (Azure Architecture &amp; Services: availability zones, VM scale sets, load balancing) and AZ-104 (deploy and manage Azure compute resources)",
-"time": "110–130 Minutes", "cost": "~$0.20–0.50 if cleaned up the same day", "level": "Beginner+",
+"time": "110–130 Minutes", "cost_meta": "~$0.20–0.50 if cleaned up the same day", "level": "Foundational",
 "builds_on": "Azure Lab 6 (networks and NSGs) and Azure Lab 3 (scale out vs scale up on App Service). Today you scale virtual machines yourself.",
 "prep": [
  "Your Azure free account with Cloud Shell (Bash)",

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://upepo-labs-2.immaxliza.workers.dev/sitemap.xml

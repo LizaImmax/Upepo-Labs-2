@@ -6,7 +6,7 @@ LAB = {
 "eyebrow": "Foundational • Google Cloud • Containers &amp; Kubernetes",
 "hero": "A motorbike ride-hailing app ships updates several times a day, and last Friday's release took matching offline for 40 minutes at rush hour. Run it on GKE Autopilot, roll out a new version with zero downtime, watch a broken release get stopped by a readiness probe, roll back in seconds and let the app scale itself.",
 "maps_to": "Google Cloud Associate Cloud Engineer (deploy and implement GKE: Autopilot clusters, Deployments, Services, rollouts and autoscaling) and Cloud Digital Leader (containers and Kubernetes)",
-"time": "100–120 Minutes", "cost": "~$0.30–0.80 if cleaned up the same day", "level": "Beginner+",
+"time": "100–120 Minutes", "cost_meta": "~$0.30–0.80 if cleaned up the same day", "level": "Foundational",
 "builds_on": "GCP Lab 3 (containers on Cloud Run) and GCP Lab 8 (instance groups behind a load balancer). Kubernetes combines both ideas: containers, kept running and load balanced by a controller.",
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell (it has <code>kubectl</code> installed)",

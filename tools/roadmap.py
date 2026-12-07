@@ -70,7 +70,6 @@ def stub_page(cloud, pathway, num, title, intro, tags):
 
 <nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
-<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
 <!-- layout:footer -->
 <!-- /layout:footer -->

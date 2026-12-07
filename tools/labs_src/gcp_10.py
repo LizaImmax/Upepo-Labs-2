@@ -6,7 +6,7 @@ LAB = {
 "eyebrow": "Foundational • Google Cloud • Observability &amp; Reliability",
 "hero": "An insurer's claims API is green on every dashboard while customers can't submit claims. Deploy it to Cloud Run, find out why your checks see a different world from your customers, turn failed requests into a metric and an alert, set a service level objective, and roll a bad release back in one command.",
 "maps_to": "Google Cloud Associate Cloud Engineer (ensure successful operation: Cloud Monitoring, Cloud Logging, alerting, Cloud Run revisions) and Cloud Digital Leader (SRE and operations)",
-"time": "100–120 Minutes", "cost": "Free tier: ~$0.00–0.10 if cleaned up the same day", "level": "Beginner+",
+"time": "100–120 Minutes", "cost_meta": "Free tier: ~$0.00–0.10 if cleaned up the same day", "level": "Foundational",
 "builds_on": "GCP Lab 3 (Cloud Run) and Azure Lab 9 (alerts that wake the right person). Today you measure what customers experience, not what servers report.",
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell",

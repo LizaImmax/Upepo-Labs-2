@@ -6,7 +6,7 @@ LAB = {
 "eyebrow": "Foundational • Microsoft Azure • Monitoring &amp; Observability",
 "hero": "A payments startup's API fails one payment in five and nobody notices for four days, until the complaints arrive on social media. Send the app's logs to Log Analytics, find the cause with KQL, build an alert that emails the on-call engineer, fix the bug, and watch the alert resolve itself.",
 "maps_to": "AZ-900 Domain 3 (Azure Management &amp; Governance: Azure Monitor, Log Analytics, alerts) and AZ-104 (monitor and maintain Azure resources)",
-"time": "100–120 Minutes", "cost": "~$0.10–0.30 if cleaned up the same day", "level": "Beginner+",
+"time": "100–120 Minutes", "cost_meta": "~$0.10–0.30 if cleaned up the same day", "level": "Foundational",
 "builds_on": "Azure Lab 3 (App Service and app settings) and Azure Lab 8 (\"a backup you've never restored is a hope\"). Today: a system nobody watches is a hope too.",
 "prep": [
  "Your Azure free account with Cloud Shell (Bash)",

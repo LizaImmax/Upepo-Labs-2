@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/lab-2">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/lab-2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lab 2 - The Coffee Shop Inventory Crisis | Upepo Labs">
+<meta property="og:description" content="A scenario-based AWS lab: move a coffee chain's inventory from a fragile spreadsheet into Amazon DynamoDB, debug a silent overwrite, compare Scan and Query, back up with point-in-time recovery and S3 exports, apply least-privilege IAM, and prove recovery.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Lab 2 - The Coffee Shop Inventory Crisis", "description": "Replace a coffee shop's spreadsheet chaos with a DynamoDB inventory system, IAM permissions and backups.", "url": "https://upepo-labs-2.immaxliza.workers.dev/lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["DynamoDB", "IAM", "Backups"], "about": "AWS", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="aws">
@@ -30,14 +39,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -60,14 +97,14 @@
 <nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
-<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<p class="eyebrow">Foundational • AWS • Free Tier</p>
 <h1>Lab 2: The Coffee Shop Inventory Crisis</h1>
-<p class="hero-text">A scenario-based, beginner-friendly AWS hands-on lab: from a shared spreadsheet that keeps getting overwritten to an Amazon DynamoDB inventory with protected writes, continuous backups, least-privilege access for managers, and a recovery you've actually tested.</p>
+<p class="hero-text">A scenario-based AWS hands-on lab: from a shared spreadsheet that keeps getting overwritten to an Amazon DynamoDB inventory with protected writes, continuous backups, least-privilege access for managers, and a recovery you've actually tested.</p>
 <p class="hero-text"><em>Maps to AWS Certified Cloud Practitioner (CLF-C02) Domain 3 (Technology: database services, DynamoDB vs RDS), Domain 2 (Security: IAM policies, least privilege) and Domain 1 (Cloud Concepts: reliability, managed services)</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 90–105 Minutes</span>
 <span>💰 $0.00–$0.05 (Free Tier; backups cost fractions of a cent)</span>
-<span>🎓 Beginner</span>
+<span>🎓 Foundational</span>
 </div>
 <p class="hero-text">🔗 Builds on: Lab 1 (S3 buckets, policies, Block Public Access, budgets). Keep your zero-spend budget from Lab 1 switched on.</p>
 </section>
@@ -92,12 +129,12 @@
 <div class="success-card">✅ Check: CloudShell prints your Account number and an ARN. If you're the root user, the ARN ends in <code>:root</code>.</div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Spreadsheets Are Databases Nobody Designed</h2></div>
 <p class="hero-text">Small businesses run on shared spreadsheets until the day two people save at once, someone sorts one column without the others, or the laptop with "the real copy" is stolen. A managed database solves three things a spreadsheet can't: many people writing safely at the same time, rules about who may change what, and backups that don't depend on anyone remembering. Choosing between a relational database (like Amazon RDS) and a NoSQL one (like DynamoDB) is one of the most common decisions in cloud projects and on the Cloud Practitioner exam.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Kawa Coffee Keeps Losing Inventory Data</h2></div>
 <div class="scenario-card">
 <p>Kawa Coffee runs three cafés in Nairobi. For two years, stock levels have lived in a shared spreadsheet. Last Tuesday a manager saved an old copy over the current one and wiped out three weeks of stock counts. It's the third time this year. Each time, staff spent about three hours recounting, and one café ran out of oat milk on a Saturday.</p>
@@ -618,7 +655,6 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
 
 <nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
-<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
 <!-- layout:footer -->
 <footer class="site-footer">
@@ -629,7 +665,7 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
           <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
           <span class="brand-wordmark">Upepo <span>Labs</span></span>
         </a>
-        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+        <p>Scenario-based cloud labs for builders, creators, developers, and thinkers building the future of technology.</p>
       </div>
       <div class="footer-col">
         <h4>Learning paths</h4>
@@ -650,11 +686,15 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

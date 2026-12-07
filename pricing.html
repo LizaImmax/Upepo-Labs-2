@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/pricing">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/pricing">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pricing | Upepo Labs">
+<meta property="og:description" content="Upepo Labs plans: 15 Foundational labs free forever, then stacked plans for the Foundational, Intermediate, Expert and Professional pathways across AWS, Azure and Google Cloud.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <!-- /layout:head -->
 </head>
 <body data-nav-section="pricing">
@@ -30,14 +36,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -73,6 +107,7 @@
   <section class="section-tight">
     <div class="container">
       <div class="alert alert-info pricing-notice" data-pricing-lab hidden></div>
+      <div class="alert alert-info pricing-notice" data-pay-status role="status" aria-live="polite" hidden></div>
 
       <div class="pricing-grid pricing-grid-5">
         <article class="price-card" id="plan-free">
@@ -92,7 +127,7 @@
         <article class="price-card" id="plan-foundational">
           <p class="plan-step">Pathway 1</p>
           <h3>Foundational</h3>
-          <p class="price">$9 <small>/ month</small></p>
+          <p class="price" data-price="foundational">$9 <small>/ 31 days</small></p>
           <p>The complete fundamentals pathway, ready for your first certification.</p>
           <ul>
             <li>Everything in Free</li>
@@ -106,7 +141,7 @@
           <span class="ribbon">Most popular</span>
           <p class="plan-step">Pathway 2</p>
           <h3>Intermediate</h3>
-          <p class="price">$19 <small>/ month</small></p>
+          <p class="price" data-price="intermediate">$19 <small>/ 31 days</small></p>
           <p>Associate-level architecture and administration.</p>
           <ul>
             <li>Everything in Foundational</li>
@@ -119,7 +154,7 @@
         <article class="price-card" id="plan-expert">
           <p class="plan-step">Pathway 3</p>
           <h3>Expert</h3>
-          <p class="price">$29 <small>/ month</small></p>
+          <p class="price" data-price="expert">$29 <small>/ 31 days</small></p>
           <p>DevOps, security, data and containers in depth.</p>
           <ul>
             <li>Everything in Intermediate</li>
@@ -132,7 +167,7 @@
         <article class="price-card" id="plan-professional">
           <p class="plan-step">Pathway 4</p>
           <h3>Professional</h3>
-          <p class="price">$39 <small>/ month</small></p>
+          <p class="price" data-price="professional">$39 <small>/ 31 days</small></p>
           <p>Architect-level design, migration and multi-region resilience.</p>
           <ul>
             <li>Everything in Expert: every lab on the platform</li>
@@ -143,13 +178,15 @@
         </article>
       </div>
 
+      <p class="pay-methods small">Pay with M-Pesa, card, mobile money (Uganda, Rwanda, Tanzania, Ghana), USSD or bank transfer. Each payment gives 31 days of access and never renews on its own. See <a href="refunds.html">refunds</a> and <a href="terms.html">terms</a>.</p>
+
       <div class="teams-band" id="plan-teams">
         <div>
           <p class="eyebrow">Teams</p>
           <h3>Training a cohort? Every pathway for every seat.</h3>
           <p>One invoice for bootcamps, universities and employers, help choosing a lab sequence, and discounts for non-profits and community programmes.</p>
         </div>
-        <a class="button button-primary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Teams" data-checkout="premium">Talk to us</a>
+        <a class="button button-primary" href="teams.html">Teams and institutions</a>
       </div>
     </div>
   </section>
@@ -228,7 +265,7 @@
           <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
           <span class="brand-wordmark">Upepo <span>Labs</span></span>
         </a>
-        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+        <p>Scenario-based cloud labs for builders, creators, developers, and thinkers building the future of technology.</p>
       </div>
       <div class="footer-col">
         <h4>Learning paths</h4>
@@ -249,11 +286,15 @@
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

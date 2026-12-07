@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-6">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-6">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GCP Lab 6 - The Logistics Fleet's Event Pipeline | Upepo Labs">
+<meta property="og:description" content="A scenario-based Google Cloud lab: Pub/Sub topics and subscriptions, event-driven Cloud Run functions, retries, poison messages and dead-letter topics for a trucking company's GPS pings.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/gcp-lab-6.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "GCP Lab 6 - The Logistics Fleet's Event Pipeline", "description": "Build a truck-ping pipeline with Pub/Sub and a Cloud Run function, then catch poison messages with a dead-letter topic.", "url": "https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-6", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/gcp-lab-6.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Pub/Sub", "Cloud Run functions", "Dead letters"], "about": "Google Cloud", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="gcp">
@@ -30,14 +39,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -66,8 +103,8 @@
 <p class="hero-text"><em>Maps to Google Cloud Associate Cloud Engineer (deploy and implement event-driven and serverless solutions) and Cloud Digital Leader (application modernisation)</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 90–110 Minutes</span>
-<span>💰 {'rows': [('Pub/Sub', 'Well under 1 MB of messages', '$0.00 (first 10 GB a month free)'), ('Cloud Run functions', 'A few hundred invocations', '$0.00 (free tier)'), ('Cloud Build and Artifact Registry', 'Two builds, one small image', '$0.00–0.05'), ('Cloud Logging', 'A few hundred log lines', '$0.00 (first 50 GB free)'), ('<strong>Total</strong>', '', '<strong>≈ $0.00–0.10</strong>')], 'note': "140 trucks × one ping a minute is about 6 million messages a month: a few hundred megabytes, which stays at or near Pub/Sub's free tier. The function's cost depends on run time; at a fraction of a second each, it's a few dollars a month. Last week's three-hour blackout meant an operations room taking customer calls blind.", 'prompt': "Use the Google Cloud pricing calculator to estimate a month of Safiri's pipeline: 6 million messages of 200 bytes, two subscriptions, and a function that runs for 100 ms per message with 256 MB of memory."}</span>
-<span>🎓 Beginner+</span>
+<span>💰 Free tier: ~$0.00–0.10 if cleaned up the same day</span>
+<span>🎓 Foundational</span>
 </div>
 <p class="hero-text">🔗 Builds on: GCP Lab 3 (Cloud Run for a delivery app's lunch rush). Lab 3 answered web requests; today nothing waits for an answer: events arrive and are processed in the background.</p>
 </section>
@@ -94,13 +131,13 @@ echo "Project $PROJECT ($PNUM) in $REGION"</pre>
 <div class="info-card"><p>💡 Enabling APIs takes 1–2 minutes the first time. Cloud Shell forgets variables when the session restarts: paste this block again if a command later complains about an empty value.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Events Instead of Requests</h2></div>
 <p class="hero-text">In the labs so far, something asked a question and waited for an answer: a browser asked for a page. Many systems don't work like that. Sensors, payments, uploads and GPS trackers produce <em>events</em>: facts about something that happened. Nobody waits for a reply; the events just need to be handled reliably, eventually, and in large numbers.</p>
 <p class="hero-text">A <strong>message queue</strong> or <strong>publish/subscribe</strong> service sits in the middle. Producers publish events and move on. Consumers process them at their own pace. If a consumer is slow or down, the events wait instead of being lost. This separation, called <em>decoupling</em>, is one of the most important ideas in modern cloud design.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Ping That Stopped the Fleet</h2></div>
 <div class="scenario-card">
 <p>Safiri Freight runs 140 trucks between Mombasa, Nairobi, Kampala and Kigali. Each truck sends a GPS ping every minute: position and speed. The operations room uses the pings to answer customers' "where's my container?" calls and to catch drivers speeding through towns.</p>
@@ -641,7 +678,6 @@ GCP Lab 6: trucks ─▶ Pub/Sub truck-pings ─┬─▶ function safiri-ping �
 
 <nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
-<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
 <!-- layout:footer -->
 <footer class="site-footer">
@@ -652,7 +688,7 @@ GCP Lab 6: trucks ─▶ Pub/Sub truck-pings ─┬─▶ function safiri-ping �
           <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
           <span class="brand-wordmark">Upepo <span>Labs</span></span>
         </a>
-        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+        <p>Scenario-based cloud labs for builders, creators, developers, and thinkers building the future of technology.</p>
       </div>
       <div class="footer-col">
         <h4>Learning paths</h4>
@@ -673,11 +709,15 @@ GCP Lab 6: trucks ─▶ Pub/Sub truck-pings ─┬─▶ function safiri-ping �
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

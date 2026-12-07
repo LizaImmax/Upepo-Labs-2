@@ -1,0 +1,13 @@
+# Files that must not be published as part of the website.
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+worker
+tools
+supabase
+node_modules
+__pycache__
+*.py
+!lambda_function.py
+DEPLOY.md

@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/azure-lab-4">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/azure-lab-4">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Azure Lab 4 - The Sacco That Lost a Day of Bookings | Upepo Labs">
+<meta property="og:description" content="A scenario-based Azure lab: run a matatu Sacco's bookings on Azure SQL Database (free offer), lock down firewall rules, apply least-privilege database users, and rehearse a point-in-time restore.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/azure-lab-4.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Azure Lab 4 - The Sacco That Lost a Day of Bookings", "description": "Run a matatu Sacco's bookings on Azure SQL Database, then rehearse a point-in-time restore.", "url": "https://upepo-labs-2.immaxliza.workers.dev/azure-lab-4", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/azure-lab-4.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Azure SQL", "Firewall rules", "PITR"], "about": "Microsoft Azure", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="azure">
@@ -30,14 +39,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -60,14 +97,14 @@
 <nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
-<p class="eyebrow">Beginner+ • Microsoft Azure • Free Offer</p>
+<p class="eyebrow">Foundational • Microsoft Azure • Free Offer</p>
 <h1>Azure Lab 4: The Sacco That Lost a Day of Bookings</h1>
-<p class="hero-text">A scenario-based, beginner-friendly Azure hands-on lab: from bookings kept on one office PC to a managed Azure SQL Database with firewall rules, least-privilege users, automatic backups, and a rehearsed point-in-time restore to the minute before a mistake.</p>
+<p class="hero-text">A scenario-based Azure hands-on lab: from bookings kept on one office PC to a managed Azure SQL Database with firewall rules, least-privilege users, automatic backups, and a rehearsed point-in-time restore to the minute before a mistake.</p>
 <p class="hero-text"><em>Maps to AZ-900 Domain 2 (Azure Architecture &amp; Services: databases, PaaS) and Domain 3 (Management &amp; Governance: backup, monitoring)</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 105–120 Minutes</span>
 <span>💰 $0.00 (Azure SQL free offer) + a few cents for the restore</span>
-<span>🎓 Beginner+</span>
+<span>🎓 Foundational</span>
 </div>
 <p class="hero-text">🔗 Builds on: Azure Labs 1–3 (resource groups, Entra ID, Cloud Shell). You will write simple SQL. Every query is given to you and explained line by line.</p>
 </section>
@@ -92,12 +129,12 @@
 <div class="success-card">✅ Check: You can open the SQL databases page.</div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>One Missing WHERE Clause</h2></div>
 <p class="hero-text">Some of the most damaging data incidents in well-known companies were not attacks. They were one command run against the wrong database, or a <code>DELETE</code> without the condition the person intended. The industry's answer is not "never make mistakes". It is two habits: <strong>give people and apps only the permissions they need</strong>, and <strong>make sure you can restore to any minute in the recent past</strong>. You will build both today.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Morning of 20 December</h2></div>
 <div class="scenario-card">
 <p>Safari Line Sacco runs 14-seater and 33-seater matatus between Nairobi, Nakuru and Eldoret. Holiday bookings start weeks in advance and are paid by M-Pesa. Bookings live in a database on the booking office PC in Nairobi.</p>
@@ -655,7 +692,6 @@ SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
 
 <nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
-<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
 <!-- layout:footer -->
 <footer class="site-footer">
@@ -666,7 +702,7 @@ SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
           <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
           <span class="brand-wordmark">Upepo <span>Labs</span></span>
         </a>
-        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+        <p>Scenario-based cloud labs for builders, creators, developers, and thinkers building the future of technology.</p>
       </div>
       <div class="footer-col">
         <h4>Learning paths</h4>
@@ -687,11 +723,15 @@ SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

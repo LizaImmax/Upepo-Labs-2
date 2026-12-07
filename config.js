@@ -17,12 +17,25 @@ window.UPEPO_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
 
-  /* Plans (pricing.html). Paste a payment link for each plan, for
-     example a Flutterwave, Paystack or Stripe payment link. While a link
-     is empty, the button opens an email to labs@upepo.io instead, so
-     nobody hits a dead end. After a payment is confirmed, set that
-     learner's profiles.tier in Supabase to the plan's key below
-     ('premium' for Teams). Learners cannot change their own tier. */
+  /* ---- Payments (pricing.html) ----
+     Recommended: Flutterwave, which takes M-Pesa, cards, mobile money and
+     bank transfers. Paste your Flutterwave PUBLIC key below (Dashboard →
+     Settings → API keys; it starts with FLWPUBK). Payments are then
+     confirmed by the Supabase function in supabase/functions/
+     flutterwave-webhook, which upgrades the learner automatically:
+     each payment adds 31 days of access to that plan.
+     Keep these prices identical to PRICES in that function: the
+     function refuses payments below its own price list. */
+  payments: {
+    flutterwavePublicKey: "",
+    currency: "USD",
+    prices: { foundational: 9, intermediate: 19, expert: 29, professional: 39 },
+    methods: "mpesa,card,mobilemoneyuganda,mobilemoneyrwanda,mobilemoneytanzania,mobilemoneyghana,ussd,banktransfer",
+  },
+
+  /* Fallback when no Flutterwave key is set: a payment link per plan (for
+     example a Paystack or Stripe link). With neither, the button opens an
+     email to labs@upepo.io so nobody hits a dead end. */
   checkoutUrls: {
     foundational: "",
     intermediate: "",
@@ -30,4 +43,10 @@ window.UPEPO_CONFIG = {
     professional: "",
     premium: "",
   },
+
+  /* Optional extras. Each feature stays hidden until its value is set. */
+  siteUrl: "https://upepo-labs-2.immaxliza.workers.dev",
+  communityUrl: "",                 // e.g. a Discord or WhatsApp community invite link
+  cloudflareAnalyticsToken: "",     // Cloudflare Web Analytics site token
+  contactEmail: "labs@upepo.io",
 };
