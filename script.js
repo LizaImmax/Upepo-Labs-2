@@ -201,21 +201,32 @@
     renderAuthState(null);
   }
 
-  /* ---- Plan (Free / Pro) ----
-     profiles.tier in Supabase: 'free', 'intermediate' (Pro) or 'premium'
-     (Teams). Learners can't change their own tier (see schema.sql); it is
-     set when a payment is confirmed. NOTE: this check runs in the browser,
-     so it hides Pro content from casual visitors but is not DRM. The lab
-     HTML is still public on the server. */
+  /* ---- Plans and pathways ----
+     Four pathways: foundational, intermediate, expert, professional.
+     Foundational labs 1–5 of every cloud are free forever. Every other
+     lab needs the plan named after its pathway, or a higher one.
+     profiles.tier in Supabase holds the learner's plan; learners can't
+     change it themselves (see schema.sql). NOTE: this check runs in the
+     browser, so it hides paid content from casual visitors but is not
+     DRM. The lab HTML is still public on the server. */
 
+  const PLAN_RANK = { free: 0, foundational: 1, intermediate: 2, expert: 3, professional: 4, premium: 4 };
+  const PATHWAYS = {
+    foundational: { name: "Foundational", rank: 1 },
+    intermediate: { name: "Intermediate", rank: 2 },
+    expert: { name: "Expert", rank: 3 },
+    professional: { name: "Professional", rank: 4 },
+  };
+  const pathwayOf = (lab) => lab.pathway || "foundational";
+  const requiredRank = (lab) =>
+    pathwayOf(lab) === "foundational" && lab.num <= 5 ? 0 : PATHWAYS[pathwayOf(lab)].rank;
+  const planNameFor = (lab) => PATHWAYS[pathwayOf(lab)].name;
   const PLAN_KEY = "upepo-plan";
-  const PAID_TIERS = ["intermediate", "premium"];
-  const hasPro = (tier) => PAID_TIERS.includes(tier);
-  const cachedPro = () => {
+  const cachedRank = () => {
     try {
-      return hasPro(localStorage.getItem(PLAN_KEY));
+      return PLAN_RANK[localStorage.getItem(PLAN_KEY)] || 0;
     } catch {
-      return false;
+      return 0;
     }
   };
   let planPromise = null;
@@ -239,7 +250,7 @@
     }
     return planPromise;
   };
-  const isLocked = (lab) => lab.tier === "pro" && !lab.comingSoon && !cachedPro();
+  const isLocked = (lab) => !lab.comingSoon && cachedRank() < requiredRank(lab);
 
   /* ---- Sign in / sign up forms ---- */
 
@@ -423,20 +434,20 @@
     const badge = `${escapeHTML(track.short || lab.provider.toUpperCase())} · Lab ${String(lab.num).padStart(2, "0")}`;
     if (lab.comingSoon || isLocked(lab)) {
       const soon = Boolean(lab.comingSoon);
-      const href = soon ? "pricing.html#roadmap" : `pricing.html?lab=${encodeURIComponent(lab.id)}`;
+      const href = soon ? lab.url : `pricing.html?lab=${encodeURIComponent(lab.id)}`;
       return `
       <a class="lab-card is-locked" href="${href}" data-provider="${lab.provider}" data-lab-card="${lab.id}">
         <div class="lab-card-top">
           <span class="lab-badge">${badge}</span>
-          <span class="pro-chip">${soon ? "Pro · Coming soon" : "🔒 Pro"}</span>
+          <span class="pro-chip">${soon ? `${planNameFor(lab)} · Coming soon` : `🔒 ${planNameFor(lab)}`}</span>
         </div>
         <h3>${escapeHTML(lab.title)}</h3>
         <p>${escapeHTML(lab.summary)}</p>
         <div class="tags">${lab.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join("")}</div>
         <div class="lab-meta">
-          <span>${soon ? "On the Pro roadmap" : `⏱ ${escapeHTML(lab.time)}`}</span>
+          <span>${soon ? "In development" : `⏱ ${escapeHTML(lab.time)}`}</span>
           <span>${escapeHTML(lab.level)}</span>
-          <span class="text-link">${soon ? "See roadmap" : "Unlock with Pro"}</span>
+          <span class="text-link">${soon ? "Preview" : "Unlock"}</span>
         </div>
       </a>`;
     }
@@ -462,12 +473,14 @@
     $$("[data-lab-grid]").forEach((grid) => {
       const provider = grid.dataset.provider;
       const track = grid.dataset.track;
-      const proOnly = "trackPro" in grid.dataset;
+      const paidOnly = "trackPaid" in grid.dataset;
+      const pathway = grid.dataset.pathway;
       const list = LABS.filter(
         (l) =>
           (!provider || l.provider === provider) &&
           (!track || l.track === track) &&
-          (!proOnly || (l.tier === "pro" && !l.comingSoon))
+          (!pathway || pathwayOf(l) === pathway) &&
+          (!paidOnly || (requiredRank(l) > 0 && !l.comingSoon))
       );
       grid.innerHTML = list.map(labCard).join("");
     });
@@ -483,28 +496,50 @@
       const p = el.dataset.labCount;
       el.textContent = LABS.filter((l) => !l.comingSoon && (!p || l.provider === p)).length;
     });
+    $$("[data-lab-planned]").forEach((el) => {
+      const [prov, path] = (el.dataset.labPlanned || "").split(":");
+      el.textContent = LABS.filter((l) => (!prov || l.provider === prov) && (!path || pathwayOf(l) === path)).length;
+    });
   };
   renderGrids();
   // Once the learner's plan is known, redraw so Pro labs unlock (or lock).
   if ($("[data-lab-grid], [data-lab-featured]")) {
-    const before = cachedPro();
+    const before = cachedRank();
     getPlan().then(() => {
-      if (cachedPro() !== before) renderGrids();
+      if (cachedRank() !== before) renderGrids();
     });
   }
 
   // Pricing page: checkout links from config.js, and context when a
   // learner arrives from a locked lab (pricing.html?lab=lab-6).
   $$("[data-checkout]").forEach((btn) => {
-    const url = btn.dataset.checkout === "pro" ? CFG.proCheckoutUrl : CFG.teamsCheckoutUrl;
+    const url = (CFG.checkoutUrls || {})[btn.dataset.checkout];
     if (url) btn.href = url;
   });
   const pricingLab = $("[data-pricing-lab]");
   const fromLab = labById(new URLSearchParams(location.search).get("lab") || "");
   if (pricingLab && fromLab) {
     const prov = (TRACKS[fromLab.provider] || {}).short || fromLab.provider.toUpperCase();
-    pricingLab.textContent = `${prov} Lab ${fromLab.num}, "${fromLab.title}", is part of Pro. Labs 1 to 5 of every cloud are free.`;
+    pricingLab.textContent = `${prov} Lab ${fromLab.num}, "${fromLab.title}", is included in the ${planNameFor(fromLab)} plan and above. Foundational Labs 1 to 5 of every cloud are free.`;
+    const card = document.getElementById(`plan-${pathwayOf(fromLab)}`);
+    if (card) card.classList.add("is-target");
     pricingLab.hidden = false;
+  }
+
+  // Labs page pathway filter
+  const pathwayBar = $("[data-pathway-filter]");
+  if (pathwayBar) {
+    const applyPathway = (value) => {
+      $$("button", pathwayBar).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
+      $$("[data-lab-grid]").forEach((g) => (g.dataset.pathway = value));
+      renderGrids();
+    };
+    pathwayBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-value]");
+      if (btn) applyPathway(btn.dataset.value);
+    });
+    const fromQuery = new URLSearchParams(location.search).get("pathway");
+    if (fromQuery && PATHWAYS[fromQuery]) applyPathway(fromQuery);
   }
 
   // Labs page filter
@@ -603,7 +638,8 @@
   const labTitle = ($(".lab-hero-detail h1")?.textContent || document.title).replace(/\s+/g, " ").trim();
 
   // Pro gate: a Pro lab shows its story as a preview, then a plan card.
-  if (IS_LAB && labMeta?.tier === "pro") {
+  if (IS_LAB && labMeta && !labMeta.comingSoon && requiredRank(labMeta) > 0) {
+    const planName = planNameFor(labMeta);
     const TEASERS = ["Real-World Context", "The Scenario", "Scenario"];
     const lock = () => {
       if (labRoot.classList.contains("is-locked")) return;
@@ -615,12 +651,12 @@
       wall.className = "paywall";
       wall.setAttribute("aria-labelledby", "paywall-title");
       wall.innerHTML = `
-        <p class="eyebrow">Upepo Labs Pro</p>
-        <h2 id="paywall-title">Lab ${labMeta.num} is part of the Pro plan</h2>
-        <p>You've read the story. The full build, with every step, expected output, debug drill, exam-style questions and portfolio export, is included in Pro. Labs 1 to 5 of every cloud stay free.</p>
+        <p class="eyebrow">${planName} pathway</p>
+        <h2 id="paywall-title">Lab ${labMeta.num} is included in the ${planName} plan</h2>
+        <p>You've read the story. The full build, with every step, expected output, debug drill, exam-style questions and portfolio export, is included in the ${planName} plan and every plan above it. Foundational Labs 1 to 5 of every cloud stay free.</p>
         <div class="paywall-actions">
-          <a class="button button-primary" href="pricing.html?lab=${encodeURIComponent(labId)}">See Pro plans</a>
-          <a class="button button-secondary" href="signin.html?next=${encodeURIComponent(location.pathname.split("/").pop())}" data-auth-signed-out>Already Pro? Sign in</a>
+          <a class="button button-primary" href="pricing.html?lab=${encodeURIComponent(labId)}">Compare plans</a>
+          <a class="button button-secondary" href="signin.html?next=${encodeURIComponent(location.pathname.split("/").pop())}" data-auth-signed-out>Already subscribed? Sign in</a>
         </div>`;
       const anchorSec = $$("[data-teaser]", labRoot).pop() || $(".lab-hero-detail", labRoot);
       anchorSec.insertAdjacentElement("afterend", wall);
@@ -632,8 +668,8 @@
       document.body.classList.remove("has-paywall");
       $(".paywall", labRoot)?.remove();
     };
-    if (!cachedPro()) lock();
-    getPlan().then((tier) => (hasPro(tier) ? unlock() : lock()));
+    if (cachedRank() < requiredRank(labMeta)) lock();
+    getPlan().then((tier) => ((PLAN_RANK[tier] || 0) >= requiredRank(labMeta) ? unlock() : lock()));
   }
 
   if (IS_LAB) {
@@ -993,45 +1029,176 @@
       })
     );
 
+    // Branded portfolio report: a cover page, the executive brief, every
+    // written answer, evidence screenshots with captions and the quiz score.
+    // Opens in a new tab and starts the print dialog ("Save as PDF").
+    const NAME_KEY = "upepo-report-name";
+    const reportName = () => {
+      const signedIn = $("[data-user-name]")?.textContent?.trim();
+      let saved = "";
+      try {
+        saved = localStorage.getItem(NAME_KEY) || "";
+      } catch {
+        /* ignore */
+      }
+      if (signedIn && signedIn !== "Learner") return signedIn;
+      const typed = window.prompt("Name to print on your report (leave empty to skip):", saved);
+      if (typed === null) return saved;
+      try {
+        localStorage.setItem(NAME_KEY, typed.trim());
+      } catch {
+        /* ignore */
+      }
+      return typed.trim();
+    };
+
+    const quizSummary = () => {
+      const qs = $$(".quiz-q");
+      if (!qs.length) return null;
+      const saved = readJSON(`upepo-${labId}-quiz`, {});
+      const rows = qs.map((q, i) => {
+        const stem = $(".quiz-stem", q).cloneNode(true);
+        $$(".quiz-num", stem).forEach((n) => n.remove());
+        const picked = saved[i] || "";
+        return { n: i + 1, stem: stem.textContent.trim(), picked, answer: q.dataset.answer, ok: picked === q.dataset.answer };
+      });
+      return { rows, answered: rows.filter((r) => r.picked).length, right: rows.filter((r) => r.ok).length };
+    };
+
+    const shotCaption = (key) => {
+      const input = $(`[data-screenshot="${CSS.escape(key)}"]`);
+      const label = input?.closest(".upload-card")?.querySelector("span")?.textContent || key;
+      return label.replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Screenshot\s*\d*\s*(\([^)]*\))?\s*:\s*/i, "").trim();
+    };
+
     $$("[data-download-pdf]").forEach((btn) =>
       btn.addEventListener("click", () => {
-        const { ordered, shots, progress } = collect();
-        const done = Object.values(progress).filter(Boolean).length;
-        const total = Object.keys(progress).length;
         const w = window.open("", "_blank");
         if (!w) {
           alert("Please allow pop-ups for this site to create your PDF report.");
           return;
         }
-        const logo = new URL("assets/brand/upepo-mark.png", location.href).href;
-        w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHTML(labTitle)} — Report</title>
+        const name = reportName();
+        const { ordered, shots, progress } = collect();
+        const blocks = $$("[data-progress]");
+        const done = blocks.filter((b) => progress[b.dataset.progress]).length;
+        const total = blocks.length;
+        const quiz = quizSummary();
+        const brief = ordered.find(([t]) => t === "Executive Brief");
+        const answers = ordered.filter(([t]) => t !== "Executive Brief");
+        const answeredCount = ordered.filter(([, v]) => v.trim()).length;
+        const images = Object.entries(shots).filter(([, v]) => v.image);
+        const track = TRACKS[provider] || {};
+        const accent = { aws: "#ff9900", azure: "#0a84ff", gcp: "#34a853" }[provider] || "#2f80ff";
+        const base = new URL(".", location.href).href;
+        const scenario = labMeta?.summary || "";
+        const date = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+        const para = (v) =>
+          escapeHTML(v.trim())
+            .split(/\n{2,}/)
+            .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
+            .join("");
+
+        w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>${escapeHTML(labTitle)} | Upepo Labs report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <style>
-  body{font-family:Inter,system-ui,sans-serif;color:#0b1628;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.6}
-  header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #2f80ff;padding-bottom:16px;margin-bottom:24px}
-  header img{width:44px;height:44px} header b{font-size:20px} header b span{color:#2f80ff;font-weight:600}
-  h1{font-size:26px;margin:0 0 6px} .meta{color:#52617b;font-size:14px;margin-bottom:28px}
-  h2{font-size:16px;margin:28px 0 8px;color:#1858c4;page-break-after:avoid}
-  .answer{white-space:pre-wrap;border-left:3px solid #dde5f0;padding:4px 0 4px 14px;font-size:14.5px}
-  .empty{color:#9aa6b8;font-style:italic}
-  figure{margin:16px 0;page-break-inside:avoid} figure img{max-width:100%;border:1px solid #dde5f0;border-radius:6px}
-  figcaption{font-size:12px;color:#52617b}
-  footer{margin-top:40px;padding-top:12px;border-top:1px solid #dde5f0;font-size:12px;color:#7a8aa5}
-  .hint{background:#eef4ff;border:1px solid #c9dafc;padding:10px 14px;border-radius:8px;font-size:13px}
-  @media print{.hint{display:none}}
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --navy:#0a1628; --blue:#2f80ff; --cyan:#3dd3f5; --ink:#0b1628; --muted:#52617b; --line:#dde5f0; --soft:#f3f7fd; --accent:${accent}; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); font-size:10.5pt; line-height:1.6; background:#e9eef6; }
+  .sheet { background:#fff; max-width:210mm; margin:0 auto; }
+  h1,h2,h3,.display { font-family:"Plus Jakarta Sans",Inter,sans-serif; }
+  .hint { max-width:210mm; margin:16px auto; background:#eef4ff; border:1px solid #c9dafc; padding:10px 14px; border-radius:8px; font-size:13px; }
+  .cover { position:relative; height:297mm; padding:22mm 20mm; color:#fff; overflow:hidden; page-break-after:always;
+    background: radial-gradient(70% 55% at 85% 8%, rgba(61,211,245,.35), transparent 70%), radial-gradient(60% 50% at 0% 100%, rgba(47,128,255,.35), transparent 70%), linear-gradient(160deg,#0a1628 0%,#0d2148 60%,#0a1628 100%); }
+  .cover::after { content:""; position:absolute; inset:auto -20% -30% auto; width:140mm; height:140mm; border-radius:50%; border:1px solid rgba(255,255,255,.08); box-shadow:0 0 0 18mm rgba(255,255,255,.025), 0 0 0 36mm rgba(255,255,255,.02); }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand img { width:46px; height:46px; }
+  .brand b { font-family:"Plus Jakarta Sans",sans-serif; font-size:20pt; letter-spacing:-.01em; }
+  .brand b span { background:linear-gradient(135deg,#3dd3f5,#2f80ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .kicker { margin-top:52mm; display:inline-block; padding:5px 12px; border-radius:999px; font-size:9pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); }
+  .kicker i { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent); margin-right:8px; }
+  .cover h1 { font-size:34pt; line-height:1.1; margin:8mm 0 5mm; letter-spacing:-.02em; max-width:160mm; }
+  .cover .scenario { font-size:12.5pt; color:#c8d6ee; max-width:150mm; }
+  .who { margin-top:14mm; font-size:11pt; color:#c8d6ee; }
+  .who b { display:block; color:#fff; font-size:16pt; font-family:"Plus Jakarta Sans",sans-serif; }
+  .stats { position:absolute; left:20mm; right:20mm; bottom:34mm; display:grid; grid-template-columns:repeat(4,1fr); gap:5mm; z-index:1; }
+  .stat { padding:5mm; border-radius:4mm; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); }
+  .stat b { display:block; font-family:"Plus Jakarta Sans",sans-serif; font-size:20pt; color:#fff; }
+  .stat span { font-size:8.5pt; color:#a9bad6; text-transform:uppercase; letter-spacing:.06em; }
+  .cover-foot { position:absolute; left:20mm; right:20mm; bottom:14mm; display:flex; justify-content:space-between; font-size:8.5pt; color:#8fa3c4; z-index:1; }
+  .bar { height:3px; background:linear-gradient(90deg,var(--cyan),var(--blue),var(--accent)); }
+  .page { padding:14mm 18mm 10mm; }
+  .run { display:flex; justify-content:space-between; align-items:center; font-size:8.5pt; color:var(--muted); padding-bottom:4mm; border-bottom:1px solid var(--line); margin-bottom:8mm; }
+  .run img { width:18px; height:18px; vertical-align:middle; margin-right:6px; }
+  h2 { font-size:15pt; margin:10mm 0 3mm; color:var(--navy); display:flex; align-items:center; gap:10px; page-break-after:avoid; }
+  h2::before { content:""; width:5px; height:20px; border-radius:3px; background:linear-gradient(var(--cyan),var(--blue)); }
+  .meta-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; }
+  .meta-grid div { padding:4mm; border:1px solid var(--line); border-radius:3mm; background:var(--soft); }
+  .meta-grid small { display:block; font-size:8pt; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .meta-grid strong { font-size:10.5pt; }
+  .tags span { display:inline-block; margin:0 6px 6px 0; padding:2px 10px; border-radius:999px; background:#e8f1ff; color:#1858c4; font-size:8.5pt; font-weight:600; }
+  .brief { padding:6mm 7mm; border-radius:4mm; background:linear-gradient(135deg,#f0f6ff,#eafaff); border:1px solid #cfe1fb; page-break-inside:avoid; }
+  .brief p:first-child { margin-top:0; } .brief p:last-child { margin-bottom:0; }
+  .qa { margin:0 0 5mm; padding:0 0 5mm; border-bottom:1px dashed var(--line); page-break-inside:avoid; }
+  .qa h3 { font-size:10.5pt; margin:0 0 2mm; color:#1858c4; }
+  .qa p { margin:0 0 2mm; }
+  .empty { color:#9aa6b8; font-style:italic; }
+  table { width:100%; border-collapse:collapse; font-size:9.5pt; }
+  th { text-align:left; background:var(--navy); color:#fff; padding:2.5mm 3mm; font-weight:600; }
+  td { padding:2.5mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.c { text-align:center; white-space:nowrap; font-weight:700; }
+  .ok { color:#0f9d6b; } .no { color:#d64545; } .skip { color:#9aa6b8; }
+  .gallery { display:grid; grid-template-columns:1fr 1fr; gap:6mm; }
+  figure { margin:0; page-break-inside:avoid; border:1px solid var(--line); border-radius:3mm; overflow:hidden; background:var(--soft); }
+  figure img { display:block; width:100%; max-height:85mm; object-fit:contain; background:#fff; }
+  figcaption { padding:2.5mm 3.5mm; font-size:8.5pt; color:var(--muted); border-top:1px solid var(--line); }
+  figcaption b { color:var(--ink); }
+  .end { margin-top:12mm; padding:6mm 7mm; border-radius:4mm; background:var(--navy); color:#c8d6ee; display:flex; align-items:center; gap:12px; page-break-inside:avoid; }
+  .end img { width:34px; height:34px; } .end b { color:#fff; }
+  @media screen { .sheet { margin:16px auto 40px; box-shadow:0 20px 50px -20px rgba(10,22,40,.4); } }
+  @media print { .hint { display:none; } body { background:#fff; } }
 </style></head><body>
-<p class="hint">Choose <b>Save as PDF</b> as the destination in the print dialog to keep this report.</p>
-<header><img src="${logo}" alt=""><b>Upepo <span>Labs</span></b></header>
-<h1>${escapeHTML(labTitle)}</h1>
-<div class="meta">${escapeHTML(providerName)} hands-on lab · ${total ? `${done} of ${total} blocks complete · ` : ""}Generated ${escapeHTML(new Date().toLocaleString())}</div>
-${ordered
-  .map(([t, v]) => `<h2>${escapeHTML(t)}</h2>${v.trim() ? `<div class="answer">${escapeHTML(v)}</div>` : '<div class="answer empty">Not answered yet.</div>'}`)
-  .join("")}
-${Object.entries(shots)
-  .filter(([, v]) => v.image)
-  .map(([k, v]) => `<figure><img src="${v.image}" alt=""><figcaption>${escapeHTML(k)} — ${escapeHTML(v.name)}</figcaption></figure>`)
-  .join("")}
-<footer>Upepo Labs — the breath between theory and mastery.</footer>
-<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
+<p class="hint">Your report is ready. In the print dialog choose <b>Save as PDF</b> as the destination, and turn on <b>Background graphics</b> if your browser shows that option.</p>
+<div class="sheet">
+<section class="cover">
+  <div class="brand"><img src="${base}assets/brand/upepo-mark.png" alt=""><b>Upepo <span>Labs</span></b></div>
+  <div class="kicker"><i></i>${escapeHTML(track.name || providerName)} · Lab ${escapeHTML(String(labMeta?.num ?? ""))} portfolio report</div>
+  <h1>${escapeHTML(labTitle.replace(/^(AWS |Azure |GCP )?Lab \d+:\s*/i, ""))}</h1>
+  <p class="scenario">${escapeHTML(scenario)}</p>
+  <div class="who">${name ? `Completed by<b>${escapeHTML(name)}</b>` : ""}${escapeHTML(date)}</div>
+  <div class="stats">
+    <div class="stat"><b>${done}/${total || "–"}</b><span>Blocks complete</span></div>
+    <div class="stat"><b>${answeredCount}/${ordered.length}</b><span>Questions answered</span></div>
+    <div class="stat"><b>${images.length}</b><span>Evidence screenshots</span></div>
+    <div class="stat"><b>${quiz ? `${quiz.right}/${quiz.rows.length}` : "–"}</b><span>Exam practice</span></div>
+  </div>
+  <div class="cover-foot"><span>upepo-labs · the breath between theory and mastery</span><span>${escapeHTML(track.cert || "")}</span></div>
+</section>
+<div class="bar"></div>
+<section class="page">
+  <div class="run"><span><img src="${base}assets/brand/upepo-mark.png" alt="">Upepo Labs · ${escapeHTML(providerName)} Lab ${escapeHTML(String(labMeta?.num ?? ""))}</span><span>${escapeHTML(name || "")}</span></div>
+  <h2>Engagement overview</h2>
+  <div class="meta-grid">
+    <div><small>Cloud</small><strong>${escapeHTML(track.name || providerName)}</strong></div>
+    <div><small>Level · time</small><strong>${escapeHTML(labMeta?.level || "")} · ${escapeHTML(labMeta?.time || "")}</strong></div>
+    <div><small>Certification focus</small><strong>${escapeHTML(track.cert || "")}</strong></div>
+  </div>
+  ${labMeta?.tags?.length ? `<p class="tags" style="margin-top:4mm">${labMeta.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join("")}</p>` : ""}
+  ${brief ? `<h2>Executive brief</h2><div class="brief">${brief[1].trim() ? para(brief[1]) : '<p class="empty">Not written yet.</p>'}</div>` : ""}
+  <h2>Decisions and reflections</h2>
+  ${answers.map(([t, v]) => `<div class="qa"><h3>${escapeHTML(t)}</h3>${v.trim() ? para(v) : '<p class="empty">Not answered yet.</p>'}</div>`).join("")}
+  ${quiz ? `<h2>Exam practice</h2>
+  <table><thead><tr><th style="width:8%">#</th><th>Scenario question</th><th style="width:12%">Chosen</th><th style="width:12%">Correct</th></tr></thead><tbody>
+  ${quiz.rows.map((r) => `<tr><td>Q${r.n}</td><td>${escapeHTML(r.stem)}</td><td class="c ${r.picked ? (r.ok ? "ok" : "no") : "skip"}">${r.picked || "–"}</td><td class="c">${r.answer}</td></tr>`).join("")}
+  </tbody></table>` : ""}
+  ${images.length ? `<h2>Evidence</h2><div class="gallery">${images.map(([k, v], i) => `<figure><img src="${v.image}" alt=""><figcaption><b>Figure ${i + 1}.</b> ${escapeHTML(shotCaption(k))}</figcaption></figure>`).join("")}</div>` : ""}
+  <div class="end"><img src="${base}assets/brand/upepo-mark.png" alt=""><div><b>Built hands-on with Upepo Labs.</b><br>Every block in this report was completed in the learner's own ${escapeHTML(providerName)} account. ${escapeHTML(location.href.split("#")[0])}</div></div>
+</section>
+</div>
+<script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print()},400)})}<\/script>
 </body></html>`);
         w.document.close();
       })

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Lab 9 - The Fintech's Silent Failures | Upepo Labs</title>
+<meta name="description" content="A scenario-based Azure lab: Azure Monitor, Log Analytics, diagnostic settings, KQL queries, metric alerts and action groups for a payments startup whose API fails silently.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="azure">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="azure-lab-9">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational • Microsoft Azure • Monitoring &amp; Observability</p>
+<h1>Azure Lab 9: The Fintech's Silent Failures</h1>
+<p class="hero-text">A payments startup's API fails one payment in five and nobody notices for four days, until the complaints arrive on social media. Send the app's logs to Log Analytics, find the cause with KQL, build an alert that emails the on-call engineer, fix the bug, and watch the alert resolve itself.</p>
+<p class="hero-text"><em>Maps to AZ-900 Domain 3 (Azure Management &amp; Governance: Azure Monitor, Log Analytics, alerts) and AZ-104 (monitor and maintain Azure resources)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 {'rows': [('App Service plan B1 (Linux)', 'About 2 hours', '≈ $0.03–0.05'), ('Log Analytics ingestion', 'A few MB (the first 5 GB a month are free per billing account)', '$0.00'), ('Metric alert rule', 'One rule for a few hours', '&lt; $0.01'), ('Email notifications', 'A few emails', '$0.00'), ('<strong>Total</strong>', '', '<strong>≈ $0.05–0.30</strong>')], 'note': 'A metric alert rule costs about $0.10 a month and Log Analytics charges per GB ingested. Pesa Haraka paid for four days of silent failures with lost payments, a viral complaint, and shops quietly switching providers. Check the Azure pricing calculator for current Log Analytics prices in your region.', 'prompt': "Estimate Pesa Haraka's monthly monitoring bill: one App Service sending 2 GB of logs a month, five metric alerts and one action group. Compare it with the cost of one day of failed payments."}</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: Azure Lab 3 (App Service and app settings) and Azure Lab 8 ("a backup you've never restored is a hope"). Today: a system nobody watches is a hope too.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Azure free account with Cloud Shell (Bash)</span></label>
+<label><input type="checkbox"><span>An email address you can check during the lab (for the alert)</span></label>
+<label><input type="checkbox"><span>The Pesa Haraka API (you'll download it in Block 1). For reference: <a class="download-link" href="assets/labs/azure/pesa-haraka/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/azure/pesa-haraka/package.json" download>package.json</a></span></label>
+<label><input type="checkbox"><span>About 2 hours. Logs take 5–10 minutes to arrive the first time; the page tells you what to do while you wait</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Set Your Variables</h2></div>
+<pre>RG=rg-pesaharaka-monitor
+LOC=southafricanorth
+APP=pesaharaka-$RANDOM          # must be unique across Azure
+LAW=law-pesaharaka
+EMAIL=you@example.com           # change this to your real email
+echo "App: $APP"
+az group create --name $RG --location $LOC --tags client=pesaharaka -o none</pre>
+<div class="success-card">✅ Check: your app name prints and <code>EMAIL</code> holds your real address. Write the app name down in case Cloud Shell times out.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>You Can't Fix What You Can't See</h2></div>
+<p class="hero-text">Most outages aren't dramatic. A server doesn't explode; one request in five fails, customers retry, some give up, and the dashboard everyone looks at still says the site is up. Engineers call these <em>silent failures</em>, and they cost more than loud ones because they last longer.</p>
+<p class="hero-text"><strong>Monitoring</strong> answers "is it working?" with numbers (metrics). <strong>Observability</strong> answers "why isn't it working?" with detail (logs you can search). In Azure, both live in <strong>Azure Monitor</strong>, and the searchable detail lives in a <strong>Log Analytics workspace</strong> that you query with a language called KQL.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Four Days of "Please Try Again"</h2></div>
+<div class="scenario-card">
+<p>Pesa Haraka is a Nairobi startup that lets small shops accept mobile-money payments through a simple API. Two hundred shops use it, from hardware stores in Githurai to salons in Kilimani.</p>
+<p>On Friday they deployed a change. From then on, roughly one payment in five failed with "Payment could not be completed. Please try again." Most customers retried and succeeded, so nobody raised an alarm. On Tuesday, a salon owner posted a screenshot on social media: <em>"Pesa Haraka lost my customer's payment three times."</em> It was shared four hundred times before lunch.</p>
+<p>The CTO, Brian Otieno, asks you three questions: <em>"Why did it take a customer to tell us? What exactly is failing? And how do we make sure the next one wakes us up, not Twitter?"</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>See It, Find It, Get Woken by It, Fix It</h2></div>
+<div class="success-card">Deploy Pesa Haraka's API to App Service, send its request logs and console logs to a Log Analytics workspace, use KQL to find what's failing and why, create a metric alert with an action group that emails the on-call engineer, then fix the cause and watch the alert resolve.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What's the difference between a metric and a log, and when do you need each?</li>
+<li>Why do resource logs need a diagnostic setting before you can query them?</li>
+<li>What makes a good alert: one that fires on real problems but doesn't wake people for nothing?</li>
+<li>Who should an alert notify, and how should they be notified?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Azure Monitor</h2></div>
+<ul class="feature-list">
+<li><strong>Azure Monitor</strong>: the umbrella service that collects metrics, logs and alerts for everything in Azure.</li>
+<li><strong>Metrics</strong>: numbers sampled over time (requests, errors, CPU). Collected automatically, kept for 93 days, fast to chart and alert on.</li>
+<li><strong>Log Analytics workspace</strong>: a store for detailed log records that you search with KQL.</li>
+<li><strong>Diagnostic setting</strong>: tells a resource which of its logs to send where. Without one, resource logs aren't kept anywhere you can query.</li>
+<li><strong>KQL (Kusto Query Language)</strong>: a read-only query language that reads top to bottom, piping results through steps like <code>where</code>, <code>summarize</code> and <code>project</code>.</li>
+<li><strong>Alert rule and action group</strong>: the rule decides <em>when</em> something is wrong; the action group decides <em>who</em> is told and <em>how</em> (email, SMS, webhook, and more).</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>AWS: Azure Monitor ≈ CloudWatch, Log Analytics + KQL ≈ CloudWatch Logs Insights, action group ≈ SNS topic. Google Cloud: Cloud Monitoring and Cloud Logging, with notification channels.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Silent failure</strong>: something that's broken without anyone being told</li>
+<li><strong>HTTP 5xx</strong>: a server-side error code (500, 502, 503…). 4xx codes mean the client sent something wrong</li>
+<li><strong>Ingestion delay</strong>: the minutes between something happening and its log appearing in the workspace</li>
+<li><strong>Aggregation</strong>: how many samples become one number: total, average, maximum, minimum or count</li>
+<li><strong>Evaluation frequency and window</strong>: how often an alert rule checks, and how far back each check looks</li>
+<li><strong>Fired / resolved</strong>: an alert fires when its condition is met, and Azure resolves it automatically when the condition is no longer met</li>
+<li><strong>Alert fatigue</strong>: when too many unimportant alerts train people to ignore all alerts</li>
+<li><strong>On-call</strong>: the engineer responsible for responding to alerts at a given time</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Shops' tills ── POST /pay ──▶ App Service (B1, Linux) pesaharaka-NNNN
+                                   │ metrics (automatic) ──▶ Azure Monitor metrics ──▶ Alert rule: total Http5xx &gt; 3 in 5 min
+                                   │                                                        │
+                                   │ diagnostic setting                                     ▼
+                                   └── AppServiceHTTPLogs ──▶ Log Analytics workspace   Action group ag-oncall
+                                       AppServiceConsoleLogs     (query with KQL)           └─ email the on-call engineer
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Metrics vs Logs</h2></div>
+<table>
+<thead><tr><th></th><th>Metrics</th><th>Logs</th></tr></thead>
+<tbody>
+<tr><td>What they are</td><td>Numbers over time</td><td>Detailed records of individual events</td></tr>
+<tr><td>Example today</td><td>"14 server errors in the last 5 minutes"</td><td>"Payment PH100020 failed: gateway timeout after 1000 ms"</td></tr>
+<tr><td>Collected</td><td>Automatically</td><td>Only after you create a diagnostic setting</td></tr>
+<tr><td>Best for</td><td>Dashboards and fast alerts</td><td>Investigating <em>why</em></td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> metrics tell you <em>that</em> something is wrong; logs tell you <em>why</em>. You need both, and only one of them is switched on by default.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Pesa Haraka's App Service had metrics the whole time. Explain to Brian why having the data still didn't mean anyone found out about the failures.</span>
+<textarea data-doc-title="Checkpoint 1 - Metrics vs Logs"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Deploy</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Reproduce</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Debug: No Logs</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Diagnostic Setting</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>KQL</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Alert</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Fix &amp; Resolve</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Deploy the Payments API</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You need the real app producing real errors. You'll deploy it to a Basic (B1) plan: request logs need Basic or higher, and B1 is the smallest tier that supports them.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Download the app into Cloud Shell:</li>
+</ol>
+<pre>mkdir -p ~/pesaharaka &amp;&amp; cd ~/pesaharaka
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/azure/pesa-haraka
+curl -fsSO $BASE/server.js
+curl -fsSO $BASE/package.json
+ls</pre>
+<ol start="2">
+<li>Deploy it (3–5 minutes). Check the Node runtime name first with <code>az webapp list-runtimes --os-type linux -o tsv | grep -i node</code> and use the newest LTS you see:</li>
+</ol>
+<pre>az webapp up --name $APP --resource-group $RG --location $LOC \
+  --sku B1 --os-type Linux --runtime "NODE:22-lts"
+curl -s https://$APP.azurewebsites.net/health; echo</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"status":"ok","gatewayTimeoutMs":1000}</pre>
+</div>
+<div class="success-card">✅ Check: <code>/health</code> returns <code>status ok</code> with a gateway timeout of 1000 ms.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the health check response from your App Service URL</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="block-1 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Reproduce the Silent Failures</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before you build any monitoring, see the problem the way Brian's customers saw it. Sixty payments, counted by response code.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Make 60 payments and count the response codes:</li>
+</ol>
+<pre>for i in $(seq 1 60); do
+  curl -s -o /dev/null -w "%{http_code}\n" -X POST https://$APP.azurewebsites.net/pay
+done | sort | uniq -c</pre>
+<ol start="2">
+<li>Open the web app in the portal → <strong>Overview</strong>. Look at the <em>Http 5xx</em> chart: the errors are already there, in a chart nobody was looking at.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>     48 200
+     12 502</pre><p>Exactly one in five, because the simulated gateway is slow on every fifth call. A real system wouldn't be this tidy.</p>
+</div>
+<div class="success-card">✅ Check: About 20% of payments return 502, and the Overview chart shows server errors.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"80% success sounds fine. Why is this an emergency?" (Hint: 200 shops, and each failed payment is a customer standing at a till.)</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ If each shop takes 50 payments a day, how many failed payments did Pesa Haraka's 200 shops see between Friday and Tuesday? Write it as a sentence Brian could say to the board.</span>
+<textarea data-doc-title="Block 2 - Business Impact"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>The Debug Moment: The Logs Are Empty</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The first instinct is to search the logs. You'll create a workspace and try, and find there's nothing there. This is the most common monitoring mistake in Azure: resource logs aren't collected until you ask for them.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the Log Analytics workspace:</li>
+</ol>
+<pre>az monitor log-analytics workspace create -g $RG --workspace-name $LAW --location $LOC -o none
+WSID=$(az monitor log-analytics workspace show -g $RG --workspace-name $LAW --query id -o tsv)
+APPID=$(az webapp show -g $RG -n $APP --query id -o tsv)</pre>
+<ol start="2">
+<li>In the portal, open <code>law-pesaharaka</code> → <strong>Logs</strong>. If a queries gallery opens, close it. Switch the editor to <strong>KQL mode</strong> if it offers a choice, and run:</li>
+</ol>
+<pre>AppServiceHTTPLogs
+| take 10</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<p>An error such as <em>Failed to resolve table or column expression named 'AppServiceHTTPLogs'</em>, or <em>No results found</em>. The table doesn't exist yet because nothing has ever been sent to it.</p>
+</div>
+<div class="success-card">✅ Check: The query fails or returns nothing.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the empty or failed query</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Send the Logs: Create a Diagnostic Setting</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A diagnostic setting is the instruction "send these categories of log from this resource to that workspace". You'll send two: HTTP request logs (every request, its status code and duration) and console logs (whatever the app writes with <code>console.log</code> and <code>console.error</code>).</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the diagnostic setting:</li>
+</ol>
+<pre>az monitor diagnostic-settings create --name to-law --resource $APPID --workspace $WSID \
+  --logs '[{"category":"AppServiceHTTPLogs","enabled":true},{"category":"AppServiceConsoleLogs","enabled":true}]' -o none
+az monitor diagnostic-settings list --resource $APPID --query "[].{name:name, logs:length(logs)}" -o table</pre>
+<ol start="2">
+<li>Generate fresh traffic, because logs only flow from now on:</li>
+</ol>
+<pre>for i in $(seq 1 60); do curl -s -o /dev/null -X POST https://$APP.azurewebsites.net/pay; done; echo sent</pre>
+<ol start="3">
+<li><strong>Wait 5–10 minutes</strong> for the first logs to arrive (first-time ingestion is the slowest). Use the time to read Block 5's queries and think about what each line does.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: The diagnostic setting <code>to-law</code> is listed, and 60 more payments have been sent.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ Logs cost money per gigabyte stored. Why might a company choose not to send every log category from every resource? Which categories would you always keep for a payments API?</span>
+<textarea data-doc-title="Block 4 - Why Not Collect Everything?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Investigate With KQL</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now you can answer Brian's question "what exactly is failing?" with evidence. You'll start broad (how many requests, how many errors), then narrow down to the endpoint, and then read the app's own error messages to find the cause.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In <code>law-pesaharaka</code> → <strong>Logs</strong>, run each query separately. First, error rate by endpoint:</li>
+</ol>
+<pre>AppServiceHTTPLogs
+| where TimeGenerated &gt; ago(1h)
+| summarize requests = count(), errors = countif(ScStatus &gt;= 500) by CsUriStem
+| extend error_rate = round(100.0 * errors / requests, 1)</pre>
+<ol start="2">
+<li>How long do failing requests take compared with successful ones?</li>
+</ol>
+<pre>AppServiceHTTPLogs
+| where TimeGenerated &gt; ago(1h) and CsUriStem == "/pay"
+| summarize avg_ms = avg(TimeTaken), count() by ScStatus</pre>
+<ol start="3">
+<li>What does the app itself say about the failures?</li>
+</ol>
+<pre>AppServiceConsoleLogs
+| where TimeGenerated &gt; ago(1h) and ResultDescription has "FAILED"
+| project TimeGenerated, ResultDescription
+| take 5</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>CsUriStem  requests  errors  error_rate
+/pay       60        12      20
+
+ScStatus  avg_ms  count_
+200       ~130    48
+502       ~1010   12
+
+[payment] ref=PH100065 status=FAILED reason=gateway_timeout waited_ms=1000 gateway_ms=1500</pre><p>Your counts depend on how much traffic has arrived, and <code>/health</code> may appear in the first query too. The pattern is what matters: failures take about one second, which is exactly the app's timeout.</p>
+</div>
+<div class="success-card">✅ Check: You can say, with evidence, which endpoint fails, how often, and why: the gateway sometimes takes 1500 ms and the app gives up after 1000 ms.</div>
+<div class="info-card"><p>💡 <strong>Reading KQL:</strong> each <code>|</code> passes the results to the next step, like a production line. <code>where</code> filters rows, <code>summarize … by</code> groups and counts, <code>extend</code> adds a calculated column, and <code>project</code> picks the columns to show. KQL can only read data, so you can't break anything by experimenting.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the error-rate query result</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+<label class="doc-card"><span>✍️ Write the root cause in one sentence that Brian could repeat to the board, then one sentence a developer would need to fix it.</span>
+<textarea data-doc-title="Block 5 - Root Cause"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Build the Alert That Wakes the Right Person</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Logs explain; alerts notify. You'll alert on the <em>Http5xx</em> metric because metric alerts are fast and cheap. The action group sends an email; in production it might also send an SMS or page an on-call tool.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the action group (you'll receive a confirmation email that you've been added):</li>
+</ol>
+<pre>az monitor action-group create -g $RG --name ag-oncall --short-name oncall \
+  --action email oncall $EMAIL -o none</pre>
+<ol start="2">
+<li>Create the alert rule: more than 3 server errors in 5 minutes, checked every minute:</li>
+</ol>
+<pre>az monitor metrics alert create -g $RG --name alert-payment-errors --scopes $APPID \
+  --condition "total Http5xx &gt; 3" --window-size 5m --evaluation-frequency 1m \
+  --severity 2 --action ag-oncall \
+  --description "More than 3 failed requests in 5 minutes on the payments API" -o none</pre>
+<ol start="3">
+<li>Trigger it with another 60 payments, then wait 3–6 minutes and check your email:</li>
+</ol>
+<pre>for i in $(seq 1 60); do curl -s -o /dev/null -X POST https://$APP.azurewebsites.net/pay; done; echo sent</pre>
+<ol start="4">
+<li>In the portal: <strong>Monitor → Alerts</strong> shows the fired alert with severity 2.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<p>An email titled something like <em>Fired: Sev2 Azure Monitor Alert alert-payment-errors on pesaharaka-NNNN</em>, and the alert listed under Monitor → Alerts.</p>
+</div>
+<div class="success-card">✅ Check: You received the alert email and can see the fired alert in the portal.</div>
+<div class="info-card"><p>💡 <strong>Why "total" and not "average"?</strong> Http5xx is a count. Its total over 5 minutes means "how many errors happened". The average of a count is taken per one-minute sample, so it's much smaller and harder to reason about: an alert on <em>average &gt; 3</em> might never fire even with 12 errors. Choosing the wrong aggregation is one of the most common reasons alerts stay silent.</p></div>
+<div class="info-card"><p>💡 <strong>No email after 10 minutes?</strong> Check your spam folder, confirm <code>echo $EMAIL</code> is your real address, and check the alert rule shows <em>Enabled</em>. Monitor → Alerts shows whether it fired even if the email didn't arrive.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the alert email or the fired alert in Monitor → Alerts</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Fix the Cause and Watch the Alert Resolve</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The gateway occasionally takes 1.5 seconds and the app gives up after 1. The fix is configuration, not code: the timeout is an app setting. Changing it restarts the app. Then you'll prove the fix with the same query you used to find the problem.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Raise the timeout to 3 seconds (the app restarts automatically):</li>
+</ol>
+<pre>az webapp config appsettings set -g $RG -n $APP --settings GATEWAY_TIMEOUT_MS=3000 -o none
+sleep 30; curl -s https://$APP.azurewebsites.net/health; echo</pre>
+<ol start="2">
+<li>Send 60 more payments and count the codes:</li>
+</ol>
+<pre>for i in $(seq 1 60); do
+  curl -s -o /dev/null -w "%{http_code}\n" -X POST https://$APP.azurewebsites.net/pay
+done | sort | uniq -c</pre>
+<ol start="3">
+<li>After 10 minutes, rerun the first KQL query from Block 5 with <code>ago(10m)</code>, and check Monitor → Alerts: the alert's condition shows <em>Resolved</em>, and you receive a <em>Resolved</em> email.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"status":"ok","gatewayTimeoutMs":3000}
+     60 200</pre>
+</div>
+<div class="success-card">✅ Check: All 60 payments succeed and the alert resolves on its own.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"We raised a timeout. Is the gateway still slow? Should we be alerting on that too?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: 60 successful payments and the resolved alert</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="block-7 screenshot"></label>
+<label class="doc-card"><span>✍️ Answer the manager: what would you alert on so you hear about a slow gateway before it becomes failed payments?</span>
+<textarea data-doc-title="Block 7 - The Next Alert"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>App Service plan B1 (Linux)</td><td>About 2 hours</td><td>≈ $0.03–0.05</td></tr>
+<tr><td>Log Analytics ingestion</td><td>A few MB (the first 5 GB a month are free per billing account)</td><td>$0.00</td></tr>
+<tr><td>Metric alert rule</td><td>One rule for a few hours</td><td>&lt; $0.01</td></tr>
+<tr><td>Email notifications</td><td>A few emails</td><td>$0.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.05–0.30</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>A metric alert rule costs about $0.10 a month and Log Analytics charges per GB ingested. Pesa Haraka paid for four days of silent failures with lost payments, a viral complaint, and shops quietly switching providers. Check the Azure pricing calculator for current Log Analytics prices in your region.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate Pesa Haraka's monthly monitoring bill: one App Service sending 2 GB of logs a month, five metric alerts and one action group. Compare it with the cost of one day of failed payments.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Your alert fires when there are more than 3 errors in 5 minutes. At midnight, Pesa Haraka gets 10 payments an hour; at lunchtime, 2,000. Why might an error <em>rate</em> (errors as a percentage) be a better alert than an error <em>count</em>? Which Azure feature would you use?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Brian wants an SMS, not an email, at 3am. What would you change, and who should receive it?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. Every alert that fires for nothing trains people to ignore alerts. Give two rules you'd follow to avoid alert fatigue.</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. Application Insights adds request tracing and dependency tracking on top of what you built today. What extra question could it answer about the slow gateway?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Brian to send to the shops: what went wrong, how long it lasted, what has been fixed, and how Pesa Haraka will now find out about problems before customers do. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Azure Lab 9</h2></div>
+<div class="architecture-card">
+<pre>
+Azure Lab 7: Load Balancer → scale set (survives server failure)
+Azure Lab 8: Recovery Services vault (survives data destruction)
+Azure Lab 9: App Service ─ metrics ─▶ alert rule ─▶ action group ─▶ on-call email
+                         └ diagnostic setting ─▶ Log Analytics ─▶ KQL investigation
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Silent failures · monitoring vs observability · metrics vs logs · Azure Monitor · Log Analytics workspaces · diagnostic settings and log categories · ingestion delay · KQL (where, summarize, countif, extend, project) · AppServiceHTTPLogs and AppServiceConsoleLogs · metric alert rules · aggregation (total vs average) · window size and evaluation frequency · action groups · fired and resolved alerts · configuration as a fix · alert fatigue</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Brian's Incident Report</h2></div>
+<p class="hero-text">In under 150 words, write the incident summary: what failed, why, how you found it, what fixed it, and what will alert next time.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the fix raised a timeout, it didn't make the gateway faster. If the gateway gets slower still, payments will fail again. The alert now catches that within minutes, but the real fix needs a conversation with the gateway provider and an alert on slow responses, not just failed ones.</p></div>
+<label class="doc-card"><span>Brian's Incident Report</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Alert on the Error Rate With a Log Search Alert</h2></div>
+<div class="info-card">
+<p>Create a <strong>log search alert rule</strong> on <code>law-pesaharaka</code> that fires when the /pay error rate is above 5% over 15 minutes. In the portal: workspace → <strong>Alerts → Create → Alert rule</strong> → <em>Custom log search</em>, with a query that ends in <code>| where error_rate &gt; 5</code>, and alert when the number of results is greater than 0. Reuse <code>ag-oncall</code>. Set <code>GATEWAY_TIMEOUT_MS</code> back to 1000 to test it, and compare how long it takes to fire with the metric alert.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-9">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Pesa Haraka can see an Http 5xx chart but queries on AppServiceHTTPLogs fail. What's missing?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An App Service Environment</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A diagnostic setting sending the log category to a Log Analytics workspace</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Advisor recommendations</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A Premium plan</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Platform metrics are collected automatically; resource logs must be routed by a diagnostic setting before they can be queried.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Which language do you use to query data in a Log Analytics workspace?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>SQL</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Kusto Query Language (KQL)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>PowerShell</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>GraphQL</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Log Analytics queries are written in KQL, which pipes data through operators such as where, summarize and project.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> An alert must email the on-call engineer and post to a webhook. Which resource defines who is notified and how?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An action group</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A management group</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A resource lock</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A diagnostic setting</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Alert rules decide when to fire; action groups define the notifications and actions to take.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A metric alert on Http5xx uses 'average > 3' over 5 minutes and never fires despite 12 errors. What's the likely fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use the total aggregation, since Http5xx is a count</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Enable soft delete</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Move the app to another region</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Lower the severity</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> For count metrics, total over the window reflects how many errors happened. Average of per-minute counts is much smaller.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which Azure service provides the platform for collecting metrics, logs and alerts across Azure resources?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Blueprints</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Monitor</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Microsoft Entra ID</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Azure Policy</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Azure Monitor collects and analyses telemetry, including metrics, logs, alerts and Application Insights.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the resource group (web app, plan, workspace, alert rule and action group): <code>az group delete --name $RG --yes --no-wait</code></li>
+<li>Remove the local copy if you like: <code>rm -rf ~/pesaharaka</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>az group exists --name rg-pesaharaka-monitor</code> prints <code>false</code>.</div>
+<div class="info-card"><p>You may get one last <em>Resolved</em> email after deleting. That's expected.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Azure Lab 10: The Bank's Key Rotation Audit</h2></div>
+<p class="hero-text">Brian's app read its timeout from an app setting. What about its passwords and API keys? In Azure Lab 10, a credit company fails an audit because a secret sits in plain text. You'll move it into Key Vault, give the app a managed identity, rotate the key, and recover a deleted secret.</p>
+<a class="button button-primary" href="azure-lab-10.html">Continue To Azure Lab 10 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

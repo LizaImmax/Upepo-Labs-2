@@ -31,6 +31,7 @@
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
       <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
       <a href="aws.html" data-nav="aws">AWS</a>
       <a href="azure.html" data-nav="azure">Azure</a>
       <a href="gcp.html" data-nav="gcp">Google Cloud</a>
@@ -62,9 +63,9 @@
       <h1>Every lab, every cloud.</h1>
       <p class="lead">Each lab is a self-contained client engagement with a scenario, guided build blocks, checkpoints, a cost review and clean-up. Labs within a path build on each other, so start at Lab 1 of whichever cloud you choose.</p>
       <div class="meta-row">
-        <span class="meta-chip"><b data-lab-count>20</b> labs</span>
+        <span class="meta-chip"><b data-lab-count>20</b> labs live · <b data-lab-planned>120</b> planned</span>
         <span class="meta-chip"><b>3</b> cloud providers</span>
-        <span class="meta-chip">🎓 Beginner → Beginner+</span>
+        <span class="meta-chip">🧭 4 pathways</span>
         <span class="meta-chip">💰 Free-tier friendly</span>
       </div>
     </div>
@@ -78,6 +79,13 @@
         <button type="button" data-value="azure" aria-pressed="false">Microsoft Azure</button>
         <button type="button" data-value="gcp" aria-pressed="false">Google Cloud</button>
       </div>
+      <div class="filter-bar filter-bar-secondary" data-pathway-filter role="group" aria-label="Filter labs by pathway">
+        <button type="button" data-value="foundational" aria-pressed="true">Foundational</button>
+        <button type="button" data-value="intermediate" aria-pressed="false">Intermediate</button>
+        <button type="button" data-value="expert" aria-pressed="false">Expert</button>
+        <button type="button" data-value="professional" aria-pressed="false">Professional</button>
+        <a class="text-link" href="pathways.html">How pathways work</a>
+      </div>
 
       <div class="track-block" data-provider-group="aws">
         <div class="track-block-head">
@@ -88,7 +96,7 @@
           </div>
           <a class="text-link" href="aws.html">Path overview</a>
         </div>
-        <div class="labs-grid" data-lab-grid data-provider="aws"></div>
+        <div class="labs-grid" data-lab-grid data-provider="aws" data-pathway="foundational"></div>
       </div>
 
       <div class="track-block" data-provider-group="azure">
@@ -100,7 +108,7 @@
           </div>
           <a class="text-link" href="azure.html">Path overview</a>
         </div>
-        <div class="labs-grid" data-lab-grid data-provider="azure"></div>
+        <div class="labs-grid" data-lab-grid data-provider="azure" data-pathway="foundational"></div>
       </div>
 
       <div class="track-block" data-provider-group="gcp">
@@ -112,7 +120,7 @@
           </div>
           <a class="text-link" href="gcp.html">Path overview</a>
         </div>
-        <div class="labs-grid" data-lab-grid data-provider="gcp"></div>
+        <div class="labs-grid" data-lab-grid data-provider="gcp" data-pathway="foundational"></div>
       </div>
     </div>
   </section>
@@ -146,6 +154,7 @@
         <h4>Upepo Labs</h4>
         <a href="about.html">About</a>
         <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
@@ -158,6 +167,7 @@
 </footer>
 <script src="config.js"></script>
 <script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
 <script src="script.js"></script>
 <!-- /layout:footer -->
 </div>

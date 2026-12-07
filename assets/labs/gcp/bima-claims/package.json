@@ -1,0 +1,13 @@
+{
+  "name": "bima-claims-api",
+  "version": "1.0.0",
+  "description": "Bima Bora claims API (Upepo Labs GCP Lab 10 training app)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

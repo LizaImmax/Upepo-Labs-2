@@ -1,0 +1,39 @@
+# Boda Go ride-matching API, version 2 (Upepo Labs GCP Lab 9).
+# This is the release a developer pushed on Friday. Compare it with
+# boda-api.yaml: one line in the readiness probe is wrong.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boda-api
+  labels:
+    app: boda-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: boda-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: boda-api
+    spec:
+      containers:
+        - name: hello-app
+          image: us-docker.pkg.dev/google-samples/containers/gke/hello-app:2.0
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8081
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi

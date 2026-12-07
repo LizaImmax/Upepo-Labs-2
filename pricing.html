@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pricing | Upepo Labs</title>
-<meta name="description" content="Upepo Labs plans: the first five labs of every cloud are free. Pro unlocks the advanced labs, and Teams adds seats for bootcamps and employers.">
+<meta name="description" content="Upepo Labs plans: 15 Foundational labs free forever, then stacked plans for the Foundational, Intermediate, Expert and Professional pathways across AWS, Azure and Google Cloud.">
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
@@ -31,6 +31,7 @@
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
       <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
       <a href="aws.html" data-nav="aws">AWS</a>
       <a href="azure.html" data-nav="azure">Azure</a>
       <a href="gcp.html" data-nav="gcp">Google Cloud</a>
@@ -59,11 +60,11 @@
   <section class="page-hero">
     <div class="container">
       <p class="eyebrow">Pricing</p>
-      <h1>Start free. Go Pro when you're ready.</h1>
-      <p class="lead">Labs 1 to 5 of every cloud are free, for good: AWS, Azure and Google Cloud. Pro unlocks the advanced labs, from Lab 6 onward, as each one is released.</p>
+      <h1>Start free. Climb one pathway at a time.</h1>
+      <p class="lead">Foundational Labs 1 to 5 of every cloud are free forever. Each paid plan unlocks one more pathway, and every plan includes everything below it.</p>
       <div class="meta-row">
-        <span class="meta-chip"><b>15</b> free labs</span>
-        <span class="meta-chip"><b>5</b> Pro labs live · <b>10</b> on the roadmap</span>
+        <span class="meta-chip"><b>15</b> labs free forever</span>
+        <span class="meta-chip"><b>4</b> pathways · <b data-lab-planned>120</b> labs planned</span>
         <span class="meta-chip">💳 Cancel any time</span>
       </div>
     </div>
@@ -73,90 +74,144 @@
     <div class="container">
       <div class="alert alert-info pricing-notice" data-pricing-lab hidden></div>
 
-      <div class="pricing-grid">
-        <article class="price-card">
+      <div class="pricing-grid pricing-grid-5">
+        <article class="price-card" id="plan-free">
+          <p class="plan-step">Start here</p>
           <h3>Free</h3>
           <p class="price">$0 <small>forever</small></p>
-          <p>Everything you need to build your cloud foundations and pass a fundamentals exam.</p>
+          <p>Cloud fundamentals on all three clouds.</p>
           <ul>
-            <li>AWS Labs 1–5</li>
-            <li>Azure Labs 1–5</li>
-            <li>Google Cloud Labs 1–5</li>
+            <li>Foundational Labs 1–5 on AWS, Azure and Google Cloud (15 labs)</li>
             <li>Exam-style scenario questions in every lab</li>
-            <li>Notes, screenshots and progress saved, and synced when you sign in</li>
-            <li>PDF and GitHub README portfolio export</li>
-            <li class="is-off">Labs 6 and above</li>
+            <li>Branded PDF and GitHub README portfolio export</li>
+            <li>Progress synced when you sign in</li>
           </ul>
           <a class="button button-secondary" href="labs.html">Start a free lab</a>
         </article>
 
-        <article class="price-card is-featured" id="pro">
-          <span class="ribbon">Most popular</span>
-          <h3>Pro</h3>
+        <article class="price-card" id="plan-foundational">
+          <p class="plan-step">Pathway 1</p>
+          <h3>Foundational</h3>
           <p class="price">$9 <small>/ month</small></p>
-          <p>For learners going past fundamentals into architecture, operations and recovery.</p>
+          <p>The complete fundamentals pathway, ready for your first certification.</p>
           <ul>
             <li>Everything in Free</li>
-            <li>AWS Labs 6–10: auto scaling, compliance monitoring, CloudFront, Lambda, disaster recovery</li>
-            <li>Azure and Google Cloud Labs 6–10 as each is released</li>
-            <li>Capstone disaster-recovery runbook for your portfolio</li>
+            <li>All <b data-lab-planned=":foundational">30</b> Foundational labs, including Labs 6–10 on every cloud</li>
+            <li>Cloud Practitioner, AZ-900 and Cloud Digital Leader coverage</li>
           </ul>
-          <a class="button button-primary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Pro" data-checkout="pro">Get Pro</a>
+          <a class="button button-secondary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Foundational%20plan" data-checkout="foundational">Choose Foundational</a>
         </article>
 
-        <article class="price-card" id="teams">
-          <h3>Teams</h3>
-          <p class="price">Custom <small>per seat</small></p>
-          <p>For bootcamps, universities and employers training a cohort together.</p>
+        <article class="price-card is-featured" id="plan-intermediate">
+          <span class="ribbon">Most popular</span>
+          <p class="plan-step">Pathway 2</p>
+          <h3>Intermediate</h3>
+          <p class="price">$19 <small>/ month</small></p>
+          <p>Associate-level architecture and administration.</p>
           <ul>
-            <li>Everything in Pro for every seat</li>
-            <li>One invoice for the whole cohort</li>
-            <li>Help choosing a lab sequence for your programme</li>
-            <li>Discounts for non-profits and community programmes</li>
+            <li>Everything in Foundational</li>
+            <li><b data-lab-planned=":intermediate">30</b> Intermediate labs, with more added over time</li>
+            <li>Solutions Architect Associate, AZ-104 and Associate Cloud Engineer coverage</li>
           </ul>
-          <a class="button button-secondary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Teams" data-checkout="teams">Talk to us</a>
+          <a class="button button-primary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Intermediate%20plan" data-checkout="intermediate">Choose Intermediate</a>
         </article>
+
+        <article class="price-card" id="plan-expert">
+          <p class="plan-step">Pathway 3</p>
+          <h3>Expert</h3>
+          <p class="price">$29 <small>/ month</small></p>
+          <p>DevOps, security, data and containers in depth.</p>
+          <ul>
+            <li>Everything in Intermediate</li>
+            <li><b data-lab-planned=":expert">30</b> Expert labs, with more added over time</li>
+            <li>Developer, SysOps, security and data specialty coverage</li>
+          </ul>
+          <a class="button button-secondary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Expert%20plan" data-checkout="expert">Choose Expert</a>
+        </article>
+
+        <article class="price-card" id="plan-professional">
+          <p class="plan-step">Pathway 4</p>
+          <h3>Professional</h3>
+          <p class="price">$39 <small>/ month</small></p>
+          <p>Architect-level design, migration and multi-region resilience.</p>
+          <ul>
+            <li>Everything in Expert: every lab on the platform</li>
+            <li><b data-lab-planned=":professional">30</b> Professional labs, with more added over time</li>
+            <li>Professional architect and DevOps certification coverage</li>
+          </ul>
+          <a class="button button-secondary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Professional%20plan" data-checkout="professional">Choose Professional</a>
+        </article>
+      </div>
+
+      <div class="teams-band" id="plan-teams">
+        <div>
+          <p class="eyebrow">Teams</p>
+          <h3>Training a cohort? Every pathway for every seat.</h3>
+          <p>One invoice for bootcamps, universities and employers, help choosing a lab sequence, and discounts for non-profits and community programmes.</p>
+        </div>
+        <a class="button button-primary" href="mailto:labs@upepo.io?subject=Upepo%20Labs%20Teams" data-checkout="premium">Talk to us</a>
       </div>
     </div>
   </section>
 
-  <section class="section section-alt" id="roadmap">
+  <section class="section section-alt">
     <div class="container">
       <div class="section-heading">
-        <p class="eyebrow">What Pro includes</p>
-        <h2>Live Pro labs and the roadmap</h2>
-        <p>Every Pro lab follows the same format as the free ones: a real client, a mission, guided blocks with expected output, a deliberate debug moment, cost review, exam-style questions and clean-up.</p>
+        <p class="eyebrow">Compare</p>
+        <h2>What each plan unlocks</h2>
       </div>
-      <h3 class="roadmap-head">Amazon Web Services</h3>
-      <div class="labs-grid" data-lab-grid data-provider="aws" data-track-pro></div>
-      <h3 class="roadmap-head">Microsoft Azure · coming soon</h3>
-      <div class="labs-grid" data-lab-grid data-provider="azure" data-track="Azure Pro"></div>
-      <h3 class="roadmap-head">Google Cloud · coming soon</h3>
-      <div class="labs-grid" data-lab-grid data-provider="gcp" data-track="GCP Pro"></div>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th>Pathway</th><th>Free</th><th>Foundational</th><th>Intermediate</th><th>Expert</th><th>Professional</th></tr></thead>
+          <tbody>
+            <tr><td><a href="pathways.html#foundational">Foundational</a> Labs 1–5 (15 labs)</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td><a href="pathways.html#foundational">Foundational</a> Labs 6–10 (15 labs)</td><td>–</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td><a href="pathways.html#intermediate">Intermediate</a> (<span data-lab-planned=":intermediate">30</span> labs)</td><td>–</td><td>–</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td><a href="pathways.html#expert">Expert</a> (<span data-lab-planned=":expert">30</span> labs)</td><td>–</td><td>–</td><td>–</td><td>✓</td><td>✓</td></tr>
+            <tr><td><a href="pathways.html#professional">Professional</a> (<span data-lab-planned=":professional">30</span> labs)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted-note">Labs marked "Coming soon" are being written. Each one is released to the matching plan as soon as it's ready.</p>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container narrow">
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">Paid Foundational labs</p>
+        <h2>Labs 6–10 on every cloud</h2>
+        <p>The second half of the Foundational pathway, included from the Foundational plan up. <a href="pathways.html">See every pathway and lab →</a></p>
+      </div>
+      <div class="labs-grid" data-lab-grid data-pathway="foundational" data-track-paid></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container-narrow">
       <div class="section-heading">
         <p class="eyebrow">Questions</p>
-        <h2>Before you upgrade</h2>
+        <h2>Before you subscribe</h2>
       </div>
       <div class="faq">
         <details>
-          <summary>Do I need Pro to pass a fundamentals exam?</summary>
-          <div>No. The free labs cover the core services and concepts tested in AWS Cloud Practitioner, Azure AZ-900 and Google Cloud Digital Leader, and every lab includes exam-style practice questions.</div>
+          <summary>Do I need a paid plan to pass a fundamentals exam?</summary>
+          <div>No. The 15 free labs cover the core services and concepts tested in AWS Cloud Practitioner, AZ-900 and Cloud Digital Leader, and every lab includes exam-style practice questions. The paid Foundational labs go deeper on the same exams.</div>
         </details>
         <details>
-          <summary>Does Pro include the cloud provider's bill?</summary>
-          <div>No. You run every lab in your own AWS, Azure or Google Cloud account. Most labs stay inside the free tier, and every lab ends with a cost review and clean-up steps. Pro labs that use paid resources say so up front and tell you how to keep the cost to cents.</div>
+          <summary>What does "stacked" mean?</summary>
+          <div>Each plan includes every pathway below it. Professional unlocks every lab on the platform; Intermediate unlocks the Foundational and Intermediate pathways.</div>
+        </details>
+        <details>
+          <summary>Does a plan include the cloud provider's bill?</summary>
+          <div>No. You run every lab in your own AWS, Azure or Google Cloud account. Most labs stay inside the free tier, and every lab ends with a cost review and clean-up steps. Labs that use paid resources say so up front and show you how to keep the cost to cents.</div>
         </details>
         <details>
           <summary>How do I get access after paying?</summary>
-          <div>Create a free account with the same email address you pay with. Once the payment is confirmed, your account is upgraded and Pro labs unlock the next time you sign in.</div>
+          <div>Create a free account with the same email address you pay with. Once the payment is confirmed, your account is upgraded and the labs unlock the next time you sign in.</div>
         </details>
         <details>
-          <summary>Can I cancel?</summary>
+          <summary>Can I cancel or change plan?</summary>
           <div>Yes, any time. You keep access until the end of the period you paid for, and your notes stay in your browser either way.</div>
         </details>
       </div>
@@ -192,6 +247,7 @@
         <h4>Upepo Labs</h4>
         <a href="about.html">About</a>
         <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
@@ -204,6 +260,7 @@
 </footer>
 <script src="config.js"></script>
 <script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
 <script src="script.js"></script>
 <!-- /layout:footer -->
 </div>

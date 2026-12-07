@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCP Lab 7 - The Clinic Chain's Shared Database | Upepo Labs</title>
+<meta name="description" content="A scenario-based Google Cloud lab: Cloud SQL for PostgreSQL with high availability, authorised connections, failover, automated backups and point-in-time recovery for a chain of clinics.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="gcp">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="gcp-lab-7">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational • Google Cloud • Managed Databases</p>
+<h1>GCP Lab 7: The Clinic Chain's Shared Database</h1>
+<p class="hero-text">Four clinics share one appointments database, and on Monday morning a receptionist's mistake deletes every booking. Build a highly available Cloud SQL database, fail it over on purpose, make the same mistake, and recover the data to the minute before it happened.</p>
+<p class="hero-text"><em>Maps to Google Cloud Associate Cloud Engineer (plan and implement data solutions: Cloud SQL, backups, high availability) and Cloud Digital Leader (managed databases)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 110–130 Minutes (including database creation time)</span>
+<span>💰 {'rows': [('afya-db (Enterprise, 1 vCPU, 3.75 GB, HA)', 'About 2 hours (HA doubles the compute price)', '≈ $0.30–0.60'), ('afya-db-restored (clone, also HA)', 'About 45 minutes', '≈ $0.10–0.25'), ('Storage, backups and logs', '10 GB SSD each, a few hours', '≈ $0.05'), ('<strong>Total</strong>', '', '<strong>≈ $0.50–1.50</strong>')], 'note': "A small HA Cloud SQL instance costs roughly $100–150 a month, about twice a single-zone one. Afya Pamoja's lost morning meant patients turned away, a call centre rebooking 120 appointments by hand, and lost trust in a health service. Check the Cloud SQL pricing page for your region and edition.", 'prompt': "Price Afya Pamoja's database for a month two ways: single-zone and HA (same 2 vCPU / 7.5 GB machine and 20 GB SSD). Is HA worth the difference for four clinics? What about for forty?"}</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: GCP Lab 2 (a VM you looked after yourself) and Azure Lab 8 (RPO and RTO). Today the database is managed for you, but the decisions about failure are still yours.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Google Cloud project with billing enabled, and Cloud Shell</span></label>
+<label><input type="checkbox"><span>The clinics' database script: <a class="download-link" href="assets/labs/gcp/afya-pamoja.sql" download>afya-pamoja.sql</a> (creates 4 clinics and 120 fictional appointments; you'll download it in Block 3)</span></label>
+<label><input type="checkbox"><span>About 2 hours. Creating a highly available database takes 10–15 minutes; the page tells you what to read meanwhile</span></label>
+<label><input type="checkbox"><span>The clean-up section open in a second tab: Cloud SQL bills by the hour while it exists, even when idle</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Cloud Shell Variables and APIs</h2></div>
+<pre>PROJECT=$(gcloud config get-value project)
+REGION=africa-south1           # use us-central1 if a command says the region isn't available
+DB=afya-db
+DBPASS=$(openssl rand -base64 15 | tr -d '/+=')
+echo "Database password: $DBPASS"
+gcloud services enable sqladmin.googleapis.com</pre>
+<div class="success-card">✅ Check: a password prints. Copy it somewhere safe for this lab: you'll type it when connecting, and Cloud Shell forgets variables when it restarts.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>The Database Is the Business</h2></div>
+<p class="hero-text">Servers can be replaced and code can be redeployed, but the data in a database is the business itself: the bookings, payments and records nobody can recreate. That's why databases get the most careful protection, and why most companies choose a <strong>managed database</strong>, where the cloud provider handles installation, patching, backups and replication.</p>
+<p class="hero-text">Managed doesn't mean you stop deciding. You still choose how available it must be (one zone or two), how far back you can recover, and who can connect. Above all, you have to practise recovering, because the moment you need it is the worst moment to learn how.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Monday, 7:52am in Kisumu</h2></div>
+<div class="scenario-card">
+<p>Afya Pamoja runs four clinics in western Kenya: Kisumu, Kakamega, Bungoma and Busia. All four use one appointments system, backed by a single PostgreSQL database on a VM that the founder's nephew set up three years ago.</p>
+<p>Last Monday at 7:52am, a receptionist in Kisumu tried to cancel one patient's appointment using a database tool she'd been shown once. She ran the delete without the condition that picks the one appointment. Every booking in all four clinics vanished. The nightly backup was from 2am, but bookings made by the call centre overnight and early in the morning were lost, and mothers turned up for antenatal checks the system didn't know about.</p>
+<p>The operations director, Dr. Wycliffe Odhiambo, has asked for three things: <em>"A database that doesn't go down when one machine does. A way to go back to any minute, not just 2am. And a test, done in front of me, that proves it works."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Available, Reachable, Recoverable</h2></div>
+<div class="success-card">Create a highly available Cloud SQL for PostgreSQL instance with automated backups and point-in-time recovery, connect to it the safe way, load the clinics' appointments, run a failover drill, reproduce the receptionist's mistake, and restore the data to the minute before it happened.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What does high availability protect against, and what doesn't it protect against?</li>
+<li>Why shouldn't a database accept connections from the whole internet, and how do you connect to it instead?</li>
+<li>What's the difference between restoring a nightly backup and point-in-time recovery?</li>
+<li>When you've recovered the lost data into a copy, how do you get it back to the clinics?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Cloud SQL</h2></div>
+<ul class="feature-list">
+<li><strong>Cloud SQL</strong>: managed MySQL, PostgreSQL and SQL Server. Google runs the database software, patches it and backs it up; you manage the data and settings.</li>
+<li><strong>High availability (regional)</strong>: a primary in one zone and a standby in another, with every write copied to both. If the primary's zone fails, Cloud SQL switches to the standby automatically.</li>
+<li><strong>Automated backups</strong>: a daily backup kept for 7 days by default.</li>
+<li><strong>Point-in-time recovery (PITR)</strong>: uses the database's transaction logs to rebuild it as it was at any moment within the retention window, to the second.</li>
+<li><strong>Clone</strong>: a new, separate instance created from an existing one, optionally at a point in time. Recovery creates a clone rather than overwriting the original.</li>
+<li><strong>Authorised networks and the Cloud SQL Auth Proxy</strong>: ways to control who can connect. <code>gcloud sql connect</code> adds your Cloud Shell address for a few minutes only.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>AWS: Cloud SQL ≈ Amazon RDS, HA ≈ Multi-AZ, PITR ≈ RDS point-in-time restore. Azure: Azure Database for PostgreSQL flexible server with zone-redundant HA.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Primary / standby</strong>: the instance serving reads and writes, and its synchronised copy waiting to take over</li>
+<li><strong>Synchronous replication</strong>: a write isn't confirmed until it's on both primary and standby, so a failover loses nothing</li>
+<li><strong>Failover</strong>: switching service from the primary to the standby</li>
+<li><strong>Write-ahead log (WAL)</strong>: PostgreSQL's running record of every change, which PITR replays up to the chosen moment</li>
+<li><strong>Recovery window</strong>: how far back point-in-time recovery can go (7 days by default for PostgreSQL on the Enterprise edition)</li>
+<li><strong>Edition</strong>: Cloud SQL Enterprise or Enterprise Plus, which differ in performance, availability and price. This lab uses Enterprise</li>
+<li><strong>Public IP vs private IP</strong>: whether the database has an internet-facing address (with nobody allowed by default) or only an address inside your VPC</li>
+<li><strong>Human error</strong>: the most common cause of data loss, and the one replication copies faithfully</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Clinic apps (4 sites)
+        │  connect only through authorised paths (gcloud sql connect / Auth Proxy)
+        ▼
+ Cloud SQL for PostgreSQL  afya-db  (Enterprise, HA: regional)
+   ├─ primary  ─ zone a  ◀── synchronous copy ──▶ standby ─ zone b      (survives a zone failure)
+   ├─ automated daily backups (7 kept)
+   └─ write-ahead logs ──▶ point-in-time recovery ──▶ clone afya-db-restored @ 07:51:59
+                                                       (survives human error)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>HA vs Backups vs PITR</h2></div>
+<table>
+<thead><tr><th>Protection</th><th>Saves you from</th><th>Doesn't save you from</th><th>Data lost</th></tr></thead>
+<tbody>
+<tr><td>High availability</td><td>A machine or zone failing</td><td>A bad DELETE (copied to the standby instantly)</td><td>None</td></tr>
+<tr><td>Nightly backup</td><td>Mistakes and corruption</td><td>Losing everything since the backup</td><td>Up to 24 hours</td></tr>
+<tr><td>Point-in-time recovery</td><td>Mistakes and corruption</td><td>Mistakes older than the recovery window</td><td>Seconds</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> high availability and backups solve different problems. Afya Pamoja's receptionist would have deleted the appointments from both the primary and the standby in the same instant. Only PITR gets them back to 7:51.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Dr. Odhiambo asks: "If we have a standby database, why do we also need backups?" Answer him in two sentences.</span>
+<textarea data-doc-title="Checkpoint 1 - HA vs Backups vs PITR"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>HA Instance</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Debug: Connect</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Load Data</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Failover</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>The Mistake</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>PITR Clone</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>On-Demand Backup</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create a Highly Available Database</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>One command creates the primary and standby in different zones, turns on daily backups and enables point-in-time recovery. Choosing the Enterprise edition and a small machine keeps the lab cheap.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the instance (10–15 minutes):</li>
+</ol>
+<pre>gcloud sql instances create $DB --database-version POSTGRES_16 --edition ENTERPRISE \
+  --tier db-custom-1-3840 --region $REGION --availability-type REGIONAL \
+  --backup-start-time 23:00 --enable-point-in-time-recovery \
+  --root-password "$DBPASS"</pre>
+<ol start="2">
+<li><strong>While it's creating</strong>, read the glossary and the table above, and answer the Before You Build question.</li>
+<li>When it finishes, check its settings:</li>
+</ol>
+<pre>gcloud sql instances describe $DB \
+  --format="table(state, settings.availabilityType, gceZone, secondaryGceZone, settings.backupConfiguration.pointInTimeRecoveryEnabled)"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>STATE     AVAILABILITY_TYPE  GCE_ZONE         SECONDARY_GCE_ZONE  POINT_IN_TIME_RECOVERY_ENABLED
+RUNNABLE  REGIONAL           africa-south1-b  africa-south1-a     True</pre><p>Your zones may differ. What matters is two different zones.</p>
+</div>
+<div class="success-card">✅ Check: The instance is <code>RUNNABLE</code>, <code>REGIONAL</code>, has two different zones and has PITR enabled.</div>
+<div class="info-card"><p>💡 <strong>If creation fails</strong> with a message about the tier or edition, run <code>gcloud sql tiers list --filter="tier~custom-1"</code> to see what's available, or switch <code>REGION</code> to <code>us-central1</code>. If it says the instance name was recently used, change <code>DB</code> to <code>afya-db2</code>.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the instance settings showing REGIONAL and two zones</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="block-1 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>The Debug Moment: The Connection Times Out</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The instance has a public IP address, so you might expect to connect straight to it. Try it. Cloud SQL blocks every connection by default unless it comes from an authorised network or through the Auth Proxy, which is exactly what you want for patients' data.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Get the address and try a direct connection:</li>
+</ol>
+<pre>DBIP=$(gcloud sql instances describe $DB --format="value(ipAddresses[0].ipAddress)")
+echo $DBIP
+psql "host=$DBIP user=postgres dbname=postgres connect_timeout=10"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>psql: error: connection to server at "34.x.x.x", port 5432 failed: timeout expired</pre>
+</div>
+<div class="success-card">✅ Check: The direct connection times out after 10 seconds.</div>
+<div class="info-card"><p>💡 <strong>The tempting wrong fix</strong> is to add <code>0.0.0.0/0</code> to the authorised networks so "it just works". That opens the database's login page to the whole internet, where automated scanners will try passwords within hours. The right fixes are a short-lived authorisation (next block), the Cloud SQL Auth Proxy, or a private IP inside your VPC.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ Explain to Dr. Odhiambo why a database holding patient appointments should refuse connections unless they come through an approved path.</span>
+<textarea data-doc-title="Block 2 - Why Block by Default?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Connect the Safe Way and Load the Appointments</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p><code>gcloud sql connect</code> uses your Google login to authorise your Cloud Shell's address for five minutes and then opens <code>psql</code>. You'll create the clinics' database and load the appointments.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Download the script and create the database:</li>
+</ol>
+<pre>cd ~ &amp;&amp; curl -fsSO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/afya-pamoja.sql
+gcloud sql databases create afya --instance $DB</pre>
+<ol start="2">
+<li>Connect (it takes about 30 seconds to authorise; paste the password when asked):</li>
+</ol>
+<pre>gcloud sql connect $DB --user postgres --database afya</pre>
+<ol start="3">
+<li>At the <code>afya=&gt;</code> prompt, load the script and check it:</li>
+</ol>
+<pre>\i afya-pamoja.sql
+SELECT count(*) FROM appointments;</pre>
+<ol start="4">
+<li>Type <code>\q</code> to leave <code>psql</code>.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>   town   | appointments
+----------+--------------
+ Bungoma  |           30
+ Busia    |           30
+ Kakamega |           30
+ Kisumu   |           30
+(4 rows)
+
+ count
+-------
+   120</pre><p>Two <em>table does not exist, skipping</em> notices at the start are normal.</p>
+</div>
+<div class="success-card">✅ Check: 120 appointments across four clinics.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: 120 appointments loaded through gcloud sql connect</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Failover Drill: Lose the Primary's Zone</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>High availability is only real if failover works. You'll trigger a manual failover, which is exactly what Cloud SQL does automatically when a zone fails, then check the zones swapped and no data was lost.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Note the zones, fail over (1–3 minutes), and check again:</li>
+</ol>
+<pre>gcloud sql instances describe $DB --format="value(gceZone, secondaryGceZone)"
+gcloud sql instances failover $DB --quiet
+gcloud sql instances describe $DB --format="value(gceZone, secondaryGceZone)"
+gcloud sql operations list --instance $DB --limit 1 \
+  --format="table(operationType, status, startTime, endTime)"</pre>
+<ol start="2">
+<li>Reconnect and count the appointments:</li>
+</ol>
+<pre>gcloud sql connect $DB --user postgres --database afya
+SELECT count(*) FROM appointments;
+\q</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>africa-south1-b  africa-south1-a
+africa-south1-a  africa-south1-b
+
+TYPE      STATUS  START_TIME                     END_TIME
+FAILOVER  DONE    2026-12-07T09:41:03.211+00:00  2026-12-07T09:42:20.874+00:00
+
+ count
+-------
+   120</pre>
+</div>
+<div class="success-card">✅ Check: The two zones swapped, the failover operation is DONE, and all 120 appointments are still there.</div>
+<div class="info-card"><p>💡 Look at the start and end times: a failover takes about a minute, during which connections drop. Applications should retry their connections, so a failover is a blip, not an outage.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ From the operation's start and end times, how long did the failover take? What would the receptionists notice during that time?</span>
+<textarea data-doc-title="Block 4 - Measured Failover"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Monday, 7:52am: Make the Receptionist's Mistake</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now the human error. You'll record the exact time first (in a real incident you'd find it from logs or from the person), then run the delete without its <code>WHERE</code> condition, as the receptionist did.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Connect again, record the time, wait a few seconds, and make the mistake:</li>
+</ol>
+<pre>gcloud sql connect $DB --user postgres --database afya
+SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS safe_point;
+SELECT pg_sleep(5);
+DELETE FROM appointments;   -- she meant: DELETE FROM appointments WHERE id = 42;
+SELECT count(*) FROM appointments;
+\q</pre>
+<ol start="2">
+<li>Back in Cloud Shell, save the safe point you copied (replace the example):</li>
+</ol>
+<pre>T=2026-12-07T09:50:12Z</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>      safe_point
+----------------------
+ 2026-12-07T09:50:12Z
+
+DELETE 120
+ count
+-------
+     0</pre>
+</div>
+<div class="success-card">✅ Check: <code>DELETE 120</code>, a count of 0, and the safe-point time saved in <code>T</code>.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"We have a standby in another zone. Can't we just fail over to that?" (Think about Block 4 before you answer.)</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the safe point, DELETE 120 and the count of 0</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Recover to the Minute Before</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Point-in-time recovery creates a new instance as the database was at your safe point. The damaged instance is left untouched, so nothing else is lost while you work and you can compare the two.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Wait 5 minutes after the delete (so the transaction logs covering your safe point are archived), then clone (10–15 minutes):</li>
+</ol>
+<pre>gcloud sql instances clone $DB afya-db-restored --point-in-time "$T"</pre>
+<ol start="2">
+<li>Connect to the clone (same password) and check:</li>
+</ol>
+<pre>gcloud sql connect afya-db-restored --user postgres --database afya
+SELECT count(*) FROM appointments;
+SELECT c.town, count(*) FROM appointments a JOIN clinics c ON c.id = a.clinic_id GROUP BY c.town ORDER BY 1;
+\q</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre> count
+-------
+   120
+
+   town   | count
+----------+-------
+ Bungoma  |    30
+ Busia    |    30
+ Kakamega |    30
+ Kisumu   |    30</pre>
+</div>
+<div class="success-card">✅ Check: The clone has all 120 appointments; the original still has 0.</div>
+<div class="info-card"><p>💡 <strong>If the clone fails</strong> with a message that the point in time isn't available yet, wait five more minutes and run it again. If it says the time is before the earliest recovery point, check that <code>T</code> is after you created the instance and is written in UTC with a <code>Z</code> on the end.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: 120 appointments in afya-db-restored</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+<label class="doc-card"><span>✍️ The clinics' app still points at afya-db. Describe two ways to get them the recovered appointments, and the risk of each (think about bookings made since the mistake).</span>
+<textarea data-doc-title="Block 6 - Getting the Data Home"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Take a Backup Before Risky Work</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Automated backups run nightly. Before anything risky (an upgrade, a data fix, training a new receptionist), take an on-demand backup so there's a known-good point with a name you'll recognise.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Take a backup of the clone (the good copy) and list backups:</li>
+</ol>
+<pre>gcloud sql backups create --instance afya-db-restored --description "after-recovery-$(date +%F)"
+gcloud sql backups list --instance afya-db-restored --format="table(id, type, status, description)"
+gcloud sql instances describe $DB --format="value(settings.backupConfiguration.backupRetentionSettings.retainedBackups, settings.backupConfiguration.transactionLogRetentionDays)"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>ID             TYPE       STATUS      DESCRIPTION
+1765100000000  ON_DEMAND  SUCCESSFUL  after-recovery-2026-12-07
+
+7	7</pre><p>7 backups kept and 7 days of transaction logs: Afya Pamoja can go back to any second in the last week.</p>
+</div>
+<div class="success-card">✅ Check: An ON_DEMAND backup shows SUCCESSFUL, and the original instance keeps 7 backups and 7 days of logs.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="doc-card"><span>✍️ Recovery worked, but prevention is cheaper. Suggest two changes so a receptionist can't delete every appointment again (think about who connects to the database, and with which permissions).</span>
+<textarea data-doc-title="Block 7 - Prevent It Happening Again"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>afya-db (Enterprise, 1 vCPU, 3.75 GB, HA)</td><td>About 2 hours (HA doubles the compute price)</td><td>≈ $0.30–0.60</td></tr>
+<tr><td>afya-db-restored (clone, also HA)</td><td>About 45 minutes</td><td>≈ $0.10–0.25</td></tr>
+<tr><td>Storage, backups and logs</td><td>10 GB SSD each, a few hours</td><td>≈ $0.05</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.50–1.50</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>A small HA Cloud SQL instance costs roughly $100–150 a month, about twice a single-zone one. Afya Pamoja's lost morning meant patients turned away, a call centre rebooking 120 appointments by hand, and lost trust in a health service. Check the Cloud SQL pricing page for your region and edition.</p>
+</div>
+<label class="doc-card"><span>✍️ Price Afya Pamoja's database for a month two ways: single-zone and HA (same 2 vCPU / 7.5 GB machine and 20 GB SSD). Is HA worth the difference for four clinics? What about for forty?</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. PITR goes back 7 days by default. A billing error is discovered after 3 weeks. Which other protection would let you recover, and how would you set it up?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. The clinic app currently logs in as <code>postgres</code>, the most powerful user. Design the database users you'd create instead, and what each may do.</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. A read replica in another region could take reporting load off the primary. What else could it do in a regional disaster, and what would it not protect against?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. Dr. Odhiambo asks for the database to be "100% safe". Write the honest answer.</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Dr. Odhiambo: what happens now if a server fails, how far back the clinics can recover a mistake, what it costs per month, and what the test showed. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>GCP Lab 7</h2></div>
+<div class="architecture-card">
+<pre>
+GCP Lab 6: events through Pub/Sub (messages wait, bad ones set aside)
+GCP Lab 7: Cloud SQL afya-db (HA: primary + standby in two zones)
+             ├─ daily backups + on-demand backups
+             └─ PITR ─▶ clone at the safe point (recovers human error)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Managed databases · Cloud SQL editions and machine tiers · regional high availability with synchronous replication · failover and its measured duration · public IP, authorised networks and gcloud sql connect · why not 0.0.0.0/0 · automated and on-demand backups · write-ahead logs and point-in-time recovery · recovering into a clone · HA vs backups vs PITR · human error as the main risk · least-privilege database users</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Dr. Odhiambo's Recovery Test Report</h2></div>
+<p class="hero-text">In under 150 words, report what you tested, the measured failover time, how much data PITR recovered, and what you recommend.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> recovery created a separate copy of the database; moving the data back into service still needs a careful, rehearsed procedure, and any bookings made after the mistake must be merged. The bigger fix is preventing it: the clinics' tools shouldn't connect as an all-powerful user.</p></div>
+<label class="doc-card"><span>Dr. Odhiambo's Recovery Test Report</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Add a Read Replica for Reports</h2></div>
+<div class="info-card">
+<p>The head office runs heavy monthly reports that slow down the receptionists. Create a read replica: <code>gcloud sql instances create afya-db-replica --master-instance-name $DB --region $REGION --tier db-custom-1-3840</code> (10 minutes). Connect to it and run <code>SELECT count(*) FROM clinics;</code>, then try <code>INSERT INTO clinics (name, town) VALUES ('Test','Test');</code>: it fails because a replica is read-only. Delete the replica at clean-up before the primary.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-7">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Afya Pamoja's Cloud SQL database must keep running if one zone fails. What should you configure?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>High availability (regional) with a standby in another zone</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A read replica in the same zone</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Daily backups only</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A larger machine type</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Regional HA keeps a synchronous standby in a second zone and fails over automatically.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A receptionist deleted every appointment at 07:52. The nightly backup ran at 02:00. How can you recover data up to 07:51?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Point-in-time recovery, cloning the instance to a timestamp just before the delete</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Restore the 02:00 backup</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Fail over to the HA standby</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Promote a read replica</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> PITR replays transaction logs to any moment within the retention window. The standby already has the delete.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A direct psql connection to a Cloud SQL public IP times out from Cloud Shell. What's the recommended way to connect for administration?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use gcloud sql connect or the Cloud SQL Auth Proxy</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Disable SSL</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Add 0.0.0.0/0 to authorised networks</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Open port 5432 in the default firewall</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Cloud SQL blocks connections unless authorised. gcloud sql connect authorises your IP briefly; the Auth Proxy uses IAM. Opening to 0.0.0.0/0 exposes the database.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> What does a Cloud SQL point-in-time recovery produce?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A CSV export in Cloud Storage</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>An in-place rollback of the original instance</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A read replica</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A new instance (a clone) at the chosen time, leaving the original untouched</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> PITR creates a clone, so you can verify recovered data before deciding how to bring it back.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which statement about HA and backups is correct?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>HA protects against accidental deletes</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Backups make failover faster</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>HA protects against infrastructure failure; backups and PITR protect against data errors such as accidental deletes</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>HA replaces the need for backups</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> HA replicates every change immediately, including mistakes. Recovery from human error needs backups or PITR.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the clone: <code>gcloud sql instances delete afya-db-restored --quiet</code></li>
+<li>If you did the stretch goal, delete the replica: <code>gcloud sql instances delete afya-db-replica --quiet</code></li>
+<li>Delete the original: <code>gcloud sql instances delete $DB --quiet</code></li>
+<li>Remove the script if you like: <code>rm ~/afya-pamoja.sql</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud sql instances list</code> shows no Afya Pamoja instances.</div>
+<div class="info-card"><p>Deleting an instance also deletes its automated and on-demand backups. In real life, export anything you must keep to Cloud Storage first. The instance name can't be reused for about a week.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>GCP Lab 8: The Streaming Startup's Global Launch</h2></div>
+<p class="hero-text">Afya Pamoja's data is safe in one region. In GCP Lab 8, a music-streaming startup launches across Africa and Europe on the same day, and its single server in Iowa can't keep up. You'll put a global load balancer in front of servers on two continents and add a CDN.</p>
+<a class="button button-primary" href="gcp-lab-8.html">Continue To GCP Lab 8 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

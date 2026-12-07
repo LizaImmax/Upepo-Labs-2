@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCP Lab 10 - The Insurer's Observability Overhaul | Upepo Labs</title>
+<meta name="description" content="A scenario-based Google Cloud lab: Cloud Run revisions, uptime checks, log-based metrics, alerting policies, SLOs with error budgets, and traffic rollback for an insurer's claims API.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="gcp">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <a href="labs.html" data-nav="labs">All Labs</a>
+      <a href="pathways.html" data-nav="pathways">Pathways</a>
+      <a href="aws.html" data-nav="aws">AWS</a>
+      <a href="azure.html" data-nav="azure">Azure</a>
+      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="gcp-lab-10">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational • Google Cloud • Observability &amp; Reliability</p>
+<h1>GCP Lab 10: The Insurer's Observability Overhaul</h1>
+<p class="hero-text">An insurer's claims API is green on every dashboard while customers can't submit claims. Deploy it to Cloud Run, find out why your checks see a different world from your customers, turn failed requests into a metric and an alert, set a service level objective, and roll a bad release back in one command.</p>
+<p class="hero-text"><em>Maps to Google Cloud Associate Cloud Engineer (ensure successful operation: Cloud Monitoring, Cloud Logging, alerting, Cloud Run revisions) and Cloud Digital Leader (SRE and operations)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 {'rows': [('Cloud Run', 'A few thousand requests', '$0.00 (free tier)'), ('Cloud Build and Artifact Registry', 'One build, one small image', '$0.00–0.05'), ('Uptime check, log-based metric, alerts and SLO', 'A few hours', '$0.00 (within free allotments)'), ('Cloud Logging', 'A few thousand log lines', '$0.00 (first 50 GB free)'), ('<strong>Total</strong>', '', '<strong>≈ $0.00–0.10</strong>')], 'note': 'Uptime checks, alerting and SLO monitoring cost little or nothing at this scale; check the Cloud Monitoring pricing page for current allotments. Two days of failed claims cost Bima Bora a live radio segment of complaints, in a market where trust is the whole product.', 'prompt': "Bima Bora's API serves 300,000 requests a week. Estimate Cloud Run's monthly cost at 200 ms and 512 MiB per request, then add monitoring. Compare it with the cost of the marketing campaign needed to win back trust after Monday."}</span>
+<span>🎓 Beginner+</span>
+</div>
+<p class="hero-text">🔗 Builds on: GCP Lab 3 (Cloud Run) and Azure Lab 9 (alerts that wake the right person). Today you measure what customers experience, not what servers report.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Google Cloud project with billing enabled, and Cloud Shell</span></label>
+<label><input type="checkbox"><span>An email address you can check during the lab</span></label>
+<label><input type="checkbox"><span>The Bima Bora claims API (you'll download it in Block 1). For reference: <a class="download-link" href="assets/labs/gcp/bima-claims/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/gcp/bima-claims/package.json" download>package.json</a></span></label>
+<label><input type="checkbox"><span>About 2 hours. Uptime checks and alerts take a few minutes to react; the page tells you what to do while you wait</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Cloud Shell Variables and APIs</h2></div>
+<pre>PROJECT=$(gcloud config get-value project)
+REGION=africa-south1           # use us-central1 if a command says the region isn't available
+gcloud config set run/region $REGION
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
+  monitoring.googleapis.com logging.googleapis.com</pre>
+<div class="info-card"><p>💡 Cloud Shell forgets variables when the session restarts. Paste this block again, plus <code>URL</code> from Block 1, if a command later complains about an empty value.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Green Dashboards, Angry Customers</h2></div>
+<p class="hero-text">Most monitoring starts from the inside: is the server running, is CPU normal, is memory fine? All of that can be perfect while customers fail, because of a permission, a bad release or a broken dependency. Site reliability engineering (SRE), the approach Google uses for its own services, starts from the outside instead: <em>what do users actually experience?</em></p>
+<p class="hero-text">SRE gives that a vocabulary. A <strong>service level indicator (SLI)</strong> measures user experience, such as the share of requests that succeed. A <strong>service level objective (SLO)</strong> sets a target, such as 99.5% over 7 days. What's left, 0.5%, is the <strong>error budget</strong>: the amount of failure you can afford. Alerts fire when you're spending that budget too fast, not every time one request fails.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"Your App Is Broken" on Radio Citizen</h2></div>
+<div class="scenario-card">
+<p>Bima Bora sells low-cost motorbike and health cover in Kenya and Tanzania. Customers file claims through a mobile app that calls a claims API. Fast claims are the company's promise: the radio adverts say "Claim in five minutes".</p>
+<p>On Monday a caller to a morning radio show said she had tried to file a claim for her damaged bodaboda for two days and the app kept saying "Please try again later". The host asked listeners whether they'd had the same experience. The phones didn't stop. Meanwhile, the operations dashboard showed the claims service as healthy: CPU fine, memory fine, no crashes.</p>
+<p>The head of operations, Neema Mushi, wants answers: <em>"How can the dashboard say green while customers say red? I want to know before a radio presenter does, I want a number we can promise customers, and when a release breaks things, I want it undone in minutes."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Measure What Customers Feel</h2></div>
+<div class="success-card">Deploy Bima Bora's claims API to Cloud Run, add an uptime check that tests it the way the app does, turn failed requests into a log-based metric and an email alert, define an availability SLO with an error budget, then ship a bad release, watch it get caught, and roll traffic back to the last good revision.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why can servers look healthy while users fail?</li>
+<li>What should you measure to know what users experience?</li>
+<li>What makes an SLO target realistic, and why isn't it 100%?</li>
+<li>How do you undo a bad release fastest: fix the code, redeploy, or move traffic?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Cloud Monitoring and Cloud Run</h2></div>
+<ul class="feature-list">
+<li><strong>Uptime check</strong>: Google probes your URL from several places in the world every minute or more and records whether it succeeded.</li>
+<li><strong>Cloud Logging</strong>: collects every request Cloud Run serves, with its status code and latency, plus everything your app prints.</li>
+<li><strong>Log-based metric</strong>: a counter you define with a log filter, such as "requests with status 500 or more", which you can chart and alert on.</li>
+<li><strong>Alerting policy and notification channel</strong>: the condition that counts as a problem, and where to send the notice (email, SMS, Slack, and more).</li>
+<li><strong>SLO monitoring</strong>: Cloud Monitoring can define a service's SLO, track its error budget and alert on burn rate.</li>
+<li><strong>Cloud Run revisions</strong>: every deploy or configuration change creates a new, immutable revision. You choose how traffic is split between revisions.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>AWS: uptime check ≈ CloudWatch Synthetics canary, log-based metric ≈ CloudWatch metric filter, SLOs ≈ CloudWatch Application Signals. Azure: Application Insights availability tests and Azure Monitor alerts.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>SLI (service level indicator)</strong>: a measurement of user experience, such as successful requests ÷ all requests</li>
+<li><strong>SLO (service level objective)</strong>: the target for an SLI over a period, such as 99.5% over 7 days</li>
+<li><strong>SLA (service level agreement)</strong>: a promise to customers with consequences, usually looser than the internal SLO</li>
+<li><strong>Error budget</strong>: 100% minus the SLO; the failure you can afford in the period</li>
+<li><strong>Burn rate</strong>: how fast the error budget is being used up. A burn rate of 1 uses it all exactly at the end of the period</li>
+<li><strong>Black-box vs white-box monitoring</strong>: testing from outside like a user, vs reading internal signals like CPU</li>
+<li><strong>Revision</strong>: an immutable version of a Cloud Run service's code and configuration</li>
+<li><strong>Rollback</strong>: sending traffic back to a previous known-good version</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Customers' app ── POST /claims ──▶ Cloud Run service bima-claims
+                                      ├─ revision 1 (good)   ◀── traffic moved back here in Block 7
+                                      └─ revision 2 (bad: FAIL_EVERY=4)
+ Uptime check (global probes) ── GET /health ──┘
+ Request logs ──▶ Cloud Logging ──▶ log-based metric claims_5xx ──▶ alerting policy ──▶ email
+ Request metrics ──▶ SLO: 99.5% of requests succeed over 7 days ──▶ burn-rate alert
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>What Should We Measure?</h2></div>
+<table>
+<thead><tr><th>Signal</th><th>Was green on Monday?</th><th>Tells you about customers?</th></tr></thead>
+<tbody>
+<tr><td>CPU and memory</td><td>Yes</td><td>Barely</td></tr>
+<tr><td>"Is the container running?"</td><td>Yes</td><td>No</td></tr>
+<tr><td>Uptime check from outside</td><td>Depends what it checks</td><td>Partly: one endpoint, synthetic</td></tr>
+<tr><td>Share of real claim requests that succeed</td><td>No</td><td>Yes: this is the SLI</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> the best signal is the outcome customers care about, measured from their side. Everything else is supporting evidence.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Neema asks why the dashboard was green. Answer her in two sentences without technical words.</span>
+<textarea data-doc-title="Checkpoint 1 - What Should We Measure?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Deploy</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Debug: 403</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Fix Access</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Log Metric</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Alert &amp; SLO</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Bad Release</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Rollback</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Deploy the Claims API</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You'll deploy from source: Cloud Build packages the app into a container and Cloud Run runs it. You'll deploy it the way Bima Bora's engineer did, requiring authentication, which is Cloud Run's safe default. Then test it the way the engineer did: with their own credentials.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Download the app and deploy it (3–5 minutes; answer <code>y</code> if asked to create an Artifact Registry repository):</li>
+</ol>
+<pre>mkdir -p ~/bima &amp;&amp; cd ~/bima
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/bima-claims
+curl -fsSO $BASE/server.js
+curl -fsSO $BASE/package.json
+gcloud run deploy bima-claims --source . --region $REGION --no-allow-unauthenticated
+URL=$(gcloud run services describe bima-claims --region $REGION --format="value(status.url)")
+echo $URL</pre>
+<ol start="2">
+<li>Test it as the engineer, with your identity token:</li>
+</ol>
+<pre>TOKEN=$(gcloud auth print-identity-token)
+curl -s -H "Authorization: Bearer $TOKEN" $URL/health; echo
+curl -s -H "Authorization: Bearer $TOKEN" -X POST $URL/claims; echo</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"status":"ok","revision":"bima-claims-00001-abc"}
+{"ref":"BB-50001","status":"received"}</pre>
+</div>
+<div class="success-card">✅ Check: The health check and a claim both succeed when you send your token.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the successful health check and claim with your token</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="block-1 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>The Debug Moment: The Uptime Check Fails</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Create an uptime check that calls <code>/health</code> from Google's probes around the world, exactly as a customer's phone would: without your credentials. Then look at what it sees.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the uptime check (every minute, over HTTPS):</li>
+</ol>
+<pre>HOST=$(echo $URL | sed 's#https://##')
+gcloud monitoring uptime create bima-health --resource-type uptime-url \
+  --resource-labels host=$HOST,project_id=$PROJECT --path /health --protocol https --period 1</pre>
+<ol start="2">
+<li>Call the API as a customer would, with no token:</li>
+</ol>
+<pre>curl -s -o /dev/null -w "%{http_code}\n" $URL/health
+curl -s -o /dev/null -w "%{http_code}\n" -X POST $URL/claims</pre>
+<ol start="3">
+<li>After 3–5 minutes, open <strong>Monitoring → Uptime checks → bima-health</strong>. Every location reports failures.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>403
+403</pre><p>The uptime check shows failed checks from every region with the response code 403 (Forbidden).</p>
+</div>
+<div class="success-card">✅ Check: Requests without a token get 403, and the uptime check shows failures.</div>
+<div class="info-card"><p>💡 <strong>This is Monday's story.</strong> The engineer always tested with their own credentials, and the dashboard only looked at the container, so both said "fine". The customers' app calls the API without a Google identity token, because its users sign in to Bima Bora, not to Google Cloud. Only a check from the outside, like a customer, saw the truth.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the uptime check failures with response code 403</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+<label class="doc-card"><span>✍️ Why did the engineer's test pass while customers failed? Write one rule for how Bima Bora should test after every release.</span>
+<textarea data-doc-title="Block 2 - Inside vs Outside"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Open the API to Its Real Users</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The claims API is meant to be called by the public mobile app; Bima Bora's own sign-in protects the claims inside it. So the service should allow unauthenticated invocation. You'll grant the Cloud Run Invoker role to <code>allUsers</code>, and watch the uptime check turn green.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Allow public calls:</li>
+</ol>
+<pre>gcloud run services add-iam-policy-binding bima-claims --region $REGION \
+  --member allUsers --role roles/run.invoker
+curl -s $URL/health; echo</pre>
+<ol start="2">
+<li>Send some customer-like traffic in the background for the rest of the lab (one claim every 2 seconds):</li>
+</ol>
+<pre>( while true; do curl -s -o /dev/null -X POST $URL/claims; sleep 2; done ) &amp;
+echo "traffic running as job %1"</pre>
+<ol start="3">
+<li>After 3–5 minutes, check the uptime check again: it turns green in every location.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"status":"ok","revision":"bima-claims-00001-abc"}
+traffic running as job %1</pre>
+</div>
+<div class="success-card">✅ Check: The API answers without a token and the uptime check reports success.</div>
+<div class="info-card"><p>💡 <strong>If the binding is refused</strong> with a message about an organisation policy (common in company or school accounts that restrict sharing with <code>allUsers</code>), run <code>gcloud run services update bima-claims --region $REGION --no-invoker-iam-check</code> instead, which turns off the invoker check for this service. If that's refused too, ask your administrator, or use a personal project for this lab.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ The engineer chose the secure default. When is <code>--no-allow-unauthenticated</code> the right choice, and when isn't it?</span>
+<textarea data-doc-title="Block 3 - Was Requiring Authentication Wrong?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Turn Failed Requests Into a Metric</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The uptime check only tests <code>/health</code>. What customers care about is whether claims succeed. Cloud Run logs every request with its status code, so you can count the failures with a log-based metric and chart them.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create a counter of server errors for this service:</li>
+</ol>
+<pre>gcloud logging metrics create claims_5xx \
+  --description "Bima Bora claims API requests that failed with a 5xx status" \
+  --log-filter 'resource.type="cloud_run_revision" AND resource.labels.service_name="bima-claims" AND httpRequest.status&gt;=500'
+gcloud logging metrics list --format="table(name, description)"</pre>
+<ol start="2">
+<li>See the raw request logs it will count (none fail yet):</li>
+</ol>
+<pre>gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="bima-claims" AND httpRequest.requestUrl:"/claims"' \
+  --limit 5 --format="table(timestamp, httpRequest.status, httpRequest.latency)"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>NAME        DESCRIPTION
+claims_5xx  Bima Bora claims API requests that failed with a 5xx status
+
+TIMESTAMP                    STATUS  LATENCY
+2026-12-07T10:21:44.512Z     201     0.004121s
+...</pre>
+</div>
+<div class="success-card">✅ Check: The metric <code>claims_5xx</code> exists and the request logs show your background claims returning 201.</div>
+<div class="info-card"><p>💡 A log-based metric only counts logs that arrive <em>after</em> it's created. That's why you create it before trouble, not during.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the claims_5xx metric and the request log table</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>An Alert and an SLO</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Two complementary alarms. The alerting policy on <code>claims_5xx</code> fires quickly when errors appear. The SLO measures the bigger picture, 99.5% of requests succeeding over 7 days, and tracks how much error budget is left. You'll build both in the console, because that's where on-call engineers will read them.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li><strong>Notification channel:</strong> Monitoring → Alerting → <strong>Edit notification channels</strong> → Email → <strong>Add new</strong>, with your email and the name <em>Bima on-call</em>.</li>
+<li><strong>Alerting policy:</strong> Monitoring → Alerting → <strong>Create policy</strong> → Select a metric → search <code>claims_5xx</code> (under <em>Cloud Run Revision → Logs-based metrics</em>; if it isn't listed yet, untick <em>Active</em> to show metrics with no recent data). Rolling window 5 minutes, function <em>sum</em> (or <em>count</em>). Threshold: <em>above 2</em>. Notification channel: <em>Bima on-call</em>. Name: <code>Claims failing</code>. Create.</li>
+<li><strong>SLO:</strong> Monitoring → <strong>SLOs</strong> (or <strong>Services</strong>) → <strong>Define service</strong> → choose the Cloud Run service <code>bima-claims</code>. Then <strong>Create SLO</strong>: metric <em>Availability</em>, evaluation <em>Request-based</em>, period <em>Rolling, 7 days</em>, goal <em>99.5%</em>.</li>
+<li>On the new SLO, choose <strong>Create SLO alert</strong>: lookback 60 minutes, burn rate threshold 10, channel <em>Bima on-call</em>.</li>
+</ol>
+</div>
+<div class="success-card">✅ Check: You have an email channel, a policy named <em>Claims failing</em>, and an SLO of 99.5% with a burn-rate alert, showing 100% of its error budget remaining.</div>
+<div class="info-card"><p>💡 <strong>Why burn rate 10 over an hour?</strong> A 7-day budget of 0.5% spent at 10× speed would be gone in about 17 hours. That's serious enough to wake someone. A burn rate of 1.5 would also use up the budget before the week ends, but slowly enough to handle in office hours with a ticket. Tying alert urgency to the budget is how SRE teams avoid alert fatigue.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the SLO with its error budget and the alerting policy</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+<label class="doc-card"><span>✍️ At 99.5% over 7 days, roughly how many of Bima Bora's 300,000 weekly claim requests may fail? Explain to Neema why the target isn't 100%.</span>
+<textarea data-doc-title="Block 5 - The Error Budget"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Ship the Bad Release</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now Monday's release. Setting <code>FAIL_EVERY=4</code> simulates a bug that breaks one claim in four. Changing an environment variable creates a new Cloud Run revision and moves all traffic to it, just like a code deploy.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Deploy the "release":</li>
+</ol>
+<pre>gcloud run services update bima-claims --region $REGION --update-env-vars FAIL_EVERY=4
+gcloud run revisions list --service bima-claims --region $REGION --format="table(metadata.name, status.conditions[0].status)"
+for i in $(seq 1 20); do curl -s -o /dev/null -w "%{http_code}\n" -X POST $URL/claims; done | sort | uniq -c</pre>
+<ol start="2">
+<li>Watch it get caught: within 5–10 minutes you receive the <em>Claims failing</em> email, and the SLO's error budget starts dropping (the SLO view can lag by several minutes).</li>
+<li>The uptime check stays green the whole time, because <code>/health</code> still works.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>REVISION               ACTIVE
+bima-claims-00002-xyz  True
+bima-claims-00001-abc  True
+
+     15 201
+      5 500</pre>
+</div>
+<div class="success-card">✅ Check: About one claim in four fails, and the <em>Claims failing</em> alert emails you while the uptime check stays green.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"The uptime check never noticed. Should we delete it?"</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the alert email or incident and the SLO budget dropping</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Roll Back by Moving Traffic</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The fastest fix isn't a new deploy: the previous revision is still there. Send 100% of traffic back to it, which takes seconds, then let the developers fix the bug without time pressure.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Find the last good revision and move all traffic to it:</li>
+</ol>
+<pre>GOOD=$(gcloud run revisions list --service bima-claims --region $REGION \
+  --sort-by "~metadata.creationTimestamp" --format="value(metadata.name)" | sed -n 2p)
+echo "Rolling back to $GOOD"
+time gcloud run services update-traffic bima-claims --region $REGION --to-revisions $GOOD=100
+for i in $(seq 1 20); do curl -s -o /dev/null -w "%{http_code}\n" -X POST $URL/claims; done | sort | uniq -c</pre>
+<ol start="2">
+<li>Within 5–10 minutes the incident resolves and you get a resolution email. Stop the background traffic with <code>kill %1</code>.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Rolling back to bima-claims-00001-abc
+...
+real    0m9.8s
+     20 201</pre>
+</div>
+<div class="success-card">✅ Check: Traffic is back on the good revision in seconds, every claim succeeds, and the alert resolves.</div>
+<div class="info-card"><p>💡 <strong>Gradual rollouts:</strong> next time, deploy with <code>--no-traffic</code> and send 10% of traffic to the new revision with <code>update-traffic --to-revisions NEW=10</code>. If the alert stays quiet, move to 100%. A bad release then affects one customer in ten for a few minutes, not everyone.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: 20 successful claims after the rollback</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="block-7 screenshot"></label>
+<label class="doc-card"><span>✍️ Write a three-step rule for future Bima Bora releases using what you learned: gradual rollout, what to watch, and when to roll back.</span>
+<textarea data-doc-title="Block 7 - Neema's Release Rule"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Cloud Run</td><td>A few thousand requests</td><td>$0.00 (free tier)</td></tr>
+<tr><td>Cloud Build and Artifact Registry</td><td>One build, one small image</td><td>$0.00–0.05</td></tr>
+<tr><td>Uptime check, log-based metric, alerts and SLO</td><td>A few hours</td><td>$0.00 (within free allotments)</td></tr>
+<tr><td>Cloud Logging</td><td>A few thousand log lines</td><td>$0.00 (first 50 GB free)</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.00–0.10</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Uptime checks, alerting and SLO monitoring cost little or nothing at this scale; check the Cloud Monitoring pricing page for current allotments. Two days of failed claims cost Bima Bora a live radio segment of complaints, in a market where trust is the whole product.</p>
+</div>
+<label class="doc-card"><span>✍️ Bima Bora's API serves 300,000 requests a week. Estimate Cloud Run's monthly cost at 200 ms and 512 MiB per request, then add monitoring. Compare it with the cost of the marketing campaign needed to win back trust after Monday.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. The uptime check only tested <code>/health</code>. Design a better synthetic check for Bima Bora that tests what customers actually do, without filing fake claims into the real system.</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Neema wants to publish "99.9% availability" in the radio adverts. Your SLO is 99.5%. What would you advise, and what's the difference between an SLO and an SLA?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. When the error budget runs out, SRE practice says: freeze feature releases and spend the time on reliability. How would you sell that rule to Bima Bora's product team?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. Which of Azure Lab 9's ideas (metrics vs logs, aggregation, alert fatigue) appeared again today, under different names?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences for Neema to share with the board: what went wrong on Monday, how Bima Bora will now find out before customers do, what it promises customers, and how fast a bad release can be undone. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>GCP Lab 10</h2></div>
+<div class="architecture-card">
+<pre>
+GCP Lab 6: Pub/Sub events   GCP Lab 7: Cloud SQL HA + PITR   GCP Lab 8: global LB + CDN
+GCP Lab 9: GKE rollouts and rollbacks
+GCP Lab 10: Cloud Run revisions ◀─ traffic rollback
+            uptime check · log-based metric → alert · SLO 99.5% / 7 days → burn-rate alert
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Black-box vs white-box monitoring · Cloud Run authentication and identity tokens · allUsers and the Cloud Run Invoker role · uptime checks · Cloud Logging request logs and structured JSON logs · log-based metrics · notification channels and alerting policies · SLIs, SLOs, SLAs and error budgets · burn-rate alerts · Cloud Run revisions and immutable releases · traffic rollback and gradual rollouts</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Neema's Monday Post-Incident Review</h2></div>
+<p class="hero-text">In under 150 words, write the post-incident review: what customers experienced, why monitoring missed it, what's now in place, and the remaining gaps.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the SLO and alerts cover the claims API only. The mobile app, the policy database and the SMS confirmations aren't measured yet, and a failure there would still reach customers before the dashboard. The uptime check also only proves /health works, not that a claim can be filed.</p></div>
+<label class="doc-card"><span>Neema's Monday Post-Incident Review</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>A Canary Release</h2></div>
+<div class="info-card">
+<p>Fix the "bug" with a gradual rollout: <code>gcloud run deploy bima-claims --source . --region $REGION --no-traffic --tag canary --update-env-vars FAIL_EVERY=0</code>. The tag gives the new revision its own URL (shown in the output) to test directly. Then send it 10% of traffic with <code>gcloud run services update-traffic bima-claims --region $REGION --to-tags canary=10</code>, watch the SLO and alert for 10 minutes, and finish with <code>--to-latest</code>.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-10">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A Cloud Run service works for engineers using identity tokens but returns 403 to the public mobile app. What allows public calls?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Add a Cloud NAT gateway</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Grant roles/run.invoker to allUsers (or disable the invoker IAM check)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use a larger memory limit</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Increase max instances</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Services deployed with --no-allow-unauthenticated require an IAM-authorised identity token for every call.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Bima Bora wants to alert on the number of claim requests that fail with 5xx. Cloud Run already logs each request. What should you create?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A new VPC</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A Cloud Storage lifecycle rule</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A log-based metric filtered on httpRequest.status>=500, then an alerting policy on it</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A service account key</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Log-based metrics turn matching log entries into a time series you can chart and alert on.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Your SLO is 99.5% of requests succeeding over 7 days. What is the error budget?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>0.5% of requests in the 7-day window</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Nothing: errors are not allowed</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>99.5% of requests</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>7 days of downtime</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> The error budget is 100% minus the SLO target.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A bad release is live on Cloud Run. What's the fastest way to restore service?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Rebuild the container from source</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Increase CPU</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Delete the service and redeploy</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Move 100% of traffic to the previous revision with update-traffic</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Previous revisions remain available, so shifting traffic back takes seconds.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Why can an uptime check on /health stay green while customers fail to submit claims?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Health endpoints are cached by CDN</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Uptime checks only run once a day</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It only tests the health endpoint, not the operation customers actually perform</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Uptime checks can't reach Cloud Run</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Synthetic checks prove what they test. User-facing SLIs measure real outcomes.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Stop the background traffic if it's still running: <code>kill %1</code></li>
+<li>Delete the service: <code>gcloud run services delete bima-claims --region $REGION --quiet</code></li>
+<li>Delete the uptime check: find its ID with <code>gcloud monitoring uptime list-configs --format="value(name)"</code>, then <code>gcloud monitoring uptime delete &lt;that id&gt;</code></li>
+<li>Delete the log-based metric: <code>gcloud logging metrics delete claims_5xx --quiet</code></li>
+<li>In the console, delete the <em>Claims failing</em> policy (Monitoring → Alerting), the SLO and its alert (Monitoring → SLOs), and the email channel if you won't reuse it</li>
+<li>Delete the source image repository if this is your only Cloud Run source deploy: <code>gcloud artifacts repositories delete cloud-run-source-deploy --location $REGION --quiet</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>gcloud run services list</code>, <code>gcloud monitoring uptime list-configs</code> and <code>gcloud logging metrics list</code> show nothing from this lab.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>You've Finished the Google Cloud Foundational Track</h2></div>
+<p class="hero-text">Events, managed databases, global load balancing, Kubernetes and SRE-style monitoring: the core of the Associate Cloud Engineer exam and of real production work. The GCP Intermediate pathway goes further: infrastructure as code, private networking and multi-environment delivery.</p>
+<a class="button button-primary" href="pathways.html#intermediate">Explore the Intermediate Pathway →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs for beginners. Solve real problems for real-feeling clients on AWS, Azure and Google Cloud, and leave with a portfolio that proves it.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Learning paths</h4>
+        <a href="aws.html">AWS labs</a>
+        <a href="azure.html">Azure labs</a>
+        <a href="gcp.html">Google Cloud labs</a>
+        <a href="labs.html">All labs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Your account</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="signin.html">Sign in</a>
+        <a href="signup.html">Create free account</a>
+      </div>
+      <div class="footer-col">
+        <h4>Upepo Labs</h4>
+        <a href="about.html">About</a>
+        <a href="about.html#how-labs-work">How labs work</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

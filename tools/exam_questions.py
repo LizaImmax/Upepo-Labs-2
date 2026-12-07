@@ -347,3 +347,6 @@ EXAMS = {
   "B", "Permissions granted at a project apply to every resource in it. Offboarding means removing his bindings, and granting access through groups makes this a one-step job."),
 ]),
 }
+
+from exam_questions_more import MORE  # noqa: E402
+EXAMS.update(MORE)

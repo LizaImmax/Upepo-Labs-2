@@ -17,12 +17,17 @@ window.UPEPO_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
 
-  /* Plans (pricing.html). Paste your payment links here, for example a
-     Flutterwave or Paystack payment link. While a link is empty, the
-     button opens an email to labs@upepo.io instead, so nobody hits a
-     dead end. After a payment is confirmed, set that learner's
-     profiles.tier to 'intermediate' (Pro) or 'premium' (Teams) in
-     Supabase: learners cannot change their own tier. */
-  proCheckoutUrl: "",
-  teamsCheckoutUrl: "",
+  /* Plans (pricing.html). Paste a payment link for each plan, for
+     example a Flutterwave, Paystack or Stripe payment link. While a link
+     is empty, the button opens an email to labs@upepo.io instead, so
+     nobody hits a dead end. After a payment is confirmed, set that
+     learner's profiles.tier in Supabase to the plan's key below
+     ('premium' for Teams). Learners cannot change their own tier. */
+  checkoutUrls: {
+    foundational: "",
+    intermediate: "",
+    expert: "",
+    professional: "",
+    premium: "",
+  },
 };

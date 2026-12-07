@@ -3,9 +3,11 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text,
-  tier text not null default 'free' check (tier in ('free', 'intermediate', 'premium')),
-  -- Plans shown on pricing.html: free = Free, intermediate = Pro, premium = Teams.
-  -- Pro labs (labs 6+ of each cloud) unlock for intermediate and premium.
+  tier text not null default 'free'
+    check (tier in ('free', 'foundational', 'intermediate', 'expert', 'professional', 'premium')),
+  -- Plans are stacked: each includes every pathway below it.
+  -- free = Foundational labs 1-5 of each cloud; foundational, intermediate,
+  -- expert, professional = that pathway and all below; premium = Teams (all).
   created_at timestamptz not null default now()
 );
 
@@ -42,7 +44,7 @@ create table if not exists public.payments (
   user_id uuid not null references auth.users(id) on delete cascade,
   provider text not null default 'flutterwave',
   tx_ref text not null unique,
-  plan text not null check (plan in ('intermediate', 'premium')),
+  plan text not null check (plan in ('foundational', 'intermediate', 'expert', 'professional', 'premium')),
   amount numeric not null,
   currency text not null,
   status text not null default 'pending' check (status in ('pending', 'successful', 'failed')),
@@ -123,5 +125,14 @@ create policy "screenshots delete own" on storage.objects
 
 -- To upgrade a learner after their payment is confirmed (run as the
 -- project owner in the SQL editor, or from a server using the service role):
---   update public.profiles set tier = 'intermediate'
+--   update public.profiles set tier = 'intermediate'   -- or foundational / expert / professional / premium
 --   where id = (select id from auth.users where email = 'learner@example.com');
+
+-- ── Migration for projects created before the four pathways ──────────
+-- Run once if your profiles table still has the old three-value check.
+alter table public.profiles drop constraint if exists profiles_tier_check;
+alter table public.profiles add constraint profiles_tier_check
+  check (tier in ('free', 'foundational', 'intermediate', 'expert', 'professional', 'premium'));
+alter table public.payments drop constraint if exists payments_plan_check;
+alter table public.payments add constraint payments_plan_check
+  check (plan in ('foundational', 'intermediate', 'expert', 'professional', 'premium'));
