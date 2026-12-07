@@ -1882,9 +1882,35 @@
 
       const actions = $("[data-cert-actions]");
       actions.hidden = false;
+      // Light or dark certificate: the learner picks; the choice travels in
+      // the share link (?style=dark) and is remembered in this browser.
+      const STYLE_KEY = "upepo-cert-style";
+      const params = new URLSearchParams(location.search);
+      let style = params.get("style") || localStorage.getItem(STYLE_KEY) || "light";
+      const shareUrl = () => certUrl(cert.id) + (style === "dark" ? "&style=dark" : "");
+      const setStyle = (next, save) => {
+        style = next === "dark" ? "dark" : "light";
+        el.classList.toggle("cert-dark", style === "dark");
+        $$("[data-cert-style]", actions).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.certStyle === style)));
+        if (save) {
+          localStorage.setItem(STYLE_KEY, style);
+          params.set("id", cert.id);
+          if (style === "dark") params.set("style", "dark");
+          else params.delete("style");
+          history.replaceState(null, "", `${location.pathname}?${params}`);
+        }
+        const li = $("[data-cert-linkedin]", actions);
+        if (li.href.includes("linkedin")) {
+          const u = new URL(li.href);
+          u.searchParams.set("certUrl", shareUrl());
+          li.href = u.href;
+        }
+      };
+      $$("[data-cert-style]", actions).forEach((b) => b.addEventListener("click", () => setStyle(b.dataset.certStyle, true)));
+      setStyle(style, false);
       $("[data-cert-print]", actions).addEventListener("click", () => window.print());
       const copyBtn = $("[data-cert-copy]", actions);
-      copyBtn.addEventListener("click", () => copyText(certUrl(cert.id), copyBtn));
+      copyBtn.addEventListener("click", () => copyText(shareUrl(), copyBtn));
       const user = await getUser();
       if (user) {
         const { data: mine } = await sb.from("certificates").select("id").eq("id", cert.id).maybeSingle();
@@ -1896,7 +1922,7 @@
             organizationName: "Upepo Labs",
             issueYear: String(issued.getUTCFullYear()),
             issueMonth: String(issued.getUTCMonth() + 1),
-            certUrl: certUrl(cert.id),
+            certUrl: shareUrl(),
             certId: cert.id,
           })}`;
           li.hidden = false;

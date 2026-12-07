@@ -1284,3 +1284,24 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
 
 /* Room under the footer for the floating Dira AI and lab tracker buttons. */
 .has-lab-tracker .site-footer { padding-bottom: 5.5rem; }
+
+/* Certificate style picker and the dark certificate. */
+.cert-style { display: inline-flex; padding: .2rem; gap: .2rem; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); }
+.cert-style button { padding: .4rem .9rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.cert-style button:hover { color: var(--text-strong); }
+.cert-style button[aria-pressed="true"] { background: var(--brand-deep); color: #fff; }
+.certificate.cert-dark { box-shadow: 0 20px 60px rgba(6, 13, 26, .45); }
+.cert-dark .cert-inner { background: radial-gradient(600px 300px at 100% 0%, rgba(61, 211, 245, .16), transparent 60%), radial-gradient(500px 260px at 0% 100%, rgba(47, 128, 255, .18), transparent 60%), #0a1628; border-color: rgba(61, 211, 245, .3); outline-color: rgba(61, 211, 245, .28); }
+.cert-dark .cert-inner::after { opacity: .07; }
+.cert-dark .cert-brand .brand-wordmark { color: #fff; }
+.cert-dark .cert-brand .brand-wordmark span { color: #4aa3ff; }
+.cert-dark .cert-kicker { color: var(--cert-cyan); }
+.cert-dark .cert-line { color: #a9bad6; }
+.cert-dark .cert-name { color: #fff; }
+.cert-dark .cert-title { color: #6cb6ff; }
+.cert-dark .cert-desc { color: #c9d6ee; }
+.cert-dark .cert-foot span, .cert-dark .cert-foot small { color: #8da2c4; }
+.cert-dark .cert-foot b { color: #fff; }
+.cert-dark .cert-seal { color: var(--cert-cyan); }
+.cert-dark .cert-legal { color: #7286a8; }
+@media print { .certificate, .cert-inner { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
