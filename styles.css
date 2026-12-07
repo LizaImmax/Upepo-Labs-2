@@ -948,3 +948,13 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
   .header-actions { gap: .4rem; }
 }
 .site-nav a { white-space: nowrap; }
+
+/* Domains roadmap */
+.domain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; }
+@media (max-width: 900px) { .domain-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .domain-grid { grid-template-columns: 1fr; } }
+.domain-card { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.domain-card h3 { margin: 0; font-size: 1.05rem; }
+.domain-card p { margin: 0; color: var(--muted); font-size: .93rem; flex: 1; }
+.domain-certs, .domain-status { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: .6rem; }
+.domain-status.is-live { color: var(--primary, #2b7de9); font-weight: 600; }
