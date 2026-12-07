@@ -19,7 +19,7 @@ const MAX_BODY = 200_000;
 const MAX_CHECKS_PER_10_MIN = 30;
 const COOLDOWN_MS = 5000;
 
-type Lab = { rank: number; checks: { id: string; mode: string }[] };
+type Lab = { rank: number; provider: string; num: number; checks: { id: string; mode: string }[] };
 const LABS = (data as { labs: Record<string, Lab> }).labs;
 
 async function fetchPage(url: string) {
@@ -48,6 +48,36 @@ async function fetchPage(url: string) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Certificate IDs: UPL-<cloud>-F-<8 characters>, no look-alike characters.
+const CERT_CLOUD: Record<string, string> = { aws: "AWS", azure: "AZ", gcp: "GCP" };
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function certificateId(provider: string) {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return `UPL-${CERT_CLOUD[provider]}-F-${Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("")}`;
+}
+
+// Issues the Foundational certificate for a cloud once Labs 1-10 of that
+// cloud are all verified. Returns the certificate ID, or null.
+async function maybeCertify(db: ReturnType<typeof admin>, userId: string, provider: string) {
+  const needed = Object.entries(LABS)
+    .filter(([, l]) => l.provider === provider && l.num >= 1 && l.num <= 10)
+    .map(([id]) => id);
+  if (needed.length !== 10 || !CERT_CLOUD[provider]) return null;
+  const { data: rows } = await db.from("lab_verifications").select("lab_id").eq("user_id", userId).in("lab_id", needed);
+  if ((rows ?? []).length < needed.length) return null;
+  const { data: existing } = await db
+    .from("certificates")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("provider", provider)
+    .eq("level", "foundational")
+    .maybeSingle();
+  if (existing) return { id: existing.id as string, isNew: false };
+  const id = certificateId(provider);
+  const { error } = await db.from("certificates").insert({ id, user_id: userId, provider, level: "foundational" });
+  return error ? null : { id, isNew: true };
 }
 
 Deno.serve(async (req) => {
@@ -139,5 +169,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  return json(200, { passed: verdict.passed, results: verdict.results, verified, detail });
+  const certificate = verified ? await maybeCertify(db, who.id, lab.provider) : null;
+
+  return json(200, { passed: verdict.passed, results: verdict.results, verified, certificate, detail });
 });

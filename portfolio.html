@@ -93,7 +93,10 @@
 <main id="main" data-portfolio>
   <section class="page-hero portfolio-hero">
     <div class="container">
-      <p class="eyebrow">Verified cloud portfolio</p>
+      <div class="pf-brandbar">
+        <span class="pf-brand"><img src="assets/brand/upepo-mark.png" alt="" width="34" height="34"><span class="brand-wordmark">Upepo <span>Labs</span></span></span>
+        <span class="pf-seal">✓ Verified cloud portfolio</span>
+      </div>
       <div class="portfolio-id">
         <span class="avatar portfolio-avatar" data-pf-initials>U</span>
         <div>
@@ -110,6 +113,11 @@
       <div class="alert alert-info" data-pf-alert hidden></div>
 
       <div data-pf-body hidden>
+        <div data-pf-cert-section hidden>
+          <div class="track-block-head"><div><p class="eyebrow">Issued by Upepo Labs</p><h2>Certificates</h2></div></div>
+          <div class="cert-list" data-pf-certs></div>
+        </div>
+
         <div class="track-block-head"><div><p class="eyebrow">Milestones</p><h2>Badges earned</h2></div></div>
         <div class="milestone-grid" data-pf-milestones></div>
 
@@ -117,12 +125,18 @@
         <div class="badge-grid" data-pf-labs></div>
 
         <div class="panel portfolio-how">
-          <h3>How verification works</h3>
+          <img class="pf-how-mark" src="assets/brand/upepo-mark.png" alt="" width="44" height="44">
+          <h3>How Upepo Labs verifies this work</h3>
           <p>Every Upepo lab is a realistic client scenario built in the learner&rsquo;s own AWS, Azure or Google Cloud account. <strong>Check My Work</strong> then confirms the result:</p>
           <ul>
             <li><strong>Verified live</strong>: Upepo&rsquo;s server opened the learner&rsquo;s deployed website or API and confirmed it works, in addition to the other checks.</li>
             <li><strong>Checked</strong>: the learner ran the lab&rsquo;s check commands and every one passed, judged from the command output they submitted.</li>
           </ul>
+          <p class="small muted">Certificates are issued when every Foundational lab of a cloud is verified. Each has an ID anyone can check on this site.</p>
+        </div>
+        <div class="pf-footer-brand">
+          <img src="assets/brand/upepo-mark.png" alt="" width="28" height="28">
+          <span>Verified by <b>Upepo Labs</b>: scenario-based cloud labs built in real accounts. <a href="index.html">Start learning free</a></span>
         </div>
       </div>
     </div>
@@ -152,6 +166,7 @@
         <a href="dashboard.html">Dashboard</a>
         <a href="signin.html">Sign in</a>
         <a href="signup.html">Create free account</a>
+        <a href="github.html">Set up GitHub</a>
       </div>
       <div class="footer-col">
         <h4>Upepo Labs</h4>

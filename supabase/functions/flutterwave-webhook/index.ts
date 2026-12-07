@@ -8,11 +8,13 @@
 //   Secret hash: the same value as FLW_WEBHOOK_HASH
 //
 // Flow: the pricing page opens Flutterwave checkout with
-// tx_ref = upepo-<plan>-<user id>-<timestamp>. When the payment succeeds,
+// tx_ref = upepo-<plan>-<user id>-<timestamp> (31 days), or
+// upepo-<plan>-yearly-<user id>-<timestamp> (365 days, 10x the monthly
+// price). When the payment succeeds,
 // Flutterwave calls this function. The function never trusts the webhook
 // body: it re-fetches the transaction from Flutterwave's API, checks the
-// amount against its own price list, records it once, and adds 31 days of
-// access to the learner's plan.
+// amount against its own price list, records it once, and adds 31 or 365
+// days of access to the learner's plan.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { decide, parseTxRef, type Plan } from "./logic.ts";

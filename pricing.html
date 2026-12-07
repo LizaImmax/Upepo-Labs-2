@@ -108,6 +108,10 @@
     <div class="container">
       <div class="alert alert-info pricing-notice" data-pricing-lab hidden></div>
       <div class="alert alert-info pricing-notice" data-pay-status role="status" aria-live="polite" hidden></div>
+      <div class="billing-toggle" role="group" aria-label="Billing period">
+        <button type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" data-billing="yearly" aria-pressed="false">Yearly <span>2 months free</span></button>
+      </div>
 
       <div class="pricing-grid pricing-grid-5">
         <article class="price-card" id="plan-free">
@@ -127,7 +131,7 @@
         <article class="price-card" id="plan-foundational">
           <p class="plan-step">Pathway 1</p>
           <h3>Foundational</h3>
-          <p class="price" data-price="foundational">$9 <small>/ 31 days</small></p>
+          <p class="price" data-price="foundational">$9 <small data-period-label>/ 31 days</small></p>
           <p>The complete fundamentals pathway, ready for your first certification.</p>
           <ul>
             <li>Everything in Free</li>
@@ -141,7 +145,7 @@
           <span class="ribbon">Most popular</span>
           <p class="plan-step">Pathway 2</p>
           <h3>Intermediate</h3>
-          <p class="price" data-price="intermediate">$19 <small>/ 31 days</small></p>
+          <p class="price" data-price="intermediate">$19 <small data-period-label>/ 31 days</small></p>
           <p>Associate-level architecture and administration.</p>
           <ul>
             <li>Everything in Foundational</li>
@@ -154,7 +158,7 @@
         <article class="price-card" id="plan-expert">
           <p class="plan-step">Pathway 3</p>
           <h3>Expert</h3>
-          <p class="price" data-price="expert">$29 <small>/ 31 days</small></p>
+          <p class="price" data-price="expert">$29 <small data-period-label>/ 31 days</small></p>
           <p>DevOps, security, data and containers in depth.</p>
           <ul>
             <li>Everything in Intermediate</li>
@@ -167,7 +171,7 @@
         <article class="price-card" id="plan-professional">
           <p class="plan-step">Pathway 4</p>
           <h3>Professional</h3>
-          <p class="price" data-price="professional">$39 <small>/ 31 days</small></p>
+          <p class="price" data-price="professional">$39 <small data-period-label>/ 31 days</small></p>
           <p>Architect-level design, migration and multi-region resilience.</p>
           <ul>
             <li>Everything in Expert: every lab on the platform</li>
@@ -178,7 +182,7 @@
         </article>
       </div>
 
-      <p class="pay-methods small">Pay with M-Pesa, card, mobile money (Uganda, Rwanda, Tanzania, Ghana), USSD or bank transfer. Each payment gives 31 days of access and never renews on its own. See <a href="refunds.html">refunds</a> and <a href="terms.html">terms</a>.</p>
+      <p class="pay-methods small">Pay with M-Pesa, card, mobile money (Uganda, Rwanda, Tanzania, Ghana), USSD or bank transfer. Each payment gives 31 days (monthly) or 365 days (yearly, the price of 10 months) and never renews on its own. See <a href="refunds.html">refunds</a> and <a href="terms.html">terms</a>.</p>
 
       <div class="teams-band" id="plan-teams">
         <div>
@@ -279,6 +283,7 @@
         <a href="dashboard.html">Dashboard</a>
         <a href="signin.html">Sign in</a>
         <a href="signup.html">Create free account</a>
+        <a href="github.html">Set up GitHub</a>
       </div>
       <div class="footer-col">
         <h4>Upepo Labs</h4>
