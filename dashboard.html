@@ -117,6 +117,30 @@
         <div class="kpi"><span>Checkpoints</span><strong data-kpi-notes>0</strong><small>written answers saved</small></div>
       </div>
 
+      <div class="portfolio-card" id="portfolio" data-portfolio-card>
+        <div class="portfolio-card-head">
+          <div>
+            <p class="eyebrow">Verified portfolio</p>
+            <h2>Badges and verified labs</h2>
+            <p class="muted" data-pc-summary>Run Check My Work in each lab. When every check passes, the lab is verified and earns a badge.</p>
+          </div>
+          <a class="button button-secondary button-sm" href="portfolio.html" data-pc-view>Preview portfolio</a>
+        </div>
+        <div class="pc-badges" data-pc-badges></div>
+        <form class="pc-form" data-pc-form hidden>
+          <label for="pc-handle">Your portfolio address</label>
+          <div class="pc-handle"><span data-pc-prefix>portfolio.html?u=</span><input id="pc-handle" type="text" name="handle" minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="amina-k" autocomplete="off" spellcheck="false" required></div>
+          <p class="small muted">3 to 30 lowercase letters, numbers or hyphens.</p>
+          <label class="pc-check"><input type="checkbox" name="public"> Make my portfolio public. It shows your name and verified labs only.</label>
+          <div class="pc-actions">
+            <button class="button button-primary button-sm" type="submit">Save</button>
+            <button type="button" class="button button-ghost button-sm" data-pc-copy hidden>Copy link</button>
+            <span class="small" data-pc-msg role="status"></span>
+          </div>
+        </form>
+        <p class="small muted" data-pc-signin><a href="signin.html?next=dashboard.html">Sign in</a> to earn verified badges and share a public portfolio.</p>
+      </div>
+
       <div class="track-block-head"><div><p class="eyebrow">By learning path</p><h2>Path progress</h2></div></div>
       <div class="track-progress">
         <a class="panel panel-hover prov-aws" href="aws.html" style="color:inherit">

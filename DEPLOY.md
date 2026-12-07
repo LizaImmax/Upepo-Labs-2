@@ -33,7 +33,39 @@ live in Supabase; payments go through Flutterwave.
 To grant a plan by hand (scholarships, Teams), set `profiles.tier` in the
 Supabase table editor and leave `tier_expires_at` empty for no end date.
 
-## 3. Cloudflare
+## 3. Check My Work, the AI mentor and portfolios
+
+These run as two more Supabase Edge Functions. Re-run `supabase/schema.sql`
+first: it adds `lab_checks`, `lab_verifications`, `mentor_usage` and the
+portfolio columns and functions.
+
+```bash
+supabase functions deploy verify-lab
+supabase functions deploy lab-mentor
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+# Optional: mentor questions per learner per day (defaults 5 free, 30 paid)
+supabase secrets set MENTOR_DAILY_FREE=5 MENTOR_DAILY_PAID=30
+# Optional: only accept calls from your site
+supabase secrets set SITE_ORIGIN=https://<your-domain>
+```
+
+Both functions keep JWT verification on, so only signed-in learners can call
+them. Get the Anthropic API key from the Claude Console (console.anthropic.com).
+Each mentor question is one Claude API call, billed to that key; the daily
+limits keep the cost predictable. The mentor uses server-side fallbacks, so a
+question the main model declines is retried on a fallback model instead of
+failing.
+
+Checks live in `tools/checks_src.py`. After editing them, run
+`python3 tools/checks.py`. It writes `checks-data.js`, `check-engine.js` and
+`supabase/functions/_shared/checks.json`; redeploy `verify-lab` and
+`lab-mentor` so the server uses the same checks.
+
+Paste checks judge command output the learner submits, so a determined person
+could fake them; portfolios label those labs "Checked". Live checks are fetched
+by the server itself and are labelled "Verified live".
+
+## 4. Cloudflare
 
 1. In `wrangler.jsonc`, set `vars.SUPABASE_URL` and `vars.SUPABASE_ANON_KEY`
    (the same public values as `config.js`).
@@ -50,7 +82,7 @@ do not run the Worker, so paid lab content would be visible in the page source.
 ## Rebuilding after content changes
 
 ```bash
-python3 tools/labbuild.py && python3 tools/exam.py && python3 tools/layout.py && python3 tools/protect.py
+python3 tools/labbuild.py && python3 tools/exam.py && python3 tools/checks.py && python3 tools/layout.py && python3 tools/protect.py
 ```
 
 After adding or renaming a lab, regenerate its share image with
@@ -63,3 +95,5 @@ After adding or renaming a lab, regenerate its share image with
   register with the Office of the Data Protection Commissioner if required.
 - Confirm final prices.
 - Beta-test Azure Labs 6–10 and GCP Labs 6–10 end to end in real accounts.
+- Run every lab's Check My Work commands against real resources once, and
+  adjust any pattern that rejects genuine output.

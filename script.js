@@ -880,6 +880,10 @@
     if (!servedPreview) sessionStorage.removeItem(`upepo-reloaded-${labId}`);
   }
 
+  // Resolves once notes, progress and screenshots have been pulled from
+  // the learner's account (immediately when signed out).
+  let accountSync = Promise.resolve();
+
   if (IS_LAB) {
     writeJSON("upepo-last-lab", labId);
 
@@ -946,6 +950,7 @@
       const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
       if (fill) fill.style.width = `${pct}%`;
       if (text) text.textContent = pct === 100 ? "100% Complete — great work!" : `${pct}% Complete · ${done} of ${boxes.length} blocks`;
+      labRoot.dispatchEvent(new Event("upepo:progress"));
     };
 
     if (boxes.length) {
@@ -1032,7 +1037,7 @@
     });
 
     /* ---- Pull from account when signed in ---- */
-    getUser().then(async (user) => {
+    accountSync = getUser().then(async (user) => {
       if (!user) return;
       syncUser = user;
       const sb = await getSupabase();
@@ -1081,45 +1086,476 @@
           if (data?.signedUrl) img.src = data.signedUrl;
         }
       }
-    });
+    }).catch(() => {});
 
     /* -----------------------------------------------------------------
        7. Lab page extras
     ----------------------------------------------------------------- */
 
-    // In-page table of contents
-    const toc = $("[data-lab-toc]");
-    const sections = $$(".lab-detail-section").filter((s) => $(".section-heading h2", s));
-    if (toc && sections.length) {
-      const items = sections.map((s) => {
-        const h2 = $(".section-heading h2", s);
-        const eyebrow = ($(".section-heading .eyebrow", s)?.textContent || "").replace(/\s+/g, " ").trim();
-        const title = h2.textContent.replace(/\s+/g, " ").trim();
-        if (!s.id) s.id = slugify(`${eyebrow}-${title}`) || `section-${Math.random().toString(36).slice(2, 7)}`;
-        const isBlock = /^block\s*\d+/i.test(eyebrow);
-        const label = isBlock ? `${eyebrow.match(/^block\s*\d+/i)[0]} · ${title}` : title;
-        return { id: s.id, label, isBlock };
+    // Lab tracker: a thin progress line under the header, a "Mark block
+    // complete" button at the end of every block, and a small floating
+    // pill that shows where you are and opens a jump list. The checkboxes
+    // in the (hidden) progress card stay the single source of progress.
+    const allSections = $$(".lab-detail-section", labRoot).filter((s) => $(".section-heading h2", s));
+    const blockNum = (sec) => {
+      const m = /^Block\s*(\d+)/i.exec(($(".section-heading .eyebrow", sec)?.textContent || "").trim());
+      return m ? Number(m[1]) : null;
+    };
+    const boxFor = (n) =>
+      boxes.find((b) => Number((b.dataset.progress.match(/\d+/) || [])[0]) === n) ||
+      boxes.find((b) => new RegExp(`Block\\s*${n}\\b`).test(b.parentElement?.textContent || ""));
+    const entries = allSections.map((sec) => {
+      const title = $(".section-heading h2", sec).textContent.replace(/\s+/g, " ").trim();
+      const eyebrow = ($(".section-heading .eyebrow", sec)?.textContent || "").replace(/\s+/g, " ").trim();
+      if (!sec.id) sec.id = slugify(`${eyebrow}-${title}`) || `section-${Math.random().toString(36).slice(2, 7)}`;
+      const n = blockNum(sec);
+      return { sec, id: sec.id, title, eyebrow, n, box: n ? boxFor(n) : null };
+    });
+    const blockEntries = entries.filter((e) => e.n && e.box);
+
+    if (blockEntries.length) {
+      document.body.classList.add("has-lab-tracker");
+
+      // Thin progress line along the bottom edge of the sticky header.
+      const line = document.createElement("div");
+      line.className = "lab-progress-line";
+      line.innerHTML = "<i></i>";
+      $(".site-header")?.appendChild(line);
+
+      // "Mark Block N complete" at the end of each block.
+      blockEntries.forEach((e) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "block-done";
+        btn.dataset.block = e.n;
+        e.sec.appendChild(btn);
+        e.btn = btn;
+        btn.addEventListener("click", () => {
+          e.box.checked = !e.box.checked;
+          e.box.dispatchEvent(new Event("change"));
+        });
       });
-      toc.innerHTML = `<h4>On this page</h4><ol>${items
-        .map((i) => `<li><a href="#${i.id}" class="${i.isBlock ? "is-block" : ""}">${escapeHTML(i.label)}</a></li>`)
-        .join("")}</ol>`;
-      const links = new Map(items.map((i) => [i.id, $(`a[href="#${CSS.escape(i.id)}"]`, toc)]));
+
+      const tracker = document.createElement("div");
+      tracker.className = "lab-tracker";
+      tracker.innerHTML = `
+        <div class="lab-tracker-panel" id="lab-tracker-panel" hidden>
+          <div class="lab-tracker-head"><b>Lab tracker</b><span data-tracker-count></span></div>
+          <ol class="lab-tracker-list">${entries
+            .map(
+              (e) => `<li class="${e.n ? "is-block" : ""}"><a href="#${e.id}" data-id="${e.id}">${
+                e.n ? `<span class="tick" aria-hidden="true"></span><small>Block ${e.n}</small>` : ""
+              }<span>${escapeHTML(e.title)}</span></a></li>`
+            )
+            .join("")}</ol>
+        </div>
+        <div class="lab-dock-row">
+        <button class="lab-tracker-pill" type="button" aria-expanded="false" aria-controls="lab-tracker-panel">
+          <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="ring-fill" cx="18" cy="18" r="15.5"/></svg>
+          <span class="pill-text"><b data-tracker-where>Getting started</b><small data-tracker-done></small></span>
+        </button>
+        </div>`;
+      document.body.appendChild(tracker);
+      const pill = $(".lab-tracker-pill", tracker);
+      const panel = $(".lab-tracker-panel", tracker);
+      const ringFill = $(".ring-fill", tracker);
+      const CIRC = 2 * Math.PI * 15.5;
+      ringFill.style.strokeDasharray = `${CIRC}`;
+
+      const setOpen = (open) => {
+        panel.hidden = !open;
+        pill.setAttribute("aria-expanded", String(open));
+        if (open) $("a.is-current", panel)?.scrollIntoView({ block: "nearest" });
+      };
+      pill.addEventListener("click", () => {
+        if (panel.hidden) tracker.dispatchEvent(new Event("upepo:dock-open"));
+        setOpen(panel.hidden);
+      });
+      tracker.addEventListener("upepo:mentor-open", () => setOpen(false));
+      panel.addEventListener("click", (ev) => {
+        if (ev.target.closest("a")) setOpen(false);
+      });
+      document.addEventListener("click", (ev) => {
+        if (!panel.hidden && !tracker.contains(ev.target)) setOpen(false);
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && !panel.hidden) {
+          setOpen(false);
+          pill.focus();
+        }
+      });
+
+      let current = null;
+      const render = () => {
+        const done = blockEntries.filter((e) => e.box.checked).length;
+        const total = blockEntries.length;
+        const pct = Math.round((done / total) * 100);
+        $("i", line).style.width = `${pct}%`;
+        ringFill.style.strokeDashoffset = `${CIRC * (1 - done / total)}`;
+        tracker.classList.toggle("is-complete", done === total);
+        $("[data-tracker-done]", tracker).textContent = done === total ? "Lab complete 🎉" : `${done} of ${total} blocks done`;
+        $("[data-tracker-count]", tracker).textContent = `${pct}%`;
+        blockEntries.forEach((e) => {
+          e.btn.setAttribute("aria-pressed", String(e.box.checked));
+          e.btn.textContent = e.box.checked ? `✓ Block ${e.n} complete` : `Mark Block ${e.n} complete`;
+          $(`a[data-id="${CSS.escape(e.id)}"]`, panel)?.classList.toggle("is-done", e.box.checked);
+        });
+        const where = current?.n ? `Block ${current.n} of ${total}` : current ? current.title : "Getting started";
+        $("[data-tracker-where]", tracker).textContent = where;
+      };
+      boxes.forEach((b) => b.addEventListener("change", render));
+      // Progress pulled from the account later re-renders too.
+      labRoot.addEventListener("upepo:progress", render);
+
       const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) {
-              links.forEach((a) => a.classList.remove("is-active"));
-              const a = links.get(en.target.id);
-              if (a) {
-                a.classList.add("is-active");
-                a.scrollIntoView({ block: "nearest" });
-              }
-            }
+        (items) => {
+          items.forEach((it) => {
+            if (!it.isIntersecting) return;
+            current = entries.find((e) => e.sec === it.target) || current;
+            $$("a.is-current", panel).forEach((a) => a.classList.remove("is-current"));
+            $(`a[data-id="${CSS.escape(current.id)}"]`, panel)?.classList.add("is-current");
+            render();
           });
         },
-        { rootMargin: "-20% 0px -70% 0px" }
+        { rootMargin: "-25% 0px -65% 0px" }
       );
-      sections.forEach((s) => io.observe(s));
+      entries.forEach((e) => io.observe(e.sec));
+      render();
+    }
+
+    // Check My Work: a few checks per lab. Paste checks are judged in the
+    // browser right away and, when signed in, saved by the verify-lab
+    // function. Live checks are fetched by the server only.
+    const CHECKS_KEY = `upepo-${labId}-checks`;
+    const SHELL = { aws: "AWS CloudShell", azure: "Azure Cloud Shell", gcp: "Google Cloud Shell" }[provider] || "your cloud shell";
+    const renderChecks = () => {
+      const list = (window.UPEPO_CHECKS || {})[labId];
+      const engine = window.UpepoCheckEngine;
+      if (!list || !engine || $(".check-work", labRoot)) return;
+      const stored = readJSON(CHECKS_KEY, {});
+      const save = (c, passed, extra = {}) => {
+        const all = readJSON(CHECKS_KEY, {});
+        all[c.id] = { ...(all[c.id] || {}), passed, title: c.title, block: c.n, mode: c.mode, at: new Date().toISOString(), ...extra };
+        writeJSON(CHECKS_KEY, all);
+      };
+      list.forEach((c) => {
+        const sec = entries.find((e) => e.n === c.block)?.sec;
+        if (!sec) return;
+        c.n = c.block;
+        const box = document.createElement("section");
+        box.className = "check-work";
+        box.dataset.check = c.id;
+        const fieldId = `check-${c.id}-${labId}`;
+        const live = c.mode === "live";
+        box.innerHTML = `
+          <div class="check-work-head">
+            <span class="check-work-kicker">${live ? "Check my work · live" : "Check my work"}</span>
+            <span class="check-status" data-check-status>Not checked yet</span>
+          </div>
+          <h3>${escapeHTML(c.title)}</h3>
+          ${live
+            ? `<label for="${fieldId}">${escapeHTML(c.prompt)}</label>
+               <input id="${fieldId}" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://">
+               <p class="check-note">Our server opens this address once to confirm it works. You need to be signed in.</p>`
+            : `<p class="check-note">Run this in ${SHELL}, then paste everything it prints.</p>
+               <pre class="check-cmd"><code>${escapeHTML(c.command)}</code><button type="button" class="copy-btn">Copy</button></pre>
+               <label for="${fieldId}">Output</label>
+               <textarea id="${fieldId}" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste the output here"></textarea>`}
+          <div class="check-actions">
+            <button type="button" class="button button-primary button-sm" data-check-run>Check</button>
+            <span class="check-saved" data-check-saved></span>
+          </div>
+          <ul class="check-results" data-check-results aria-live="polite"></ul>`;
+        const anchorEl = $$(".success-card", sec).pop();
+        if (anchorEl) anchorEl.after(box);
+        else sec.insertBefore(box, $(".block-done", sec));
+
+        const field = $(`#${CSS.escape(fieldId)}`, box);
+        const status = $("[data-check-status]", box);
+        const results = $("[data-check-results]", box);
+        const saved = $("[data-check-saved]", box);
+        const setStatus = (state, text) => {
+          box.dataset.state = state;
+          status.textContent = text;
+        };
+        const show = (verdict) => {
+          const bad = verdict.results.filter((r) => !r.ok);
+          results.innerHTML = bad.length
+            ? bad.map((r) => `<li class="bad">✗ <span>${escapeHTML(r.hint)}</span></li>`).join("") +
+              (verdict.results.length > bad.length
+                ? `<li class="ok">✓ <span>${verdict.results.length - bad.length} of ${verdict.results.length} items look right.</span></li>`
+                : "")
+            : `<li class="ok">✓ <span>Everything checks out.</span></li>`;
+        };
+        const prev = stored[c.id];
+        if (prev) setStatus(prev.passed ? "pass" : "fail", prev.passed ? (prev.server ? "Passed · saved" : "Passed") : "Not passing yet");
+
+        $(".copy-btn", box)?.addEventListener("click", (ev) => copyText(c.command, ev.currentTarget));
+
+        $("[data-check-run]", box).addEventListener("click", async (ev) => {
+          const btn = ev.currentTarget;
+          const value = field.value;
+          saved.textContent = "";
+          if (!live) {
+            const verdict = engine.evaluatePaste(c, value);
+            show(verdict);
+            setStatus(verdict.passed ? "pass" : "fail", verdict.passed ? "Passed" : "Not passing yet");
+            save(c, verdict.passed, { server: false });
+          } else {
+            const target = engine.validateLiveUrl(c, value);
+            if (!target.ok) {
+              results.innerHTML = `<li class="bad">✗ <span>${escapeHTML(target.error)}</span></li>`;
+              setStatus("fail", "Not checked");
+              return;
+            }
+          }
+          const user = await getUser();
+          if (!user) {
+            saved.innerHTML = live
+              ? `<a href="signin.html?next=${encodeURIComponent(location.pathname.replace(/^\//, "") + location.hash)}">Sign in</a> to run live checks.`
+              : `Checked on this device. <a href="signin.html?next=${encodeURIComponent(location.pathname.replace(/^\//, ""))}">Sign in</a> to save it to your portfolio.`;
+            return;
+          }
+          btn.disabled = true;
+          saved.textContent = live ? "Opening your URL from our server…" : "Saving…";
+          try {
+            const sb = await getSupabase();
+            const { data, error } = await sb.functions.invoke("verify-lab", {
+              body: { lab_id: labId, check_id: c.id, evidence: value },
+            });
+            if (error) {
+              let msg = "Could not save the check right now.";
+              try { msg = (await error.context.json()).error || msg; } catch {}
+              saved.textContent = msg;
+              if (live) setStatus("fail", "Not checked");
+              return;
+            }
+            show(data);
+            setStatus(data.passed ? "pass" : "fail", data.passed ? "Passed · saved" : "Not passing yet");
+            save(c, data.passed, { server: true });
+            saved.innerHTML = data.verified
+              ? `Every check in this lab has passed. <a href="dashboard.html#portfolio">Lab verified: see your portfolio</a>.`
+              : data.passed ? "Saved to your account." : "Saved. Fix the items above and check again.";
+            if (data.verified) labRoot.dispatchEvent(new Event("upepo:verified"));
+          } catch {
+            saved.textContent = "Could not reach the checker. Try again in a moment.";
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      // Results saved on another device.
+      getUser().then(async (user) => {
+        const sb = user && (await getSupabase());
+        if (!sb) return;
+        const { data } = await sb.from("lab_checks").select("check_id, passed, mode, checked_at").eq("lab_id", labId);
+        if (!data?.length) return;
+        const all = readJSON(CHECKS_KEY, {});
+        data.forEach((row) => {
+          const c = list.find((x) => x.id === row.check_id);
+          if (!c) return;
+          all[c.id] = { passed: row.passed, title: c.title, block: c.block, mode: c.mode, at: row.checked_at, server: true };
+          const box = $(`.check-work[data-check="${CSS.escape(c.id)}"]`, labRoot);
+          if (box) {
+            box.dataset.state = row.passed ? "pass" : "fail";
+            $("[data-check-status]", box).textContent = row.passed ? "Passed · saved" : "Not passing yet";
+          }
+        });
+        writeJSON(CHECKS_KEY, all);
+      }).catch(() => {});
+    };
+    if (!document.body.classList.contains("has-paywall")) {
+      const base = new URL(".", $('script[src$="script.js"]')?.src || location.href).href;
+      Promise.all([
+        window.UPEPO_CHECKS ? null : loadScript(`${base}checks-data.js`),
+        window.UpepoCheckEngine ? null : loadScript(`${base}check-engine.js`),
+      ]).then(renderChecks).catch(() => {});
+    }
+
+    // AI lab mentor: a chat panel in the lab dock. It sends the question,
+    // the block the learner is on and that block's text to the lab-mentor
+    // function. Hints, not answers to the learner's own checkpoint work.
+    const MENTOR_KEY = `upepo-${labId}-mentor`;
+    const mentorDock = $(".lab-tracker");
+    if (mentorDock && labMeta) {
+      const row = $(".lab-dock-row", mentorDock);
+      const fab = document.createElement("button");
+      fab.type = "button";
+      fab.className = "mentor-fab";
+      fab.setAttribute("aria-expanded", "false");
+      fab.setAttribute("aria-controls", "mentor-panel");
+      fab.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Mentor</span>`;
+      row.prepend(fab);
+
+      const mp = document.createElement("div");
+      mp.className = "mentor-panel";
+      mp.id = "mentor-panel";
+      mp.hidden = true;
+      mp.setAttribute("role", "dialog");
+      mp.setAttribute("aria-label", "Lab mentor");
+      mp.innerHTML = `
+        <div class="mentor-head"><b>Lab mentor</b><span data-mentor-left></span><button type="button" class="mentor-close" aria-label="Close the mentor">×</button></div>
+        <p class="mentor-about">Asking about <b data-mentor-about>this lab</b></p>
+        <div class="mentor-log" data-mentor-log aria-live="polite"></div>
+        <form class="mentor-form">
+          <label class="sr-only" for="mentor-q">Your question</label>
+          <textarea id="mentor-q" rows="2" maxlength="1500" placeholder="Ask about this step, an error you're seeing, or a concept"></textarea>
+          <button type="submit" class="button button-primary button-sm">Ask</button>
+        </form>
+        <p class="mentor-foot">The mentor gives hints, not your checkpoint answers. AI can be wrong, so check what it says against the lab. Never paste keys or passwords.</p>`;
+      mentorDock.insertBefore(mp, row);
+
+      const log = $("[data-mentor-log]", mp);
+      const about = $("[data-mentor-about]", mp);
+      const left = $("[data-mentor-left]", mp);
+      const form = $(".mentor-form", mp);
+      const q = $("#mentor-q", mp);
+      let history = [];
+      try { history = JSON.parse(sessionStorage.getItem(MENTOR_KEY) || "[]"); } catch {}
+      let target = null;
+
+      // Small, safe markdown: code blocks, inline code, bold, bullets.
+      const md = (text) => {
+        const parts = String(text).split(/```[a-z]*\n?/);
+        return parts
+          .map((part, i) => {
+            if (i % 2) return `<pre><code>${escapeHTML(part.replace(/\n$/, ""))}</code></pre>`;
+            return escapeHTML(part)
+              .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+              .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+              .split(/\n{2,}/)
+              .map((para) => {
+                const lines = para.split("\n").filter((l) => l.trim());
+                if (lines.length && lines.every((l) => /^\s*([-*]|\d+\.)\s+/.test(l))) {
+                  return `<ul>${lines.map((l) => `<li>${l.replace(/^\s*([-*]|\d+\.)\s+/, "")}</li>`).join("")}</ul>`;
+                }
+                return lines.length ? `<p>${lines.join("<br>")}</p>` : "";
+              })
+              .join("");
+          })
+          .join("");
+      };
+      const bubble = (role, html) => {
+        const div = document.createElement("div");
+        div.className = `mentor-msg mentor-${role}`;
+        div.innerHTML = html;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        return div;
+      };
+      const drawHistory = () => {
+        log.innerHTML = "";
+        if (!history.length) {
+          bubble("assistant", `<p>Stuck on a step or seeing an error? Tell me what you ran and what happened, and I'll help you work out why.</p>`);
+        }
+        history.forEach((t) => bubble(t.role, t.role === "user" ? `<p>${escapeHTML(t.content)}</p>` : md(t.content)));
+      };
+
+      const sectionNow = () => {
+        if (target) return target;
+        const y = window.innerHeight * 0.4;
+        let best = entries[0];
+        entries.forEach((e) => {
+          if (e.sec.getBoundingClientRect().top < y) best = e;
+        });
+        return best;
+      };
+      const sectionText = (sec) => {
+        const c = sec.cloneNode(true);
+        $$(".check-work, textarea, input, button, .copy-btn, .block-done, .block-ask, .step-report, img, svg, script, .evidence-section", c).forEach((n) => n.remove());
+        $$("p, h2, h3, h4, li, pre, tr, .eyebrow", c).forEach((n) => n.append("\n"));
+        return c.textContent.replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, 6000);
+      };
+
+      const setMentor = (open) => {
+        mp.hidden = !open;
+        fab.setAttribute("aria-expanded", String(open));
+        if (open) {
+          mentorDock.dispatchEvent(new Event("upepo:mentor-open"));
+          const e = sectionNow();
+          about.textContent = e ? (e.n ? `Block ${e.n}: ${e.title}` : e.title) : "this lab";
+          drawHistory();
+          getUser().then((user) => {
+            if (!user) {
+              bubble("assistant", AUTH_ENABLED
+                ? `<p><a href="signin.html?next=${encodeURIComponent(location.pathname.replace(/^\//, ""))}">Sign in</a> or <a href="signup.html">create a free account</a> to ask the mentor.</p>`
+                : `<p>The mentor is not available on this copy of the site yet.</p>`);
+              form.hidden = true;
+            } else {
+              form.hidden = false;
+              q.focus();
+            }
+          });
+        } else {
+          target = null;
+        }
+      };
+      fab.addEventListener("click", () => setMentor(mp.hidden));
+      $(".mentor-close", mp).addEventListener("click", () => { setMentor(false); fab.focus(); });
+      mentorDock.addEventListener("upepo:dock-open", () => setMentor(false));
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && !mp.hidden) { setMentor(false); fab.focus(); }
+      });
+      document.addEventListener("click", (ev) => {
+        if (!mp.hidden && !mentorDock.contains(ev.target) && !ev.target.closest(".block-ask")) setMentor(false);
+      });
+
+      // "Ask the mentor" at the end of each block.
+      blockEntries.forEach((e) => {
+        const ask = document.createElement("button");
+        ask.type = "button";
+        ask.className = "block-ask";
+        ask.textContent = "Ask the mentor about this block";
+        (e.btn || e.sec.lastElementChild).after(ask);
+        ask.addEventListener("click", () => {
+          target = e;
+          setMentor(true);
+        });
+      });
+
+      q.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); }
+      });
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const question = q.value.trim();
+        if (!question) return;
+        const e = sectionNow();
+        const send = form.querySelector("button");
+        bubble("user", `<p>${escapeHTML(question)}</p>`);
+        const wait = bubble("assistant", `<p class="mentor-typing">Thinking…</p>`);
+        q.value = "";
+        send.disabled = true;
+        try {
+          const sb = await getSupabase();
+          const { data, error } = await sb.functions.invoke("lab-mentor", {
+            body: {
+              lab_id: labId,
+              block: e ? (e.n ? `Block ${e.n}: ${e.title}` : e.title) : "",
+              context: e ? sectionText(e.sec) : "",
+              question,
+              history: history.slice(-6),
+            },
+          });
+          if (error) {
+            let msg = "The mentor could not answer just now. Try again.";
+            try { msg = (await error.context.json()).error || msg; } catch {}
+            wait.innerHTML = `<p class="mentor-error">${escapeHTML(msg)}</p>`;
+            return;
+          }
+          wait.innerHTML = md(data.reply);
+          history.push({ role: "user", content: question }, { role: "assistant", content: data.reply });
+          history = history.slice(-20);
+          try { sessionStorage.setItem(MENTOR_KEY, JSON.stringify(history)); } catch {}
+          if (typeof data.remaining === "number") left.textContent = `${data.remaining} left today`;
+        } catch {
+          wait.innerHTML = `<p class="mentor-error">Could not reach the mentor. Check your connection.</p>`;
+        } finally {
+          send.disabled = false;
+          log.scrollTop = log.scrollHeight;
+        }
+      });
     }
 
     // Breadcrumbs
@@ -1186,6 +1622,156 @@
     });
     pre.appendChild(btn);
   });
+
+  /* ---- Verified portfolio and badges ---- */
+
+  const loadBadges = () =>
+    window.UpepoBadges
+      ? Promise.resolve(window.UpepoBadges)
+      : loadScript(new URL("badges.js", $('script[src$="script.js"]')?.src || location.href).href).then(() => window.UpepoBadges);
+  const portfolioUrl = (handle) => new URL(`portfolio.html?u=${encodeURIComponent(handle)}`, location.href).href;
+
+  const pcCard = $("[data-portfolio-card]");
+  if (pcCard) {
+    (async () => {
+      const B = await loadBadges();
+      const user = await getUser();
+      const badgesEl = $("[data-pc-badges]", pcCard);
+      const summary = $("[data-pc-summary]", pcCard);
+      const form = $("[data-pc-form]", pcCard);
+      if (!user) {
+        badgesEl.innerHTML = B.compute([]).milestones.slice(0, 4).map((m) => B.milestoneSVG(m, 48)).join("");
+        return;
+      }
+      $("[data-pc-signin]", pcCard).hidden = true;
+      form.hidden = false;
+      const sb = await getSupabase();
+      const [{ data: rows }, { data: prof }] = await Promise.all([
+        sb.from("lab_verifications").select("lab_id, method, verified_at"),
+        sb.from("profiles").select("handle, portfolio_public").eq("id", user.id).maybeSingle(),
+      ]);
+      const r = B.compute(rows || []);
+      summary.textContent = r.verified.length
+        ? `${r.verified.length} verified lab${r.verified.length === 1 ? "" : "s"} · ${r.earned.length} milestone${r.earned.length === 1 ? "" : "s"} earned.`
+        : summary.textContent;
+      badgesEl.innerHTML =
+        r.verified.map((v) => `<a href="${escapeHTML(v.lab.id)}.html" title="${escapeHTML(v.lab.title)}">${B.labSVG(v.lab, v.method, 64)}</a>`).join("") +
+        r.milestones.map((m) => `<span title="${escapeHTML(m.name)}: ${escapeHTML(m.desc)}">${B.milestoneSVG(m, 48)}</span>`).join("");
+
+      const handle = form.elements.handle;
+      const pub = form.elements.public;
+      const msg = $("[data-pc-msg]", pcCard);
+      const copy = $("[data-pc-copy]", pcCard);
+      $("[data-pc-prefix]", pcCard).textContent = portfolioUrl("").replace(/^https?:\/\//, "");
+      const fallback = (user.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
+      handle.value = prof?.handle || (fallback.length >= 3 ? fallback : "");
+      pub.checked = Boolean(prof?.portfolio_public);
+      const showLink = (h, isPublic) => {
+        copy.hidden = !(h && isPublic);
+        $("[data-pc-view]", pcCard).href = h ? `portfolio.html?u=${encodeURIComponent(h)}` : "portfolio.html";
+      };
+      showLink(prof?.handle, prof?.portfolio_public);
+      copy.addEventListener("click", () => copyText(portfolioUrl(handle.value), copy));
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const h = handle.value.trim().toLowerCase();
+        if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(h)) {
+          msg.textContent = "Use 3 to 30 lowercase letters, numbers or hyphens, not starting or ending with a hyphen.";
+          return;
+        }
+        msg.textContent = "Saving…";
+        const { error } = await sb.from("profiles").update({ handle: h, portfolio_public: pub.checked }).eq("id", user.id);
+        if (error) {
+          msg.textContent = error.code === "23505" ? "That address is taken. Try another." : "Could not save. Try again.";
+          return;
+        }
+        handle.value = h;
+        msg.textContent = pub.checked ? "Saved. Your portfolio is public." : "Saved. Your portfolio is private.";
+        showLink(h, pub.checked);
+      });
+    })().catch(() => {});
+  }
+
+  const pfRoot = $("[data-portfolio]");
+  if (pfRoot) {
+    (async () => {
+      const B = await loadBadges();
+      const want = (new URLSearchParams(location.search).get("u") || "").trim().toLowerCase();
+      const alertEl = $("[data-pf-alert]");
+      const say = (html) => { alertEl.innerHTML = html; alertEl.hidden = false; };
+      const nameEl = $("[data-pf-name]");
+      const sb = await getSupabase();
+      const user = await getUser();
+      let data = null;
+      let own = false;
+      if (sb && want) {
+        const res = await sb.rpc("get_portfolio", { p_handle: want });
+        data = res.data;
+      }
+      if (!data && user && sb) {
+        const { data: prof } = await sb.from("profiles").select("handle, full_name, portfolio_public, created_at").eq("id", user.id).maybeSingle();
+        if (!want || (prof?.handle && prof.handle.toLowerCase() === want)) {
+          const { data: rows } = await sb.from("lab_verifications").select("lab_id, method, verified_at");
+          data = { handle: prof?.handle, name: prof?.full_name || displayName(user), member_since: prof?.created_at, labs: rows || [] };
+          own = true;
+          if (!prof?.portfolio_public || !prof?.handle) {
+            say(`This is a private preview of your portfolio. <a href="dashboard.html#portfolio">Choose an address and make it public</a> to share it.`);
+          }
+        }
+      } else if (data && user) {
+        const { data: prof } = await sb.from("profiles").select("handle").eq("id", user.id).maybeSingle();
+        own = Boolean(prof?.handle && prof.handle.toLowerCase() === want);
+      }
+      if (!data) {
+        nameEl.textContent = want ? "Portfolio not found" : "Verified cloud portfolio";
+        $("[data-pf-sub]").textContent = want
+          ? "This portfolio does not exist or its owner has not made it public."
+          : "Upepo learners share verified hands-on cloud labs here.";
+        if (!want && !user) say(`<a href="signin.html?next=portfolio.html">Sign in</a> to see your own portfolio.`);
+        return;
+      }
+
+      const r = B.compute(data.labs);
+      document.title = `${data.name} · Verified Cloud Portfolio | Upepo Labs`;
+      nameEl.textContent = data.name;
+      $("[data-pf-initials]").textContent = initials(data.name || "U");
+      const since = data.member_since ? new Date(data.member_since).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "";
+      $("[data-pf-sub]").textContent = `${data.handle ? "@" + data.handle + " · " : ""}Learning on Upepo Labs${since ? " since " + since : ""}`;
+      const clouds = new Set(r.verified.map((v) => v.lab.provider)).size;
+      const liveCount = r.verified.filter((v) => v.method === "live").length;
+      const stats = $("[data-pf-stats]");
+      stats.innerHTML = `<div><strong>${r.verified.length}</strong><span>verified labs</span></div><div><strong>${liveCount}</strong><span>verified live</span></div><div><strong>${clouds}</strong><span>cloud${clouds === 1 ? "" : "s"}</span></div><div><strong>${r.earned.length}</strong><span>milestones</span></div>`;
+      stats.hidden = false;
+
+      $("[data-pf-milestones]").innerHTML = r.milestones
+        .filter((m) => m.earned || own)
+        .map((m) => `<div class="milestone${m.earned ? "" : " is-locked"}">${B.milestoneSVG(m, 64)}<div><b>${escapeHTML(m.name)}</b><small>${escapeHTML(m.earned ? m.desc : "Not earned yet: " + m.desc)}</small></div></div>`)
+        .join("") || `<p class="muted">No milestones yet.</p>`;
+
+      const shareUrl = data.handle ? portfolioUrl(data.handle) : location.href;
+      $("[data-pf-labs]").innerHTML = r.verified.length
+        ? r.verified
+            .slice()
+            .reverse()
+            .map((v) => {
+              const c = B.CLOUDS[v.lab.provider] || { name: v.lab.provider };
+              const when = new Date(v.verified_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+              return `<article class="badge-card prov-${escapeHTML(v.lab.provider)}">
+                ${B.labSVG(v.lab, v.method, 88)}
+                <div>
+                  <p class="badge-meta">${escapeHTML(c.name)} · Lab ${escapeHTML(v.lab.num)} · <span class="badge-method ${v.method}">${v.method === "live" ? "Verified live" : "Checked"}</span></p>
+                  <h3><a href="${escapeHTML(v.lab.id)}.html">${escapeHTML(v.lab.title)}</a></h3>
+                  <p>${escapeHTML(v.lab.summary || "")}</p>
+                  <p class="small muted">${escapeHTML((v.lab.tags || []).join(" · "))} · ${escapeHTML(when)}</p>
+                  ${own && data.handle ? `<a class="text-link small" target="_blank" rel="noopener" href="${escapeHTML(B.linkedInUrl({ lab: v.lab, verifiedAt: v.verified_at, url: shareUrl, id: `${data.handle}-${v.lab.id}` }))}">Add to LinkedIn</a>` : ""}
+                </div>
+              </article>`;
+            })
+            .join("")
+        : `<p class="muted">${own ? `No verified labs yet. Open a lab and use <strong>Check my work</strong> at the end of each block.` : "No verified labs yet."}</p>`;
+      $("[data-pf-body]").hidden = false;
+    })().catch(() => {});
+  }
 
   /* ---- Exports ---- */
 
@@ -1273,98 +1859,240 @@
       return { rows, answered: rows.filter((r) => r.picked).length, right: rows.filter((r) => r.ok).length };
     };
 
-    const shotCaption = (key) => {
-      const input = $(`[data-screenshot="${CSS.escape(key)}"]`);
-      const label = input?.closest(".upload-card")?.querySelector("span")?.textContent || key;
-      return label.replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Screenshot\s*\d*\s*(\([^)]*\))?\s*:\s*/i, "").trim();
-    };
-
-    $$("[data-download-pdf]").forEach((btn) =>
-      btn.addEventListener("click", () => {
-        const w = window.open("", "_blank");
-        if (!w) {
-          alert("Please allow pop-ups for this site to create your PDF report.");
+    // ---- Turning the lab page into report content ----
+    // Sections are copied from the page itself, so the report always
+    // matches the lab: only safe structural tags are kept, interactive
+    // parts are dropped, and very long code listings are shortened.
+    const KEEP_TAGS = new Set(["P", "UL", "OL", "LI", "STRONG", "B", "EM", "I", "CODE", "PRE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "BR", "H3", "H4", "BLOCKQUOTE"]);
+    const KEEP_CARDS = ["info-card", "success-card", "warning-card", "scenario-card", "architecture-card", "debug-card"];
+    const DROP = "textarea, input, button, select, label.doc-card, label.upload-card, .evidence-section, .save-state, .step-report, .block-done, .block-ask, .copy-btn, .check-work, .quiz, script, style, svg, img, .section-heading, .code-card-header";
+    const MAX_CODE_LINES = 16;
+    const cleanHTML = (node) => {
+      let out = "";
+      node.childNodes.forEach((n) => {
+        if (n.nodeType === 3) {
+          out += escapeHTML(n.textContent);
           return;
         }
-        const name = reportName();
-        const { ordered, shots, progress } = collect();
-        const blocks = $$("[data-progress]");
-        const done = blocks.filter((b) => progress[b.dataset.progress]).length;
-        const total = blocks.length;
-        const quiz = quizSummary();
-        const brief = ordered.find(([t]) => t === "Executive Brief");
-        const answers = ordered.filter(([t]) => t !== "Executive Brief");
-        const answeredCount = ordered.filter(([, v]) => v.trim()).length;
-        const images = Object.entries(shots).filter(([, v]) => v.image);
-        const track = TRACKS[provider] || {};
-        const accent = { aws: "#ff9900", azure: "#0a84ff", gcp: "#34a853" }[provider] || "#2f80ff";
-        const base = new URL(".", location.href).href;
-        const scenario = labMeta?.summary || "";
-        const date = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
-        const para = (v) =>
-          escapeHTML(v.trim())
-            .split(/\n{2,}/)
-            .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
-            .join("");
+        if (n.nodeType !== 1 || n.matches(DROP)) return;
+        const tag = n.tagName;
+        if (tag === "PRE") {
+          const copy = n.cloneNode(true);
+          $$(".copy-btn, button", copy).forEach((b) => b.remove());
+          const lines = copy.textContent.replace(/\s+$/, "").split("\n");
+          const shown = lines.slice(0, MAX_CODE_LINES).join("\n");
+          const more = lines.length > MAX_CODE_LINES ? `\n… ${lines.length - MAX_CODE_LINES} more lines in the lab` : "";
+          out += `<pre>${escapeHTML(shown + more)}</pre>`;
+          return;
+        }
+        if (KEEP_TAGS.has(tag)) {
+          const start = tag === "OL" && n.getAttribute("start") ? ` start="${Number(n.getAttribute("start")) || 1}"` : "";
+          out += tag === "BR" ? "<br>" : `<${tag.toLowerCase()}${start}>${cleanHTML(n)}</${tag.toLowerCase()}>`;
+          return;
+        }
+        const card = KEEP_CARDS.find((c) => n.classList.contains(c));
+        const inner = cleanHTML(n);
+        out += card ? `<div class="k-${card}">${inner}</div>` : inner;
+      });
+      return out;
+    };
 
-        w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+    const sectionInfo = (sec) => ({
+      sec,
+      eyebrow: ($(".section-heading .eyebrow", sec)?.textContent || "").replace(/\s+/g, " ").trim(),
+      title: ($(".section-heading h2", sec)?.textContent || "").replace(/\s+/g, " ").trim(),
+    });
+    const answersIn = (sec, notes) =>
+      $$("textarea[data-doc-title]", sec).map((ta) => {
+        const prompt = ta.closest("label")?.querySelector("span");
+        return {
+          title: ta.dataset.docTitle,
+          prompt: prompt ? cleanHTML(prompt).replace(/^✍️\s*/, "") : "",
+          value: (notes[ta.dataset.docTitle] ?? ta.value ?? "").trim(),
+        };
+      });
+    const shotCaption = (input) => {
+      const label = input?.closest(".upload-card")?.querySelector("span")?.textContent || input?.dataset.screenshot || "";
+      return label.replace(/^[^\p{L}\p{N}]+/u, "").replace(/^Screenshot\s*\d*\s*(\([^)]*\))?\s*:\s*/i, "").trim();
+    };
+    // Screenshots come from the page's previews, so images synced from the
+    // account are included as well as ones stored in this browser.
+    const shotsIn = (sec, stored) =>
+      $$("[data-screenshot]", sec)
+        .map((input) => {
+          const key = input.dataset.screenshot;
+          const preview = $(`[data-preview="${CSS.escape(key)}"]`);
+          const src = preview?.getAttribute("src") || stored[key]?.image || "";
+          return { key, src, caption: shotCaption(input), uploaded: Boolean(src) };
+        });
+
+    const buildReport = (name) => {
+      const { ordered, shots, progress } = collect();
+      const notes = Object.fromEntries(ordered);
+      const blocks = $$("[data-progress]");
+      const done = blocks.filter((b) => progress[b.dataset.progress]).length;
+      const total = blocks.length;
+      const quiz = quizSummary();
+      const answeredCount = ordered.filter(([, v]) => v.trim()).length;
+      const checks = readJSON(`upepo-${labId}-checks`, {});
+      const checkRows = Object.values(checks);
+      const track = TRACKS[provider] || {};
+      const accent = { aws: "#ff9900", azure: "#0a84ff", gcp: "#34a853" }[provider] || "#2f80ff";
+      const base = new URL(".", location.href).href;
+      const date = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+      const para = (v) =>
+        escapeHTML(v.trim())
+          .split(/\n{2,}/)
+          .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
+          .join("");
+
+      const infos = $$(".lab-detail-section", labRoot).map(sectionInfo).filter((i) => i.title);
+      const by = (eyebrow) => infos.find((i) => i.eyebrow === eyebrow);
+      const scenario = by("The Scenario");
+      const CONTEXT = ["Real-World Context", "Your Mission", "What You'll Decide", "Services You'll Meet Today", "Architecture"];
+      const SKIP = /^(Preparation|Before You Start|Quick Glossary|Exam Practice|Portfolio Export|What's Next|Architecture So Far|Clean-Up|The Scenario|Executive Brief)/i;
+      let figure = 0;
+
+      const renderShots = (list) => {
+        const have = list.filter((x) => x.uploaded);
+        const missing = list.filter((x) => !x.uploaded);
+        return (
+          (have.length
+            ? `<div class="gallery">${have
+                .map((x) => `<figure><img src="${escapeHTML(x.src)}" alt=""><figcaption><b>Figure ${++figure}.</b> ${escapeHTML(x.caption)}</figcaption></figure>`)
+                .join("")}</div>`
+            : "") +
+          missing.map((x) => `<p class="missing">Screenshot not added: ${escapeHTML(x.caption)}</p>`).join("")
+        );
+      };
+      const renderAnswers = (list) =>
+        list
+          .map(
+            (a) => `<div class="qa"><h4>${escapeHTML(a.title)}</h4>${a.prompt ? `<p class="prompt">${a.prompt}</p>` : ""}${
+              a.value ? `<div class="answer">${para(a.value)}</div>` : '<p class="empty">Not answered yet.</p>'
+            }</div>`
+          )
+          .join("");
+
+      const contextHTML = CONTEXT.map(by)
+        .filter(Boolean)
+        .map((i) => `<h3>${escapeHTML(i.eyebrow)}: ${escapeHTML(i.title)}</h3>${cleanHTML(i.sec)}`)
+        .join("");
+
+      const brief = by("Executive Brief");
+      const briefAnswer = brief ? answersIn(brief.sec, notes)[0] : null;
+
+      // The build and the debrief, in page order.
+      const afterArch = infos.slice(infos.indexOf(by("Architecture")) + 1);
+      const work = afterArch
+        .filter((i) => !SKIP.test(i.eyebrow))
+        .map((i) => {
+          const isBlock = /^Block\s*\d+/i.test(i.eyebrow);
+          const answers = answersIn(i.sec, notes);
+          const pics = shotsIn(i.sec, shots);
+          const n = isBlock ? Number(i.eyebrow.match(/\d+/)[0]) : null;
+          const box = n ? blocks.find((b) => Number((b.dataset.progress.match(/\d+/) || [])[0]) === n) : null;
+          const status = box ? (progress[box.dataset.progress] ? '<span class="st ok">Complete</span>' : '<span class="st todo">Not marked complete</span>') : "";
+          const blockChecks = checkRows.filter((c) => n && c.block === n);
+          // Blocks are shown in full; other sections only when the learner
+          // wrote something or there is evidence to show.
+          if (!isBlock && !answers.length && !pics.length) return "";
+          const body = isBlock || /^(Before You Build|Your Cost Receipt|What You Learned)/i.test(i.eyebrow) ? cleanHTML(i.sec) : "";
+          return `<section class="part${isBlock ? " block" : ""}">
+            <div class="part-head"><small>${escapeHTML(i.eyebrow)}</small>${status}</div>
+            <h3>${escapeHTML(i.title)}</h3>
+            <div class="lab-text">${body}</div>
+            ${blockChecks.map((c) => `<p class="check-line ${c.passed ? "ok" : "no"}">${c.passed ? "✔" : "✖"} Automated check: ${escapeHTML(c.title)}${c.mode === "live" ? " (verified live)" : ""}</p>`).join("")}
+            ${answers.length ? `<div class="answers"><p class="label">The learner's answers</p>${renderAnswers(answers)}</div>` : ""}
+            ${pics.length ? `<div class="evidence"><p class="label">Evidence</p>${renderShots(pics)}</div>` : ""}
+          </section>`;
+        })
+        .join("");
+
+      const learned = by("What You Learned");
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>${escapeHTML(labTitle)} | Upepo Labs report</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <style>
   @page { size: A4; margin: 16mm 16mm 18mm; }
   @page :first { margin: 0; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   :root { --navy:#0a1628; --blue:#2f80ff; --cyan:#3dd3f5; --ink:#0b1628; --muted:#52617b; --line:#dde5f0; --soft:#f3f7fd; --accent:${accent}; }
-  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); font-size:10.5pt; line-height:1.6; background:#e9eef6; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); font-size:10pt; line-height:1.55; background:#e9eef6; }
   .sheet { background:#fff; max-width:210mm; margin:0 auto; }
-  h1,h2,h3,.display { font-family:"Plus Jakarta Sans",Inter,sans-serif; }
+  h1,h2,h3 { font-family:"Plus Jakarta Sans",Inter,sans-serif; }
   .hint { max-width:210mm; margin:16px auto; background:#eef4ff; border:1px solid #c9dafc; padding:10px 14px; border-radius:8px; font-size:13px; }
-  .cover { position:relative; height:297mm; padding:22mm 20mm; color:#fff; overflow:hidden; page-break-after:always;
+  .cover { position:relative; min-height:297mm; padding:18mm 20mm 16mm; color:#fff; overflow:hidden; page-break-after:always; display:flex; flex-direction:column;
     background: radial-gradient(70% 55% at 85% 8%, rgba(61,211,245,.35), transparent 70%), radial-gradient(60% 50% at 0% 100%, rgba(47,128,255,.35), transparent 70%), linear-gradient(160deg,#0a1628 0%,#0d2148 60%,#0a1628 100%); }
-  .cover::after { content:""; position:absolute; inset:auto -20% -30% auto; width:140mm; height:140mm; border-radius:50%; border:1px solid rgba(255,255,255,.08); box-shadow:0 0 0 18mm rgba(255,255,255,.025), 0 0 0 36mm rgba(255,255,255,.02); }
   .brand { display:flex; align-items:center; gap:12px; }
-  .brand img { width:46px; height:46px; }
-  .brand b { font-family:"Plus Jakarta Sans",sans-serif; font-size:20pt; letter-spacing:-.01em; }
+  .brand img { width:44px; height:44px; }
+  .brand b { font-family:"Plus Jakarta Sans",sans-serif; font-size:19pt; }
   .brand b span { background:linear-gradient(135deg,#3dd3f5,#2f80ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .kicker { margin-top:52mm; display:inline-block; padding:5px 12px; border-radius:999px; font-size:9pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); }
+  .kicker { margin-top:22mm; align-self:flex-start; padding:5px 12px; border-radius:999px; font-size:8.5pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); }
   .kicker i { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent); margin-right:8px; }
-  .cover h1 { font-size:34pt; line-height:1.1; margin:8mm 0 5mm; letter-spacing:-.02em; max-width:160mm; }
-  .cover .scenario { font-size:12.5pt; color:#c8d6ee; max-width:150mm; }
-  .who { margin-top:14mm; font-size:11pt; color:#c8d6ee; }
-  .who b { display:block; color:#fff; font-size:16pt; font-family:"Plus Jakarta Sans",sans-serif; }
-  .stats { position:absolute; left:20mm; right:20mm; bottom:34mm; display:grid; grid-template-columns:repeat(4,1fr); gap:5mm; z-index:1; }
-  .stat { padding:5mm; border-radius:4mm; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); }
-  .stat b { display:block; font-family:"Plus Jakarta Sans",sans-serif; font-size:20pt; color:#fff; }
-  .stat span { font-size:8.5pt; color:#a9bad6; text-transform:uppercase; letter-spacing:.06em; }
-  .cover-foot { position:absolute; left:20mm; right:20mm; bottom:14mm; display:flex; justify-content:space-between; font-size:8.5pt; color:#8fa3c4; z-index:1; }
+  .cover h1 { font-size:28pt; line-height:1.1; margin:6mm 0 7mm; letter-spacing:-.02em; }
+  .scenario-label { font-size:8.5pt; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--cyan); margin:0 0 2mm; }
+  .scenario-title { font-family:"Plus Jakarta Sans",sans-serif; font-size:14pt; margin:0 0 3mm; color:#fff; }
+  .scenario { font-size:10.5pt; color:#d3def0; line-height:1.6; }
+  .scenario p { margin:0 0 3mm; }
+  .scenario em { color:#fff; }
+  .who { margin-top:6mm; font-size:10pt; color:#c8d6ee; }
+  .who b { display:block; color:#fff; font-size:15pt; font-family:"Plus Jakarta Sans",sans-serif; }
+  .stats { margin-top:auto; padding-top:8mm; display:grid; grid-template-columns:repeat(4,1fr); gap:4mm; }
+  .stat { padding:4mm; border-radius:4mm; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); }
+  .stat b { display:block; font-family:"Plus Jakarta Sans",sans-serif; font-size:18pt; color:#fff; }
+  .stat span { font-size:8pt; color:#a9bad6; text-transform:uppercase; letter-spacing:.06em; }
+  .cover-foot { margin-top:6mm; display:flex; justify-content:space-between; font-size:8pt; color:#8fa3c4; }
   .bar { height:3px; background:linear-gradient(90deg,var(--cyan),var(--blue),var(--accent)); }
-  .page { padding:14mm 18mm 10mm; }
-  .run { display:flex; justify-content:space-between; align-items:center; font-size:8.5pt; color:var(--muted); padding-bottom:4mm; border-bottom:1px solid var(--line); margin-bottom:8mm; }
+  .page { padding:12mm 18mm 10mm; }
+  .run { display:flex; justify-content:space-between; align-items:center; font-size:8.5pt; color:var(--muted); padding-bottom:4mm; border-bottom:1px solid var(--line); margin-bottom:6mm; }
   .run img { width:18px; height:18px; vertical-align:middle; margin-right:6px; }
   h2 { font-size:15pt; margin:10mm 0 3mm; color:var(--navy); display:flex; align-items:center; gap:10px; page-break-after:avoid; }
   h2::before { content:""; width:5px; height:20px; border-radius:3px; background:linear-gradient(var(--cyan),var(--blue)); }
+  h2 + p.intro { color:var(--muted); margin-top:0; }
+  h3 { font-size:11.5pt; margin:6mm 0 2mm; color:var(--navy); page-break-after:avoid; }
+  h4 { font-size:10pt; margin:0 0 1.5mm; color:#1858c4; }
   .meta-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; }
   .meta-grid div { padding:4mm; border:1px solid var(--line); border-radius:3mm; background:var(--soft); }
   .meta-grid small { display:block; font-size:8pt; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
-  .meta-grid strong { font-size:10.5pt; }
   .tags span { display:inline-block; margin:0 6px 6px 0; padding:2px 10px; border-radius:999px; background:#e8f1ff; color:#1858c4; font-size:8.5pt; font-weight:600; }
+  .context p, .lab-text p { margin:0 0 2.5mm; }
+  ul, ol { margin:0 0 3mm; padding-left:5mm; } li { margin:0 0 1mm; }
+  code { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:8.5pt; background:#eef3fa; padding:0 3px; border-radius:3px; }
+  pre { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:7.8pt; line-height:1.45; background:#0d1a2f; color:#dce7f7; padding:3mm 4mm; border-radius:2.5mm; white-space:pre-wrap; word-break:break-word; margin:0 0 3mm; page-break-inside:avoid; }
+  pre code { background:none; color:inherit; padding:0; }
+  table { width:100%; border-collapse:collapse; font-size:9pt; margin:0 0 3mm; }
+  th { text-align:left; background:var(--navy); color:#fff; padding:2mm 3mm; font-weight:600; }
+  td { padding:2mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.c { text-align:center; white-space:nowrap; font-weight:700; }
+  .k-info-card, .k-architecture-card, .k-scenario-card, .k-debug-card { margin:0 0 3mm; }
+  .k-info-card > strong:first-child { display:block; font-size:8.5pt; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:1mm; }
+  .k-success-card { margin:0 0 3mm; padding:2.5mm 4mm; border-left:3px solid #0f9d6b; background:#eefaf4; border-radius:2mm; }
+  .k-warning-card { margin:0 0 3mm; padding:2.5mm 4mm; border-left:3px solid #e0a100; background:#fff8e6; border-radius:2mm; }
   .brief { padding:6mm 7mm; border-radius:4mm; background:linear-gradient(135deg,#f0f6ff,#eafaff); border:1px solid #cfe1fb; page-break-inside:avoid; }
   .brief p:first-child { margin-top:0; } .brief p:last-child { margin-bottom:0; }
-  .qa { margin:0 0 5mm; padding:0 0 5mm; border-bottom:1px dashed var(--line); page-break-inside:avoid; }
-  .qa h3 { font-size:10.5pt; margin:0 0 2mm; color:#1858c4; }
-  .qa p { margin:0 0 2mm; }
-  .empty { color:#9aa6b8; font-style:italic; }
-  table { width:100%; border-collapse:collapse; font-size:9.5pt; }
-  th { text-align:left; background:var(--navy); color:#fff; padding:2.5mm 3mm; font-weight:600; }
-  td { padding:2.5mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
-  td.c { text-align:center; white-space:nowrap; font-weight:700; }
-  .ok { color:#0f9d6b; } .no { color:#d64545; } .skip { color:#9aa6b8; }
-  .gallery { display:grid; grid-template-columns:1fr 1fr; gap:6mm; }
+  .part { margin:0 0 7mm; padding-top:5mm; border-top:1px solid var(--line); }
+  .part-head { display:flex; justify-content:space-between; align-items:center; }
+  .part-head small { font-size:8pt; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); }
+  .part h3 { margin-top:1mm; }
+  .st { font-size:8pt; font-weight:700; padding:1px 8px; border-radius:999px; }
+  .st.ok { background:#e3f7ee; color:#0f7a54; } .st.todo { background:#f1f3f7; color:#7a8699; }
+  .label { page-break-after:avoid; break-after:avoid; font-size:8pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:4mm 0 2mm; }
+  .answers { padding:3mm 4mm; background:var(--soft); border:1px solid var(--line); border-radius:3mm; margin-top:3mm; }
+  .answers .label { margin-top:0; }
+  .qa { margin:0 0 3mm; page-break-inside:avoid; } .qa:last-child { margin-bottom:0; }
+  .qa .prompt { color:var(--muted); font-size:9pt; margin:0 0 1.5mm; }
+  .qa .answer p { margin:0 0 1.5mm; }
+  .empty, .missing { color:#9aa6b8; font-style:italic; font-size:9pt; margin:1mm 0; }
+  .check-line { font-size:9pt; font-weight:600; margin:1mm 0; } .check-line.ok { color:#0f7a54; } .check-line.no { color:#c23b3b; }
+  .gallery { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+  .gallery figure:only-child { grid-column:1 / -1; }
   figure { margin:0; page-break-inside:avoid; border:1px solid var(--line); border-radius:3mm; overflow:hidden; background:var(--soft); }
-  figure img { display:block; width:100%; max-height:85mm; object-fit:contain; background:#fff; }
-  figcaption { padding:2.5mm 3.5mm; font-size:8.5pt; color:var(--muted); border-top:1px solid var(--line); }
+  figure img { display:block; width:100%; max-height:95mm; object-fit:contain; background:#fff; }
+  figcaption { padding:2mm 3mm; font-size:8.5pt; color:var(--muted); border-top:1px solid var(--line); }
   figcaption b { color:var(--ink); }
-  .end { margin-top:12mm; padding:6mm 7mm; border-radius:4mm; background:var(--navy); color:#c8d6ee; display:flex; align-items:center; gap:12px; page-break-inside:avoid; }
+  .ok { color:#0f9d6b; } .no { color:#d64545; } .skip { color:#9aa6b8; }
+  .end { margin-top:10mm; padding:6mm 7mm; border-radius:4mm; background:var(--navy); color:#c8d6ee; display:flex; align-items:center; gap:12px; page-break-inside:avoid; }
   .end img { width:34px; height:34px; } .end b { color:#fff; }
   @media screen { .sheet { margin:16px auto 40px; box-shadow:0 20px 50px -20px rgba(10,22,40,.4); } }
   @media print { .hint { display:none; } body { background:#fff; } }
@@ -1375,15 +2103,15 @@
   <div class="brand"><img src="${base}assets/brand/upepo-mark.png" alt=""><b>Upepo <span>Labs</span></b></div>
   <div class="kicker"><i></i>${escapeHTML(track.name || providerName)} · Lab ${escapeHTML(String(labMeta?.num ?? ""))} portfolio report</div>
   <h1>${escapeHTML(labTitle.replace(/^(AWS |Azure |GCP )?Lab \d+:\s*/i, ""))}</h1>
-  <p class="scenario">${escapeHTML(scenario)}</p>
+  ${scenario ? `<p class="scenario-label">The scenario</p><p class="scenario-title">${escapeHTML(scenario.title)}</p><div class="scenario">${cleanHTML(scenario.sec)}</div>` : `<div class="scenario"><p>${escapeHTML(labMeta?.summary || "")}</p></div>`}
   <div class="who">${name ? `Completed by<b>${escapeHTML(name)}</b>` : ""}${escapeHTML(date)}</div>
   <div class="stats">
     <div class="stat"><b>${done}/${total || "–"}</b><span>Blocks complete</span></div>
     <div class="stat"><b>${answeredCount}/${ordered.length}</b><span>Questions answered</span></div>
-    <div class="stat"><b>${images.length}</b><span>Evidence screenshots</span></div>
+    <div class="stat"><b>${screenshotsAddedCount()}</b><span>Screenshots</span></div>
     <div class="stat"><b>${quiz ? `${quiz.right}/${quiz.rows.length}` : "–"}</b><span>Exam practice</span></div>
   </div>
-  <div class="cover-foot"><span>upepo-labs · the breath between theory and mastery</span><span>${escapeHTML(track.cert || "")}</span></div>
+  <div class="cover-foot"><span>Upepo Labs · the breath between theory and mastery</span><span>${escapeHTML(track.cert || "")}</span></div>
 </section>
 <div class="bar"></div>
 <section class="page">
@@ -1395,19 +2123,53 @@
     <div><small>Certification focus</small><strong>${escapeHTML(track.cert || "")}</strong></div>
   </div>
   ${labMeta?.tags?.length ? `<p class="tags" style="margin-top:4mm">${labMeta.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join("")}</p>` : ""}
-  ${brief ? `<h2>Executive brief</h2><div class="brief">${brief[1].trim() ? para(brief[1]) : '<p class="empty">Not written yet.</p>'}</div>` : ""}
-  <h2>Decisions and reflections</h2>
-  ${answers.map(([t, v]) => `<div class="qa"><h3>${escapeHTML(t)}</h3>${v.trim() ? para(v) : '<p class="empty">Not answered yet.</p>'}</div>`).join("")}
+  ${briefAnswer ? `<h2>Executive brief</h2><div class="brief">${briefAnswer.value ? para(briefAnswer.value) : '<p class="empty">Not written yet.</p>'}</div>` : ""}
+  <h2>The brief and the plan</h2>
+  <p class="intro">What the client needed, the questions the lab answers, and the architecture that was built.</p>
+  <div class="context">${contextHTML}</div>
+  <h2>The build, step by step</h2>
+  <p class="intro">Each block shows why it mattered, what was done, how it was checked, and the learner's own answers and evidence.</p>
+  ${work}
   ${quiz ? `<h2>Exam practice</h2>
   <table><thead><tr><th style="width:8%">#</th><th>Scenario question</th><th style="width:12%">Chosen</th><th style="width:12%">Correct</th></tr></thead><tbody>
   ${quiz.rows.map((r) => `<tr><td>Q${r.n}</td><td>${escapeHTML(r.stem)}</td><td class="c ${r.picked ? (r.ok ? "ok" : "no") : "skip"}">${r.picked || "–"}</td><td class="c">${r.answer}</td></tr>`).join("")}
   </tbody></table>` : ""}
-  ${images.length ? `<h2>Evidence</h2><div class="gallery">${images.map(([k, v], i) => `<figure><img src="${v.image}" alt=""><figcaption><b>Figure ${i + 1}.</b> ${escapeHTML(shotCaption(k))}</figcaption></figure>`).join("")}</div>` : ""}
-  <div class="end"><img src="${base}assets/brand/upepo-mark.png" alt=""><div><b>Built hands-on with Upepo Labs.</b><br>Every block in this report was completed in the learner's own ${escapeHTML(providerName)} account. ${escapeHTML(location.href.split("#")[0])}</div></div>
+  ${learned ? `<h2>Skills demonstrated</h2>${cleanHTML(learned.sec)}` : ""}
+  <div class="end"><img src="${base}assets/brand/upepo-mark.png" alt=""><div><b>Built hands-on with Upepo Labs.</b><br>Every block in this report was completed in the learner's own ${escapeHTML(providerName)} account. ${escapeHTML(location.href.split("#")[0].split("?")[0])}</div></div>
 </section>
 </div>
-<script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print()},400)})}<\/script>
-</body></html>`);
+<script>
+window.onload = function () {
+  var imgs = Array.prototype.slice.call(document.images);
+  var ready = Promise.all(imgs.map(function (i) { return i.complete ? 0 : new Promise(function (r) { i.onload = i.onerror = r; }); }));
+  Promise.all([ready, document.fonts ? document.fonts.ready : 0]).then(function () { setTimeout(function () { window.print(); }, 400); });
+};
+<\/script>
+</body></html>`;
+
+      function screenshotsAddedCount() {
+        // Counted before the build section renders, so count directly.
+        return $$("[data-screenshot]", labRoot).filter((input) => {
+          const key = input.dataset.screenshot;
+          return $(`[data-preview="${CSS.escape(key)}"]`)?.getAttribute("src") || shots[key]?.image;
+        }).length;
+      }
+    };
+
+    $$("[data-download-pdf]").forEach((btn) =>
+      btn.addEventListener("click", async () => {
+        const w = window.open("", "_blank");
+        if (!w) {
+          alert("Please allow pop-ups for this site to create your PDF report.");
+          return;
+        }
+        w.document.write('<p style="font:16px system-ui;padding:2rem">Preparing your report…</p>');
+        const name = reportName();
+        // Wait (briefly) for screenshots synced from the account.
+        await Promise.race([accountSync, new Promise((r) => setTimeout(r, 5000))]);
+        const html = buildReport(name);
+        w.document.open();
+        w.document.write(html);
         w.document.close();
       })
     );

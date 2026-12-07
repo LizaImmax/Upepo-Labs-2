@@ -139,7 +139,6 @@ def render(L):
     parts.append(section("What's Next?", nt, f'<p class="hero-text">{ntext}</p>\n<a class="button button-primary" href="{nhref}">{nbtn}</a>'))
     parts.append("""<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
 </main>
-<aside class="lab-toc" data-lab-toc aria-label="On this page"></aside>
 </div>
 <!-- layout:footer -->
 <!-- /layout:footer -->

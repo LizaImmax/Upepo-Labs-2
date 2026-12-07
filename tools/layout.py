@@ -40,7 +40,7 @@ SKIP = {"donation-portal.html", "donation-portal-lb.html", "donation-portal-late
 SITE = re.search(r'siteUrl:\s*"([^"]+)"', (ROOT / "config.js").read_text(encoding="utf-8")).group(1).rstrip("/")
 
 # Pages that should not appear in search results.
-NOINDEX = {"404.html", "signin.html", "signup.html", "dashboard.html"}
+NOINDEX = {"404.html", "signin.html", "signup.html", "dashboard.html", "portfolio.html"}
 
 LABS = {
     lab["id"]: lab

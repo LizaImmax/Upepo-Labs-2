@@ -185,3 +185,110 @@ drop policy if exists "waitlist insert" on public.waitlist;
 create policy "waitlist insert" on public.waitlist
   for insert to anon, authenticated with check (true);
 grant insert on public.waitlist to anon, authenticated;
+
+-- ── Check My Work ─────────────────────────────────────────────────────
+-- Written only by the verify-lab Edge Function (service role). Learners can
+-- read their own rows. One row per check: the latest attempt.
+create table if not exists public.lab_checks (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lab_id text not null check (char_length(lab_id) <= 40),
+  check_id text not null check (char_length(check_id) <= 60),
+  mode text not null check (mode in ('paste', 'live')),
+  passed boolean not null,
+  evidence text check (char_length(evidence) <= 4000),
+  detail jsonb,
+  checked_at timestamptz not null default now(),
+  primary key (user_id, lab_id, check_id)
+);
+-- A lab is verified when every one of its checks has passed.
+-- method = 'live' when the lab includes a check the server fetched itself.
+create table if not exists public.lab_verifications (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lab_id text not null check (char_length(lab_id) <= 40),
+  method text not null check (method in ('paste', 'live')),
+  verified_at timestamptz not null default now(),
+  primary key (user_id, lab_id)
+);
+alter table public.lab_checks enable row level security;
+alter table public.lab_verifications enable row level security;
+drop policy if exists "checks read own" on public.lab_checks;
+create policy "checks read own" on public.lab_checks
+  for select using (auth.uid() = user_id);
+drop policy if exists "verifications read own" on public.lab_verifications;
+create policy "verifications read own" on public.lab_verifications
+  for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.lab_checks, public.lab_verifications from anon, authenticated;
+grant select on public.lab_checks, public.lab_verifications to authenticated;
+
+-- ── AI lab mentor: daily question allowance ───────────────────────────
+-- Counted by the lab-mentor Edge Function (service role) through
+-- mentor_take(). Learners can read their own count.
+create table if not exists public.mentor_usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null default (now() at time zone 'utc')::date,
+  questions int not null default 0,
+  primary key (user_id, day)
+);
+alter table public.mentor_usage enable row level security;
+drop policy if exists "mentor usage read own" on public.mentor_usage;
+create policy "mentor usage read own" on public.mentor_usage
+  for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.mentor_usage from anon, authenticated;
+grant select on public.mentor_usage to authenticated;
+
+-- Adds one question for today if the learner is under the limit.
+-- Returns the new count, or -1 when the limit is reached.
+create or replace function public.mentor_take(p_user uuid, p_limit int)
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare n int;
+begin
+  insert into public.mentor_usage as m (user_id, day, questions)
+  values (p_user, (now() at time zone 'utc')::date, 1)
+  on conflict (user_id, day) do update
+    set questions = m.questions + 1
+    where m.questions < p_limit
+  returning questions into n;
+  return coalesce(n, -1);
+end;
+$$;
+revoke all on function public.mentor_take(uuid, int) from public, anon, authenticated;
+grant execute on function public.mentor_take(uuid, int) to service_role;
+
+-- ── Public portfolio ──────────────────────────────────────────────────
+-- A learner picks a handle and chooses whether their portfolio is public.
+alter table public.profiles add column if not exists handle text;
+alter table public.profiles add column if not exists portfolio_public boolean not null default false;
+alter table public.profiles drop constraint if exists profiles_handle_check;
+alter table public.profiles add constraint profiles_handle_check
+  check (handle is null or handle ~ '^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$');
+create unique index if not exists profiles_handle_key on public.profiles (lower(handle));
+grant update (full_name, handle, portfolio_public) on public.profiles to authenticated;
+
+-- Anyone may read a public portfolio by handle: the learner's name and the
+-- labs they verified. Nothing else about the account is exposed.
+create or replace function public.get_portfolio(p_handle text)
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'handle', p.handle,
+    'name', coalesce(nullif(p.full_name, ''), p.handle),
+    'member_since', p.created_at,
+    'labs', coalesce((
+      select json_agg(json_build_object(
+        'lab_id', v.lab_id, 'method', v.method, 'verified_at', v.verified_at)
+        order by v.verified_at)
+      from public.lab_verifications v where v.user_id = p.id), '[]'::json)
+  )
+  from public.profiles p
+  where lower(p.handle) = lower(p_handle) and p.portfolio_public;
+$$;
+revoke all on function public.get_portfolio(text) from public;
+grant execute on function public.get_portfolio(text) to anon, authenticated;
