@@ -1846,7 +1846,6 @@
       document.head.appendChild(pageStyle);
 
       const el = $("[data-cert]");
-      el.style.setProperty("--cert-accent", cloud.color);
       el.innerHTML = `
         <div class="cert-inner">
           <div class="cert-brand"><img src="assets/brand/upepo-mark.png" alt="" width="54" height="54"><span class="brand-wordmark">Upepo <span>Labs</span></span></div>
@@ -1855,7 +1854,8 @@
           <h1 class="cert-name">${escapeHTML(cert.name)}</h1>
           <p class="cert-line">has built and verified all ten hands-on labs of the</p>
           <h2 class="cert-title">${escapeHTML(certTitle(B, cert))}</h2>
-          <p class="cert-desc">Ten real client scenarios built in a live ${escapeHTML(cloud.name)} account, each confirmed with Upepo Labs Check My Work${labs.some((v) => v.method === "live") ? ", including deployed services verified live by Upepo Labs" : ""}.</p>
+          <p class="cert-desc">Across ten scenario-based projects, ${escapeHTML(cert.name.split(/\s+/)[0])} turned real client problems into working ${escapeHTML(cloud.name)} solutions, designing, building, securing and costing each one in a live account.</p>
+          <p class="cert-desc">Every project was proved with Upepo Labs Check My Work${labs.some((v) => v.method === "live") ? ", with deployed services verified live," : ""} showing the hands-on judgement that real cloud work demands.</p>
           <div class="cert-foot">
             <div><span>Issued</span><b>${escapeHTML(issuedText)}</b></div>
             <div class="cert-seal" aria-hidden="true">
