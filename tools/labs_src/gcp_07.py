@@ -5,7 +5,7 @@ LAB = {
 "eyebrow": "Foundational • Google Cloud • Managed Databases",
 "hero": "Four clinics share one appointments database, and on Monday morning a receptionist's mistake deletes every booking. Build a highly available Cloud SQL database, fail it over on purpose, make the same mistake, and recover the data to the minute before it happened.",
 "maps_to": "Google Cloud Associate Cloud Engineer (plan and implement data solutions: Cloud SQL, backups, high availability) and Cloud Digital Leader (managed databases)",
-"time": "110–130 Minutes (including database creation time)", "cost": "~$0.50–1.50 if cleaned up the same day", "level": "Beginner+",
+"time": "110–130 Minutes (including database creation time)", "cost_meta": "~$0.50–1.50 if cleaned up the same day", "level": "Foundational",
 "builds_on": "GCP Lab 2 (a VM you looked after yourself) and Azure Lab 8 (RPO and RTO). Today the database is managed for you, but the decisions about failure are still yours.",
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell",

@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/lab-3">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/lab-3">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lab 3 - The Photographer's Storage Nightmare | Upepo Labs">
+<meta property="og:description" content="A scenario-based AWS lab: build a photographer's S3 vault with versioning, the right storage class for each file, lifecycle rules, expiring pre-signed links for clients, and budget alerts delivered through Amazon SNS.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/lab-3.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Lab 3 - The Photographer's Storage Nightmare", "description": "Build a tiered photo vault with storage classes, lifecycle rules, pre-signed URLs and SNS alerts.", "url": "https://upepo-labs-2.immaxliza.workers.dev/lab-3", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/lab-3.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["S3 classes", "Lifecycle", "SNS"], "about": "AWS", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="aws">
@@ -30,14 +39,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -60,14 +97,14 @@
 <nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
-<p class="eyebrow">Beginner • AWS • Free Tier</p>
+<p class="eyebrow">Foundational • AWS • Free Tier</p>
 <h1>Lab 3: The Photographer's Storage Nightmare</h1>
 <p class="hero-text">A scenario-based AWS hands-on lab: from three years of client photos on one clicking hard drive to an S3 vault that keeps every version, puts each photo in the right price tier, moves old work to cheaper storage by itself, shares galleries with links that expire, and emails the photographer before her bill grows.</p>
 <p class="hero-text"><em>Maps to AWS Certified Cloud Practitioner (CLF-C02) Domain 3 (Technology: S3 storage classes, lifecycle, Amazon SNS), Domain 4 (Billing: cost optimisation, AWS Budgets) and Domain 2 (Security: private data, temporary access)</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 90–105 Minutes</span>
 <span>💰 $0.00 (Free Tier)</span>
-<span>🎓 Beginner</span>
+<span>🎓 Foundational</span>
 </div>
 <p class="hero-text">🔗 Builds on: Lab 1 (buckets, policies, budgets) and Lab 2 (CloudShell, private backup buckets, recovery thinking).</p>
 </section>
@@ -96,12 +133,12 @@ BUCKET=zara-photo-vault-yourname     # change yourname, and use this exact name 
 <div class="success-card">✅ Check: <code>ls -l</code> lists five small <code>.txt</code> files.</div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Not All Data Is Worth the Same Storage</h2></div>
 <p class="hero-text">Photographers, hospitals, law firms and media companies share a pattern: a small amount of recent work is opened every day, and a huge archive is almost never touched but must never be lost. Paying premium prices for the archive wastes money; putting today's work in deep archive makes clients wait hours. Matching data to the right storage class, and automating the moves, is one of the most practical cost skills in cloud work and a favourite exam topic.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>One Hard Drive Away From Disaster</h2></div>
 <div class="scenario-card">
 <p>Zara Mwenda is a wedding and portrait photographer in Nairobi. Three years of weddings, corporate events and family portraits live on one external hard drive and a laptop that has started making a clicking sound. Last week the laptop froze mid-edit. A photographer friend recently lost 60,000 photos to a dead drive.</p>
@@ -616,11 +653,15 @@ aws s3 rb s3://$BUCKET</pre>
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-4">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-4">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GCP Lab 4 - The Water Survey Nobody Could Analyse | Upepo Labs">
+<meta property="og:description" content="A scenario-based Google Cloud lab: load a household water survey into BigQuery, find dirty data with SQL, control query cost, build a clean view, and answer an NGO board's questions with reproducible queries.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/gcp-lab-4.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "GCP Lab 4 - The Water Survey Nobody Could Analyse", "description": "Load an NGO's household survey into the BigQuery sandbox and answer the board's questions with SQL.", "url": "https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-4", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/gcp-lab-4.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["BigQuery", "SQL", "Sandbox"], "about": "Google Cloud", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="gcp">
@@ -30,14 +39,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -60,14 +97,14 @@
 <nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
-<p class="eyebrow">Beginner • Google Cloud • Free Tier</p>
+<p class="eyebrow">Foundational • Google Cloud • Free Tier</p>
 <h1>GCP Lab 4: The Water Survey Nobody Could Analyse</h1>
 <p class="hero-text">A scenario-based Google Cloud hands-on lab: from three spreadsheets giving three different answers to one BigQuery dataset, a clean view anyone can trust, and SQL queries that answer a water NGO's board questions the same way every time.</p>
 <p class="hero-text"><em>Maps to Cloud Digital Leader (data and analytics with BigQuery) and Associate Cloud Engineer (loading and querying data in BigQuery; estimating query cost). A gentle first step toward Professional Data Engineer.</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 90–105 Minutes</span>
 <span>💰 $0.00 (BigQuery free tier: 1 TB of queries and 10 GB of storage per month)</span>
-<span>🎓 Beginner</span>
+<span>🎓 Foundational</span>
 </div>
 <p class="hero-text">🔗 Builds on: GCP Lab 1 (projects and Cloud Shell). No SQL experience needed. Every query is explained line by line.</p>
 </section>
@@ -93,12 +130,12 @@
 <div class="success-card">✅ Check: One row appears under Query results. Note the message in the top right of the editor: <em>"This query will process 0 B when run."</em> You'll care about that number later.</div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Same Data, Different Answers</h2></div>
 <p class="hero-text">Most organisations don't have a big data problem; they have a <em>trust</em> problem. Someone filters a column by hand, someone else forgets to, and the board receives two numbers for the same question. A shared data warehouse with saved, readable queries fixes that: the analysis becomes something anyone can re-run and check, not a spreadsheet only one person understands.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"Three Reports, Three Answers"</h2></div>
 <div class="scenario-card">
 <p>Maji Bora Trust drills boreholes in Kitui County, Kenya. This year they ran a pilot survey of 300 households across four wards: Mutomo, Ikutha, Kanziko and Athi. Four enumerators visited homes and recorded where each household gets its water, how far away it is, what it costs, and whether a child had diarrhoea in the last month.</p>
@@ -690,11 +727,15 @@ GROUP BY ward ORDER BY est_monthly_kes DESC;</pre>
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

@@ -6,7 +6,7 @@ LAB = {
 "eyebrow": "Foundational • Google Cloud • Events &amp; Messaging",
 "hero": "A trucking company's tracking system goes down every time one truck sends a garbled GPS ping, because one broken message blocks everything behind it. Rebuild it as an event pipeline with Pub/Sub and a Cloud Run function, feed it a poison message on purpose, and give bad messages somewhere safe to go.",
 "maps_to": "Google Cloud Associate Cloud Engineer (deploy and implement event-driven and serverless solutions) and Cloud Digital Leader (application modernisation)",
-"time": "90–110 Minutes", "cost": "Free tier: ~$0.00–0.10 if cleaned up the same day", "level": "Beginner+",
+"time": "90–110 Minutes", "cost_meta": "Free tier: ~$0.00–0.10 if cleaned up the same day", "level": "Foundational",
 "builds_on": "GCP Lab 3 (Cloud Run for a delivery app's lunch rush). Lab 3 answered web requests; today nothing waits for an answer: events arrive and are processed in the background.",
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell",

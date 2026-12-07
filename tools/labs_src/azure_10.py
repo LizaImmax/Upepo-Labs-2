@@ -6,7 +6,7 @@ LAB = {
 "eyebrow": "Foundational • Microsoft Azure • Security &amp; Secrets",
 "hero": "A digital-credit company fails a bank's audit because its SMS provider key sits in plain text where anyone with portal access can read it. Move the key into Key Vault, let the app fetch it with its own managed identity, rotate it without a code change, and recover it after an accidental delete.",
 "maps_to": "AZ-900 Domain 2 (Azure Architecture &amp; Services: Key Vault, Microsoft Entra ID) and AZ-104 (manage identities and governance: RBAC, managed identities)",
-"time": "100–120 Minutes", "cost": "~$0.05–0.20 if cleaned up the same day", "level": "Beginner+",
+"time": "100–120 Minutes", "cost_meta": "~$0.05–0.20 if cleaned up the same day", "level": "Foundational",
 "builds_on": "Azure Lab 2 (identity and RBAC) and Azure Lab 9 (app settings and monitoring). Today: the settings that must never be seen.",
 "prep": [
  "Your Azure free account with Cloud Shell (Bash)",

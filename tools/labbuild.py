@@ -2,7 +2,7 @@
 as the hand-written labs. Used for Azure Labs 6-10 and GCP Labs 6-10
 (sources in tools/labs_src/). Run:
 
-    python3 tools/labbuild.py && python3 tools/exam.py && python3 tools/layout.py
+    python3 tools/labbuild.py && python3 tools/exam.py && python3 tools/layout.py && python3 tools/protect.py
 
 Text values are HTML: escape <, > and & yourself (&lt; &gt; &amp;)."""
 import importlib.util
@@ -63,7 +63,7 @@ def render(L):
 <p class="hero-text"><em>Maps to {L['maps_to']}</em></p>
 <div class="lab-detail-meta">
 <span>⏱ {L['time']}</span>
-<span>💰 {L['cost']}</span>
+<span>💰 {L['cost_meta']}</span>
 <span>🎓 {L['level']}</span>
 </div>
 <p class="hero-text">🔗 Builds on: {L['builds_on']}</p>
@@ -158,3 +158,4 @@ if __name__ == "__main__":
         lab_id, page = render(mod.LAB)
         (ROOT / f"{lab_id}.html").write_text(page)
         print("built", lab_id)
+    print("now run: python3 tools/exam.py && python3 tools/layout.py && python3 tools/protect.py   (new lab? also: node tools/og-images.mjs)")

@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/azure-lab-9">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/azure-lab-9">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Azure Lab 9 - The Fintech's Silent Failures | Upepo Labs">
+<meta property="og:description" content="A scenario-based Azure lab: Azure Monitor, Log Analytics, diagnostic settings, KQL queries, metric alerts and action groups for a payments startup whose API fails silently.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/azure-lab-9.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Azure Lab 9 - The Fintech's Silent Failures", "description": "Find a payments API's silent failures with Log Analytics and KQL, then build an alert that emails the on-call engineer.", "url": "https://upepo-labs-2.immaxliza.workers.dev/azure-lab-9", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/azure-lab-9.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Azure Monitor", "KQL", "Alerts"], "about": "Microsoft Azure", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="azure">
@@ -30,14 +39,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -66,8 +103,8 @@
 <p class="hero-text"><em>Maps to AZ-900 Domain 3 (Azure Management &amp; Governance: Azure Monitor, Log Analytics, alerts) and AZ-104 (monitor and maintain Azure resources)</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 100–120 Minutes</span>
-<span>💰 {'rows': [('App Service plan B1 (Linux)', 'About 2 hours', '≈ $0.03–0.05'), ('Log Analytics ingestion', 'A few MB (the first 5 GB a month are free per billing account)', '$0.00'), ('Metric alert rule', 'One rule for a few hours', '&lt; $0.01'), ('Email notifications', 'A few emails', '$0.00'), ('<strong>Total</strong>', '', '<strong>≈ $0.05–0.30</strong>')], 'note': 'A metric alert rule costs about $0.10 a month and Log Analytics charges per GB ingested. Pesa Haraka paid for four days of silent failures with lost payments, a viral complaint, and shops quietly switching providers. Check the Azure pricing calculator for current Log Analytics prices in your region.', 'prompt': "Estimate Pesa Haraka's monthly monitoring bill: one App Service sending 2 GB of logs a month, five metric alerts and one action group. Compare it with the cost of one day of failed payments."}</span>
-<span>🎓 Beginner+</span>
+<span>💰 ~$0.10–0.30 if cleaned up the same day</span>
+<span>🎓 Foundational</span>
 </div>
 <p class="hero-text">🔗 Builds on: Azure Lab 3 (App Service and app settings) and Azure Lab 8 ("a backup you've never restored is a hope"). Today: a system nobody watches is a hope too.</p>
 </section>
@@ -94,13 +131,13 @@ az group create --name $RG --location $LOC --tags client=pesaharaka -o none</pre
 <div class="success-card">✅ Check: your app name prints and <code>EMAIL</code> holds your real address. Write the app name down in case Cloud Shell times out.</div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>You Can't Fix What You Can't See</h2></div>
 <p class="hero-text">Most outages aren't dramatic. A server doesn't explode; one request in five fails, customers retry, some give up, and the dashboard everyone looks at still says the site is up. Engineers call these <em>silent failures</em>, and they cost more than loud ones because they last longer.</p>
 <p class="hero-text"><strong>Monitoring</strong> answers "is it working?" with numbers (metrics). <strong>Observability</strong> answers "why isn't it working?" with detail (logs you can search). In Azure, both live in <strong>Azure Monitor</strong>, and the searchable detail lives in a <strong>Log Analytics workspace</strong> that you query with a language called KQL.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Four Days of "Please Try Again"</h2></div>
 <div class="scenario-card">
 <p>Pesa Haraka is a Nairobi startup that lets small shops accept mobile-money payments through a simple API. Two hundred shops use it, from hardware stores in Githurai to salons in Kilimani.</p>
@@ -663,11 +700,15 @@ Azure Lab 9: App Service ─ metrics ─▶ alert rule ─▶ action group ─�
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

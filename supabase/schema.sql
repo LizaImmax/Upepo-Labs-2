@@ -147,3 +147,41 @@ alter table public.profiles add constraint profiles_tier_check
 alter table public.payments drop constraint if exists payments_plan_check;
 alter table public.payments add constraint payments_plan_check
   check (plan in ('foundational', 'intermediate', 'expert', 'professional', 'premium'));
+
+-- ── Plan expiry (payments add 31 days at a time) ──────────────────────
+-- NULL means no expiry: use it for plans you grant by hand.
+alter table public.profiles add column if not exists tier_expires_at timestamptz;
+
+-- ── "This step didn't work" reports from lab pages ────────────────────
+create table if not exists public.lab_feedback (
+  id bigint generated always as identity primary key,
+  user_id uuid references auth.users(id) on delete set null,
+  lab_id text not null check (char_length(lab_id) <= 40),
+  block text not null check (char_length(block) <= 200),
+  message text not null check (char_length(message) between 3 and 2000),
+  contact text check (char_length(contact) <= 200),
+  page_url text check (char_length(page_url) <= 300),
+  created_at timestamptz not null default now()
+);
+alter table public.lab_feedback enable row level security;
+-- Anyone may send a report; nobody can read reports through the API.
+-- Read them in the Supabase dashboard (Table editor → lab_feedback).
+drop policy if exists "feedback insert" on public.lab_feedback;
+create policy "feedback insert" on public.lab_feedback
+  for insert to anon, authenticated
+  with check (user_id is null or user_id = auth.uid());
+grant insert on public.lab_feedback to anon, authenticated;
+
+-- ── "Notify me" waitlist for upcoming areas (security, AI, ...) ───────
+create table if not exists public.waitlist (
+  id bigint generated always as identity primary key,
+  email text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 200),
+  topic text not null check (topic in ('security', 'kubernetes', 'ai', 'data', 'devops', 'apis', 'multicloud', 'salesforce', 'teams', 'other')),
+  created_at timestamptz not null default now(),
+  unique (email, topic)
+);
+alter table public.waitlist enable row level security;
+drop policy if exists "waitlist insert" on public.waitlist;
+create policy "waitlist insert" on public.waitlist
+  for insert to anon, authenticated with check (true);
+grant insert on public.waitlist to anon, authenticated;

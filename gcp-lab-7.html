@@ -8,7 +8,6 @@
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +15,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-7">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-7">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GCP Lab 7 - The Clinic Chain's Shared Database | Upepo Labs">
+<meta property="og:description" content="A scenario-based Google Cloud lab: Cloud SQL for PostgreSQL with high availability, authorised connections, failover, automated backups and point-in-time recovery for a chain of clinics.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/gcp-lab-7.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "GCP Lab 7 - The Clinic Chain's Shared Database", "description": "Run a clinic chain's appointments on HA Cloud SQL, fail it over, and recover an accidental delete with point-in-time recovery.", "url": "https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-7", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/gcp-lab-7.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Cloud SQL", "High availability", "PITR"], "about": "Google Cloud", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="gcp">
@@ -30,14 +39,42 @@
     </a>
     <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
       <a href="index.html" data-nav="index">Home</a>
-      <a href="labs.html" data-nav="labs">All Labs</a>
-      <a href="pathways.html" data-nav="pathways">Pathways</a>
-      <a href="aws.html" data-nav="aws">AWS</a>
-      <a href="azure.html" data-nav="azure">Azure</a>
-      <a href="gcp.html" data-nav="gcp">Google Cloud</a>
-      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">Coming soon</p>
+            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
+            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
       <a href="pricing.html" data-nav="pricing">Pricing</a>
       <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
       <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
       <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
       <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
@@ -66,8 +103,8 @@
 <p class="hero-text"><em>Maps to Google Cloud Associate Cloud Engineer (plan and implement data solutions: Cloud SQL, backups, high availability) and Cloud Digital Leader (managed databases)</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 110–130 Minutes (including database creation time)</span>
-<span>💰 {'rows': [('afya-db (Enterprise, 1 vCPU, 3.75 GB, HA)', 'About 2 hours (HA doubles the compute price)', '≈ $0.30–0.60'), ('afya-db-restored (clone, also HA)', 'About 45 minutes', '≈ $0.10–0.25'), ('Storage, backups and logs', '10 GB SSD each, a few hours', '≈ $0.05'), ('<strong>Total</strong>', '', '<strong>≈ $0.50–1.50</strong>')], 'note': "A small HA Cloud SQL instance costs roughly $100–150 a month, about twice a single-zone one. Afya Pamoja's lost morning meant patients turned away, a call centre rebooking 120 appointments by hand, and lost trust in a health service. Check the Cloud SQL pricing page for your region and edition.", 'prompt': "Price Afya Pamoja's database for a month two ways: single-zone and HA (same 2 vCPU / 7.5 GB machine and 20 GB SSD). Is HA worth the difference for four clinics? What about for forty?"}</span>
-<span>🎓 Beginner+</span>
+<span>💰 ~$0.50–1.50 if cleaned up the same day</span>
+<span>🎓 Foundational</span>
 </div>
 <p class="hero-text">🔗 Builds on: GCP Lab 2 (a VM you looked after yourself) and Azure Lab 8 (RPO and RTO). Today the database is managed for you, but the decisions about failure are still yours.</p>
 </section>
@@ -93,13 +130,13 @@ gcloud services enable sqladmin.googleapis.com</pre>
 <div class="success-card">✅ Check: a password prints. Copy it somewhere safe for this lab: you'll type it when connecting, and Cloud Shell forgets variables when it restarts.</div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>The Database Is the Business</h2></div>
 <p class="hero-text">Servers can be replaced and code can be redeployed, but the data in a database is the business itself: the bookings, payments and records nobody can recreate. That's why databases get the most careful protection, and why most companies choose a <strong>managed database</strong>, where the cloud provider handles installation, patching, backups and replication.</p>
 <p class="hero-text">Managed doesn't mean you stop deciding. You still choose how available it must be (one zone or two), how far back you can recover, and who can connect. Above all, you have to practise recovering, because the moment you need it is the worst moment to learn how.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Monday, 7:52am in Kisumu</h2></div>
 <div class="scenario-card">
 <p>Afya Pamoja runs four clinics in western Kenya: Kisumu, Kakamega, Bungoma and Busia. All four use one appointments system, backed by a single PostgreSQL database on a VM that the founder's nephew set up three years ago.</p>
@@ -674,11 +711,15 @@ GCP Lab 7: Cloud SQL afya-db (HA: primary + standby in two zones)
         <a href="about.html#how-labs-work">How labs work</a>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams &amp; institutions</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
         <a href="mailto:labs@upepo.io">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span data-year>2026</span> Upepo Labs. <span class="footer-tagline">The breath between theory and mastery.</span></span>
+      <span class="footer-legal"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a></span>
       <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
     </div>
   </div>

@@ -124,12 +124,36 @@
     document.addEventListener("keydown", (e) => e.key === "Escape" && closeMenu());
   }
 
+  // Labs mega menu: hover opens it on desktop (CSS); the caret button
+  // opens it for keyboard, touch and the mobile menu.
+  $$("[data-submenu-root]").forEach((root) => {
+    const toggle = $("[data-submenu-toggle]", root);
+    const setOpen = (open) => {
+      root.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(!root.classList.contains("is-open"));
+    });
+    document.addEventListener("click", (e) => !root.contains(e.target) && setOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && root.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget) && window.matchMedia("(min-width: 1061px)").matches) setOpen(false);
+    });
+  });
+
   // Highlight the current section in the top nav.
   (() => {
     const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
     const section =
       document.body.dataset.navSection ||
-      (page.startsWith("azure") ? "azure" : page.startsWith("gcp") ? "gcp" : /^lab-\d+$/.test(page) ? "aws" : page);
+      (/^(aws|azure|gcp|pathways|labs|notify)$/.test(page) || /^(azure-|gcp-)?lab-\d+$/.test(page) ? "labs" : page);
     $$("[data-nav]").forEach((a) => {
       if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
     });
@@ -184,15 +208,29 @@
       e.preventDefault();
       const sb = await getSupabase();
       if (sb) await sb.auth.signOut();
+      syncTokenCookie(null);
       location.href = "index.html";
     })
   );
 
+  // The Cloudflare Worker (worker/index.js) reads the learner's access
+  // token from this cookie to decide whether to send a paid lab in full.
+  const TOKEN_COOKIE = "upepo_at";
+  const syncTokenCookie = (session) => {
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = session?.access_token
+      ? `${TOKEN_COOKIE}=${encodeURIComponent(session.access_token)}; Path=/; Max-Age=${Math.max(60, (session.expires_in || 3600) - 30)}; SameSite=Lax${secure}`
+      : `${TOKEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+  };
+
   if (AUTH_ENABLED) {
     getSupabase().then(async (sb) => {
       if (!sb) return;
-      renderAuthState(await getUser());
+      const { data } = await sb.auth.getSession();
+      syncTokenCookie(data?.session);
+      renderAuthState(data?.session?.user || null);
       sb.auth.onAuthStateChange((event, session) => {
+        syncTokenCookie(session);
         renderAuthState(session?.user || null);
         if (event === "PASSWORD_RECOVERY") showRecoveryForm();
       });
@@ -205,10 +243,12 @@
      Four pathways: foundational, intermediate, expert, professional.
      Foundational labs 1–5 of every cloud are free forever. Every other
      lab needs the plan named after its pathway, or a higher one.
-     profiles.tier in Supabase holds the learner's plan; learners can't
-     change it themselves (see schema.sql). NOTE: this check runs in the
-     browser, so it hides paid content from casual visitors but is not
-     DRM. The lab HTML is still public on the server. */
+     profiles.tier in Supabase holds the learner's plan and
+     profiles.tier_expires_at when it ends (set by the payment webhook in
+     supabase/functions/flutterwave-webhook); learners can't
+     change it themselves (see schema.sql). On Cloudflare, the worker in
+     worker/index.js removes paid sections on the server for anyone
+     without the plan; the checks here only decide what to show. */
 
   const PLAN_RANK = { free: 0, foundational: 1, intermediate: 2, expert: 3, professional: 4, premium: 4 };
   const PATHWAYS = {
@@ -230,6 +270,7 @@
     }
   };
   let planPromise = null;
+  let planExpires = null; // Date the paid plan ends, or null (no end date / free)
   const getPlan = () => {
     if (!planPromise) {
       planPromise = (async () => {
@@ -237,8 +278,17 @@
         let tier = "free";
         if (user) {
           const sb = await getSupabase();
-          const { data, error } = await sb.from("profiles").select("tier").eq("id", user.id).maybeSingle();
-          if (!error && data?.tier) tier = data.tier;
+          const { data, error } = await sb
+            .from("profiles")
+            .select("tier, tier_expires_at")
+            .eq("id", user.id)
+            .maybeSingle();
+          if (!error && data?.tier) {
+            const ends = data.tier_expires_at ? new Date(data.tier_expires_at) : null;
+            // An expired paid plan counts as free until it is renewed.
+            tier = ends && ends <= new Date() ? "free" : data.tier;
+            planExpires = tier === "free" ? null : ends;
+          }
         }
         try {
           localStorage.setItem(PLAN_KEY, tier);
@@ -286,8 +336,16 @@
 
   const nextUrl = () => {
     const next = new URLSearchParams(location.search).get("next");
-    return next && /^[a-z0-9-]+\.html(#.*)?$/i.test(next) ? next : "dashboard.html";
+    // Only same-site pages (with an optional query or hash), never other origins.
+    return next && /^[a-z0-9-]+\.html(\?[\w=&%.-]*)?(#[\w-]*)?$/i.test(next) ? next : "dashboard.html";
   };
+  // Carry ?next= across the "Sign in" / "Create a free account" links on auth pages.
+  const nextParam = new URLSearchParams(location.search).get("next");
+  if (nextParam && nextUrl() === nextParam) {
+    $$('.form-foot a[href="signup.html"], .form-foot a[href="signin.html"]').forEach((a) => {
+      a.href = `${a.getAttribute("href")}?next=${encodeURIComponent(nextParam)}`;
+    });
+  }
 
   const signInForm = $("[data-signin-form]");
   if (signInForm) {
@@ -325,13 +383,13 @@
         password: signUpForm.password.value,
         options: {
           data: { full_name: signUpForm.full_name.value.trim() },
-          emailRedirectTo: new URL("dashboard.html", location.href).href,
+          emailRedirectTo: new URL(nextUrl(), location.href).href,
         },
       });
       setBusy(signUpForm, false);
       if (error) return formAlert(signUpForm, "error", error.message);
       if (data.session) {
-        location.href = "dashboard.html";
+        location.href = nextUrl();
       } else {
         formAlert(signUpForm, "success", "Check your inbox: we sent a link to confirm your email. Once confirmed, you can sign in.");
         signUpForm.reset();
@@ -346,7 +404,7 @@
       if (!sb) return form && formAlert(form, "info", AUTH_OFF_MESSAGE);
       const { error } = await sb.auth.signInWithOAuth({
         provider: btn.dataset.oauth,
-        options: { redirectTo: new URL("dashboard.html", location.href).href },
+        options: { redirectTo: new URL(nextUrl(), location.href).href },
       });
       if (error && form) formAlert(form, "error", error.message);
     })
@@ -512,10 +570,145 @@
 
   // Pricing page: checkout links from config.js, and context when a
   // learner arrives from a locked lab (pricing.html?lab=lab-6).
-  $$("[data-checkout]").forEach((btn) => {
-    const url = (CFG.checkoutUrls || {})[btn.dataset.checkout];
-    if (url) btn.href = url;
+  const PAY = CFG.payments || {};
+  const CONTACT = CFG.contactEmail || "labs@upepo.io";
+  const money = (amount, currency) => {
+    try {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+    } catch {
+      return `${currency} ${amount}`;
+    }
+  };
+  $$("[data-price]").forEach((el) => {
+    const amount = (PAY.prices || {})[el.dataset.price];
+    if (amount !== undefined) el.firstChild.textContent = `${money(amount, PAY.currency || "USD")} `;
   });
+
+  const payStatus = $("[data-pay-status]");
+  const showPayStatus = (type, html) => {
+    if (!payStatus) return;
+    payStatus.className = `alert alert-${type} pricing-notice`;
+    payStatus.innerHTML = html;
+    payStatus.hidden = false;
+    payStatus.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  let flwScript = null;
+  const loadFlutterwave = () => {
+    if (!flwScript) {
+      flwScript = loadScript("https://checkout.flutterwave.com/v3.js").then(() => {
+        if (!window.FlutterwaveCheckout) throw new Error("checkout unavailable");
+      });
+      flwScript.catch(() => (flwScript = null));
+    }
+    return flwScript;
+  };
+
+  // After paying, the webhook upgrades the plan within seconds: check the
+  // profile a few times and report what we find.
+  const waitForPlan = async (plan) => {
+    for (let i = 0; i < 10; i++) {
+      planPromise = null;
+      const tier = await getPlan();
+      if ((PLAN_RANK[tier] || 0) >= (PLAN_RANK[plan] || 0)) return tier;
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+    return null;
+  };
+
+  const startCheckout = async (plan, btn) => {
+    const user = await getUser();
+    if (!user) {
+      location.href = `signin.html?next=${encodeURIComponent(`pricing.html?plan=${plan}`)}`;
+      return;
+    }
+    btn.setAttribute("aria-busy", "true");
+    try {
+      await loadFlutterwave();
+    } catch {
+      showPayStatus("error", `Checkout could not load. Check your connection and try again, or email <a href="mailto:${CONTACT}">${CONTACT}</a>.`);
+      return;
+    } finally {
+      btn.removeAttribute("aria-busy");
+    }
+    window.FlutterwaveCheckout({
+      public_key: PAY.flutterwavePublicKey,
+      tx_ref: `upepo-${plan}-${user.id}-${Date.now()}`,
+      amount: PAY.prices[plan],
+      currency: PAY.currency || "USD",
+      payment_options: PAY.methods || "card,mpesa",
+      customer: { email: user.email, name: displayName(user) },
+      meta: { plan, user_id: user.id },
+      customizations: {
+        title: "Upepo Labs",
+        description: `${PATHWAYS[plan].name} plan, 31 days`,
+        logo: new URL("assets/brand/upepo-mark.png", location.href).href,
+      },
+      callback: async (res) => {
+        if (res?.status !== "successful" && res?.status !== "completed") {
+          showPayStatus("error", "The payment was not completed and you have not been charged. You can try again.");
+          return;
+        }
+        showPayStatus("info", "Payment received. Activating your plan…");
+        const tier = await waitForPlan(plan);
+        if (tier) {
+          showPayStatus("success", `Your ${escapeHTML(PATHWAYS[tier]?.name || tier)} plan is active. <a href="labs.html">Go to your labs →</a>`);
+        } else {
+          showPayStatus("info", `Payment received. Activation is taking longer than usual: refresh in a minute, or email <a href="mailto:${CONTACT}">${CONTACT}</a> with reference ${escapeHTML(res.tx_ref || "")}.`);
+        }
+      },
+    });
+  };
+
+  const INLINE_PAY = Boolean(PAY.flutterwavePublicKey && AUTH_ENABLED);
+  $$("[data-checkout]").forEach((btn) => {
+    const plan = btn.dataset.checkout;
+    const url = (CFG.checkoutUrls || {})[plan];
+    if (INLINE_PAY && PATHWAYS[plan] && (PAY.prices || {})[plan]) {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        startCheckout(plan, btn);
+      });
+    } else if (url) {
+      btn.href = url;
+    }
+  });
+  // Back from sign-in with ?plan=: highlight the plan and offer to continue.
+  const wantPlan = new URLSearchParams(location.search).get("plan");
+  const wantBtn = wantPlan && PATHWAYS[wantPlan] && $(`[data-checkout="${wantPlan}"]`);
+  if (wantBtn) {
+    document.getElementById(`plan-${wantPlan}`)?.classList.add("is-target");
+    if (INLINE_PAY) {
+      getUser().then((u) => {
+        if (!u) return;
+        showPayStatus("info", `Signed in as ${escapeHTML(u.email || "")}. <button class="button button-primary button-sm" type="button" data-resume-checkout>Continue to pay for ${PATHWAYS[wantPlan].name}</button>`);
+      });
+      payStatus?.addEventListener("click", (e) => {
+        if (e.target.closest("[data-resume-checkout]")) startCheckout(wantPlan, wantBtn);
+      });
+    }
+  }
+
+  // Dashboard: current plan, its end date and a renew or upgrade link.
+  const planCard = $("[data-plan-card]");
+  if (planCard) {
+    getPlan().then((tier) => {
+      $("[data-plan-name]", planCard).textContent = PATHWAYS[tier]?.name || (tier === "premium" ? "Teams" : "Free");
+      const until = $("[data-plan-until]", planCard);
+      const action = $("[data-plan-action]", planCard);
+      if (tier === "free") return;
+      if (planExpires) {
+        const days = Math.ceil((planExpires - Date.now()) / 86_400_000);
+        until.textContent = `Active until ${planExpires.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
+        action.textContent = days <= 7 ? "Renew now" : "Renew or upgrade";
+        planCard.classList.toggle("is-ending", days <= 7);
+        if (PATHWAYS[tier]) action.href = `pricing.html?plan=${tier}`;
+      } else {
+        until.textContent = "Active, no end date";
+        action.textContent = "Compare plans";
+      }
+    });
+  }
   const pricingLab = $("[data-pricing-lab]");
   const fromLab = labById(new URLSearchParams(location.search).get("lab") || "");
   if (pricingLab && fromLab) {
@@ -668,8 +861,23 @@
       document.body.classList.remove("has-paywall");
       $(".paywall", labRoot)?.remove();
     };
-    if (cachedRank() < requiredRank(labMeta)) lock();
-    getPlan().then((tier) => ((PLAN_RANK[tier] || 0) >= requiredRank(labMeta) ? unlock() : lock()));
+    const servedPreview = labRoot.dataset.content === "preview";
+    if (servedPreview || cachedRank() < requiredRank(labMeta)) lock();
+    getPlan().then(async (tier) => {
+      const allowed = (PLAN_RANK[tier] || 0) >= requiredRank(labMeta);
+      if (!allowed) return lock();
+      if (!servedPreview) return unlock();
+      // The server sent the preview (for example, the token cookie had
+      // expired). Refresh the token and reload once to get the full lab.
+      const guard = `upepo-reloaded-${labId}`;
+      if (sessionStorage.getItem(guard)) return lock();
+      sessionStorage.setItem(guard, "1");
+      const sb = await getSupabase();
+      const { data } = (await sb?.auth.refreshSession()) || {};
+      syncTokenCookie(data?.session);
+      location.reload();
+    });
+    if (!servedPreview) sessionStorage.removeItem(`upepo-reloaded-${labId}`);
   }
 
   if (IS_LAB) {
@@ -1300,6 +1508,167 @@
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  /* ---------------------------------------------------------------------
+     Feedback, waitlist, teams enquiries, community link, analytics
+  --------------------------------------------------------------------- */
+
+  // Saves a row with the anon key (RLS allows insert only). Resolves to
+  // "ok", "duplicate", or "offline" when Supabase is not configured.
+  const insertRow = async (table, row) => {
+    const sb = await getSupabase();
+    if (!sb) return "offline";
+    const { error } = await sb.from(table).insert(row);
+    if (!error) return "ok";
+    if (error.code === "23505") return "duplicate";
+    throw error;
+  };
+  const mailto = (subject, body) =>
+    `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  // Lab pages: "Last reviewed" chip and a "This step didn't work" report
+  // under every build block.
+  if (labRoot && labMeta) {
+    const meta = $(".lab-detail-meta", labRoot);
+    if (meta && labMeta.reviewed) {
+      const [y, m] = labMeta.reviewed.split("-").map(Number);
+      const label = new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      const chip = document.createElement("span");
+      chip.className = "reviewed-chip";
+      chip.title = "When these steps were last checked against the provider's console and documentation";
+      chip.textContent = `🗓 Last reviewed ${label}`;
+      meta.appendChild(chip);
+    }
+
+    $$(".lab-detail-section", labRoot).forEach((section) => {
+      const eyebrow = $(".section-heading .eyebrow", section);
+      const block = eyebrow && /^Block \d+/.exec(eyebrow.textContent.trim());
+      if (!block) return;
+      const title = $(".section-heading h2", section)?.textContent.trim() || "";
+      const wrap = document.createElement("div");
+      wrap.className = "step-report";
+      wrap.innerHTML = `
+        <button class="step-report-toggle" type="button" aria-expanded="false">This step didn't work</button>
+        <form hidden novalidate>
+          <label class="sr-only" for="sr-${block[0].replace(" ", "")}">What happened?</label>
+          <textarea id="sr-${block[0].replace(" ", "")}" name="message" maxlength="2000" required placeholder="Which step, and what did you see? Paste the error message if there was one."></textarea>
+          <input name="contact" type="email" maxlength="200" placeholder="Email, if you'd like a reply (optional)" autocomplete="email">
+          <div class="row"><button class="button button-secondary button-sm" type="submit">Send report</button><span class="msg" role="status"></span></div>
+        </form>`;
+      section.appendChild(wrap);
+      const toggle = $(".step-report-toggle", wrap);
+      const form = $("form", wrap);
+      const msg = $(".msg", wrap);
+      toggle.addEventListener("click", () => {
+        form.hidden = !form.hidden;
+        toggle.setAttribute("aria-expanded", String(!form.hidden));
+        if (!form.hidden) form.message.focus();
+      });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const message = form.message.value.trim();
+        if (message.length < 5) {
+          msg.textContent = "Please describe what happened.";
+          return;
+        }
+        const where = `${labMeta.id} · ${block[0]}: ${title}`;
+        const user = await getUser();
+        const row = {
+          user_id: user?.id || null,
+          lab_id: labMeta.id,
+          block: `${block[0]}: ${title}`.slice(0, 200),
+          message: message.slice(0, 2000),
+          contact: form.contact.value.trim().slice(0, 200) || user?.email || null,
+          page_url: location.href.split("#")[0].slice(0, 500),
+        };
+        try {
+          const res = await insertRow("lab_feedback", row);
+          if (res === "offline") {
+            location.href = mailto(`Lab step report: ${where}`, `${message}\n\n${location.href}`);
+            msg.textContent = "Opening your email app…";
+            return;
+          }
+          form.reset();
+          msg.textContent = "Thank you. We review every report and fix the step.";
+        } catch {
+          msg.innerHTML = `Could not send. <a href="${mailto(`Lab step report: ${where}`, `${message}\n\n${location.href}`)}">Email it instead</a>.`;
+        }
+      });
+    });
+  }
+
+  // notify.html: waitlist for upcoming areas.
+  const notifyForm = $("[data-notify-form]");
+  if (notifyForm) {
+    const topic = new URLSearchParams(location.search).get("topic");
+    const option = topic && $(`option[value="${CSS.escape(topic)}"]`, notifyForm);
+    if (option) {
+      notifyForm.topic.value = topic;
+      const label = $("[data-notify-topic]");
+      if (label && topic !== "other") label.textContent = `${option.textContent} labs`;
+    }
+    notifyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = notifyForm.email.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return formAlert(notifyForm, "error", "Please enter a valid email address.");
+      const chosen = notifyForm.topic.value;
+      const name = notifyForm.topic.selectedOptions[0].textContent;
+      try {
+        const res = await insertRow("waitlist", { email, topic: chosen });
+        if (res === "offline") {
+          location.href = mailto(`Notify me: ${name}`, `Please email ${email} when ${name} labs launch.`);
+          return;
+        }
+        notifyForm.reset();
+        formAlert(notifyForm, "success", res === "duplicate"
+          ? `You're already on the list for ${name}. We'll be in touch.`
+          : `Done. We'll email you when ${name} labs launch.`);
+      } catch {
+        formAlert(notifyForm, "error", `Something went wrong. Email ${CONTACT} and we'll add you.`);
+      }
+    });
+  }
+
+  // teams.html: enquiry opens the learner's email app, and is also kept
+  // on the waitlist (topic "teams") when Supabase is configured.
+  const teamsForm = $("[data-teams-form]");
+  if (teamsForm) {
+    teamsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = teamsForm;
+      const email = f.email.value.trim();
+      if (!f.name.value.trim() || !f.org.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+        return formAlert(f, "error", "Please add your name, a valid email and your organisation.");
+      insertRow("waitlist", { email: email.toLowerCase(), topic: "teams" }).catch(() => {});
+      const body = [
+        `Name: ${f.name.value.trim()}`,
+        `Organisation: ${f.org.value.trim()}`,
+        `Email: ${email}`,
+        `Learners: ${f.size.value}`,
+        `Preparing for: ${f.goal.value.trim() || "-"}`,
+      ].join("\n");
+      location.href = mailto(`Upepo Labs Teams: ${f.org.value.trim()}`, body);
+      formAlert(f, "success", `Your email app should open with the details filled in. If it doesn't, write to ${CONTACT}.`);
+    });
+  }
+
+  // Community link in the footer, shown only when configured.
+  if (CFG.communityUrl) {
+    $$("[data-community-link]").forEach((a) => {
+      a.href = CFG.communityUrl;
+      a.rel = "noopener";
+      a.hidden = false;
+    });
+  }
+
+  // Cloudflare Web Analytics: cookieless, loaded only when a token is set.
+  if (CFG.cloudflareAnalyticsToken && /^https?:$/.test(location.protocol)) {
+    const beacon = document.createElement("script");
+    beacon.defer = true;
+    beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    beacon.dataset.cfBeacon = JSON.stringify({ token: CFG.cloudflareAnalyticsToken });
+    document.head.appendChild(beacon);
   }
 
   // Footer year

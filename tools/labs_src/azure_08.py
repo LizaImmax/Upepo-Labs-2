@@ -5,7 +5,7 @@ LAB = {
 "eyebrow": "Foundational • Microsoft Azure • Backup &amp; Recovery",
 "hero": "A supermarket chain's sales server is hit by ransomware on a Saturday night, and the only copy of the weekend's takings is on that server. Protect a VM with Azure Backup, attack it on purpose, and restore it as a new machine while the damaged one is kept for the investigators.",
 "maps_to": "AZ-900 Domain 2 (Azure Architecture &amp; Services: backup and disaster recovery) and AZ-104 (monitor and maintain Azure resources: back up and restore VMs)",
-"time": "120–150 Minutes (including waiting for the first backup)", "cost": "~$0.10–0.40 if cleaned up the same day", "level": "Beginner+",
+"time": "120–150 Minutes (including waiting for the first backup)", "cost_meta": "~$0.10–0.40 if cleaned up the same day", "level": "Foundational",
 "builds_on": "Azure Lab 7 (scale sets). Lab 7 survived servers failing. Today's problem is different: the server is fine, the data is destroyed, and every copy of a bad change is just as bad.",
 "prep": [
  "Your Azure free account with Cloud Shell (Bash)",

@@ -5,7 +5,7 @@ LAB = {
 "eyebrow": "Foundational • Microsoft Azure • Networking",
 "hero": "A hospital group's patient-records server is reachable from places it never should be, and its branch clinic can't reach the systems it needs. Design private address spaces, split tiers into subnets, connect the clinic with peering and prove, with Azure's own tools, exactly who can talk to whom.",
 "maps_to": "AZ-900 Domain 2 (Azure Architecture &amp; Services: virtual networks, subnets, peering, network security groups) and AZ-104 (configure and manage virtual networking)",
-"time": "100–120 Minutes", "cost": "~$0.05–0.20 if cleaned up the same day", "level": "Beginner+",
+"time": "100–120 Minutes", "cost_meta": "~$0.05–0.20 if cleaned up the same day", "level": "Foundational",
 "builds_on": "Azure Lab 2 (who may change things) and Azure Lab 3 (running an app). Today you decide which machines may talk to each other at all.",
 "prep": [
  "Your Azure free account with Cloud Shell working (Bash)",
