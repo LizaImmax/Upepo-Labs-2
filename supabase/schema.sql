@@ -292,3 +292,74 @@ as $$
 $$;
 revoke all on function public.get_portfolio(text) from public;
 grant execute on function public.get_portfolio(text) to anon, authenticated;
+
+-- ── Certificates ──────────────────────────────────────────────────────
+-- Issued by the verify-lab function when a learner has verified all ten
+-- Foundational labs of one cloud. Anyone with the ID can verify one.
+create table if not exists public.certificates (
+  id text primary key check (id ~ '^UPL-[A-Z]{2,5}-[A-Z]-[A-Z0-9]{8}$'),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  provider text not null check (provider in ('aws', 'azure', 'gcp')),
+  level text not null default 'foundational' check (level in ('foundational', 'intermediate', 'expert', 'professional')),
+  issued_at timestamptz not null default now(),
+  unique (user_id, provider, level)
+);
+alter table public.certificates enable row level security;
+drop policy if exists "certificates read own" on public.certificates;
+create policy "certificates read own" on public.certificates
+  for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.certificates from anon, authenticated;
+grant select on public.certificates to authenticated;
+
+-- Public verification: the holder's name, what it is for, when, and the labs.
+create or replace function public.get_certificate(p_id text)
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'id', c.id,
+    'provider', c.provider,
+    'level', c.level,
+    'issued_at', c.issued_at,
+    'name', coalesce(nullif(p.full_name, ''), p.handle, 'Upepo Labs learner'),
+    'handle', case when p.portfolio_public then p.handle end,
+    'labs', coalesce((
+      select json_agg(json_build_object('lab_id', v.lab_id, 'method', v.method, 'verified_at', v.verified_at) order by v.verified_at)
+      from public.lab_verifications v
+      where v.user_id = c.user_id and v.lab_id ~ (case c.provider when 'aws' then '^lab-' else '^' || c.provider || '-lab-' end)
+    ), '[]'::json)
+  )
+  from public.certificates c
+  join public.profiles p on p.id = c.user_id
+  where c.id = upper(p_id);
+$$;
+revoke all on function public.get_certificate(text) from public;
+grant execute on function public.get_certificate(text) to anon, authenticated;
+
+-- Certificates also appear on the public portfolio.
+create or replace function public.get_portfolio(p_handle text)
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'handle', p.handle,
+    'name', coalesce(nullif(p.full_name, ''), p.handle),
+    'member_since', p.created_at,
+    'labs', coalesce((
+      select json_agg(json_build_object(
+        'lab_id', v.lab_id, 'method', v.method, 'verified_at', v.verified_at)
+        order by v.verified_at)
+      from public.lab_verifications v where v.user_id = p.id), '[]'::json),
+    'certificates', coalesce((
+      select json_agg(json_build_object('id', c.id, 'provider', c.provider, 'level', c.level, 'issued_at', c.issued_at) order by c.issued_at)
+      from public.certificates c where c.user_id = p.id), '[]'::json)
+  )
+  from public.profiles p
+  where lower(p.handle) = lower(p_handle) and p.portfolio_public;
+$$;

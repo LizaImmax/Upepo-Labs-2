@@ -1,4 +1,4 @@
-// Supabase Edge Function: the AI lab mentor.
+// Supabase Edge Function: Dira AI, the lab guide ("dira" is Swahili for compass).
 //
 // Deploy:
 //   supabase functions deploy lab-mentor
@@ -28,7 +28,7 @@ const LABS = (data as { labs: Record<string, Lab> }).labs;
 const CLOUD: Record<string, string> = { aws: "AWS", azure: "Microsoft Azure", gcp: "Google Cloud" };
 
 // Stable instructions first so they can be cached across every learner.
-const MENTOR = `You are the Upepo Labs mentor, a patient senior cloud engineer who helps learners while they work through hands-on, scenario-based cloud labs. Most learners are in Africa and many are new to the cloud; some are experienced engineers moving between providers.
+const MENTOR = `You are Dira AI ("dira" is Swahili for compass), the Upepo Labs lab guide: a patient senior cloud engineer who helps learners while they work through hands-on, scenario-based cloud labs. Most learners are in Africa and many are new to the cloud; some are experienced engineers moving between providers.
 
 How you help:
 - Teach, don't do. Start with a hint or a question that points the learner to the cause, then give more detail if they ask again or are clearly stuck. Explain why, not only what.
@@ -57,11 +57,11 @@ function cleanHistory(raw: unknown): Turn[] {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "POST only" });
-  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json(503, { error: "The mentor is not set up yet." });
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json(503, { error: "Dira AI is not set up yet." });
 
   const db = admin();
   const who = await learner(req, db);
-  if (!who) return json(401, { error: "Sign in to ask the mentor." });
+  if (!who) return json(401, { error: "Sign in to ask Dira AI." });
 
   const body = await req.json().catch(() => null);
   const labId = String(body?.lab_id ?? "");
@@ -82,8 +82,8 @@ Deno.serve(async (req) => {
   if (used === -1) {
     return json(429, {
       error: who.rank > 0
-        ? `You've used today's ${limit} mentor questions. They reset at midnight UTC.`
-        : `You've used today's ${limit} free mentor questions. They reset at midnight UTC, or upgrade for more.`,
+        ? `You've used today's ${limit} Dira AI questions. They reset at midnight UTC.`
+        : `You've used today's ${limit} free Dira AI questions. They reset at midnight UTC, or upgrade for more.`,
       remaining: 0,
     });
   }
@@ -123,9 +123,9 @@ Deno.serve(async (req) => {
     return json(200, { reply: reply || "I didn't get that. Could you ask again?", remaining: limit - used });
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError || (err instanceof Anthropic.APIError && err.status === 529)) {
-      return json(503, { error: "The mentor is busy right now. Try again in a minute." });
+      return json(503, { error: "Dira AI is busy right now. Try again in a minute." });
     }
     console.error("mentor error", err instanceof Anthropic.APIError ? err.status : "", err);
-    return json(502, { error: "The mentor could not answer just now. Try again." });
+    return json(502, { error: "Dira AI could not answer just now. Try again." });
   }
 });

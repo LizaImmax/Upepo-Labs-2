@@ -209,6 +209,7 @@
       const sb = await getSupabase();
       if (sb) await sb.auth.signOut();
       syncTokenCookie(null);
+      try { localStorage.removeItem("upepo-github"); } catch {}
       location.href = "index.html";
     })
   );
@@ -579,10 +580,26 @@
       return `${currency} ${amount}`;
     }
   };
-  $$("[data-price]").forEach((el) => {
-    const amount = (PAY.prices || {})[el.dataset.price];
-    if (amount !== undefined) el.firstChild.textContent = `${money(amount, PAY.currency || "USD")} `;
-  });
+  // Monthly (31 days) or yearly (365 days for the price of 10 months).
+  const YEARLY_MONTHS = 10;
+  let billing = new URLSearchParams(location.search).get("period") === "yearly" ? "yearly" : "monthly";
+  const priceFor = (plan, period = billing) => (PAY.prices || {})[plan] * (period === "yearly" ? YEARLY_MONTHS : 1);
+  const renderPrices = () => {
+    $$("[data-price]").forEach((el) => {
+      if ((PAY.prices || {})[el.dataset.price] === undefined) return;
+      el.firstChild.textContent = `${money(priceFor(el.dataset.price), PAY.currency || "USD")} `;
+      const label = $("[data-period-label]", el);
+      if (label) label.textContent = billing === "yearly" ? "/ year" : "/ 31 days";
+    });
+    $$("[data-billing]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.billing === billing)));
+  };
+  $$("[data-billing]").forEach((b) =>
+    b.addEventListener("click", () => {
+      billing = b.dataset.billing;
+      renderPrices();
+    })
+  );
+  renderPrices();
 
   const payStatus = $("[data-pay-status]");
   const showPayStatus = (type, html) => {
@@ -619,7 +636,7 @@
   const startCheckout = async (plan, btn) => {
     const user = await getUser();
     if (!user) {
-      location.href = `signin.html?next=${encodeURIComponent(`pricing.html?plan=${plan}`)}`;
+      location.href = `signin.html?next=${encodeURIComponent(`pricing.html?plan=${plan}&period=${billing}`)}`;
       return;
     }
     btn.setAttribute("aria-busy", "true");
@@ -633,15 +650,15 @@
     }
     window.FlutterwaveCheckout({
       public_key: PAY.flutterwavePublicKey,
-      tx_ref: `upepo-${plan}-${user.id}-${Date.now()}`,
-      amount: PAY.prices[plan],
+      tx_ref: `upepo-${plan}-${billing === "yearly" ? "yearly-" : ""}${user.id}-${Date.now()}`,
+      amount: priceFor(plan),
       currency: PAY.currency || "USD",
       payment_options: PAY.methods || "card,mpesa",
       customer: { email: user.email, name: displayName(user) },
-      meta: { plan, user_id: user.id },
+      meta: { plan, period: billing, user_id: user.id },
       customizations: {
         title: "Upepo Labs",
-        description: `${PATHWAYS[plan].name} plan, 31 days`,
+        description: `${PATHWAYS[plan].name} plan, ${billing === "yearly" ? "365 days" : "31 days"}`,
         logo: new URL("assets/brand/upepo-mark.png", location.href).href,
       },
       callback: async (res) => {
@@ -681,7 +698,7 @@
     if (INLINE_PAY) {
       getUser().then((u) => {
         if (!u) return;
-        showPayStatus("info", `Signed in as ${escapeHTML(u.email || "")}. <button class="button button-primary button-sm" type="button" data-resume-checkout>Continue to pay for ${PATHWAYS[wantPlan].name}</button>`);
+        showPayStatus("info", `Signed in as ${escapeHTML(u.email || "")}. <button class="button button-primary button-sm" type="button" data-resume-checkout>Continue to pay for ${PATHWAYS[wantPlan].name} (${billing})</button>`);
       });
       payStatus?.addEventListener("click", (e) => {
         if (e.target.closest("[data-resume-checkout]")) startCheckout(wantPlan, wantBtn);
@@ -1336,6 +1353,9 @@
             saved.innerHTML = data.verified
               ? `Every check in this lab has passed. <a href="dashboard.html#portfolio">Lab verified: see your portfolio</a>.`
               : data.passed ? "Saved to your account." : "Saved. Fix the items above and check again.";
+            if (data.certificate?.isNew) {
+              saved.innerHTML += ` <strong>You've verified all ten labs: <a href="certificate.html?id=${encodeURIComponent(data.certificate.id)}">see your Upepo Labs Foundational certificate</a>.</strong>`;
+            }
             if (data.verified) labRoot.dispatchEvent(new Event("upepo:verified"));
           } catch {
             saved.textContent = "Could not reach the checker. Try again in a moment.";
@@ -1385,7 +1405,7 @@
       fab.className = "mentor-fab";
       fab.setAttribute("aria-expanded", "false");
       fab.setAttribute("aria-controls", "mentor-panel");
-      fab.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Mentor</span>`;
+      fab.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Dira AI</span>`;
       row.prepend(fab);
 
       const mp = document.createElement("div");
@@ -1393,9 +1413,9 @@
       mp.id = "mentor-panel";
       mp.hidden = true;
       mp.setAttribute("role", "dialog");
-      mp.setAttribute("aria-label", "Lab mentor");
+      mp.setAttribute("aria-label", "Dira AI, your lab guide");
       mp.innerHTML = `
-        <div class="mentor-head"><b>Lab mentor</b><span data-mentor-left></span><button type="button" class="mentor-close" aria-label="Close the mentor">×</button></div>
+        <div class="mentor-head"><b>Dira AI</b><small class="mentor-tag">Your lab guide</small><span data-mentor-left></span><button type="button" class="mentor-close" aria-label="Close the mentor">×</button></div>
         <p class="mentor-about">Asking about <b data-mentor-about>this lab</b></p>
         <div class="mentor-log" data-mentor-log aria-live="polite"></div>
         <form class="mentor-form">
@@ -1403,7 +1423,7 @@
           <textarea id="mentor-q" rows="2" maxlength="1500" placeholder="Ask about this step, an error you're seeing, or a concept"></textarea>
           <button type="submit" class="button button-primary button-sm">Ask</button>
         </form>
-        <p class="mentor-foot">The mentor gives hints, not your checkpoint answers. AI can be wrong, so check what it says against the lab. Never paste keys or passwords.</p>`;
+        <p class="mentor-foot">Dira AI gives hints, not your checkpoint answers. AI can be wrong, so check what it says against the lab. Never paste keys or passwords.</p>`;
       mentorDock.insertBefore(mp, row);
 
       const log = $("[data-mentor-log]", mp);
@@ -1447,7 +1467,7 @@
       const drawHistory = () => {
         log.innerHTML = "";
         if (!history.length) {
-          bubble("assistant", `<p>Stuck on a step or seeing an error? Tell me what you ran and what happened, and I'll help you work out why.</p>`);
+          bubble("assistant", `<p>Habari! I'm Dira, your lab guide. Stuck on a step or seeing an error? Tell me what you ran and what happened, and I'll help you work out why.</p>`);
         }
         history.forEach((t) => bubble(t.role, t.role === "user" ? `<p>${escapeHTML(t.content)}</p>` : md(t.content)));
       };
@@ -1479,8 +1499,8 @@
           getUser().then((user) => {
             if (!user) {
               bubble("assistant", AUTH_ENABLED
-                ? `<p><a href="signin.html?next=${encodeURIComponent(location.pathname.replace(/^\//, ""))}">Sign in</a> or <a href="signup.html">create a free account</a> to ask the mentor.</p>`
-                : `<p>The mentor is not available on this copy of the site yet.</p>`);
+                ? `<p><a href="signin.html?next=${encodeURIComponent(location.pathname.replace(/^\//, ""))}">Sign in</a> or <a href="signup.html">create a free account</a> to ask Dira AI.</p>`
+                : `<p>Dira AI is not available on this copy of the site yet.</p>`);
               form.hidden = true;
             } else {
               form.hidden = false;
@@ -1506,7 +1526,7 @@
         const ask = document.createElement("button");
         ask.type = "button";
         ask.className = "block-ask";
-        ask.textContent = "Ask the mentor about this block";
+        ask.textContent = "Ask Dira AI about this block";
         (e.btn || e.sec.lastElementChild).after(ask);
         ask.addEventListener("click", () => {
           target = e;
@@ -1539,7 +1559,7 @@
             },
           });
           if (error) {
-            let msg = "The mentor could not answer just now. Try again.";
+            let msg = "Dira AI could not answer just now. Try again.";
             try { msg = (await error.context.json()).error || msg; } catch {}
             wait.innerHTML = `<p class="mentor-error">${escapeHTML(msg)}</p>`;
             return;
@@ -1550,7 +1570,7 @@
           try { sessionStorage.setItem(MENTOR_KEY, JSON.stringify(history)); } catch {}
           if (typeof data.remaining === "number") left.textContent = `${data.remaining} left today`;
         } catch {
-          wait.innerHTML = `<p class="mentor-error">Could not reach the mentor. Check your connection.</p>`;
+          wait.innerHTML = `<p class="mentor-error">Could not reach Dira AI. Check your connection.</p>`;
         } finally {
           send.disabled = false;
           log.scrollTop = log.scrollHeight;
@@ -1623,7 +1643,18 @@
     pre.appendChild(btn);
   });
 
-  /* ---- Verified portfolio and badges ---- */
+  /* ---- Verified portfolio, badges and certificates ---- */
+
+  const certTitle = (B, c) => `${(B.CLOUDS[c.provider] || {}).name || c.provider} ${c.level === "foundational" ? "Foundational" : c.level} Pathway`;
+  const certList = (B, certs) =>
+    (certs || [])
+      .map(
+        (c) => `<a class="cert-chip prov-${escapeHTML(c.provider)}" href="certificate.html?id=${encodeURIComponent(c.id)}">
+          <img src="assets/brand/upepo-mark.png" alt="" width="28" height="28">
+          <span><b>${escapeHTML(certTitle(B, c))}</b><small>Upepo Labs certificate · ${escapeHTML(new Date(c.issued_at).toLocaleDateString(undefined, { month: "short", year: "numeric" }))}</small></span>
+        </a>`
+      )
+      .join("");
 
   const loadBadges = () =>
     window.UpepoBadges
@@ -1650,6 +1681,13 @@
         sb.from("lab_verifications").select("lab_id, method, verified_at"),
         sb.from("profiles").select("handle, portfolio_public").eq("id", user.id).maybeSingle(),
       ]);
+      const { data: certs } = await sb.from("certificates").select("id, provider, level, issued_at");
+      if (certs?.length) {
+        const list = document.createElement("div");
+        list.className = "cert-list";
+        list.innerHTML = certList(B, certs);
+        badgesEl.before(list);
+      }
       const r = B.compute(rows || []);
       summary.textContent = r.verified.length
         ? `${r.verified.length} verified lab${r.verified.length === 1 ? "" : "s"} · ${r.earned.length} milestone${r.earned.length === 1 ? "" : "s"} earned.`
@@ -1711,8 +1749,11 @@
       if (!data && user && sb) {
         const { data: prof } = await sb.from("profiles").select("handle, full_name, portfolio_public, created_at").eq("id", user.id).maybeSingle();
         if (!want || (prof?.handle && prof.handle.toLowerCase() === want)) {
-          const { data: rows } = await sb.from("lab_verifications").select("lab_id, method, verified_at");
-          data = { handle: prof?.handle, name: prof?.full_name || displayName(user), member_since: prof?.created_at, labs: rows || [] };
+          const [{ data: rows }, { data: certs }] = await Promise.all([
+            sb.from("lab_verifications").select("lab_id, method, verified_at"),
+            sb.from("certificates").select("id, provider, level, issued_at"),
+          ]);
+          data = { handle: prof?.handle, name: prof?.full_name || displayName(user), member_since: prof?.created_at, labs: rows || [], certificates: certs || [] };
           own = true;
           if (!prof?.portfolio_public || !prof?.handle) {
             say(`This is a private preview of your portfolio. <a href="dashboard.html#portfolio">Choose an address and make it public</a> to share it.`);
@@ -1743,6 +1784,11 @@
       stats.innerHTML = `<div><strong>${r.verified.length}</strong><span>verified labs</span></div><div><strong>${liveCount}</strong><span>verified live</span></div><div><strong>${clouds}</strong><span>cloud${clouds === 1 ? "" : "s"}</span></div><div><strong>${r.earned.length}</strong><span>milestones</span></div>`;
       stats.hidden = false;
 
+      const certBox = $("[data-pf-certs]");
+      if (certBox && data.certificates?.length) {
+        certBox.innerHTML = certList(B, data.certificates);
+        certBox.closest("[data-pf-cert-section]").hidden = false;
+      }
       $("[data-pf-milestones]").innerHTML = r.milestones
         .filter((m) => m.earned || own)
         .map((m) => `<div class="milestone${m.earned ? "" : " is-locked"}">${B.milestoneSVG(m, 64)}<div><b>${escapeHTML(m.name)}</b><small>${escapeHTML(m.earned ? m.desc : "Not earned yet: " + m.desc)}</small></div></div>`)
@@ -1771,6 +1817,215 @@
         : `<p class="muted">${own ? `No verified labs yet. Open a lab and use <strong>Check my work</strong> at the end of each block.` : "No verified labs yet."}</p>`;
       $("[data-pf-body]").hidden = false;
     })().catch(() => {});
+  }
+
+
+  const certUrl = (id) => new URL(`certificate.html?id=${encodeURIComponent(id)}`, location.href).href;
+
+  const certRoot = $("[data-certificate]");
+  if (certRoot) {
+    (async () => {
+      const B = await loadBadges();
+      const id = (new URLSearchParams(location.search).get("id") || "").trim().toUpperCase();
+      const alertEl = $("[data-cert-alert]");
+      const say = (html) => { alertEl.innerHTML = html; alertEl.hidden = false; };
+      const sb = await getSupabase();
+      if (!id) return say("Open a certificate from its verification link, for example certificate.html?id=UPL-AWS-F-XXXXXXXX.");
+      if (!sb) return say("Certificates can't be checked on this copy of the site.");
+      const { data: cert } = await sb.rpc("get_certificate", { p_id: id });
+      if (!cert) return say(`No Upepo Labs certificate has the ID <strong>${escapeHTML(id)}</strong>. Check the ID, or contact <a href="mailto:${CONTACT}">${CONTACT}</a>.`);
+
+      const cloud = B.CLOUDS[cert.provider] || { name: cert.provider, color: "#2f80ff" };
+      const issued = new Date(cert.issued_at);
+      const issuedText = issued.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+      const labs = (cert.labs || []).map((v) => ({ ...v, lab: B.labById(v.lab_id) })).filter((v) => v.lab).sort((a, b) => a.lab.num - b.lab.num);
+      document.title = `${cert.name}: ${certTitle(B, cert)} | Upepo Labs`;
+      document.body.classList.add("has-certificate");
+      const pageStyle = document.createElement("style");
+      pageStyle.textContent = "@page { size: A4 landscape; margin: 0; }";
+      document.head.appendChild(pageStyle);
+
+      const el = $("[data-cert]");
+      el.innerHTML = `
+        <div class="cert-inner">
+          <div class="cert-brand"><img src="assets/brand/upepo-mark.png" alt="" width="54" height="54"><span class="brand-wordmark">Upepo <span>Labs</span></span></div>
+          <p class="cert-kicker">Certificate of Achievement</p>
+          <p class="cert-line">This certifies that</p>
+          <h1 class="cert-name">${escapeHTML(cert.name)}</h1>
+          <p class="cert-line">has built and verified all ten hands-on labs of the</p>
+          <h2 class="cert-title">${escapeHTML(certTitle(B, cert))}</h2>
+          <p class="cert-desc">Across ten scenario-based projects, ${escapeHTML(cert.name.split(/\s+/)[0])} turned real client problems into working ${escapeHTML(cloud.name)} solutions, designing, building, securing and costing each one in a live account.</p>
+          <p class="cert-desc">Every project was proved with Upepo Labs Check My Work${labs.some((v) => v.method === "live") ? ", with deployed services verified live," : ""} showing the hands-on judgement that real cloud work demands.</p>
+          <div class="cert-foot">
+            <div><span>Issued</span><b>${escapeHTML(issuedText)}</b></div>
+            <div class="cert-seal" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+              <path id="cert-arc" d="M60 60 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0" fill="none"/>
+              <text font-size="9.5" font-weight="700" letter-spacing="2.4" fill="currentColor"><textPath href="#cert-arc">UPEPO LABS · VERIFIED · HANDS-ON ·</textPath></text></svg>
+              <img src="assets/brand/upepo-mark.png" alt="" width="44" height="44">
+            </div>
+            <div><span>Certificate ID</span><b>${escapeHTML(cert.id)}</b><small>Verify at ${escapeHTML(certUrl(cert.id).replace(/^https?:\/\//, ""))}</small></div>
+          </div>
+          <p class="cert-legal">Issued by Upepo Labs. Upepo Labs is independent of Amazon Web Services, Microsoft and Google; this is not a vendor certification.</p>
+        </div>`;
+      el.hidden = false;
+
+      const verify = $("[data-cert-verify]");
+      verify.innerHTML = `
+        <h2>✓ This certificate is genuine</h2>
+        <p>Upepo Labs issued certificate <strong>${escapeHTML(cert.id)}</strong> to <strong>${escapeHTML(cert.name)}</strong> on ${escapeHTML(issuedText)}${cert.handle ? `. <a href="portfolio.html?u=${encodeURIComponent(cert.handle)}">See their portfolio</a>` : ""}.</p>
+        <p class="muted small">Every lab below was confirmed with Check My Work: <b>verified live</b> means Upepo Labs' server opened the deployed service itself; <b>checked</b> means every check command's output passed.</p>
+        <ol class="cert-labs">${labs
+          .map((v) => `<li><span>Lab ${v.lab.num}</span><a href="${escapeHTML(v.lab.id)}.html">${escapeHTML(v.lab.title)}</a><em class="badge-method ${v.method}">${v.method === "live" ? "Verified live" : "Checked"}</em></li>`)
+          .join("")}</ol>`;
+      verify.hidden = false;
+
+      const actions = $("[data-cert-actions]");
+      actions.hidden = false;
+      // Light or dark certificate: the learner picks; the choice travels in
+      // the share link (?style=dark) and is remembered in this browser.
+      const STYLE_KEY = "upepo-cert-style";
+      const params = new URLSearchParams(location.search);
+      let style = params.get("style") || localStorage.getItem(STYLE_KEY) || "light";
+      const shareUrl = () => certUrl(cert.id) + (style === "dark" ? "&style=dark" : "");
+      const setStyle = (next, save) => {
+        style = next === "dark" ? "dark" : "light";
+        el.classList.toggle("cert-dark", style === "dark");
+        $$("[data-cert-style]", actions).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.certStyle === style)));
+        if (save) {
+          localStorage.setItem(STYLE_KEY, style);
+          params.set("id", cert.id);
+          if (style === "dark") params.set("style", "dark");
+          else params.delete("style");
+          history.replaceState(null, "", `${location.pathname}?${params}`);
+        }
+        const li = $("[data-cert-linkedin]", actions);
+        if (li.href.includes("linkedin")) {
+          const u = new URL(li.href);
+          u.searchParams.set("certUrl", shareUrl());
+          li.href = u.href;
+        }
+      };
+      $$("[data-cert-style]", actions).forEach((b) => b.addEventListener("click", () => setStyle(b.dataset.certStyle, true)));
+      setStyle(style, false);
+      $("[data-cert-print]", actions).addEventListener("click", () => window.print());
+      const copyBtn = $("[data-cert-copy]", actions);
+      copyBtn.addEventListener("click", () => copyText(shareUrl(), copyBtn));
+      const user = await getUser();
+      if (user) {
+        const { data: mine } = await sb.from("certificates").select("id").eq("id", cert.id).maybeSingle();
+        if (mine) {
+          const li = $("[data-cert-linkedin]", actions);
+          li.href = `https://www.linkedin.com/profile/add?${new URLSearchParams({
+            startTask: "CERTIFICATION_NAME",
+            name: `${certTitle(B, cert)} (hands-on, verified)`,
+            organizationName: "Upepo Labs",
+            issueYear: String(issued.getUTCFullYear()),
+            issueMonth: String(issued.getUTCMonth() + 1),
+            certUrl: shareUrl(),
+            certId: cert.id,
+          })}`;
+          li.hidden = false;
+        }
+      }
+    })().catch(() => {});
+  }
+
+  /* ---- Set up GitHub page ---- */
+
+  const ghRoot = $("[data-github-setup]");
+  if (ghRoot) {
+    (async () => {
+      await loadScript(new URL("github.js", $('script[src$="script.js"]')?.src || location.href).href);
+      const GH = window.UpepoGitHub;
+      const title = $("[data-gh-title]");
+      const text = $("[data-gh-text]");
+      const actions = $("[data-gh-actions]");
+      const alertEl = $("[data-gh-alert]");
+      const say = (html) => { alertEl.innerHTML = html; alertEl.hidden = false; };
+      const params = new URLSearchParams(location.search);
+      const next = params.get("next");
+      const backTo = next && /^[a-z0-9-]+\.html(#[\w-]*)?$/i.test(next) ? next : "";
+
+      const render = () => {
+        const conn = GH.getConn();
+        if (conn) {
+          title.innerHTML = `Connected as <a href="https://github.com/${encodeURIComponent(conn.login)}" target="_blank" rel="noopener">@${escapeHTML(conn.login)}</a>`;
+          text.textContent = "You can now send any lab to GitHub from the end of the lab. The connection is kept in this browser only.";
+          actions.innerHTML = `${backTo ? `<a class="button button-primary button-sm" href="${escapeHTML(backTo)}">Back to your lab</a>` : `<a class="button button-primary button-sm" href="labs.html">Go to your labs</a>`}
+            <button type="button" class="button button-ghost button-sm" data-gh-disconnect>Disconnect</button>`;
+          $("[data-gh-disconnect]", actions).addEventListener("click", () => {
+            GH.clear();
+            say(`Disconnected on this device. To remove Upepo Labs' access completely, revoke it in <a href="https://github.com/settings/applications" target="_blank" rel="noopener">GitHub → Settings → Applications</a>.`);
+            render();
+          });
+          return;
+        }
+        title.textContent = "GitHub is not connected yet";
+        text.textContent = "Connect once and every lab gets a Send to GitHub button that creates a public repository for you.";
+        actions.innerHTML = `<button type="button" class="button button-primary button-sm" data-gh-connect>Connect GitHub</button>`;
+        $("[data-gh-connect]", actions).addEventListener("click", async () => {
+          const sb = await getSupabase();
+          const user = sb && (await getUser());
+          if (!sb) return say(`GitHub sign-in isn't set up on this copy of the site. Use a personal access token below instead.`);
+          if (!user) {
+            location.href = `signin.html?next=${encodeURIComponent("github.html" + (backTo ? `?next=${backTo}` : ""))}`;
+            return;
+          }
+          const redirectTo = new URL(`github.html?connected=1${backTo ? `&next=${encodeURIComponent(backTo)}` : ""}`, location.href).href;
+          const opts = { provider: "github", options: { scopes: "public_repo", redirectTo } };
+          let { error } = await sb.auth.linkIdentity(opts);
+          // Already linked (or signed up with GitHub): sign in with it again
+          // to get a fresh GitHub token for the same account.
+          if (error) ({ error } = await sb.auth.signInWithOAuth(opts));
+          if (error) say(`GitHub sign-in failed: ${escapeHTML(error.message)}. You can use a personal access token below instead.`);
+        });
+      };
+
+      // Back from GitHub: the session carries GitHub's token once.
+      if (params.get("connected")) {
+        const sb = await getSupabase();
+        const { data } = sb ? await sb.auth.getSession() : { data: null };
+        const token = data?.session?.provider_token;
+        if (token) {
+          try {
+            GH.saveConn(await GH.verify(token));
+            say("GitHub connected.");
+          } catch {
+            say("GitHub sent back a token we couldn't use. Try connecting again.");
+          }
+        } else {
+          say("GitHub didn't return access. Try connecting again, or use a personal access token below.");
+        }
+        history.replaceState(null, "", location.pathname + (backTo ? `?next=${encodeURIComponent(backTo)}` : ""));
+      }
+
+      $("[data-gh-token-form]")?.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const input = $("#gh-token");
+        try {
+          GH.saveConn(await GH.verify(input.value.trim()));
+          input.value = "";
+          say("Token saved in this browser. GitHub is connected.");
+          render();
+        } catch {
+          say("GitHub did not accept that token. Check it and its permissions.");
+        }
+      });
+      render();
+    })().catch(() => {});
+  }
+
+  // Dashboard: GitHub connection status.
+  const ghCard = $("[data-github-card]");
+  if (ghCard) {
+    try {
+      const c = JSON.parse(localStorage.getItem("upepo-github") || "null");
+      if (c?.login) {
+        $("[data-github-card-text]", ghCard).innerHTML = `Connected as <b>@${escapeHTML(c.login)}</b>. Use <b>Send to GitHub</b> at the end of any lab.`;
+        $("[data-github-card-link]", ghCard).textContent = "Manage GitHub";
+      }
+    } catch {}
   }
 
   /* ---- Exports ---- */
@@ -1822,6 +2077,186 @@
         download(md, "text/markdown;charset=utf-8", `${labId}-README.md`);
       })
     );
+
+    // Send to GitHub: builds a repository from the lab (README, screenshots,
+    // the lab's files, check results) and commits it to the learner's
+    // GitHub through github.js.
+    const loadGitHub = () =>
+      window.UpepoGitHub
+        ? Promise.resolve(window.UpepoGitHub)
+        : loadScript(new URL("github.js", $('script[src$="script.js"]')?.src || location.href).href).then(() => window.UpepoGitHub);
+    const repoName = () =>
+      `upepo-${provider}-lab-${labMeta?.num ?? ""}-${slugify(labMeta?.title || labTitle)}`.replace(/-+/g, "-").slice(0, 90).replace(/-$/, "");
+    const mdText = (node) => {
+      const c = node.cloneNode(true);
+      $$("pre, ol, .copy-btn, button, .section-heading, .evidence-section, label, .check-work, .step-report, .block-done, .block-ask", c).forEach((x) => x.remove());
+      return c.textContent.replace(/\s+/g, " ").trim();
+    };
+
+    const buildRepoFiles = async (onStep) => {
+      const { ordered, shots, progress } = collect();
+      const notes = Object.fromEntries(ordered);
+      const checks = readJSON(`upepo-${labId}-checks`, {});
+      const blocksDone = $$("[data-progress]");
+      const files = [];
+      const infos = $$(".lab-detail-section", labRoot).map(sectionInfo).filter((i) => i.title);
+      const by = (e) => infos.find((i) => i.eyebrow === e);
+      const pageUrl = `${location.origin}${location.pathname}`;
+
+      // Screenshots, numbered in page order.
+      onStep("Collecting screenshots…");
+      const shotFiles = {};
+      let k = 0;
+      for (const input of $$("[data-screenshot]", labRoot)) {
+        const key = input.dataset.screenshot;
+        const src = $(`[data-preview="${CSS.escape(key)}"]`)?.getAttribute("src") || shots[key]?.image || "";
+        if (!src) continue;
+        try {
+          const blob = await (await fetch(src)).blob();
+          const ext = (blob.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/[^a-z]/g, "") || "png";
+          const path = `screenshots/${String(++k).padStart(2, "0")}-${slugify(shotCaption(input)) || key}.${ext}`;
+          files.push({ path, base64: await window.UpepoGitHub.blobToBase64(blob) });
+          shotFiles[key] = { path, caption: shotCaption(input) };
+        } catch {}
+      }
+
+      // The files the lab hands out (sample sites, data, code).
+      onStep("Collecting lab files…");
+      const assetLinks = [...new Set($$('a[href^="assets/labs/"]', labRoot).map((a) => a.getAttribute("href")))];
+      for (const href of assetLinks.slice(0, 40)) {
+        try {
+          const res = await fetch(href);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (blob.size > 1_000_000) continue;
+          files.push({ path: `lab-files/${href.replace(/^assets\/labs\/[^/]+\//, "")}`, base64: await window.UpepoGitHub.blobToBase64(blob) });
+        } catch {}
+      }
+
+      // README: the whole lab, told as a project.
+      const cloud = providerName;
+      const verifiedCount = Object.values(checks).filter((c) => c.passed).length;
+      const totalChecks = ((window.UPEPO_CHECKS || {})[labId] || []).length;
+      let md = `# ${labTitle}\n\n`;
+      md += `![Upepo Labs](https://img.shields.io/badge/Upepo%20Labs-hands--on%20lab-2f80ff) ![${cloud}](https://img.shields.io/badge/cloud-${encodeURIComponent(cloud)}-555)`;
+      if (totalChecks) md += ` ![checks](https://img.shields.io/badge/Check%20My%20Work-${verifiedCount}%2F${totalChecks}%20passed-${verifiedCount === totalChecks ? "2ea44f" : "orange"})`;
+      md += `\n\n${/^[AEIOU]/i.test(cloud) ? "An" : "A"} ${cloud} project built in a real cloud account as part of the [Upepo Labs](${pageUrl}) ${labMeta?.level || "Foundational"} pathway.\n\n`;
+      if (labMeta) md += `**Services:** ${labMeta.tags.join(" · ")}  \n**Time:** ${labMeta.time}\n\n`;
+      md += `## The scenario\n\n`;
+      const scen = by("The Scenario");
+      md += `${scen ? mdText(scen.sec) : labMeta?.summary || ""}\n\n`;
+      const mission = by("Your Mission");
+      if (mission) md += `## The mission\n\n${mdText(mission.sec)}\n\n`;
+      const arch = by("Architecture");
+      const archPre = arch && $("pre", arch.sec);
+      if (archPre) {
+        const c = archPre.cloneNode(true);
+        $$(".copy-btn", c).forEach((x) => x.remove());
+        md += `## Architecture\n\n\`\`\`text\n${c.textContent.replace(/\s+$/, "")}\n\`\`\`\n\n`;
+      }
+      const brief = by("Executive Brief");
+      const briefAns = brief ? answersIn(brief.sec, notes)[0] : null;
+      if (briefAns?.value) md += `## Executive brief\n\n${briefAns.value}\n\n`;
+
+      md += `## What I built\n\n`;
+      infos.filter((i) => /^Block\s*\d+/i.test(i.eyebrow)).forEach((i) => {
+        const n = Number(i.eyebrow.match(/\d+/)[0]);
+        const box = blocksDone.find((b) => Number((b.dataset.progress.match(/\d+/) || [])[0]) === n);
+        const done = box && progress[box.dataset.progress];
+        md += `### ${done ? "✅" : "⬜"} Block ${n}: ${i.title}\n\n`;
+        const result = $$(".success-card", i.sec).map(mdText).join(" ").replace(/^✅\s*/, "");
+        if (result) md += `**Result:** ${result.replace(/^Check:\s*/i, "")}\n\n`;
+        Object.values(checks).filter((c) => c.block === n).forEach((c) => {
+          md += `- ${c.passed ? "✔" : "✖"} Check My Work: ${c.title}${c.mode === "live" ? " *(verified live)*" : ""}\n`;
+        });
+        answersIn(i.sec, notes).forEach((a) => {
+          if (a.value) md += `\n> **${a.title}**\n>\n> ${a.value.replace(/\n/g, "\n> ")}\n`;
+        });
+        $$("[data-screenshot]", i.sec).forEach((input) => {
+          const f = shotFiles[input.dataset.screenshot];
+          if (f) md += `\n![${f.caption}](${f.path})\n`;
+        });
+        md += `\n`;
+      });
+
+      const other = infos.filter((i) => !/^Block\s*\d+/i.test(i.eyebrow) && i !== brief);
+      const extra = other.flatMap((i) => answersIn(i.sec, notes).filter((a) => a.value));
+      if (extra.length) {
+        md += `## Decisions and reflections\n\n`;
+        extra.forEach((a) => (md += `### ${a.title}\n\n${a.value}\n\n`));
+      }
+      const learned = by("What You Learned");
+      if (learned) md += `## Skills demonstrated\n\n${$$("li", learned.sec).map((li) => `- ${li.textContent.replace(/\s+/g, " ").trim()}`).join("\n") || mdText(learned.sec)}\n\n`;
+      md += `## Clean-up\n\nEvery resource from this lab was meant to be deleted afterwards to avoid charges. See the lab's clean-up section.\n\n`;
+      if (assetLinks.length) md += `## Files\n\n\`lab-files/\` holds the files the lab provided. \`screenshots/\` holds my evidence.\n\n`;
+      md += `---\n\nBuilt with [Upepo Labs](${location.origin}/): scenario-based cloud labs for builders, creators, developers and thinkers. *The breath between theory and mastery.*\n`;
+      files.unshift({ path: "README.md", text: md });
+      files.push({
+        path: "verification.json",
+        text: JSON.stringify({ lab: labId, title: labTitle, cloud, checks: Object.entries(checks).map(([id, c]) => ({ id, ...c })), exported_at: new Date().toISOString() }, null, 2) + "\n",
+      });
+      return files;
+    };
+
+    $$(".download-bar").forEach((bar) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "button button-secondary";
+      btn.dataset.sendGithub = "";
+      btn.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Send to GitHub`;
+      bar.appendChild(btn);
+      const panel = document.createElement("div");
+      panel.className = "gh-send";
+      panel.hidden = true;
+      bar.after(panel);
+      btn.addEventListener("click", async () => {
+        const GH = await loadGitHub().catch(() => null);
+        const conn = GH?.getConn();
+        panel.hidden = false;
+        if (!conn) {
+          panel.innerHTML = `<p><b>Connect GitHub first.</b> It takes a minute and you only do it once. <a class="button button-primary button-sm" href="github.html?next=${encodeURIComponent(location.pathname.replace(/^\//, "") + "#" + (bar.closest("section")?.id || ""))}">Set up GitHub</a></p>`;
+          return;
+        }
+        panel.innerHTML = `
+          <p>Sending to <b>github.com/${escapeHTML(conn.login)}</b>. Your answers become public, so check they contain no keys, passwords or account IDs.</p>
+          <label for="gh-repo-${labId}">Repository name</label>
+          <div class="gh-repo-row"><span>${escapeHTML(conn.login)}/</span><input id="gh-repo-${labId}" type="text" value="${escapeHTML(repoName())}" pattern="[A-Za-z0-9._-]{1,100}" spellcheck="false"></div>
+          <div class="gh-send-actions"><button type="button" class="button button-primary button-sm" data-gh-go>Create or update repository</button><span class="small" data-gh-step role="status"></span></div>`;
+        const step = $("[data-gh-step]", panel);
+        $("[data-gh-go]", panel).addEventListener("click", async (ev) => {
+          const go = ev.currentTarget;
+          const repo = $("input", panel).value.trim();
+          if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo)) {
+            step.textContent = "Use letters, numbers, dots, hyphens or underscores.";
+            return;
+          }
+          go.disabled = true;
+          try {
+            const files = await buildRepoFiles((t) => (step.textContent = t));
+            const res = await GH.publish({
+              token: conn.token,
+              owner: conn.login,
+              repo,
+              description: `${providerName} hands-on lab: ${labMeta?.summary || labTitle} Built with Upepo Labs.`.slice(0, 340),
+              homepage: `${location.origin}${location.pathname}`,
+              files,
+              message: `Upepo Labs: ${labTitle} (${new Date().toISOString().slice(0, 10)})`,
+              onStep: (t) => (step.textContent = t),
+            });
+            step.innerHTML = `Done: ${files.length} files sent. <a href="${escapeHTML(res.url)}" target="_blank" rel="noopener">Open ${escapeHTML(conn.login)}/${escapeHTML(repo)} on GitHub</a>`;
+          } catch (e) {
+            step.innerHTML =
+              e.status === 401
+                ? `GitHub no longer accepts this connection. <a href="github.html">Reconnect GitHub</a>.`
+                : e.status === 403 || e.status === 404
+                  ? `GitHub refused: ${escapeHTML(e.message)}. <a href="github.html">Check your GitHub setup</a>.`
+                  : `Could not send: ${escapeHTML(e.message || "network error")}. Try again.`;
+          } finally {
+            go.disabled = false;
+          }
+        });
+      });
+    });
 
     // Branded portfolio report: a cover page, the executive brief, every
     // written answer, evidence screenshots with captions and the quiz score.
@@ -1926,6 +2361,31 @@
           return { key, src, caption: shotCaption(input), uploaded: Boolean(src) };
         });
 
+    // Concise walkthrough: per block, why it matters, the result and the
+    // key insight. Steps, commands and expected output stay in the lab.
+    const KEY_CARD = /^\s*(💡|🔍|👔|The key insight|Why\b|Honest note|The real-world comparison|Compare\b|Key point)/i;
+    const SKIP_CARD = /^\s*(Do\b|Expected output|Like every Upepo lab|Write \d)/i;
+    const noCode = (node) => {
+      const c = node.cloneNode(true);
+      $$("pre, .code-card, ol", c).forEach((x) => x.remove());
+      return cleanHTML(c).replace(/<p>\s*<\/p>/g, "");
+    };
+    const outside = (el) => !el.closest(".info-card, .success-card, .warning-card, .debug-card, .evidence-section, .section-heading, label, .check-work, .step-report, .quiz, .architecture-card, li, td");
+    const summarize = (sec) => {
+      const why = $$("p", sec).filter(outside).filter((p) => p.textContent.trim().length > 30).slice(0, 2).map((p) => `<p>${cleanHTML(p)}</p>`).join("");
+      const result = $$(".success-card", sec).map((c) => noCode(c)).join("");
+      const insights = $$(".info-card, .warning-card, .debug-card", sec)
+        .filter((c) => KEY_CARD.test(c.textContent) && !SKIP_CARD.test(c.textContent))
+        .slice(0, 2)
+        .map((c) => `<div class="k-info-card">${noCode(c)}</div>`)
+        .join("");
+      return (
+        (why ? `<p class="label">Why it matters</p>${why}` : "") +
+        (result ? `<p class="label">Result</p><div class="k-success-card">${result}</div>` : "") +
+        (insights ? `<p class="label">Key point</p>${insights}` : "")
+      );
+    };
+
     const buildReport = (name) => {
       const { ordered, shots, progress } = collect();
       const notes = Object.fromEntries(ordered);
@@ -1976,7 +2436,13 @@
 
       const contextHTML = CONTEXT.map(by)
         .filter(Boolean)
-        .map((i) => `<h3>${escapeHTML(i.eyebrow)}: ${escapeHTML(i.title)}</h3>${cleanHTML(i.sec)}`)
+        .map((i) => {
+          // Long background sections are trimmed to their opening paragraphs.
+          const body = i.eyebrow === "Real-World Context"
+            ? $$("p", i.sec).filter(outside).slice(0, 2).map((p) => `<p>${cleanHTML(p)}</p>`).join("")
+            : cleanHTML(i.sec);
+          return `<h3>${escapeHTML(i.eyebrow)}: ${escapeHTML(i.title)}</h3>${body}`;
+        })
         .join("");
 
       const brief = by("Executive Brief");
@@ -1994,10 +2460,10 @@
           const box = n ? blocks.find((b) => Number((b.dataset.progress.match(/\d+/) || [])[0]) === n) : null;
           const status = box ? (progress[box.dataset.progress] ? '<span class="st ok">Complete</span>' : '<span class="st todo">Not marked complete</span>') : "";
           const blockChecks = checkRows.filter((c) => n && c.block === n);
-          // Blocks are shown in full; other sections only when the learner
-          // wrote something or there is evidence to show.
+          // Blocks get their key points; other sections appear only when the
+          // learner wrote something or there is evidence to show.
           if (!isBlock && !answers.length && !pics.length) return "";
-          const body = isBlock || /^(Before You Build|Your Cost Receipt|What You Learned)/i.test(i.eyebrow) ? cleanHTML(i.sec) : "";
+          const body = isBlock ? summarize(i.sec) : /^(Your Cost Receipt)/i.test(i.eyebrow) ? noCode(i.sec) : "";
           return `<section class="part${isBlock ? " block" : ""}">
             <div class="part-head"><small>${escapeHTML(i.eyebrow)}</small>${status}</div>
             <h3>${escapeHTML(i.title)}</h3>
@@ -2127,8 +2593,8 @@
   <h2>The brief and the plan</h2>
   <p class="intro">What the client needed, the questions the lab answers, and the architecture that was built.</p>
   <div class="context">${contextHTML}</div>
-  <h2>The build, step by step</h2>
-  <p class="intro">Each block shows why it mattered, what was done, how it was checked, and the learner's own answers and evidence.</p>
+  <h2>The build: key points</h2>
+  <p class="intro">For each block: why it mattered, the result, the main lesson, and the learner's own answers, automated checks and evidence. The full step-by-step instructions are in the lab.</p>
   ${work}
   ${quiz ? `<h2>Exam practice</h2>
   <table><thead><tr><th style="width:8%">#</th><th>Scenario question</th><th style="width:12%">Chosen</th><th style="width:12%">Correct</th></tr></thead><tbody>
