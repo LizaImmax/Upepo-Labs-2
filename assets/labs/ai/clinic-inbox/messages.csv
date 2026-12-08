@@ -1,0 +1,639 @@
+message_id,received,message,label
+M0001,2026-10-08 07:13,"Hi doctor, my daughter has chest pain on and off can you advise which clinic day.",routine
+M0002,2026-10-15 08:26,"Please, my husband has a headache today and is confused. Help please.",urgent
+M0003,2026-10-22 09:39,"Good morning, how much does an ultrasound cost",admin
+M0004,2026-10-01 10:52,"Habari, my mother has stomach pain since yesterday and we would like to see the doctor this week. When can we come?",routine 
+M0005,2026-10-08 11:05,"Good morning, do you do medical exams for driving licences Achieng",admin
+M0006,2026-10-15 12:18,My son has bleeding since last night kidogo tu. Asante. Zuhura,routine
+M0007,2026-10-22 13:31,Our son swallowed some of the paraffin by mistake,urgent
+M0008,2026-10-01 14:44,"Please, my 3 year old has swelling since last night anaendelea vizuri. Thank you. - Wanjiru",routine
+M0009,2026-10-08 15:57,"Hi doctor, how much does an ultrasound cost Achieng",admin
+M0010,2026-10-15 16:10,"Hi doctor, how much is a consultation - Juma",admin
+M0011,2026-10-22 17:23,"Hi doctor, I need a repeat prescription for metformin",routine
+M0012,2026-10-01 18:36,The child has pain in the leg since Monday is it ok to wait for the appointment. Can I book for Friday?,Routine
+M0013,2026-10-08 19:49,"Sorry to disturb, mnafungua saa ngapi jumamosi Asante",admin
+M0014,2026-10-15 06:02,"Good morning, my father has diarrhoea since Monday can you advise which clinic day.",routine
+M0015,2026-10-22 07:15,I have chest pain since yesterday it comes and goes.,routine
+M0016,2026-10-01 08:28,"Good morning, are my lab results ready? I did the test on Monday - Amina",routine
+M0017,2026-10-08 09:41,"Habari, my sister has a rash today only a little. Can I book for Friday? - Wanjiru",routine
+M0018,2026-10-15 10:54,Please send me the invoice for my insurance,admin
+M0019,2026-10-22 11:07,"Good morning, nataka kupanga miadi na daktari wiki ijayo - Kamau",routine
+M0020,2026-10-01 12:20,"Good morning, the child has a sore throat today and I want a check up. Thank you.",routine
+M0021,2026-10-08 13:33,"Good morning, how much is a consultation",admin
+M0022,2026-10-15 14:46,"Hi doctor, I would like to book an appointment for my wife next week Asante",Routine
+M0023,2026-10-22 15:59,"Hello, my grandmother has chest pain on and off and can't stand up. Should we come right away?",urgent
+M0024,2026-10-01 16:12,"Hi doctor, I need a repeat prescription for metformin Asante",Routine
+M0025,2026-10-08 17:25,"Hello, my sister has pain in the leg today kidogo tu. Thank you. - Njeri",routine
+M0026,2026-10-15 18:38,My 3 year old has fever since yesterday and the neck is stiff. Please call me now. Asante,urgent
+M0027,2026-10-22 19:51,"Hello, my wife has back pain for two days nothing serious I think. Please advise. - Njeri",routine
+M0028,2026-10-01 06:04,"Sorry to disturb, how much is a consultation Asante",admin
+M0029,2026-10-08 07:17,"Good morning, are my lab results ready? I did the test on Monday",routine
+M0030,2026-10-15 08:30,My baby has a sore throat today can you advise which clinic day. Can I book for Friday? Fatuma,routine
+M0031,2026-10-22 09:43,"I was charged twice for my visit, please check Asante",admin
+M0032,2026-10-01 10:56,"Habari, do you have a female doctor Asante",admin
+M0033,2026-10-08 11:09,Do you have parking,admin
+M0034,2026-10-15 12:22,Can I pay with M-Pesa? what is the paybill,admin
+M0035,2026-10-22 13:35,Do you have a female doctor,admin
+M0036,2026-10-01 14:48,"Where is the clinic located, which building",admin
+M0037,2026-10-08 15:01,He was in a boda boda accident and his leg looks bent,urgent
+M0038,2026-10-15 16:14,"Sorry to disturb, my son has stomach pain on and off it is mild. Thank you. Achieng",routine
+M0039,2026-10-22 17:27,"Good morning, the child has vomiting since yesterday no other problems. Please advise. - Achieng",routine
+M0040,2026-10-01 18:40,The child has bleeding on and off is it ok to wait for the appointment. Thank you.,routine
+M0041,2026-10-08 19:53,"Hi doctor, I was charged twice for my visit, please check",admin
+M0042,2026-10-15 06:06,"Please, I missed my appointment yesterday, can I come tomorrow Asante",routine
+M0043,2026-10-22 07:19,Is the pharmacy open on public holidays,admin
+M0044,2026-10-01 08:32,"Sorry to disturb, my mother has pain in the leg for two days and can't breathe well. Is there a doctor now? Asante",urgent
+M0045,2026-10-08 09:45,"Habari, where is the clinic located, which building Asante",admin
+M0046,2026-10-15 10:58,Please send me the invoice for my insurance - Amina,admin
+M0047,2026-10-22 11:11,My grandmother has pain in the leg since Monday it is mild. When can we come?,routine
+M0048,2026-10-01 12:24,I would like to book an appointment for my husband next week,routine
+M0049,2026-10-08 13:37,Can I reschedule my appointment from Tuesday to Thursday - Wairimu,routine
+M0050,2026-10-15 14:50,"Hello, I want to come for family planning, which days",routine
+M0051,2026-10-22 15:03,"Sorry to disturb, my baby has vomiting today it is mild.",routine
+M0052,2026-10-01 16:16,"Please, I was charged twice for my visit, please check",admin
+M0053,2026-10-08 17:29,"Hi doctor, my sister has fever since Monday it is mild. Thank you.",routine
+M0054,2026-10-15 18:42,I have chest pain for two days and is vomiting blood. Please call me now. - Kamau,urgent
+M0055,2026-10-22 19:55,"Sorry to disturb, my wife has a cough on and off can I get something for it at the pharmacy. Can I book for Friday? Chebet",routine
+M0056,2026-10-01 06:08,"Habari, I want to change the phone number on my file Baraka",admin
+M0057,2026-10-08 07:21,"Hi doctor, my baby has bleeding for a week kidogo tu. When can we come? Mwangi",routine
+M0058,2026-10-15 08:34,I need a repeat prescription for metformin Asante,routine
+M0059,2026-10-22 09:47,"Habari, my baby has swelling since Monday is it ok to wait for the appointment. Asante.",routine
+M0060,2026-10-01 10:00,Can I get a referral letter for the eye clinic,routine
+M0061,2026-10-08 11:13,"Habari, I needs the next vaccination, which day is the clinic",routine
+M0062,2026-10-15 12:26,"Sorry to disturb, my husband has a cough for two days anazimia. Is there a doctor now?",urgent
+M0063,2026-10-22 13:39,"Sorry to disturb, the child has diarrhoea for two days and can't stand up. Please call me now.",urgent
+M0064,2026-10-01 14:52,"Hi doctor, my wife has diarrhoea on and off should we continue the medicine. When can we come? - Hassan",routine
+M0065,2026-10-08 15:05,I would like to book an appointment for my wife next week Asante,routine
+M0066,2026-10-15 16:18,"Sorry to disturb, do you have a female doctor Asante",admin
+M0067,2026-10-22 17:31,"Habari, my baby needs the next vaccination, which day is the clinic",routine
+M0068,2026-10-01 18:44,"I want to come for family planning, which days Asante",routine
+M0069,2026-10-08 19:57,When is the next antenatal clinic day Zuhura,routine
+M0070,2026-10-15 06:10,My father has chest pain for two days and is vomiting blood. Is there a doctor now?,urgent
+M0071,2026-10-22 07:23,My 3 year old has vomiting for a week should we continue the medicine.,routine
+M0072,2026-10-01 08:36,I would like to book an appointment for my grandmother next week,routine
+M0073,2026-10-08 09:49,"Habari, how much is a consultation Asante",admin
+M0074,2026-10-15 10:02,"Hi doctor, my mother has back pain for a week it is mild. Thank you. Asante",routine
+M0075,2026-10-22 11:15,I need a copy of my medical records for my employer,admin
+M0076,2026-10-01 12:28,My 3 year old has swelling since yesterday can we book a review. Can I book for Friday?,routine
+M0077,2026-10-08 13:41,My son has vomiting since last night can I get something for it at the pharmacy. Asante.,routine
+M0078,2026-10-15 14:54,"Please, my son has stomach pain for a week and the neck is stiff. Is there a doctor now?",urgent
+M0079,2026-10-22 15:07,"Please, my mother has vomiting today and is vomiting blood. Is there a doctor now?",urgent
+M0080,2026-10-01 16:20,"My son had a fit two years ago, do we still need the review",routine
+M0081,2026-10-08 17:33,"Hi doctor, my wife has diarrhoea for a week kidogo tu. Please advise. - Wairimu",Routine
+M0082,2026-10-15 18:46,"Habari, my baby has dizziness since last night hali ni mbaya sana. What should we do? - Achieng",urgent
+M0083,2026-10-22 19:59,"Hello, my 3 year old has swelling since this morning can you advise which clinic day. Please advise.",routine
+M0084,2026-10-01 06:12,My son has fever since Monday hawezi kupumua vizuri. Tafadhali saidia.,urgent
+M0085,2026-10-08 07:25,Your number was busy all morning Otieno,admin
+M0086,2026-10-15 08:38,"Habari, I need a refill of my blood pressure tablets",routine
+M0087,2026-10-22 09:51,"Hello, I need a sick note for my last visit for work",admin
+M0088,2026-10-01 10:04,The child has fever since this morning it is mild. When can we come? Asante,routine
+M0089,2026-10-08 11:17,"Sorry to disturb, mnafungua saa ngapi jumamosi",admin
+M0090,2026-10-15 12:30,My son has fever today it is mild.  Asante,routine
+M0091,2026-10-22 13:43,"Sorry to disturb, do you accept SHA cover for outpatient",admin
+M0092,2026-10-01 14:56,Is there a lab at the clinic,admin
+M0093,2026-10-08 15:09,How much is a consultation Wanjiru,admin
+M0094,2026-10-15 16:22,"Hello, my husband has diarrhoea since yesterday can you advise which clinic day. When can we come?",routine
+M0095,2026-10-22 17:35,"Habari, I need a copy of my medical records for my employer",admin
+M0096,2026-10-01 18:48,The child has chest pain since last night and the lips look blue. Help please.,urgent
+M0097,2026-10-08 19:01,"Good morning, my baby has swelling since this morning kidogo tu.",routine
+M0098,2026-10-15 06:14,"Sorry to disturb, I have bleeding since yesterday anaendelea vizuri.  Chebet",routine
+M0099,2026-10-22 07:27,I have vomiting since last night but it is getting better. Can I book for Friday?,routine
+M0100,2026-10-01 08:40,"Please, I paid but did not get an SMS confirmation - Njeri",admin
+M0101,2026-10-08 09:53,"Habari, where is the clinic located, which building",admin
+M0102,2026-10-15 10:06,"Hi doctor, my grandmother has stomach pain since Monday it comes and goes. Thank you. Kamau",routine
+M0103,2026-10-22 11:19,"Sorry to disturb, my baby has chest pain since this morning can we book a review. Asante. Asante",routine
+M0104,2026-10-01 12:32,"Hi doctor, my sister has a sore throat for two days and is sweating and pale. Help please. - Omondi",Urgent
+M0105,2026-10-08 13:45,"Hi doctor, I would like to book an appointment for I next week Baraka",routine
+M0106,2026-10-15 14:58,"Habari, my wife has a cough today anaendelea vizuri. Can I book for Friday?",routine
+M0107,2026-10-22 15:11,"Sorry to disturb, can I reschedule my appointment from Tuesday to Thursday Asante",routine
+M0108,2026-10-01 16:24,Are my lab results ready? I did the test on Monday Asante,routine
+M0109,2026-10-08 17:37,My daughter has fever since this morning can I get something for it at the pharmacy. When can we come?,routine
+M0110,2026-10-15 18:50,Is there a lab at the clinic,admin
+M0111,2026-10-22 19:03,Do you have parking,admin
+M0112,2026-10-01 06:16,"Habari, I need a sick note for my last visit for work Asante",admin
+M0113,2026-10-08 07:29,"Good morning, how much does an ultrasound cost",admin
+M0114,2026-10-15 08:42,"Habari, my mother has chest pain since this morning and the lips look blue. Should we come right away?",urgent
+M0115,2026-10-22 09:55,"Hi doctor, can I pay with M-Pesa? what is the paybill",admin
+M0116,2026-10-01 10:08,Grandfather's speech is slurred and his arm is weak,urgent
+M0117,2026-10-08 11:21,"Hello, the child has a headache since Monday only a little. When can we come? Mwangi",routine
+M0118,2026-10-15 12:34,"Habari, do you have a female doctor",admin
+M0119,2026-10-22 13:47,"Habari, do you have parking",admin
+M0120,2026-10-01 14:00,I have a cough since Monday it is mild.,routine
+M0121,2026-10-08 15:13,"Hi doctor, my wife has diarrhoea on and off only a little. Can I book for Friday? - Kiprop",routine
+M0122,2026-10-15 16:26,The child has bleeding for two days no other problems. Please advise. - Hassan,routine
+M0123,2026-10-22 17:39,My husband has swelling on and off should we continue the medicine. Can I book for Friday?,routine 
+M0124,2026-10-01 18:52,Please send me the invoice for my insurance,admin
+M0125,2026-10-08 19:05,My son has diarrhoea for two days and had a fit. Is there a doctor now? Asante,urgent
+M0126,2026-10-15 06:18,Please send me the invoice for my insurance,admin
+M0127,2026-10-22 07:31,"Sorry to disturb, the child has back pain since Monday nothing serious I think. Thank you.",routine
+M0128,2026-10-01 08:44,"Good morning, my daughter has bleeding for a week kidogo tu. When can we come?",Routine
+M0129,2026-10-08 09:57,"Sorry to disturb, the child has vomiting on and off and now is not waking up properly. Should we come right away?",urgent
+M0130,2026-10-15 10:10,"Habari, I have a cough since Monday kidogo tu. Thank you.",routine
+M0131,2026-10-22 11:23,Can I pay with M-Pesa? what is the paybill - Fatuma,admin
+M0132,2026-10-01 12:36,"Please, I missed my appointment yesterday, can I come tomorrow Asante",routine
+M0133,2026-10-08 13:49,"Baby very hot and sleepy, not like herself",urgent
+M0134,2026-10-15 14:02,The child has back pain for two days can you advise which clinic day. Thank you. - Njeri,routine
+M0135,2026-10-22 15:15,"Habari, can I get the bill for my mother's admission",admin
+M0136,2026-10-01 16:28,"Hi doctor, how much does an ultrasound cost",admin
+M0137,2026-10-08 17:41,Mtoto ana degedege,urgent
+M0138,2026-10-15 18:54,"Hi doctor, I paid but did not get an SMS confirmation Chebet",admin
+M0139,2026-10-22 19:07,"Good morning, the child has bleeding since Monday no other problems. When can we come? - Achieng",routine
+M0140,2026-10-01 06:20,"Please, my husband needs the next vaccination, which day is the clinic Amina",routine
+M0141,2026-10-08 07:33,"Please, my son has a sore throat for a week kidogo tu. Asante.",routine
+M0142,2026-10-15 08:46,"The chest pain from last week is gone, can I stop the medicine",routine
+M0143,2026-10-22 09:59,"Hello, my mother has back pain for two days can I get something for it at the pharmacy. Please advise. - Otieno",routine
+M0144,2026-10-01 10:12,"Sorry to disturb, can I pay with M-Pesa? what is the paybill Asante",admin
+M0145,2026-10-08 11:25,"Hello, I have a headache since last night and is very weak and not drinking. Tafadhali saidia. - Juma",urgent
+M0146,2026-10-15 12:38,My grandmother has stomach pain for two days hali ni mbaya sana. What should we do?,Urgent
+M0147,2026-10-22 13:51,"Hi doctor, my grandmother has a cough since last night it is mild. Please advise. Zuhura",routine
+M0148,2026-10-01 14:04,"I fainted once last month, can I see the doctor this week",routine
+M0149,2026-10-08 15:17,The child has pain in the leg since yesterday and the face is swelling. Tafadhali saidia.,urgent
+M0150,2026-10-15 16:30,"Habari, can I get the bill for my mother's admission",admin
+M0151,2026-10-22 17:43,"Habari, what time do you open on Sunday Baraka",admin
+M0152,2026-10-01 18:56,"Sorry to disturb, my husband has swelling for two days can we book a review.",Routine
+M0153,2026-10-08 19:09,Which day is the clinic for children with asthma,routine
+M0154,2026-10-15 06:22,Do you have parking,admin
+M0155,2026-10-22 07:35,"Sorry to disturb, my husband has a sore throat on and off hawezi kupumua vizuri. Should we come right away?",Urgent
+M0156,2026-10-01 08:48,The child has a headache for a week and the face is swelling. Tafadhali saidia. - Hassan,urgent
+M0157,2026-10-08 09:01,My baby has a cough since last night can I get something for it at the pharmacy. Please advise.,routine
+M0158,2026-10-15 10:14,"Please, my baby has pain in the leg since this morning can I get something for it at the pharmacy. Please advise. Asante",routine 
+M0159,2026-10-22 11:27,"Sorry to disturb, the child has back pain since last night can you advise which clinic day. Can I book for Friday? - Omondi",routine
+M0160,2026-10-01 12:40,I need a sick note for my last visit for work Njeri,admin
+M0161,2026-10-08 13:53,"Sorry to disturb, my son has fever since this morning can you advise which clinic day. Asante. Asante",routine
+M0162,2026-10-15 14:06,Please send me the invoice for my insurance,admin
+M0163,2026-10-22 15:19,My husband has a sore throat since last night no other problems.,routine
+M0164,2026-10-01 16:32,I need a copy of my medical records for my employer Chebet,admin
+M0165,2026-10-08 17:45,"Good morning, I have a headache for a week and I want a check up. Please advise. - Omondi",routine
+M0166,2026-10-15 18:58,"Sorry to disturb, my 3 year old has bleeding since Monday can we book a review. Can I book for Friday?",routine
+M0167,2026-10-22 19:11,"Sorry to disturb, my mother has a rash since this morning and is very weak and not drinking. Is there a doctor now?",urgent
+M0168,2026-10-01 06:24,Do you have a female doctor,admin
+M0169,2026-10-08 07:37,Your number was busy all morning - Otieno,Admin
+M0170,2026-10-15 08:50,"Habari, I have stomach pain today should we continue the medicine. Can I book for Friday?",routine
+M0171,2026-10-22 09:03,"Hello, can you send the receipt to my email",admin
+M0172,2026-10-01 10:16,My wife has a headache since this morning and had a fit. Should we come right away?,urgent
+M0173,2026-10-08 11:29,"Habari, I need a sick note for my last visit for work Asante",admin
+M0174,2026-10-15 12:42,"Good morning, my 3 year old has vomiting for a week can we book a review. Asante.",routine
+M0175,2026-10-22 13:55,"Hi doctor, my baby has dizziness today nothing serious I think. Asante. - Juma",routine
+M0176,2026-10-01 14:08,My grandmother has back pain for two days only a little. When can we come? Asante,Routine
+M0177,2026-10-08 15:21,"Please, my husband has a rash today and had a fit. Should we come right away? Achieng",urgent
+M0178,2026-10-15 16:34,"Please, my sister has vomiting since Monday can you advise which clinic day. Asante. - Amina",routine
+M0179,2026-10-22 17:47,"Good morning, is there a lab at the clinic",Admin
+M0180,2026-10-01 18:00,"Hi doctor, my husband has back pain since last night can you advise which clinic day. Please advise. Asante",routine
+M0181,2026-10-08 19:13,"Hello, can I reschedule my appointment from Tuesday to Thursday",routine
+M0182,2026-10-15 06:26,"Good morning, can you send the receipt to my email",admin
+M0183,2026-10-22 07:39,"Hello, my husband has stomach pain since Monday and is sweating and pale. Should we come right away?",urgent
+M0184,2026-10-01 08:52,"Sorry to disturb, my sister has dizziness since Monday and the face is swelling. Is there a doctor now? Asante",urgent
+M0185,2026-10-08 09:05,"Hi doctor, my husband has back pain on and off can we book a review. Can I book for Friday?",routine
+M0186,2026-10-15 10:18,"How do I take the new tablets, before or after food",routine
+M0187,2026-10-22 11:31,I want to change the phone number on my file - Wanjiru,admin
+M0188,2026-10-01 12:44,My grandmother has chest pain since this morning but it is getting better. Thank you.,routine
+M0189,2026-10-08 13:57,"Sorry to disturb, the child has stomach pain since last night and can't stand up. What should we do? - Hassan",urgent 
+M0190,2026-10-15 14:10,I have vomiting since yesterday can we book a review. Please advise. - Amina,routine
+M0191,2026-10-22 15:23,My grandmother has back pain today and can't breathe well. Is there a doctor now?,urgent
+M0192,2026-10-01 16:36,"Please, are my lab results ready? I did the test on Monday Njeri",routine
+M0193,2026-10-08 17:49,Nataka kupanga miadi na daktari wiki ijayo Wanjiru,routine
+M0194,2026-10-15 18:02,"Habari, can you send the receipt to my email Achieng",admin
+M0195,2026-10-22 19:15,"Habari, is the pharmacy open on public holidays",admin
+M0196,2026-10-01 06:28,"Please, do you accept SHA cover for outpatient Asante",admin
+M0197,2026-10-08 07:41,"Good morning, my husband has stomach pain for a week is it ok to wait for the appointment.",routine
+M0198,2026-10-15 08:54,How much does an ultrasound cost - Baraka,admin
+M0199,2026-10-22 09:07,I paid but did not get an SMS confirmation Njeri,Admin
+M0200,2026-10-01 10:20,"Please, my son has fever since Monday is it ok to wait for the appointment. When can we come? - Kamau",routine
+M0201,2026-10-08 11:33,Is there a lab at the clinic Kamau,admin
+M0202,2026-10-15 12:46,The child has vomiting since yesterday can you advise which clinic day. Can I book for Friday? - Juma,routine
+M0203,2026-10-22 13:59,"Sorry to disturb, my husband has dizziness today it is mild. Thank you.",routine 
+M0204,2026-10-01 14:12,"Hi doctor, I want to come for family planning, which days - Amina",routine 
+M0205,2026-10-08 15:25,I would like to book an appointment for the child next week,routine
+M0206,2026-10-15 16:38,"Please, are my lab results ready? I did the test on Monday - Zuhura",routine
+M0207,2026-10-22 17:51,"Habari, my baby has a headache since Monday hali ni mbaya sana. Should we come right away? Asante",urgent
+M0208,2026-10-01 18:04,My husband has diarrhoea since this morning nothing serious I think. Can I book for Friday? Wairimu,routine
+M0209,2026-10-08 19:17,"Where is the clinic located, which building",admin
+M0210,2026-10-15 06:30,"Hi doctor, I need a copy of my medical records for my employer",admin
+M0211,2026-10-22 07:43,"Good morning, what time do you open on Sunday",admin
+M0212,2026-10-01 08:56,My sister has chest pain since yesterday and we would like to see the doctor this week. Can I book for Friday? Asante,routine
+M0213,2026-10-08 09:09,My daughter has vomiting for a week and is vomiting blood. Please call me now. Amina,urgent
+M0214,2026-10-15 10:22,I think I am having a miscarriage,urgent
+M0215,2026-10-22 11:35,"Hi doctor, my daughter has a rash on and off can I get something for it at the pharmacy. Please advise.",routine
+M0216,2026-10-01 12:48,"Sorry to disturb, your number was busy all morning Kamau",admin
+M0217,2026-10-08 13:01,My father has back pain since last night and we would like to see the doctor this week. Thank you.,routine
+M0218,2026-10-15 14:14,"Please, my son has vomiting for a week nothing serious I think. Can I book for Friday?",Routine
+M0219,2026-10-22 15:27,"My insurance card has changed, how do I update it Asante",admin
+M0220,2026-10-01 16:40,"Hi doctor, my grandmother has dizziness since last night anaendelea vizuri. Can I book for Friday?",routine
+M0221,2026-10-08 17:53,"Good morning, can I get the bill for my mother's admission Wairimu",admin
+M0222,2026-10-15 18:06,"Sorry to disturb, my baby has bleeding for a week hali ni mbaya sana. Help please. Asante",urgent
+M0223,2026-10-22 19:19,"Good morning, can I get the bill for my mother's admission",admin
+M0224,2026-10-01 06:32,"Hi doctor, my grandmother has chest pain since last night and it spreads to the left arm. Is there a doctor now?",urgent
+M0225,2026-10-08 07:45,"Habari, the child has stomach pain for a week is it ok to wait for the appointment. When can we come?",routine
+M0226,2026-10-15 08:58,"Sorry to disturb, my mother has dizziness on and off and we would like to see the doctor this week. Can I book for Friday? - Zuhura",routine
+M0227,2026-10-22 09:11,"Good morning, my father has pain in the leg since last night only a little. Asante. Omondi",routine
+M0228,2026-10-01 10:24,"Please, I need a copy of my medical records for my employer Wanjiru",admin
+M0229,2026-10-08 11:37,My sister has chest pain for two days and is confused. Tafadhali saidia.,urgent
+M0230,2026-10-15 12:50,"Hi doctor, my grandmother has a headache since last night and I want a check up. Asante.",routine
+M0231,2026-10-22 13:03,"Sorry to disturb, I would like to book an appointment for my 3 year old next week",routine 
+M0232,2026-10-01 14:16,My son has diarrhoea since last night but it is getting better. Please advise.,routine 
+M0233,2026-10-08 15:29,My grandmother has pain in the leg on and off it comes and goes. When can we come?,routine
+M0234,2026-10-15 16:42,I would like to book an appointment for my husband next week Kiprop,routine
+M0235,2026-10-22 17:55,"Please, my grandmother has vomiting for a week anazimia. Should we come right away?",urgent
+M0236,2026-10-01 18:08,Your number was busy all morning,admin
+M0237,2026-10-08 19:21,"Please, my baby has a rash since yesterday can I get something for it at the pharmacy. Can I book for Friday? Asante",routine
+M0238,2026-10-15 06:34,"Habari, my daughter has a cough since yesterday it is mild.",routine
+M0239,2026-10-22 07:47,Do you do medical exams for driving licences Njeri,admin
+M0240,2026-10-01 08:00,I need a refill of my blood pressure tablets,routine
+M0241,2026-10-08 09:13,"Hello, I have back pain for two days and I want a check up. Please advise.",routine
+M0242,2026-10-15 10:26,"Sorry to disturb, how do I take the new tablets, before or after food",routine
+M0243,2026-10-22 11:39,"My insurance card has changed, how do I update it Otieno",admin
+M0244,2026-10-01 12:52,My wife has back pain for two days hali ni mbaya sana. What should we do?,urgent
+M0245,2026-10-08 13:05,"Hi doctor, I paid but did not get an SMS confirmation",admin
+M0246,2026-10-15 14:18,My mother has swelling for a week is it ok to wait for the appointment.,routine
+M0247,2026-10-22 15:31,"Hi doctor, I want to come for family planning, which days - Amina",routine 
+M0248,2026-10-01 16:44,"Sorry to disturb, my father has pain in the leg on and off no other problems. Asante. Asante",routine
+M0249,2026-10-08 17:57,"Good morning, I have chest pain since this morning and the lips look blue. What should we do?",urgent
+M0250,2026-10-15 18:10,"Sorry to disturb, my sister has a headache since last night and no urine since yesterday. Help please. Asante",urgent
+M0251,2026-10-22 19:23,My daughter has pain in the leg since last night and fainted twice. Please call me now. - Hassan,URGENT
+M0252,2026-10-01 06:36,My baby has a headache since last night should we continue the medicine. Please advise.,routine
+M0253,2026-10-08 07:49,"Please, can you send the receipt to my email - Otieno",Admin
+M0254,2026-10-15 08:02,"Hello, my 3 year old has swelling since this morning can you advise which clinic day. Please advise.",routine
+M0255,2026-10-22 09:15,The child has chest pain since last night and the lips look blue. Help please.,urgent
+M0256,2026-10-01 10:28,"Hello, how much is a consultation - Otieno",admin
+M0257,2026-10-08 11:41,My wife has stomach pain since last night and fainted twice. Help please.,urgent
+M0258,2026-10-15 12:54,"Sorry to disturb, can I pay with M-Pesa? what is the paybill",admin
+M0259,2026-10-22 13:07,"Hello, my son has back pain since Monday and no urine since yesterday. Help please. - Mwangi",urgent
+M0260,2026-10-01 14:20,"Habari, my daughter has pain in the leg since yesterday and now is not waking up properly.  - Juma",urgent
+M0261,2026-10-08 15:33,"Mum not making sense since lunch, keeps falling asleep",urgent
+M0262,2026-10-15 16:46,My grandmother has a sore throat since Monday can I get something for it at the pharmacy. When can we come?,routine
+M0263,2026-10-22 17:59,My wife has pain in the leg today and can't breathe well. Should we come right away? Njeri,urgent
+M0264,2026-10-01 18:12,"Hi doctor, I need a sick note for my last visit for work - Otieno",admin
+M0265,2026-10-08 19:25,"Hi doctor, can I get the bill for my mother's admission",admin
+M0266,2026-10-15 06:38,"Hello, how do I take the new tablets, before or after food Hassan",routine
+M0267,2026-10-22 07:51,"Hello, can I get a referral letter for the eye clinic",routine
+M0268,2026-10-01 08:04,"Hi doctor, can I reschedule my appointment from Tuesday to Thursday",routine
+M0269,2026-10-08 09:17,"Hi doctor, the child has pain in the leg for two days should we continue the medicine. Please advise. Asante",Routine
+M0270,2026-10-15 10:30,My son has chest pain for a week anaendelea vizuri. Asante.,routine
+M0271,2026-10-22 11:43,"Hi doctor, can you send the receipt to my email Asante",admin
+M0272,2026-10-01 12:56,Do you accept SHA cover for outpatient Asante,admin
+M0273,2026-10-08 13:09,"Hello, my 3 year old has pain in the leg since this morning and is sweating and pale. Help please. Asante",urgent
+M0274,2026-10-15 14:22,"Hello, my grandmother has stomach pain for two days but it is getting better.",routine
+M0275,2026-10-22 15:35,My daughter has pain in the leg on and off and is very weak and not drinking. Should we come right away?,urgent
+M0276,2026-10-01 16:48,"Habari, my mother has back pain since Monday a lot, it won't stop.  Omondi",urgent
+M0277,2026-10-08 17:01,"Please, my 3 year old has stomach pain for a week can I get something for it at the pharmacy. When can we come?",Routine
+M0278,2026-10-15 18:14,"Habari, my daughter has fever since Monday can we book a review. Please advise. - Wairimu",routine
+M0279,2026-10-22 19:27,"Hello, my sister has swelling since this morning no other problems. Thank you.",routine
+M0280,2026-10-01 06:40,I have chest pain since yesterday it comes and goes.,routine
+M0281,2026-10-08 07:53,"Good morning, my insurance card has changed, how do I update it",admin
+M0282,2026-10-15 08:06,"Habari, my wife has pain in the leg since last night is it ok to wait for the appointment. Please advise.",routine
+M0283,2026-10-22 09:19,"Hi doctor, I would like to book an appointment for my daughter next week - Omondi",routine
+M0284,2026-10-01 10:32,"Please, my mother has fever since this morning and fainted twice. Tafadhali saidia.",urgent
+M0285,2026-10-08 11:45,"Good morning, nataka kupanga miadi na daktari wiki ijayo Asante",Routine
+M0286,2026-10-15 12:58,"Please, the child has swelling for a week but it is getting better. Thank you.",routine
+M0287,2026-10-22 13:11,My son has chest pain since this morning and no urine since yesterday. What should we do? - Juma,urgent
+M0288,2026-10-01 14:24,"Hello, I need a refill of my blood pressure tablets - Fatuma",routine
+M0289,2026-10-08 15:37,"Good morning, my baby has a cough today hawezi kupumua vizuri.",urgent
+M0290,2026-10-15 16:50,"Hi doctor, my grandmother has chest pain since this morning is it ok to wait for the appointment. Asante.",routine
+M0291,2026-10-22 17:03,Your number was busy all morning Asante,admin
+M0292,2026-10-01 18:16,"Good morning, how much is a consultation",admin
+M0293,2026-10-08 19:29,"Sorry to disturb, I missed my appointment yesterday, can I come tomorrow",routine
+M0294,2026-10-15 06:42,"Good morning, my son has pain in the leg today hali ni mbaya sana. Is there a doctor now?",urgent
+M0295,2026-10-22 07:55,"How do I take the new tablets, before or after food",routine
+M0296,2026-10-01 08:08,"Good morning, my husband has stomach pain for two days only a little.",routine 
+M0297,2026-10-08 09:21,"Please, my son has a sore throat on and off can we book a review. Can I book for Friday? - Hassan",routine
+M0298,2026-10-15 10:34,"Hello, my wife has a sore throat since last night it is mild. Thank you.",routine
+M0299,2026-10-22 11:47,"Hello, what time do you open on Sunday Asante",admin
+M0300,2026-10-01 12:00,My husband has swelling on and off should we continue the medicine. Can I book for Friday?,routine 
+M0301,2026-10-08 13:13,"Please, can I get a referral letter for the eye clinic - Zuhura",routine
+M0302,2026-10-15 14:26,"Good morning, I missed my appointment yesterday, can I come tomorrow",routine
+M0303,2026-10-22 15:39,"Sorry to disturb, my baby has stomach pain for a week anaendelea vizuri. Can I book for Friday? Asante",routine
+M0304,2026-10-01 16:52,"Please, how much does an ultrasound cost Kiprop",admin
+M0305,2026-10-08 17:05,"Sorry to disturb, my sister has vomiting today and is confused. What should we do? Njeri",urgent
+M0306,2026-10-15 18:18,"Good morning, are my lab results ready? I did the test on Monday",routine
+M0307,2026-10-22 19:31,Are my lab results ready? I did the test on Monday Asante,routine
+M0308,2026-10-01 06:44,"Hi doctor, my grandmother has dizziness since this morning can you advise which clinic day. Thank you.",routine
+M0309,2026-10-08 07:57,"Habari, how do I take the new tablets, before or after food Mwangi",routine
+M0310,2026-10-15 08:10,"Good morning, my father has bleeding on and off can we book a review.",routine
+M0311,2026-10-22 09:23,"Good morning, I need a repeat prescription for metformin",routine 
+M0312,2026-10-01 10:36,"Hi doctor, I paid but did not get an SMS confirmation",admin
+M0313,2026-10-08 11:49,"Sorry to disturb, I have back pain today is it ok to wait for the appointment. Can I book for Friday?",routine
+M0314,2026-10-15 12:02,"Sorry to disturb, my mother has dizziness since yesterday can you advise which clinic day.  - Juma",routine
+M0315,2026-10-22 13:15,"Habari, I have a cough since Monday kidogo tu. Thank you.",routine
+M0316,2026-10-01 14:28,"Hello, my husband has swelling since Monday should we continue the medicine. Please advise. - Mwangi",routine
+M0317,2026-10-08 15:41,"Hello, my grandmother has a sore throat on and off and had a fit. Tafadhali saidia.",urgent
+M0318,2026-10-15 16:54,"My mother needs the next vaccination, which day is the clinic Fatuma",routine
+M0319,2026-10-22 17:07,My daughter has stomach pain since yesterday it comes and goes. Thank you.,routine
+M0320,2026-10-01 18:20,"Good morning, my father has dizziness for two days and had a fit. What should we do?",urgent
+M0321,2026-10-08 19:33,My grandmother has stomach pain on and off no other problems. Asante. Asante,routine
+M0322,2026-10-15 06:46,Is there a lab at the clinic Kamau,admin
+M0323,2026-10-22 07:59,She has not passed urine all day and her eyes look sunken,Urgent
+M0324,2026-10-01 08:12,"Habari, my mother has pain in the leg for two days and is sweating and pale. Is there a doctor now?",urgent
+M0325,2026-10-08 09:25,"Hello, mnafungua saa ngapi jumamosi",admin
+M0326,2026-10-15 10:38,Can I get the bill for my mother's admission Baraka,admin
+M0327,2026-10-22 11:51,"Good morning, my son has stomach pain on and off and I want a check up. Please advise. - Wanjiru",routine 
+M0328,2026-10-01 12:04,"Hello, how do I take the new tablets, before or after food",routine
+M0329,2026-10-08 13:17,The child has bleeding since last night it comes and goes. Can I book for Friday?,routine
+M0330,2026-10-15 14:30,My sister has a sore throat today it is mild. Thank you.,routine
+M0331,2026-10-22 15:43,My baby has pain in the leg for two days should we continue the medicine. Thank you. Amina,routine
+M0332,2026-10-01 16:56,Do you have parking,Admin
+M0333,2026-10-08 17:09,I need a refill of my blood pressure tablets Kiprop,routine
+M0334,2026-10-15 18:22,"Sorry to disturb, my sister has a headache for two days hawezi kupumua vizuri. Help please.",urgent
+M0335,2026-10-22 19:35,"Please, my grandmother has stomach pain today and can't stand up. Is there a doctor now?",urgent 
+M0336,2026-10-01 06:48,My grandmother has a sore throat on and off and no urine since yesterday. Please call me now. Asante,urgent
+M0337,2026-10-08 07:01,"Good morning, my mother has diarrhoea for two days hali ni mbaya sana. Please call me now. Achieng",urgent
+M0338,2026-10-15 08:14,"Where is the clinic located, which building",admin
+M0339,2026-10-22 09:27,"Please, I want to come for family planning, which days",routine
+M0340,2026-10-01 10:40,Can I get a referral letter for the eye clinic,routine
+M0341,2026-10-08 11:53,"Good morning, my 3 year old has a rash since yesterday and the face is swelling. Help please.",urgent
+M0342,2026-10-15 12:06,"Good morning, I want to change the phone number on my file",admin
+M0343,2026-10-22 13:19,"Good morning, my mother has a cough since Monday can you advise which clinic day. Can I book for Friday?",routine
+M0344,2026-10-01 14:32,When is the next antenatal clinic day,routine
+M0345,2026-10-08 15:45,"Hi doctor, the child has a cough since last night can you advise which clinic day. When can we come? - Otieno",routine
+M0346,2026-10-15 16:58,Do you have a female doctor,admin
+M0347,2026-10-22 17:11,"Habari, my daughter has swelling for a week and is very weak and not drinking. What should we do? Asante",urgent
+M0348,2026-10-01 18:24,"Please, can I get the bill for my mother's admission",Admin
+M0349,2026-10-08 19:37,"Hi doctor, do you do medical exams for driving licences - Kiprop",admin
+M0350,2026-10-15 06:50,"Good morning, where is the clinic located, which building",admin
+M0351,2026-10-22 07:03,"Where is the clinic located, which building",admin
+M0352,2026-10-01 08:16,My grandmother has back pain for a week and is sweating and pale. What should we do?,urgent
+M0353,2026-10-08 09:29,My 3 year old has stomach pain since this morning can we book a review. Please advise.,routine
+M0354,2026-10-15 10:42,How much is a consultation - Otieno,Admin
+M0355,2026-10-22 11:55,"Please, my grandmother has a rash since last night and is sweating and pale.",Urgent
+M0356,2026-10-01 12:08,My sister has a rash since last night nothing serious I think. Thank you. Asante,routine
+M0357,2026-10-08 13:21,"Hi doctor, can I reschedule my appointment from Tuesday to Thursday Kiprop",routine
+M0358,2026-10-15 14:34,"Habari, I need a sick note for my last visit for work Amina",admin
+M0359,2026-10-22 15:47,"Hi doctor, I would like to book an appointment for my baby next week",routine
+M0360,2026-10-01 16:00,"Habari, I was charged twice for my visit, please check Asante",admin
+M0361,2026-10-08 17:13,I would like to book an appointment for my sister next week Chebet,routine 
+M0362,2026-10-15 18:26,"Please, how much does an ultrasound cost Fatuma",admin
+M0363,2026-10-22 19:39,"Hi doctor, do you accept SHA cover for outpatient - Mwangi",admin
+M0364,2026-10-01 06:52,"Hello, my 3 year old has pain in the leg since last night can we book a review. Asante.",routine
+M0365,2026-10-08 07:05,My daughter has pain in the leg since last night and is confused. Tafadhali saidia. Asante,urgent
+M0366,2026-10-15 08:18,I need a repeat prescription for metformin,routine
+M0367,2026-10-22 09:31,"Good morning, my daughter has a headache on and off and I want a check up. Thank you.",routine
+M0368,2026-10-01 10:44,"Please, my mother has stomach pain today is it ok to wait for the appointment. When can we come?",routine
+M0369,2026-10-08 11:57,I have a cough since Monday it is mild.,routine
+M0370,2026-10-15 12:10,"Hello, how much does an ultrasound cost Asante",Admin
+M0371,2026-10-22 13:23,"Good morning, is there a lab at the clinic",Admin
+M0372,2026-10-01 14:36,"Hello, my father has vomiting since this morning anazimia. Help please.",urgent
+M0373,2026-10-08 15:49,"Habari, my insurance card has changed, how do I update it Amina",admin
+M0374,2026-10-15 16:02,"I bled a little at the injection site, is that normal",routine
+M0375,2026-10-22 17:15,"Hi doctor, I have stomach pain for two days but it is getting better.",routine
+M0376,2026-10-01 18:28,"Sorry to disturb, what time do you open on Sunday Asante",admin
+M0377,2026-10-08 19:41,"Sorry to disturb, my wife has pain in the leg today and now is not waking up properly. What should we do? Asante",urgent
+M0378,2026-10-15 06:54,"Hi doctor, my father has back pain since last night and had a fit.",urgent
+M0379,2026-10-22 07:07,"Hi doctor, I paid but did not get an SMS confirmation Amina",admin
+M0380,2026-10-01 08:20,My wife has pain in the leg since this morning anaendelea vizuri.  Achieng,routine 
+M0381,2026-10-08 09:33,"Habari, please send me the invoice for my insurance",admin
+M0382,2026-10-15 10:46,"Please, do you accept SHA cover for outpatient - Amina",Admin
+M0383,2026-10-22 11:59,"Hi doctor, your number was busy all morning",admin
+M0384,2026-10-01 12:12,"Good morning, my father has bleeding since this morning can I get something for it at the pharmacy. Asante. Asante",routine
+M0385,2026-10-08 13:25,"I want to come for family planning, which days - Kamau",routine
+M0386,2026-10-15 14:38,"Good morning, my husband has bleeding since last night and now is not waking up properly. Should we come right away?",Urgent
+M0387,2026-10-22 15:51,"Sorry to disturb, what time do you open on Sunday Asante",admin
+M0388,2026-10-01 16:04,"Habari, I need a copy of my medical records for my employer",admin
+M0389,2026-10-08 17:17,"Hello, I need a sick note for my last visit for work",admin
+M0390,2026-10-15 18:30,My baby has dizziness since last night and it spreads to the left arm. Should we come right away?,urgent
+M0391,2026-10-22 19:43,"Hello, mnafungua saa ngapi jumamosi - Otieno",admin
+M0392,2026-10-01 06:56,"Please, how do I take the new tablets, before or after food",routine
+M0393,2026-10-08 07:09,"Hello, what time do you open on Sunday Asante",admin
+M0394,2026-10-15 08:22,My mother has stomach pain for a week can you advise which clinic day. When can we come?,routine
+M0395,2026-10-22 09:35,My baby has bleeding since yesterday and I want a check up. When can we come?,routine 
+M0396,2026-10-01 10:48,"Sorry to disturb, my wife has pain in the leg on and off and we would like to see the doctor this week. Asante. Asante",routine
+M0397,2026-10-08 11:01,"My husband says his chest feels tight and heavy, he is 60",urgent
+M0398,2026-10-15 12:14,My son has vomiting since yesterday and is vomiting blood. Help please.,urgent
+M0399,2026-10-22 13:27,"Please, my baby has a cough since Monday only a little. Can I book for Friday?",routine
+M0400,2026-10-01 14:40,I need a copy of my medical records for my employer Asante,admin
+M0401,2026-10-08 15:53,"Habari, my wife has pain in the leg since last night is it ok to wait for the appointment. Please advise.",routine
+M0402,2026-10-15 16:06,"Please, I have a headache today hali ni mbaya sana. Should we come right away?",urgent
+M0403,2026-10-22 17:19,"Sorry to disturb, my husband has vomiting since Monday and we would like to see the doctor this week. Please advise. Asante",routine
+M0404,2026-10-01 18:32,My son has fever since Monday hawezi kupumua vizuri. Tafadhali saidia.,urgent
+M0405,2026-10-08 19:45,Do you accept SHA cover for outpatient,admin
+M0406,2026-10-15 06:58,"Habari, my father has a cough since Monday no other problems. Can I book for Friday? Asante",routine
+M0407,2026-10-22 07:11,"Please, where is the clinic located, which building",admin
+M0408,2026-10-01 08:24,"Habari, my baby has a cough for a week nothing serious I think. When can we come? Asante",Routine
+M0409,2026-10-08 09:37,My grandmother has a rash since Monday it is mild. Please advise.,routine
+M0410,2026-10-15 10:50,"Sorry to disturb, my sister has diarrhoea for a week and it spreads to the left arm. What should we do?",URGENT
+M0411,2026-10-22 11:03,Do you have a female doctor,admin
+M0412,2026-10-01 12:16,"Hi doctor, my mother has a sore throat today and fainted twice.  Juma",urgent
+M0413,2026-10-08 13:29,"Good morning, my baby has stomach pain since yesterday it comes and goes. Can I book for Friday?",routine
+M0414,2026-10-15 14:42,My grandmother has swelling on and off should we continue the medicine.,routine
+M0415,2026-10-22 15:55,Your number was busy all morning - Wairimu,admin
+M0416,2026-10-01 16:08,"Habari, my son has a sore throat for a week but it is getting better. Please advise. Asante",routine
+M0417,2026-10-08 17:21,"Sorry to disturb, my baby has diarrhoea since yesterday nothing serious I think. Thank you. Asante",Routine
+M0418,2026-10-15 18:34,"Hi doctor, my grandmother has dizziness since last night anaendelea vizuri. Can I book for Friday?",routine
+M0419,2026-10-22 19:47,"Good morning, my father has bleeding since this morning can I get something for it at the pharmacy. Asante. Asante",routine
+M0420,2026-10-01 06:00,"Habari, my mother has a headache since Monday can we book a review. Can I book for Friday?",routine
+M0421,2026-10-08 07:13,Do you have a female doctor - Chebet,admin
+M0422,2026-10-15 08:26,My father has swelling today is it ok to wait for the appointment. Please advise. Fatuma,routine
+M0423,2026-10-22 09:39,"Good morning, can I get the bill for my mother's admission Wanjiru",admin
+M0424,2026-10-01 10:52,"Please, can I get the bill for my mother's admission - Juma",admin
+M0425,2026-10-08 11:05,"Good morning, is the pharmacy open on public holidays",admin
+M0426,2026-10-15 12:18,"Hi doctor, can I get a referral letter for the eye clinic",routine
+M0427,2026-10-22 13:31,Can I pay with M-Pesa? what is the paybill,admin
+M0428,2026-10-01 14:44,"Good morning, can you send the receipt to my email",admin
+M0429,2026-10-08 15:57,"Hi doctor, do you have parking Asante",admin
+M0430,2026-10-15 16:10,"Sorry to disturb, my daughter has pain in the leg today nothing serious I think. Can I book for Friday?",routine
+M0431,2026-10-22 17:23,Mnafungua saa ngapi jumamosi Fatuma,admin
+M0432,2026-10-01 18:36,"Habari, can I pay with M-Pesa? what is the paybill Fatuma",admin
+M0433,2026-10-08 19:49,My son has a sore throat on and off only a little. Asante.,routine
+M0434,2026-10-15 06:02,"Please, my daughter has fever for a week anazimia. What should we do? Asante",urgent
+M0435,2026-10-22 07:15,Do you have a female doctor,admin
+M0436,2026-10-01 08:28,"Habari, can I pay with M-Pesa? what is the paybill Mwangi",admin
+M0437,2026-10-08 09:41,"Hi doctor, my husband has a rash today and had a fit. Please call me now.",urgent
+M0438,2026-10-15 10:54,"Please, my daughter has stomach pain since last night and fainted twice. Help please.",urgent
+M0439,2026-10-22 11:07,"Please, my husband has back pain since yesterday anaendelea vizuri. Asante. - Amina",routine
+M0440,2026-10-01 12:20,"Good morning, mnafungua saa ngapi jumamosi",admin
+M0441,2026-10-08 13:33,"Hello, do you have a female doctor",admin
+M0442,2026-10-15 14:46,I need a copy of my medical records for my employer,admin
+M0443,2026-10-22 15:59,My sister has fever since Monday only a little. When can we come? - Baraka,routine 
+M0444,2026-10-01 16:12,"Sorry to disturb, I want to change the phone number on my file Juma",admin
+M0445,2026-10-08 17:25,I have chest pain for two days and is vomiting blood. Please call me now. - Kamau,urgent
+M0446,2026-10-15 18:38,My husband has a headache on and off and we would like to see the doctor this week. Can I book for Friday?,routine 
+M0447,2026-10-22 19:51,Can I get the bill for my mother's admission,admin
+M0448,2026-10-01 06:04,"Good morning, can I pay with M-Pesa? what is the paybill",admin
+M0449,2026-10-08 07:17,When is the next antenatal clinic day Amina,routine
+M0450,2026-10-15 08:30,My son has swelling since this morning kidogo tu. Asante. Asante,routine
+M0451,2026-10-22 09:43,"Hello, I need a refill of my blood pressure tablets",Routine
+M0452,2026-10-01 10:56,Is there a lab at the clinic - Wanjiru,admin
+M0453,2026-10-08 11:09,"Please, my mother has a headache for a week it is mild. Can I book for Friday? Zuhura",routine
+M0454,2026-10-15 12:22,"Good morning, my 3 year old has pain in the leg since this morning anazimia. Help please. - Amina",urgent 
+M0455,2026-10-22 13:35,How much does an ultrasound cost,admin
+M0456,2026-10-01 14:48,"Sorry to disturb, my father has diarrhoea today kidogo tu. Please advise.",routine
+M0457,2026-10-08 15:01,"Good morning, please send me the invoice for my insurance - Otieno",Admin
+M0458,2026-10-15 16:14,"Good morning, my baby has fever for a week and had a fit. Is there a doctor now?",urgent
+M0459,2026-10-22 17:27,"Good morning, my son has a cough since yesterday should we continue the medicine. Asante. Otieno",routine
+M0460,2026-10-01 18:40,"Sorry to disturb, my son has pain in the leg for two days only a little. Thank you.",routine
+M0461,2026-10-08 19:53,"Hello, the child has chest pain today it comes and goes. When can we come?",routine
+M0462,2026-10-15 06:06,My father has chest pain today it is mild. When can we come?,routine
+M0463,2026-10-22 07:19,"Habari, the child needs the next vaccination, which day is the clinic",routine
+M0464,2026-10-01 08:32,My grandmother has dizziness today and it spreads to the left arm. Help please. - Kamau,urgent
+M0465,2026-10-08 09:45,"Please, my son has back pain today no other problems. Please advise. Asante",routine
+M0466,2026-10-15 10:58,My grandmother has dizziness today and it spreads to the left arm. Help please. - Kamau,urgent
+M0467,2026-10-22 11:11,I have chest pain for two days and we would like to see the doctor this week. When can we come?,routine 
+M0468,2026-10-01 12:24,"Hi doctor, can I pay with M-Pesa? what is the paybill Asante",admin
+M0469,2026-10-08 13:37,"Hi doctor, I missed my appointment yesterday, can I come tomorrow Asante",routine
+M0470,2026-10-15 14:50,Do you have parking,admin
+M0471,2026-10-22 15:03,"Please, I need a copy of my medical records for my employer - Kamau",admin
+M0472,2026-10-01 16:16,My father has vomiting since yesterday should we continue the medicine.  Asante,routine
+M0473,2026-10-08 17:29,I have a rash since Monday and it spreads to the left arm. Tafadhali saidia. - Hassan,urgent
+M0474,2026-10-15 18:42,My daughter has dizziness since this morning and is confused. Is there a doctor now? Kamau,urgent
+M0475,2026-10-22 19:55,"Please, I was charged twice for my visit, please check",admin
+M0476,2026-10-01 06:08,"Hi doctor, my 3 year old has a sore throat for a week can we book a review. Please advise. - Achieng",routine
+M0477,2026-10-08 07:21,"Sorry to disturb, my 3 year old has a cough since last night and can't breathe well. Please call me now.",urgent
+M0478,2026-10-15 08:34,"I needs the next vaccination, which day is the clinic - Otieno",routine
+M0479,2026-10-22 09:47,"Please, is the pharmacy open on public holidays",admin
+M0480,2026-10-01 10:00,"Hello, I have pain in the leg for two days is it ok to wait for the appointment. Thank you.",routine
+M0481,2026-10-08 11:13,Do you have parking Asante,admin
+M0482,2026-10-15 12:26,"Sorry to disturb, my baby has a cough on and off only a little. Please advise.",routine
+M0483,2026-10-22 13:39,"Please, my insurance card has changed, how do I update it - Achieng",Admin
+M0484,2026-10-01 14:52,"Please, I want to change the phone number on my file",admin
+M0485,2026-10-08 15:05,"Hi doctor, I need a repeat prescription for metformin Njeri",routine 
+M0486,2026-10-15 16:18,"Hi doctor, my sister has a sore throat today can we book a review.  Asante",routine
+M0487,2026-10-22 17:31,Do you accept SHA cover for outpatient,admin
+M0488,2026-10-01 18:44,"Hi doctor, my mother has a rash on and off it is mild. Thank you.",routine
+M0489,2026-10-08 19:57,"Waters broke at 33 weeks, what do we do",urgent
+M0490,2026-10-15 06:10,My wife has vomiting since yesterday it comes and goes. Thank you.,routine
+M0491,2026-10-22 07:23,"Hi doctor, can I get a referral letter for the eye clinic",routine
+M0492,2026-10-01 08:36,"Sorry to disturb, my father has bleeding for a week and we would like to see the doctor this week. Please advise. - Zuhura",routine
+M0493,2026-10-08 09:49,"Good morning, your number was busy all morning Kiprop",admin
+M0494,2026-10-15 10:02,"Hello, my baby has stomach pain since Monday it comes and goes. Thank you.",routine
+M0495,2026-10-22 11:15,My daughter has stomach pain for a week can I get something for it at the pharmacy.  - Juma,routine
+M0496,2026-10-01 12:28,"How do I take the new tablets, before or after food",routine
+M0497,2026-10-08 13:41,"Good morning, do you have parking Baraka",Admin
+M0498,2026-10-15 14:54,"Good morning, can I get a referral letter for the eye clinic Kamau",routine
+M0499,2026-10-22 15:07,My grandmother has fever since Monday and it is getting worse very fast. Should we come right away?,urgent
+M0500,2026-10-01 16:20,My sister has a rash since this morning only a little. Thank you. - Chebet,Routine
+M0501,2026-10-08 17:33,Can I reschedule my appointment from Tuesday to Thursday - Zuhura,routine
+M0502,2026-10-15 18:46,"Habari, I want to come for family planning, which days Asante",routine
+M0503,2026-10-22 19:59,My father has a rash since this morning it comes and goes.  - Achieng,routine
+M0504,2026-10-01 06:12,Is the pharmacy open on public holidays Asante,Admin
+M0505,2026-10-08 07:25,"Please, can you send the receipt to my email Asante",admin
+M0506,2026-10-15 08:38,"Good morning, I needs the next vaccination, which day is the clinic - Zuhura",routine
+M0507,2026-10-22 09:51,"Habari, the child has swelling on and off can I get something for it at the pharmacy. Thank you. Kiprop",routine
+M0508,2026-10-01 10:04,"Habari, my wife has a sore throat since last night is it ok to wait for the appointment. Asante.",routine
+M0509,2026-10-08 11:17,My baby has fever for two days can you advise which clinic day. Asante. - Mwangi,routine
+M0510,2026-10-15 12:30,"Habari, I need a sick note for my last visit for work Chebet",admin
+M0511,2026-10-22 13:43,Your number was busy all morning,admin
+M0512,2026-10-01 14:56,"Hello, nataka kupanga miadi na daktari wiki ijayo Wairimu",routine
+M0513,2026-10-08 15:09,"Habari, my baby has dizziness on and off and now is not waking up properly. Help please.",urgent
+M0514,2026-10-15 16:22,"Good morning, the child has bleeding for a week hawezi kupumua vizuri. Help please.",urgent
+M0515,2026-10-22 17:35,"Sorry to disturb, I want to change the phone number on my file",admin
+M0516,2026-10-01 18:48,My grandmother has a rash today nothing serious I think. Can I book for Friday?,routine 
+M0517,2026-10-08 19:01,"Hi doctor, can I reschedule my appointment from Tuesday to Thursday",routine
+M0518,2026-10-15 06:14,My grandmother has dizziness for two days and is very weak and not drinking. Please call me now.,urgent
+M0519,2026-10-22 07:27,"Good morning, do you do medical exams for driving licences Kiprop",admin
+M0520,2026-10-01 08:40,"I was charged twice for my visit, please check",admin
+M0521,2026-10-08 09:53,"Sorry to disturb, I have stomach pain since yesterday and the neck is stiff. What should we do?",urgent 
+M0522,2026-10-15 10:06,"Hello, my grandmother has bleeding today and is very weak and not drinking. Should we come right away? - Wanjiru",urgent
+M0523,2026-10-22 11:19,I have stomach pain for two days and we would like to see the doctor this week. Thank you.,routine
+M0524,2026-10-01 12:32,My son has diarrhoea since yesterday and no urine since yesterday. Is there a doctor now? - Juma,urgent
+M0525,2026-10-08 13:45,I want to change the phone number on my file,admin
+M0526,2026-10-15 14:58,"Good morning, I missed my appointment yesterday, can I come tomorrow",routine
+M0527,2026-10-22 15:11,I have vomiting since this morning should we continue the medicine. Asante. - Kamau,routine
+M0528,2026-10-01 16:24,"Please, I have a sore throat since this morning and it is getting worse very fast. Is there a doctor now?",urgent
+M0529,2026-10-08 17:37,"Good morning, the child has a cough since this morning anazimia. Please call me now. - Otieno",urgent
+M0530,2026-10-15 18:50,"Sorry to disturb, my son has vomiting since last night a lot, it won't stop. Tafadhali saidia. Kamau",urgent
+M0531,2026-10-22 19:03,Your number was busy all morning Asante,admin
+M0532,2026-10-01 06:16,"Please, what time do you open on Sunday",admin
+M0533,2026-10-08 07:29,"Hi doctor, my sister has a sore throat today and the neck is stiff. Is there a doctor now? Achieng",urgent
+M0534,2026-10-15 08:42,"Hello, my wife has vomiting for two days kidogo tu. Asante.",routine
+M0535,2026-10-22 09:55,"Hi doctor, I was charged twice for my visit, please check",admin
+M0536,2026-10-01 10:08,Do you have a female doctor,Admin
+M0537,2026-10-08 11:21,"Habari, my daughter has pain in the leg since yesterday and now is not waking up properly.  - Juma",urgent
+M0538,2026-10-15 12:34,"Sorry to disturb, my son has diarrhoea since Monday and had a fit. Should we come right away? Wairimu",urgent
+M0539,2026-10-22 13:47,"Habari, do you have a female doctor Njeri",admin
+M0540,2026-10-01 14:00,"Good morning, my sister has a rash today and it is getting worse very fast. Should we come right away? - Juma",URGENT
+M0541,2026-10-08 15:13,The child has diarrhoea on and off it comes and goes. Can I book for Friday?,routine
+M0542,2026-10-15 16:26,"Hi doctor, I have stomach pain for two days but it is getting better.",routine
+M0543,2026-10-22 17:39,"Hello, I want to come for family planning, which days Asante",routine
+M0544,2026-10-01 18:52,"Hello, I want to come for family planning, which days Asante",routine
+M0545,2026-10-08 19:05,"Please, can I pay with M-Pesa? what is the paybill",admin
+M0546,2026-10-15 06:18,"Hi doctor, I was charged twice for my visit, please check",Admin
+M0547,2026-10-22 07:31,"Hello, my wife has a sore throat since last night it is mild. Thank you.",routine
+M0548,2026-10-01 08:44,"Sorry to disturb, my husband has a sore throat since yesterday it is mild. Thank you.",routine
+M0549,2026-10-08 09:57,"Please, my baby has pain in the leg today it is mild. Thank you. Chebet",routine
+M0550,2026-10-15 10:10,"Sorry to disturb, my baby has pain in the leg since last night it comes and goes. Asante.",routine
+M0551,2026-10-22 11:23,"Please, can I get the bill for my mother's admission",Admin
+M0552,2026-10-01 12:36,The child has swelling on and off it is mild. When can we come? Kiprop,Routine
+M0553,2026-10-08 13:49,"Good morning, please send me the invoice for my insurance",admin
+M0554,2026-10-15 14:02,"Habari, my baby has a headache since Monday hali ni mbaya sana. Should we come right away? Asante",urgent
+M0555,2026-10-22 15:15,My baby has bleeding since this morning should we continue the medicine. Thank you. Wairimu,routine
+M0556,2026-10-01 16:28,"Please, my mother has pain in the leg since Monday it comes and goes. Please advise. Asante",routine
+M0557,2026-10-08 17:41,Can you send the receipt to my email Asante,admin
+M0558,2026-10-15 18:54,My 3 year old has a cough for a week anaendelea vizuri. Asante. - Hassan,routine
+M0559,2026-10-22 19:07,"Hi doctor, do you do medical exams for driving licences Asante",admin
+M0560,2026-10-01 06:20,"Habari, my grandmother has dizziness for a week and the face is swelling. Is there a doctor now?",urgent
+M0561,2026-10-08 07:33,"Short of breath when I climb stairs for some weeks now, can I book",routine
+M0562,2026-10-15 08:46,I want to change the phone number on my file Juma,admin
+M0563,2026-10-22 09:59,How much does an ultrasound cost,admin
+M0564,2026-10-01 10:12,"I want to come for family planning, which days",routine
+M0565,2026-10-08 11:25,"Habari, my grandmother needs the next vaccination, which day is the clinic",Routine
+M0566,2026-10-15 12:38,"Hello, my daughter has chest pain since Monday no other problems. Please advise. Zuhura",routine
+M0567,2026-10-22 13:51,"Hi doctor, I need a refill of my blood pressure tablets Asante",routine
+M0568,2026-10-01 14:04,"Habari, my husband has swelling since this morning and I want a check up. Can I book for Friday? - Juma",routine
+M0569,2026-10-08 15:17,"Hi doctor, my daughter has stomach pain for a week it comes and goes. Thank you. - Njeri",Routine
+M0570,2026-10-15 16:30,"Hi doctor, the child has bleeding for two days and can't stand up. Tafadhali saidia.",urgent
+M0571,2026-10-22 17:43,"Good morning, my mother has fever since yesterday and is confused. Tafadhali saidia.",urgent
+M0572,2026-10-01 18:56,My mother has a sore throat today it is mild. When can we come? Asante,routine
+M0573,2026-10-08 19:09,My sister has a cough for a week should we continue the medicine. Please advise.,routine
+M0574,2026-10-15 06:22,I would like to book an appointment for my grandmother next week,routine
+M0575,2026-10-22 07:35,"Please, my wife has dizziness for a week and no urine since yesterday. Is there a doctor now?",urgent
+M0576,2026-10-01 08:48,My grandmother has a sore throat since last night no other problems.  Asante,routine
+M0577,2026-10-08 09:01,My sister has a cough today and fainted twice. Tafadhali saidia.,urgent
+M0578,2026-10-15 10:14,"Where is the clinic located, which building Asante",admin
+M0579,2026-10-22 11:27,"Hi doctor, can you send the receipt to my email",admin
+M0580,2026-10-01 12:40,"Hello, are my lab results ready? I did the test on Monday",routine
+M0581,2026-10-08 13:53,"Hello, my sister has vomiting for two days can you advise which clinic day. When can we come? Achieng",routine
+M0582,2026-10-15 14:06,"Good morning, my grandmother has fever for a week and we would like to see the doctor this week.  Asante",routine
+M0583,2026-10-22 15:19,"Sorry to disturb, how do I take the new tablets, before or after food",Routine
+M0584,2026-10-01 16:32,"Hello, do you accept SHA cover for outpatient",admin
+M0585,2026-10-08 17:45,"Hello, my mother has vomiting since Monday a lot, it won't stop. Should we come right away?",urgent
+M0586,2026-10-15 18:58,Can I reschedule my appointment from Tuesday to Thursday Asante,routine
+M0587,2026-10-22 19:11,"Please, my baby has diarrhoea on and off anazimia. What should we do?",urgent
+M0588,2026-10-01 06:24,"Habari, I have pain in the leg on and off can I get something for it at the pharmacy. Please advise. Amina",routine
+M0589,2026-10-08 07:37,"Hi doctor, nataka kupanga miadi na daktari wiki ijayo Wairimu",routine
+M0590,2026-10-15 08:50,My grandmother has a cough for a week and we would like to see the doctor this week. Can I book for Friday? Asante,routine
+M0591,2026-10-22 09:03,"Please, I was charged twice for my visit, please check - Wairimu",admin
+M0592,2026-10-01 10:16,My mother has pain in the leg since Monday and it is getting worse very fast. Help please. - Omondi,urgent 
+M0593,2026-10-08 11:29,"Habari, I need a sick note for my last visit for work",admin
+M0594,2026-10-15 12:42,Do you accept SHA cover for outpatient Asante,admin
+M0595,2026-10-22 13:55,"Sorry to disturb, my husband has dizziness today it is mild. Thank you.",routine 
+M0596,2026-10-01 14:08,"Hi doctor, my grandmother has a cough since last night it is mild. Please advise. Zuhura",routine
+M0597,2026-10-08 15:21,"Habari, I need a sick note for my last visit for work Amina",admin
+M0598,2026-10-15 16:34,"Please, I want to come for family planning, which days",routine
+M0599,2026-10-22 17:47,"Sorry to disturb, my 3 year old has bleeding for a week and I want a check up. Asante.",routine
+M0600,2026-10-01 18:00,"Sorry to disturb, the child has vomiting today can you advise which clinic day. Thank you. - Fatuma",routine
+M0601,2026-10-08 19:13,"I want to come for family planning, which days Wairimu",routine
+M0602,2026-10-15 06:26,"Good morning, what time do you open on Sunday Amina",admin
+M0603,2026-10-22 07:39,"Habari, my baby has a cough since this morning and the neck is stiff. What should we do? Fatuma",urgent
+M0604,2026-10-01 08:52,"Habari, I needs the next vaccination, which day is the clinic",routine
+M0605,2026-10-08 09:05,"Habari, my grandmother has back pain today and I want a check up. Thank you.",routine
+M0606,2026-10-15 10:18,"Habari, my daughter has a headache since yesterday anazimia. Is there a doctor now?",urgent
+M0607,2026-10-22 11:31,My mother has chest pain since last night can I get something for it at the pharmacy. Asante. Asante,routine
+M0608,2026-10-01 12:44,"Hi doctor, my father has swelling for two days and the neck is stiff. Should we come right away? - Wairimu",urgent
+M0609,2026-10-08 13:57,My son has chest pain today can I get something for it at the pharmacy. Thank you.,routine
+M0610,2026-10-15 14:10,"Hello, can I pay with M-Pesa? what is the paybill",admin
+M0611,2026-10-22 15:23,"Hi doctor, mnafungua saa ngapi jumamosi",admin
+M0612,2026-10-01 16:36,"Good morning, my 3 year old has pain in the leg since this morning anazimia. Help please. - Amina",urgent 
+M0613,2026-10-08 17:49,"Please, is there a lab at the clinic",admin
+M0614,2026-10-15 18:02,"Please, mnafungua saa ngapi jumamosi",admin
+M0615,2026-10-22 19:15,"Please, do you accept SHA cover for outpatient",admin
+M0616,2026-10-01 06:28,My daughter has diarrhoea today anaendelea vizuri. When can we come? - Wairimu,routine 
+M0617,2026-10-08 07:41,"Hello, my grandmother has bleeding since yesterday and can't breathe well. Is there a doctor now?",urgent
+M0618,2026-10-15 08:54,Can you send the receipt to my email - Baraka,admin
+M0619,2026-10-22 09:07,"Habari, my sister has stomach pain since this morning can we book a review. Asante.",Routine
+M0620,2026-10-01 10:20,"Please, can I get a referral letter for the eye clinic",routine
+M0621,2026-10-08 11:33,"Hi doctor, my wife has a headache on and off kidogo tu. When can we come?",routine
+M0622,2026-10-15 12:46,"I needs the next vaccination, which day is the clinic",routine
+M0623,2026-10-22 13:59,"Good morning, can I get the bill for my mother's admission",admin
+M0624,2026-10-01 14:12,"Habari, can I pay with M-Pesa? what is the paybill Fatuma",admin
+M0625,2026-10-08 15:25,"Habari, do you have a female doctor Njeri",admin
+M0626,2026-10-15 16:38,"Hi doctor, my son has a rash since yesterday and is vomiting blood. Please call me now. Asante",urgent
+M0627,2026-10-22 17:51,My son has a cough since yesterday it is mild.,routine
+M0628,2026-10-01 18:04,"Habari, my mother has pain in the leg today it is mild. Can I book for Friday? Otieno",routine
+M0629,2026-10-08 19:17,"Please, my baby has a rash today and fainted twice.",Urgent
+M0630,2026-10-15 06:30,"Can I get the results of my blood test, the one for bleeding problems",routine
+M0631,2026-10-22 07:43,"Please, when is the next antenatal clinic day",routine
+M0632,2026-10-01 08:56,"Where is the clinic located, which building Njeri",admin
+M0633,2026-10-08 09:09,"Hello, my grandmother has a headache since last night hawezi kupumua vizuri. Help please. - Amina",urgent
+M0634,2026-10-15 10:22,"Hi doctor, my son has a rash since yesterday and is vomiting blood. Please call me now. Asante",urgent
+M0635,2026-10-22 11:35,"Hi doctor, I missed my appointment yesterday, can I come tomorrow Kamau",routine
+M0636,2026-10-01 12:48,"Hi doctor, how much does an ultrasound cost Omondi",admin
+M0637,2026-10-08 13:01,"Sorry to disturb, my wife has a sore throat for two days and the neck is stiff. Tafadhali saidia. Kiprop",URGENT
+M0638,2026-10-15 14:14,Can I bring my father for his stroke clinic follow up,routine

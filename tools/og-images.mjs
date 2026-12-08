@@ -20,13 +20,21 @@ const PROVIDERS = {
   aws: { name: "AWS", color: "#ff9900" },
   azure: { name: "Microsoft Azure", color: "#3b9cff" },
   gcp: { name: "Google Cloud", color: "#34c38f" },
+  security: { name: "Security", color: "#ff6b6b" },
+  kubernetes: { name: "Kubernetes", color: "#5b8def" },
+  multicloud: { name: "Multicloud", color: "#a78bfa" },
+  ai: { name: "AI", color: "#f472b6" },
+  data: { name: "Data", color: "#fbbf24" },
+  devops: { name: "DevOps", color: "#34d399" },
+  apis: { name: "APIs", color: "#3dd3f5" },
+  salesforce: { name: "Salesforce", color: "#38bdf8" },
 };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const card = (lab) => {
   const p = PROVIDERS[lab.provider];
   const pathway = (lab.pathway || "foundational").replace(/^./, (c) => c.toUpperCase());
-  const free = (lab.pathway || "foundational") === "foundational" && lab.num <= 5;
+  const free = typeof lab.free === "boolean" ? lab.free : (lab.pathway || "foundational") === "foundational" && lab.num <= 5;
   return `<!DOCTYPE html><html><head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
 <style>

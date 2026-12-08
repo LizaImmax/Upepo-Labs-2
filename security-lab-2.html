@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Security Lab 2 - The Sign-In Nobody Recognised | Upepo Labs">
 <meta property="og:description" content="A scenario-based AWS security lab: investigate with the IAM credential report, secure the root user, enforce MFA, fix an over-privileged user with least privilege, and turn on CloudTrail and GuardDuty.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/security-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Security Lab 2 - The Sign-In Nobody Recognised", "description": "Someone signed in to a school's AWS account from another country. Lock down the root user, enforce MFA, turn on audit trails and threat detection, and cut access to least privilege.", "url": "https://upepo-labs-2.immaxliza.workers.dev/security-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["IAM", "CloudTrail", "GuardDuty"], "about": "Security", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Security Lab 2 - The Sign-In Nobody Recognised", "description": "Someone signed in to a school's AWS account from another country. Lock down the root user, enforce MFA, turn on audit trails and threat detection, and cut access to least privilege.", "url": "https://upepo-labs-2.immaxliza.workers.dev/security-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/security-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["IAM", "CloudTrail", "GuardDuty"], "about": "Security", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="security">
@@ -128,13 +130,13 @@ echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
 <div class="info-card"><p>💡 CloudShell forgets variables when the session restarts. If a command later complains about an empty value, paste this block again.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Most Breaches Start With Identity</h2></div>
 <p class="hero-text">Year after year, breach reports find that stolen or weak credentials are the most common way in. In cloud accounts the pattern repeats: a shared password, no MFA, an old access key, and broad permissions that let one compromised login do everything.</p>
 <p class="hero-text">The defences are not exotic. Protect the root user, require multi-factor authentication, give each person only the permissions their job needs, and record every action so an unusual one is noticed. AWS turns several of these on or recommends them by default, but in older or hastily built accounts they are often missing.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Shule Bora's Shared Login</h2></div>
 <div class="scenario-card">
 <p>Shule Bora Academy is a private secondary school in Eldoret with 900 students. Its IT teacher, Mr. Kiprono, set up an AWS account two years ago to store exam results and host the parents' portal. To keep things simple, he gave every staff member who needed access the same administrator permissions, and the root password is on a sticky note in the bursar's office.</p>
@@ -199,7 +201,7 @@ echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
       └─ user exams-officer ── policy ExamsResults (results bucket only, objects in results/)
         │
  Every API call and sign-in ──▶ CloudTrail trail "shule-trail" (all Regions, validated)
-                                      └──▶ S3 bucket shule-trail-<account>
+                                      └──▶ S3 bucket shule-trail-&lt;account&gt;
                                       └──▶ GuardDuty analyses ──▶ findings (unusual sign-ins, mining …)
 </pre>
 </div>

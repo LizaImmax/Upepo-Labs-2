@@ -129,13 +129,13 @@ gcloud compute networks list --format="value(name)"</pre>
 <div class="success-card">✅ Check: <code>default</code> is listed. If it isn't, create it with <code>gcloud compute networks create default --subnet-mode auto</code> and add an SSH firewall rule only if you need one later.</div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Close to the Listener</h2></div>
 <p class="hero-text">Every request travels: from a phone in Lagos to a server in Iowa and back is about 20,000 km and a quarter of a second, before the server does any work. For a web page it's noticeable; for music that should start instantly, it's the difference between a user staying and leaving.</p>
 <p class="hero-text">Google Cloud's <strong>global external Application Load Balancer</strong> gives you one IP address announced from Google's edge locations worldwide. A listener connects to the nearest edge, and Google's private network carries the request to the closest healthy servers. Add <strong>Cloud CDN</strong> and popular files are served from the edge itself without reaching your servers at all.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Launch Day for Sauti</h2></div>
 <div class="scenario-card">
 <p>Sauti is a Nairobi startup streaming music by African artists. After a successful year in Kenya, they're launching in Nigeria, South Africa and among the diaspora in the UK and France, all on the same Friday, with a well-known Afrobeats artist releasing an album exclusively on the platform.</p>

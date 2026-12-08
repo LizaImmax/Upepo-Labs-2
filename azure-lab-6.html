@@ -133,13 +133,13 @@ az group create --name $RG --location $LOC --tags client=uzima-hospital</pre>
 <div class="info-card"><p>💡 Cloud Shell forgets variables when the session times out (about 20 idle minutes). If a later command complains about an empty name, paste the four variable lines again.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Flat Networks Are How Breaches Spread</h2></div>
 <p class="hero-text">Many serious breaches don't start at the crown jewels. An attacker gets into one ordinary machine, a reception PC or a test server, and then simply walks across a flat network to the database, because nothing in between says no. Security teams call this <em>lateral movement</em>.</p>
 <p class="hero-text">The defence is old and simple: divide the network into zones, decide which zone may talk to which on which port, and deny everything else. In Azure, that means virtual networks, subnets and network security groups. It costs almost nothing, and it is one of the first things auditors check.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Two Sites, One Problem</h2></div>
 <div class="scenario-card">
 <p>Uzima Hospital Group runs a 200-bed hospital in Eldoret and a new outpatient clinic in Kitale, about 70 km away. The patient-records system runs on Azure: a small web portal and a records server behind it.</p>

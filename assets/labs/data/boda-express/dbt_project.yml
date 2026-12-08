@@ -1,0 +1,12 @@
+name: boda_express
+version: "1.0.0"
+profile: boda_express
+
+model-paths: ["models"]
+
+models:
+  boda_express:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

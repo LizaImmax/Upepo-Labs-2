@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce Lab 2 - The Loan Approvals Lost in Email | Upepo Labs</title>
+<meta name="description" content="A scenario-based Salesforce lab: add loan applications to a Sacco's org with a master-detail relationship and roll-up summary, enforce a cross-object lending rule on import, give a credit officer least-privilege access with a permission set, route large loans through an approval process, and automate disbursement tasks with a record-triggered Flow (and fix the duplicate-task bug).">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/salesforce-lab-2">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/salesforce-lab-2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Salesforce Lab 2 - The Loan Approvals Lost in Email | Upepo Labs">
+<meta property="og:description" content="A scenario-based Salesforce lab: add loan applications to a Sacco's org with a master-detail relationship and roll-up summary, enforce a cross-object lending rule on import, give a credit officer least-privilege access with a permission set, route large loans through an approval process, and automate disbursement tasks with a record-triggered Flow (and fix the duplicate-task bug).">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/salesforce-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Salesforce Lab 2 - The Loan Approvals Lost in Email", "description": "Loan applications get lost in email threads. Automate the process with a record-triggered Flow and an approval process, and control who can see what with permission sets.", "url": "https://upepo-labs-2.immaxliza.workers.dev/salesforce-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/salesforce-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Flow", "Approval processes", "Permission sets"], "about": "Salesforce", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="salesforce">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="salesforce-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational plan • Salesforce • Flow, Approvals &amp; Permission Sets</p>
+<h1>Salesforce Lab 2: The Loan Approvals Lost in Email</h1>
+<p class="hero-text">At Upendo Sacco, loan applications travel by email between branch clerks and the credit committee. Two were approved twice last month, one was lost for three weeks, and nobody can say who approved what. Move the whole process into Salesforce, with rules, approvals and automation you can audit.</p>
+<p class="hero-text"><em>Maps to Salesforce Certified Platform Administrator and Platform App Builder: relationships and roll-up summaries, security with permission sets, approval processes and record-triggered flows</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 Free: the Salesforce Developer Edition org from Lab 1</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Salesforce Lab 1, where you created the Member object, imported 900 members and built the Upendo Sacco app. Today loans hang off those members, and a second person, the credit officer, joins the org.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Your Developer Edition org from Salesforce Lab 1, with the 900 members and the Upendo Sacco app</span></label>
+<label><input type="checkbox"><span>The Salesforce CLI, logged in with the alias <code>sacco</code> (Lab 1, Block 6)</span></label>
+<label><input type="checkbox"><span>An email address you can read, for the credit officer's user (your own is fine)</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. Developer Edition includes everything used here, including a second user licence</span></label>
+<label><input type="checkbox"><span>About 2 hours</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Download the Loan Applications</h2></div>
+<pre>mkdir -p ~/sacco &amp;&amp; cd ~/sacco
+curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/salesforce/sacco-loans/loans.csv
+head -4 loans.csv
+wc -l loans.csv</pre>
+<p>24 applications, from the email threads, each pointing to a member by their member number. The data is synthetic.</p>
+<div class="info-card"><p>💡 No terminal? Open <code>https://upepo-labs-2.immaxliza.workers.dev/assets/labs/salesforce/sacco-loans/loans.csv</code> in your browser to download it.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Processes, Not Just Data</h2></div>
+<p class="hero-text">Lab 1 put the Sacco's data in one place. Most of an admin's work is the next step: making the <strong>process</strong> around that data reliable. Who can create a loan, who must approve it, what happens next, and who can see it.</p>
+<p class="hero-text">Salesforce answers those with four tools: <strong>relationships</strong> (a loan belongs to a member), <strong>permission sets</strong> (who can do what), <strong>approval processes</strong> (who must say yes), and <strong>Flow</strong> (what happens automatically). Each is configured with clicks and leaves an audit trail.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Approved Twice, Lost Once</h2></div>
+<div class="scenario-card">
+<p>Upendo Sacco lends members up to three times their shares balance. Loans above KES 100,000 must be approved by the credit officer, David Kiprotich; smaller loans can be approved by the branch.</p>
+<p>Today, a clerk emails an application to David, David replies "approved", and the clerk forwards that to the cashier. Last month two loans were paid out twice because the cashier received two forwards, one application sat unread for three weeks, and when the auditor asked who approved a KES 300,000 loan, nobody could find the email.</p>
+<p>Grace Wanjiku, the general manager, asks: <em>"Every loan in Salesforce, linked to its member. Nobody can lend more than the policy allows. Big loans go to David and only David, and the cashier gets exactly one task when a loan is approved. And David should see loans and members, not everything."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>From Email Threads to an Auditable Process</h2></div>
+<div class="success-card">Create a Loan object linked to Member, enforce the three-times-shares rule, import the applications, add David as a user with a least-privilege permission set, build an approval process for loans over KES 100,000, automate the disbursement task with a record-triggered Flow (and fix it when it creates duplicates), then run a loan end to end and prove it from the CLI.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Should a loan be able to exist without a member?</li>
+<li>Where does the "three times shares" rule belong so that nobody can get around it?</li>
+<li>How do you give David access to loans without making him an administrator?</li>
+<li>How do you make sure an approved loan creates exactly one task for the cashier?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Salesforce Features You'll Use</h2></div>
+<ul class="feature-list">
+<li><strong>Master-detail relationship</strong>: a child record (Loan) that can't exist without its parent (Member) and inherits its sharing.</li>
+<li><strong>Roll-up summary field</strong>: a field on the parent that adds up its children, such as total approved loans.</li>
+<li><strong>Cross-object validation rule</strong>: a rule that reads fields on a related record, such as the member's shares.</li>
+<li><strong>Permission set</strong>: a bundle of permissions you assign to users on top of a minimal profile.</li>
+<li><strong>Approval process</strong>: routes a record to an approver, locks it while pending, and records every decision.</li>
+<li><strong>Record-triggered Flow</strong>: automation that runs when a record is created or changed.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>Developer Edition includes two full user licences, so you can add one more user. Salesforce is moving new approval work to Flow Approval Orchestration; the approval processes used here are still widely used and on the admin exams.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Profile</strong>: a user's base permissions; best practice is a minimal profile plus permission sets</li>
+<li><strong>Least privilege</strong>: giving each person only the access their job needs</li>
+<li><strong>Record lock</strong>: while a record waits for approval, only admins and the approver can edit it</li>
+<li><strong>Entry criteria</strong>: the conditions a record must meet to enter an approval process</li>
+<li><strong>$Record</strong>: in a record-triggered Flow, the record that started the flow</li>
+<li><strong>ISCHANGED / PRIORVALUE</strong>: formula functions that compare a field with its value before the save</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Member__c (900) ──&lt; Loan__c   master-detail: a loan can't exist without its member
+   └─ Approved_Loans__c   roll-up: SUM(Amount__c) where Status = Approved
+ Loan__c: Name (Application Ref), Amount__c, Purpose__c, Term_Months__c, Status__c
+   Validation: Within_Lending_Limit   Amount &gt; 3 × Member__r.Shares_Balance__c → blocked
+               Committee_Approval_Required   manual "Approved" above KES 100,000 → blocked
+   Approval process "Credit committee": Amount &gt; 100,000 → David Kiprotich
+      submit → Status Submitted + lock · approve → Approved · reject → Rejected · recall → Draft
+   Flow "Loan approved: create disbursement task": Status becomes Approved → Task for the member's owner
+ David: Minimum Access profile + permission set "Loan Officer" (read members; read, create, edit loans)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Lookup or Master-Detail?</h2></div>
+<table>
+<thead><tr><th></th><th>Lookup relationship</th><th>Master-detail relationship</th></tr></thead>
+<tbody>
+<tr><td>Child can exist without parent</td><td>Yes</td><td>No</td></tr>
+<tr><td>Deleting the parent</td><td>Clears the link</td><td>Deletes the children</td></tr>
+<tr><td>Sharing and owner</td><td>Child has its own</td><td>Inherited from the parent</td></tr>
+<tr><td>Roll-up summary fields on parent</td><td>No</td><td>Yes</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> a loan without a member means nothing at a Sacco, and the board wants totals per member. Both point to master-detail.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Grace, without jargon, why deleting a member record would also delete their loan applications, and whether that's what the Sacco wants.</span>
+<textarea data-doc-title="Checkpoint 1 - Lookup or Master-Detail?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Loan object</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Lending rule</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Access</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Approval</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Flow</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>End to end</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create the Loan Object</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Each loan belongs to exactly one member, so the relationship is master-detail, and a roll-up summary on Member shows how much each member has been approved to borrow.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In <strong>Setup → Object Manager → Create → Custom Object</strong>: Label <strong>Loan</strong>, Plural <strong>Loans</strong>, Record Name <strong>Application Ref</strong> (Text). Tick <strong>Allow Reports</strong>, <strong>Track Field History</strong> and <strong>Launch New Custom Tab Wizard</strong>, save, and create the tab.</li>
+<li>In <strong>Loan → Fields &amp; Relationships → New</strong>, create:</li>
+</ol>
+<table>
+<thead><tr><th>Field label</th><th>Type</th><th>Settings</th></tr></thead>
+<tbody>
+<tr><td>Member</td><td>Master-Detail Relationship</td><td>Related to <strong>Member</strong>; related list label <strong>Loans</strong></td></tr>
+<tr><td>Amount</td><td>Currency (16, 0)</td><td>Required</td></tr>
+<tr><td>Purpose</td><td>Picklist</td><td><code>School fees</code>, <code>Business stock</code>, <code>Farm inputs</code>, <code>Emergency</code>, <code>Development</code>; restricted</td></tr>
+<tr><td>Term Months</td><td>Number (3, 0)</td><td></td></tr>
+<tr><td>Status</td><td>Picklist</td><td><code>Draft</code>, <code>Submitted</code>, <code>Approved</code>, <code>Rejected</code>, <code>Disbursed</code>; restricted; first value is the default</td></tr>
+</tbody>
+</table>
+<ol start="3">
+<li>In <strong>Member → Fields &amp; Relationships → New</strong>, create a <strong>Roll-Up Summary</strong> field <strong>Approved Loans</strong>: Summarized Object <strong>Loans</strong>, <strong>SUM</strong> of <strong>Amount</strong>, filter <strong>Status equals Approved</strong>.</li>
+<li>In <strong>App Manager</strong>, edit <strong>Upendo Sacco</strong> and add the <strong>Loans</strong> item.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Loan__c
+  Amount__c         Currency(16, 0)
+  Member__c         Master-Detail(Member)
+  Name              Text(80)
+  Purpose__c        Picklist
+  Status__c         Picklist
+  Term_Months__c    Number(3, 0)
+Member__c
+  Approved_Loans__c Roll-Up Summary (SUM Loan)</pre>
+</div>
+<div class="success-card">✅ Check: Loan has five custom fields including the master-detail to Member, Member has the Approved Loans roll-up, and the Upendo Sacco app has a Loans tab.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ Why master-detail rather than lookup for loans? Name one thing that would be harder with a lookup.</span>
+<textarea data-doc-title="Block 1 - The relationship"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Enforce the Lending Limit, Then Import</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The Sacco's policy is "no more than three times your shares". A validation rule can read the member's shares through the relationship, so the policy applies to every loan, however it's created, including the import.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In <strong>Loan → Validation Rules → New</strong>, create <strong>Within_Lending_Limit</strong>:</li>
+</ol>
+<pre>Amount__c &gt; 3 * Member__r.Shares_Balance__c</pre>
+<p>Error message: <strong>Loans can't exceed 3 times the member's shares balance.</strong> Location: <strong>Amount</strong>.</p>
+<ol start="2">
+<li>Find the two applications that break the rule before Salesforce does. Open the Members tab, search for <strong>MBR-0005</strong> and <strong>MBR-0006</strong>, and compare their Shares Balance with their loans in the file:</li>
+</ol>
+<pre>grep -E "MBR-000[56]" loans.csv</pre>
+<ol start="3">
+<li>Run the <strong>Data Import Wizard</strong>: <strong>Custom objects → Loans → Add new records</strong>. Set <strong>Which Member field in your file do you want to match against</strong> to <strong>Member Number</strong>. Upload <code>loans.csv</code>, map <strong>Application Ref → Application Ref</strong> and <strong>Member Number → Member</strong>, check the other three columns are mapped, and start the import. Open the job in <strong>Bulk Data Load Jobs</strong> when it's closed.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>LN-2608,MBR-0005,110000,…
+LN-2619,MBR-0006,110000,…
+(MBR-0005 shares: KES 32,700, so the limit is KES 98,100)
+(MBR-0006 shares: KES 33,000, so the limit is KES 99,000)
+
+Records processed: 24
+Records failed: 2
+FIELD_CUSTOM_VALIDATION_EXCEPTION:Loans can't exceed 3 times the member's shares balance.:Amount__c --</pre>
+</div>
+<div class="success-card">✅ Check: 22 loans were created with Status <strong>Draft</strong>. LN-2608 and LN-2619 were refused by your rule, exactly as the policy requires.</div>
+<div class="info-card"><p>💡 These two failures are the rule working, not a bug. Grace's answer to those members is a smaller loan, which a clerk can now enter knowing the system will check it.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ Write the lending policy as Grace would say it, then as your formula. Why does the rule need Member__r to work?</span>
+<textarea data-doc-title="Block 2 - Policy as a rule"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Give the Credit Officer Only What They Need</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>David needs to read members and approve loans. He doesn't need Setup, reports on everything, or the ability to delete. The modern pattern is a minimal profile plus a permission set that grants exactly the job's access.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In Setup, search <strong>Permission Sets → New</strong>. Label <strong>Loan Officer</strong>, License <strong>Salesforce</strong>, save. Then open:
+<ul>
+<li><strong>Object Settings → Members → Edit</strong>: Tab <strong>Visible</strong>; Object permission <strong>Read</strong>; save.</li>
+<li><strong>Object Settings → Loans → Edit</strong>: Tab <strong>Visible</strong>; <strong>Read</strong>, <strong>Create</strong>, <strong>Edit</strong> (not Delete); Read and Edit on every field; save.</li>
+<li><strong>Assigned Apps → Edit</strong>: add <strong>Upendo Sacco</strong>; save.</li>
+</ul></li>
+<li>In Setup, search <strong>Users → New User</strong>: First Name <strong>David</strong>, Last Name <strong>Kiprotich</strong>, your real Email, a unique Username such as <code>david.kiprotich@upendo-sacco-<em>yourname</em>.dev</code>, User License <strong>Salesforce</strong>, Profile <strong>Minimum Access - Salesforce</strong>. Tick <strong>Generate new password and notify user immediately</strong>, save.</li>
+<li>On David's user page, under <strong>Permission Set Assignments → Edit Assignments</strong>, add <strong>Loan Officer</strong>.</li>
+<li>Test it: in Setup search <strong>Login Access Policies</strong>, turn on <strong>Administrators Can Log in as Any User</strong> and save. On David's user page click <strong>Login</strong>. Open the Upendo Sacco app, open a member and a loan, then click your name → <strong>Log out</strong> to return.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>As David: Upendo Sacco app → Members and Loans tabs visible
+Member record: no Edit button   Loan record: Edit, no Delete
+Setup gear: no Setup option</pre>
+</div>
+<div class="success-card">✅ Check: As David you can read members, create and edit loans, but can't edit members, delete loans or open Setup.</div>
+<div class="info-card"><p>💡 David's welcome email goes to your address. You don't need to activate his password for this lab: <strong>Login As</strong> is enough. Developer Edition includes two Salesforce licences, so David uses the second one.</p></div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Grace asks why David isn't simply made an administrator, since that's quicker. An administrator can change the approval process, delete loans and edit history-changing settings. If David's password were stolen, the attacker would get all of that too.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ List exactly what David can and can't do, and why each one fits his job.</span>
+<textarea data-doc-title="Block 3 - Least privilege"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: a loan record seen as David, with Edit but no Delete</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Approval Process for Big Loans</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Loans above KES 100,000 must go to David, be locked while he decides, and leave a record of his decision. An approval process does all three. A second validation rule closes the back door: nobody can simply type "Approved" on a big loan.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In Setup, search <strong>Approval Processes</strong>. Manage approval processes for <strong>Loan</strong> → <strong>Create New Approval Process → Use Jump Start Wizard</strong>:
+<ul>
+<li>Name <strong>Credit committee</strong>.</li>
+<li>Entry criteria: <strong>Loan: Amount greater than 100000</strong>.</li>
+<li>Select Approver: <strong>Automatically assign to approver(s)</strong> → User <strong>David Kiprotich</strong>. Save.</li>
+</ul></li>
+<li>On the process's page, add <strong>Field Update</strong> actions (each one: <strong>Add New → Field Update</strong>, Field <strong>Status</strong>, the value below):
+<ul>
+<li>Initial Submission Actions: <strong>Set status Submitted</strong> → Submitted</li>
+<li>Final Approval Actions: <strong>Set status Approved</strong> → Approved</li>
+<li>Final Rejection Actions: <strong>Set status Rejected</strong> → Rejected</li>
+<li>Recall Actions: <strong>Set status Draft</strong> → Draft</li>
+</ul></li>
+<li>Click <strong>Activate</strong>.</li>
+<li>In <strong>Object Manager → Loan → Page Layouts → Loan Layout</strong>, drag <strong>Approval History</strong> from <strong>Related Lists</strong> onto the layout and save.</li>
+<li>Add the back-door rule, <strong>Committee_Approval_Required</strong>, in Loan's validation rules:</li>
+</ol>
+<pre>AND(ISCHANGED(Status__c), ISPICKVAL(Status__c, "Approved"), Amount__c &gt; 100000)</pre>
+<p>Error message: <strong>Loans above KES 100,000 must be approved by the credit committee: use Submit for Approval.</strong> Location: <strong>Status</strong>.</p>
+<ol start="6">
+<li>Test it: open loan <strong>LN-2603</strong> (KES 300,000), click <strong>Edit</strong>, set Status to <strong>Approved</strong> and save. Cancel.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Credit committee   Active   Entry criteria: Loan: Amount GREATER THAN 100000
+Loans above KES 100,000 must be approved by the credit committee: use Submit for Approval.</pre>
+</div>
+<div class="success-card">✅ Check: The approval process is active, the Loan page has an Approval History list, and typing <strong>Approved</strong> on LN-2603 by hand is refused.</div>
+<div class="info-card"><p>💡 Why doesn't the back-door rule block David's approval too? Field updates made by an approval process don't re-run custom validation rules, so only the approval route can set a big loan to Approved. That's exactly the control the auditor asked for.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ What will Approval History show the auditor for a big loan, and why is that better than an email saying "approved"?</span>
+<textarea data-doc-title="Block 4 - The audit trail"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Automate the Disbursement Task (and Fix the Duplicates)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>When a loan is approved, the cashier needs one task to pay it out. A record-triggered Flow creates it automatically. The first version below repeats Tuesday's "paid twice" problem. This is the deliberate debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In Setup, search <strong>Flows → New Flow → Start From Scratch → Record-Triggered Flow → Create</strong>.</li>
+<li>Configure the start: Object <strong>Loan</strong>; Trigger <strong>A record is updated</strong>; Condition Requirements <strong>All Conditions Are Met (AND)</strong>, <strong>Status__c Equals Approved</strong>; When to Run the Flow for Updated Records: <strong>Every time a record is updated and meets the condition requirements</strong>; Optimize for <strong>Actions and Related Records</strong>.</li>
+<li>In the <strong>Toolbox → New Resource</strong>, create two <strong>Formula</strong> resources:
+<ul>
+<li><code>TaskSubject</code>, Data Type <strong>Text</strong>: <code>"Disburse " &amp; {!$Record.Name} &amp; " (KES " &amp; TEXT({!$Record.Amount__c}) &amp; ")"</code></li>
+<li><code>DueIn2Days</code>, Data Type <strong>Date</strong>: <code>{!$Flow.CurrentDate} + 2</code></li>
+</ul></li>
+<li>Add a <strong>Create Records</strong> element, label <strong>Create disbursement task</strong>: one record, fields set manually, Object <strong>Task</strong>. Set <strong>Subject</strong> = <code>{!TaskSubject}</code>, <strong>ActivityDate</strong> = <code>{!DueIn2Days}</code>, <strong>WhatId</strong> = <code>{!$Record.Id}</code>, <strong>OwnerId</strong> = <code>{!$Record.Member__r.OwnerId}</code>, <strong>Priority</strong> = Normal, <strong>Status</strong> = Not Started.</li>
+<li><strong>Save</strong> as <strong>Loan approved: create disbursement task</strong>, then <strong>Activate</strong>.</li>
+<li>Test with a small loan, which the branch can approve directly: open <strong>LN-2604</strong> (KES 20,000), set Status to <strong>Approved</strong>, save. Then edit it again and change <strong>Term Months</strong> to <code>9</code> (the member asked for a shorter term), save. Check the tasks:</li>
+</ol>
+<pre>sf data query --target-org sacco --query "SELECT Subject, ActivityDate FROM Task WHERE Subject LIKE 'Disburse LN-2604%'"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre> Subject                           ActivityDate
+ Disburse LN-2604 (KES 20000)      (today + 2 days)
+ Disburse LN-2604 (KES 20000)      (today + 2 days)
+Total number of records retrieved: 2.</pre>
+</div>
+<div class="success-card">✅ Check: Two disbursement tasks for one loan: the cashier would pay it twice. Fix it below.</div>
+<div class="debug-card"><strong>🔍 Debug: why did changing the term create a second task?</strong>
+<p>The start condition says <strong>Status equals Approved</strong>, and "Every time a record is updated and meets the condition requirements" means <em>every</em> save while the loan is Approved runs the flow, including the save that only changed the term. The flow must run only when Status <em>becomes</em> Approved:</p>
+<ol>
+<li>Open the flow, click the <strong>Start</strong> element and choose <strong>Only when a record is updated to meet the condition requirements</strong>.</li>
+<li><strong>Save As New Version</strong>, then <strong>Activate</strong> it.</li>
+<li>Delete the duplicate tasks (open <strong>LN-2604</strong> → <strong>Activity</strong> → delete both), then reset and retest: set LN-2604's Status to <strong>Draft</strong>, save; set it to <strong>Approved</strong>, save; change Term Months to <code>12</code>, save.</li>
+</ol>
+<pre>sf data query --target-org sacco --query "SELECT Subject FROM Task WHERE Subject LIKE 'Disburse LN-2604%'"</pre>
+<pre> Subject
+ Disburse LN-2604 (KES 20000)
+Total number of records retrieved: 1.</pre>
+<p>One task, however many times the approved loan is edited afterwards.</p></div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Grace asks how this differs from what went wrong last month. The emails duplicated because every forward looked like a new instruction. The first flow made the same mistake by reacting to every save. The fixed flow reacts only to the change from not-approved to approved, which happens once.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ Explain the duplicate-task bug in one sentence, and the setting that fixed it.</span>
+<textarea data-doc-title="Block 5 - Every time vs only when"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: the flow's Start element with 'Only when a record is updated to meet the condition requirements'</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Run a Big Loan End to End, and Prove It</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Put it all together with the KES 300,000 loan that started the auditor's question: submit it, let David approve it as himself, and confirm that the status, the history, the roll-up and exactly one task are all in place.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>As yourself, open <strong>LN-2603</strong> and click <strong>Submit for Approval</strong> (in the actions menu ▾ if you don't see the button). Add the comment <code>Member has 250,300 in shares. Requesting 300,000 for 12 months.</code> and submit. Try to <strong>Edit</strong> it: it's locked.</li>
+<li>Log in as David (Setup → Users → David Kiprotich → <strong>Login</strong>). Open the bell icon or the loan's <strong>Approval History</strong>, click <strong>Approve</strong>, add <code>Within limit, good savings history.</code> and approve. Log out.</li>
+<li>Prove it from the CLI:</li>
+</ol>
+<pre>sf data query --target-org sacco --query "SELECT Name, Status__c, Amount__c, Member__r.Approved_Loans__c FROM Loan__c WHERE Name IN ('LN-2603', 'LN-2604')"
+sf data query --target-org sacco --query "SELECT TargetObject.Name, Status, LastActor.Name FROM ProcessInstance"
+sf data query --target-org sacco --query "SELECT Subject, Owner.Name FROM Task WHERE Subject LIKE 'Disburse%' ORDER BY Subject"
+sf data query --target-org sacco --query "SELECT Assignee.Name, PermissionSet.Label FROM PermissionSetAssignment WHERE PermissionSet.IsOwnedByProfile = false"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre> Name     Status__c  Amount__c  Member__r.Approved_Loans__c
+ LN-2603  Approved   300000     300000
+ LN-2604  Approved   20000      20000
+
+ TargetObject.Name  Status    LastActor.Name
+ LN-2603            Approved  David Kiprotich
+
+ Subject                           Owner.Name
+ Disburse LN-2603 (KES 300000)     &lt;your name&gt;
+ Disburse LN-2604 (KES 20000)      &lt;your name&gt;
+
+ Assignee.Name     PermissionSet.Label
+ David Kiprotich   Loan Officer</pre>
+</div>
+<div class="success-card">✅ Check: LN-2603 is Approved by David through the approval process, each approved loan has exactly one disbursement task, the member's Approved Loans roll-up shows the amount, and David holds only the Loan Officer permission set.</div>
+<div class="info-card"><p>💡 The task belongs to the member's owner, which is you, because you imported the members. In a real Sacco the cashier would own it, or a queue of cashiers would. Your Developer Edition may also show other permission set assignments created by Salesforce; David's is the one that matters.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ Using the Approval History, answer the auditor: who approved LN-2603, when, and with what comment?</span>
+<textarea data-doc-title="Block 6 - Answering the auditor"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: LN-2603's Approval History showing David's approval</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Salesforce Developer Edition</td><td>Free org with 2 user licences</td><td>$0.00</td></tr>
+<tr><td>Salesforce CLI</td><td>Open source</td><td>$0.00</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Nothing here costs money. In production, every person who logs in needs a licence, which is why the credit officer gets a minimal profile and a permission set rather than a separate expensive role. Two loans paid twice last month cost the Sacco far more than a month of licences.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate what last month's two double payments and the three-week delay cost Upendo Sacco, including members' trust.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why does a master-detail relationship fit loans and members better than a lookup?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Why does the lending rule belong in a validation rule rather than in clerk training?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. What does a permission set give that a profile change doesn't?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. What is the difference between "every time a record is updated and meets the conditions" and "only when a record is updated to meet the conditions"?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Explain to Grace, in four or five sentences, how a loan now moves from application to disbursement, what stops policy breaches and double payments, and what the auditor can now see. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Salesforce Lab 2</h2></div>
+<div class="architecture-card">
+<pre>
+ Member__c ──&lt; Loan__c (22 loans), Approved_Loans__c roll-up on Member
+ Validation: Within_Lending_Limit (3 × shares), Committee_Approval_Required (&gt; KES 100,000)
+ Approval process "Credit committee" → David Kiprotich, with lock and Approval History
+ Flow: Status becomes Approved → one disbursement Task (only when updated to meet the conditions)
+ David: Minimum Access - Salesforce + Loan Officer permission set
+ Next: a cashier queue for tasks, and a Disbursed status set when the cashier pays out
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how to model a master-detail relationship with a roll-up summary, write a cross-object validation rule, import child records matched to their parents, give a user least-privilege access with a permission set, build an approval process with field updates and a validation back door closed, and automate work with a record-triggered Flow while avoiding the classic duplicate-trigger bug.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Grace what you built, what the import's two failures and the flow's duplicate tasks showed, and how the process now answers the auditor.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> tasks go to the member's owner rather than a cashier queue, and nobody yet marks a loan as Disbursed when it's paid.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Close the Loop With the Cashier</h2></div>
+<div class="info-card">
+<p>Add a second record-triggered flow on <strong>Task</strong>: when a task whose Subject starts with <code>Disburse</code> is updated to <strong>Status equals Completed</strong> (only when updated to meet the conditions), use <strong>Get Records</strong> to find the Loan whose Id equals <code>{!$Record.WhatId}</code> and <strong>Update Records</strong> to set its Status to <strong>Disbursed</strong>. Test it by completing the LN-2603 task, then check the loan. Why must the Approved Loans roll-up filter now change to include Disbursed?</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Salesforce Certified Platform Administrator / Platform App Builder</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="salesforce-lab-2">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Loan records must always belong to a member, and the member record must show the total approved amount. Which design fits?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A text field storing the member number</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A junction object</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A lookup relationship with a formula field</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A master-detail relationship with a roll-up summary field</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Master-detail makes the parent required and enables roll-up summary fields on the parent.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A user needs to read and edit loans but must not delete them or access Setup. What is the recommended approach?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Clone the Standard User profile and add Modify All Data</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Give them the System Administrator profile</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Share your admin login</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Assign a minimal profile plus a permission set granting only the needed object permissions</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Least privilege: a minimal profile with permission sets for exactly the access the job needs.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A record-triggered flow with the condition Status equals Approved creates a new task every time an approved record is edited. Which setting fixes this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Trigger on create only</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Add a Pause element</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Only when a record is updated to meet the condition requirements</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Run the flow before the record is saved</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> That option runs the flow only when the record changes from not meeting the conditions to meeting them.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Loans above a threshold must be approved by a specific person, locked while pending, and have a recorded decision. What should be used?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A report subscription</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A list view</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A validation rule</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>An approval process with entry criteria</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Approval processes route records to approvers, lock them during review and keep an Approval History.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A validation rule must stop loans larger than three times the related member's shares balance. How can the formula read the member's balance?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It cannot; use Apex</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>By adding a report filter</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Using VLOOKUP on the Member object</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Using a cross-object reference such as Member__r.Shares_Balance__c</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Validation rules can reference fields on parent records through the relationship name ending in __r.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Deactivate David's user if you won't use it again: Setup → Users → David Kiprotich → Edit → untick Active</li>
+<li>Turn off <strong>Administrators Can Log in as Any User</strong> in Login Access Policies</li>
+<li>Delete <code>~/sacco</code> if you don't need the files</li>
+<li>Keep the org: it's a portfolio you can show</li>
+</ol>
+<div class="success-card">✅ Check: Nothing to check: Developer Edition orgs never bill you.</div>
+<div class="info-card"><p>Take a screenshot of the flow canvas and the approval process page for your portfolio.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Explore all categories</h2></div>
+<p class="hero-text">You've completed the Salesforce labs. Pick another category to keep building scenario-based skills.</p>
+<a class="button button-primary" href="categories.html">Browse categories →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

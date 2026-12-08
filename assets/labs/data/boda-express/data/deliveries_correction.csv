@@ -1,0 +1,2 @@
+delivery_id,rider_id,zone,promised_at,delivered_at,status,loaded_at
+D00002,R01,Makindye,2026-12-07 14:45:00,2026-12-07 15:05:00,delivered,2026-12-09 07:10:00

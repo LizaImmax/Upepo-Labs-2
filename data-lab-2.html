@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Lab 2 - The Morning Report That Breaks at 6 AM | Upepo Labs</title>
+<meta name="description" content="A scenario-based data engineering lab: rebuild a courier company's daily report with dbt Core and DuckDB, add tests that stop bad data reaching the report, fix a new status and resent rows, use an incremental model for late corrections, and add documentation and freshness checks.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/data-lab-2">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/data-lab-2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Data Lab 2 - The Morning Report That Breaks at 6 AM | Upepo Labs">
+<meta property="og:description" content="A scenario-based data engineering lab: rebuild a courier company's daily report with dbt Core and DuckDB, add tests that stop bad data reaching the report, fix a new status and resent rows, use an incremental model for late corrections, and add documentation and freshness checks.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Data Lab 2 - The Morning Report That Breaks at 6 AM", "description": "A dairy co-operative's daily report breaks whenever a file arrives late or wrong. Rebuild it with dbt: layered models, tests that stop bad data, incremental loads and documentation.", "url": "https://upepo-labs-2.immaxliza.workers.dev/data-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["dbt", "Data tests", "Incremental models"], "about": "Data engineering", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="data">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="data-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational plan • Data Engineering • dbt, Testing &amp; Incremental Models</p>
+<h1>Data Lab 2: The Morning Report That Breaks at 6 AM</h1>
+<p class="hero-text">A courier company's 6 AM delivery report is a tangle of queries that breaks whenever the rider app changes, and nobody notices until a manager quotes a wrong number. Rebuild it with dbt so bad data stops the report instead of corrupting it.</p>
+<p class="hero-text"><em>Maps to dbt Analytics Engineering Certification, Google Cloud Professional Data Engineer and Microsoft Fabric Data Engineer Associate (DP-700): transformation pipelines, data testing, incremental loads and data freshness</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 90–105 Minutes</span>
+<span>💰 Free: dbt Core and DuckDB are open source and run on your computer</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Data Lab 1, where you cleaned files and wrote quality checks by hand in DuckDB. Today dbt organises those steps into models, runs the checks as tests automatically and builds everything in the right order.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Python 3.10 or newer, on your computer or in a free <a href="https://github.com/codespaces" target="_blank" rel="noopener">GitHub Codespace</a></span></label>
+<label><input type="checkbox"><span>A text editor (VS Code is ideal)</span></label>
+<label><input type="checkbox"><span>Basic SQL (SELECT, WHERE, GROUP BY): Data Lab 1 covers enough</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. dbt Core and DuckDB are open source and run locally. (dbt Cloud, the hosted version, is optional and has its own pricing; you don't need it)</span></label>
+<label><input type="checkbox"><span>About 1 hour 45 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Install dbt and Download the Project</h2></div>
+<pre>mkdir -p ~/boda &amp;&amp; cd ~/boda
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install --quiet dbt-duckdb
+mkdir -p models/staging models/marts data
+for f in dbt_project.yml profiles.yml models/sources.yml \
+         models/staging/stg_deliveries.sql models/staging/stg_riders.sql \
+         models/marts/fct_deliveries.sql models/marts/daily_report.sql \
+         data/riders.csv data/deliveries_day1.csv data/deliveries_day2.csv data/deliveries_correction.csv; do
+  curl -fsSL -o $f https://upepo-labs-2.immaxliza.workers.dev/assets/labs/data/boda-express/$f
+done
+dbt --version | head -5
+dbt debug | tail -2</pre>
+<div class="info-card"><p>💡 <code>dbt debug</code> should end with <code>All checks passed!</code>. dbt finds <code>profiles.yml</code> in the project folder, which tells it to use a DuckDB file called <code>boda.duckdb</code>. The data is synthetic.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Data Teams Use dbt</h2></div>
+<p class="hero-text">Most reports start as one long SQL query someone wrote in a hurry. Then a second query depends on the first, someone copies a piece into a spreadsheet, and soon nobody knows which step does what, or what breaks when the source data changes. When it breaks, it often breaks silently: the report still appears, just with wrong numbers.</p>
+<p class="hero-text"><strong>dbt</strong> (data build tool) applies software engineering habits to SQL. Each step is a <strong>model</strong>, a SELECT statement in its own file. dbt works out the order to build them from the <code>ref()</code> links between them, runs <strong>tests</strong> on the results, and stops anything downstream when a test fails. dbt Core is free and works with DuckDB, BigQuery, Snowflake, Redshift, Databricks and more.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Boda Express's Wrong Number</h2></div>
+<div class="scenario-card">
+<p>Boda Express runs motorbike deliveries across Kampala for shops and pharmacies. The rider app drops each day's deliveries into a file at 05:30, and at 6 AM a set of SQL queries produces the daily report the operations manager reads to the team.</p>
+<p>Last week the app team added a new status, <em>returned</em>, and a network problem made the app resend some deliveries. The report still ran. It showed more deliveries than happened and a delivery rate that looked better than it was. Operations manager Sarah Nakimuli praised the riders for a record day in front of the whole company, then found out it wasn't one.</p>
+<p>Sarah's request: <em>"I'd rather have no report than a wrong one. If the data is broken, late or changed, the report should stop and tell us why. And when riders correct a delivery later, the report must pick up the correction."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Models, Tests, and a Report You Can Trust</h2></div>
+<div class="success-card">Build Boda Express's pipeline as dbt models (staging, fact table, daily report), add tests for keys, statuses and relationships, load a second day's data that breaks two tests and fix both causes properly, apply a late correction through an incremental model, then generate documentation with a lineage graph and check the source data is fresh.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What should happen to the report when the input data breaks a rule?</li>
+<li>Is a new status value an error in the data, or a change the report must handle?</li>
+<li>When the same delivery arrives twice, which copy wins?</li>
+<li>Why rebuild only what's new, and what's the risk of doing so?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>dbt Building Blocks</h2></div>
+<ul class="feature-list">
+<li><strong>Source</strong>: raw data dbt reads but doesn't create, declared in <code>sources.yml</code> (here, CSV files the app drops in <code>data/</code>).</li>
+<li><strong>Model</strong>: one <code>.sql</code> file containing a SELECT; dbt turns it into a view or table. <code>ref('model')</code> links models and sets the build order.</li>
+<li><strong>Staging, fact and mart models</strong>: a common layering: clean the source (staging), combine it into one row per event (fact), shape it for people (report).</li>
+<li><strong>Data tests</strong>: rules such as unique, not_null, accepted_values and relationships, declared in YAML; each is a query that must return no rows.</li>
+<li><strong>Incremental model</strong>: a table that, after its first build, only processes new rows, and replaces rows with a matching <code>unique_key</code>.</li>
+<li><strong>Source freshness</strong>: compares the newest <code>loaded_at</code> time with now, and warns or errors if the data is late.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>In the cloud, the same project runs against BigQuery, Snowflake, Redshift, Databricks or Microsoft Fabric by changing <code>profiles.yml</code>. The warehouse then charges for storage and queries.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>DAG (lineage graph)</strong>: the diagram of which models depend on which, from sources to reports</li>
+<li><strong>Materialisation</strong>: how dbt builds a model: as a view, a table or an incremental table</li>
+<li><strong>dbt build</strong>: builds models and runs their tests in dependency order, skipping anything downstream of a failure</li>
+<li><strong>QUALIFY</strong>: a SQL clause that filters on window functions, handy for keeping one row per key</li>
+<li><strong>Full refresh</strong>: rebuilding an incremental model from scratch</li>
+<li><strong>Schema change</strong>: the source data changing shape or meaning, such as a new status value</li>
+<li><strong>SLA</strong>: an agreed deadline, such as the report being ready by 6 AM</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ data/deliveries.csv  data/riders.csv          (sources: dropped by the rider app at 05:30)
+        │                  │
+ stg_deliveries (view) stg_riders (view)        staging: types, status text, one row per delivery
+   tests: unique, not_null, accepted_values, relationships
+        └────────┬─────────┘
+          fct_deliveries (incremental, unique_key = delivery_id, on_time flag)
+                 │
+          daily_report (table): deliveries, delivered, failed, returned, on-time % per zone per day
+ dbt build: models + tests in order; a failed test SKIPS everything downstream
+ dbt source freshness: warn after 12 h, error after 24 h
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Fail Loudly or Carry On?</h2></div>
+<table>
+<thead><tr><th></th><th>Queries run regardless</th><th>dbt build with tests</th></tr></thead>
+<tbody>
+<tr><td>A new status value appears</td><td>Counted wrongly or dropped, silently</td><td>Test fails, report not rebuilt, team told why</td></tr>
+<tr><td>Rows sent twice</td><td>Totals inflated</td><td>Unique test fails before the report is touched</td></tr>
+<tr><td>Data is late</td><td>Yesterday's numbers presented as today's</td><td>Freshness check errors</td></tr>
+<tr><td>Who notices</td><td>The manager, in public</td><td>The data team, before 6 AM</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> a stale report everyone knows is stale is safe. A wrong report nobody suspects is not.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Sarah, without jargon, why the report showed a record day that wasn't, and what will happen instead next time.</span>
+<textarea data-doc-title="Checkpoint 1 - Fail Loudly or Carry On?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Build</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Tests</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Day two</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Incremental</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Docs</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Freshness</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Build the Pipeline for Day One</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Start with the first day's file in place and let dbt build all four models. Read each <code>.sql</code> file first: notice they're ordinary SELECT statements, linked by <code>ref()</code> and <code>source()</code>.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Read the models and the source definition:</li>
+</ol>
+<pre>cat models/sources.yml models/staging/stg_deliveries.sql models/marts/fct_deliveries.sql</pre>
+<ol start="2">
+<li>"Land" day one's file where the app would put it, build, and look at the report:</li>
+</ol>
+<pre>cp data/deliveries_day1.csv data/deliveries.csv
+dbt build
+dbt show --select daily_report</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>1 of 4 OK created sql view model main.stg_deliveries ......... [OK in 0.09s]
+2 of 4 OK created sql view model main.stg_riders ............. [OK in 0.09s]
+3 of 4 OK created sql incremental model main.fct_deliveries .. [OK in 0.07s]
+4 of 4 OK created sql table model main.daily_report .......... [OK in 0.04s]
+Done. PASS=4 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=4
+| delivery_date | zone     | deliveries | delivered | failed | ... |
+|    2026-12-07 | Central  |         15 |        12 |      2 | ... |
+|    2026-12-07 | Makindye |         65 |        55 |      3 | ... |
+|    2026-12-07 | Nakawa   |         40 |        32 |      6 | ... |</pre>
+</div>
+<div class="success-card">✅ Check: <code>dbt build</code> reports <code>PASS=4</code> and the report shows 120 deliveries on 7 December across three zones.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ In one sentence each, what does each of the four models do? How did dbt know to build stg_deliveries before fct_deliveries?</span>
+<textarea data-doc-title="Block 1 - The models"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Write the Tests</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Tests turn Sarah's assumptions into rules dbt checks on every run: each delivery appears once, has a known status and belongs to a real rider. They're written in YAML next to the models, and each one becomes a query that must return no rows.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create <code>models/schema.yml</code>:</li>
+</ol>
+<pre>cat &gt; models/schema.yml &lt;&lt;'EOF'
+version: 2
+
+models:
+  - name: stg_deliveries
+    columns:
+      - name: delivery_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'failed', 'in_transit']
+      - name: rider_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_riders')
+                field: rider_id
+  - name: stg_riders
+    columns:
+      - name: rider_id
+        data_tests: [unique, not_null]
+EOF</pre>
+<ol start="2">
+<li>Build again; tests now run between the models:</li>
+</ol>
+<pre>dbt build</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>3 of 11 PASS not_null_stg_riders_rider_id ..................... [PASS in 0.09s]
+5 of 11 PASS accepted_values_stg_deliveries_status__delivered__failed__in_transit [PASS in 0.07s]
+9 of 11 PASS unique_stg_deliveries_delivery_id ................ [PASS in 0.03s]
+…
+Done. PASS=11 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=11</pre>
+</div>
+<div class="success-card">✅ Check: <code>PASS=11</code>: four models and seven tests, and the tests run <em>before</em> <code>fct_deliveries</code> is built.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ Explain each test in plain words, and say which of Sarah's problems it guards against.</span>
+<textarea data-doc-title="Block 2 - Your rules"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Day Two Arrives (and Breaks Two Tests)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now the real world: day two's file includes the app's new status and the resent deliveries. With tests in place, watch what dbt does with the report. This is the deliberate debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Append day two (without its header line) and build:</li>
+</ol>
+<pre>tail -n +2 data/deliveries_day2.csv &gt;&gt; data/deliveries.csv
+dbt build</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>5 of 11 FAIL 1 accepted_values_stg_deliveries_status__delivered__failed__in_transit [FAIL 1]
+9 of 11 FAIL 6 unique_stg_deliveries_delivery_id ................ [FAIL 6]
+10 of 11 SKIP relation main.fct_deliveries ...................... [SKIP]
+11 of 11 SKIP relation main.daily_report ........................ [SKIP]
+Done. PASS=7 WARN=0 ERROR=2 SKIP=2 NO-OP=0 REUSED=0 TOTAL=11</pre>
+</div>
+<div class="success-card">✅ Check: Two tests fail, and <code>fct_deliveries</code> and <code>daily_report</code> are <strong>skipped</strong>: yesterday's correct report is left in place rather than replaced by a wrong one. Investigate and fix below.</div>
+<div class="debug-card"><strong>🔍 Debug: look at the rows, then fix the causes</strong>
+<pre>dbt show --inline "select status, count(*) as n from {{ ref('stg_deliveries') }} group by status order by n desc"
+dbt show --inline "select delivery_id, status, loaded_at from {{ ref('stg_deliveries') }} qualify count(*) over (partition by delivery_id) &gt; 1 order by delivery_id, loaded_at" --limit 4</pre>
+<p>Two different problems need two different fixes:</p>
+<ol>
+<li><strong><code>returned</code> is a real new status</strong>, not bad data. Accept it in <code>models/schema.yml</code> (add <code>'returned'</code> to the list), and give it its own column in the report by adding this line after the <code>failed</code> line in <code>models/marts/daily_report.sql</code>:
+<pre>    count(*) filter (where status = 'returned') as returned,</pre></li>
+<li><strong>Resent deliveries are duplicates</strong>: same <code>delivery_id</code>, loaded at 05:41 instead of 05:30. Keep only the most recently loaded copy by adding these two lines at the end of <code>models/staging/stg_deliveries.sql</code>:
+<pre>-- The rider app sometimes resends a delivery: keep the most recently loaded copy.
+qualify row_number() over (partition by delivery_id order by loaded_at desc) = 1</pre></li>
+</ol>
+<pre>dbt build
+dbt show --select daily_report</pre>
+<p>You should see <code>PASS=11</code> and a <code>returned</code> column, with 130 deliveries on 8 December.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ Why was one failure fixed by changing the test and the other by changing the model? What would have happened without the tests?</span>
+<textarea data-doc-title="Block 3 - Two failures, two fixes"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: the failed build with the two SKIP lines</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Apply a Late Correction Incrementally</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p><code>fct_deliveries</code> is incremental: after the first build it only processes rows loaded since its last run, and a row whose <code>delivery_id</code> already exists replaces the old one. That's how a rider's late correction updates yesterday's numbers without rebuilding everything.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Delivery D00002 was marked <code>in_transit</code> on day one. At 07:10 the rider confirms it was delivered. Look at it, apply the correction file, rebuild and look again:</li>
+</ol>
+<pre>dbt show --inline "select delivery_id, status, on_time, loaded_at from {{ ref('fct_deliveries') }} where delivery_id = 'D00002'"
+tail -n +2 data/deliveries_correction.csv &gt;&gt; data/deliveries.csv
+dbt build
+dbt show --inline "select delivery_id, status, on_time, loaded_at from {{ ref('fct_deliveries') }} where delivery_id = 'D00002'"
+dbt show --inline "select count(*) as rows, count(distinct delivery_id) as ids from {{ ref('fct_deliveries') }}"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>| delivery_id | status     | on_time | loaded_at           |
+| D00002      | in_transit | False   | 2026-12-08 05:30:00 |
+…
+| D00002      | delivered  | True    | 2026-12-09 07:10:00 |
+| rows | ids |
+|  250 | 250 |</pre>
+</div>
+<div class="success-card">✅ Check: D00002 is now <code>delivered</code>, the table still has 250 rows with 250 unique IDs, and the 7 December Makindye row now shows 56 delivered instead of 55.</div>
+<div class="info-card"><p>💡 <strong>The risk of incremental models.</strong> They only look at new rows, so a mistake that got <em>into</em> the table stays there even after you fix the model. If the duplicates had reached <code>fct_deliveries</code> before your tests existed, you'd need <code>dbt build --full-refresh</code> to rebuild it from scratch. Tests on the staging model are what keep bad rows out in the first place.</p></div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Sarah asks why not rebuild everything every morning. At Boda Express's size you could. At a million deliveries a day, processing only new rows is the difference between a pipeline that finishes at 05:45 and one that's still running at 06:30.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ Trace the correction from the CSV file to the report. Which setting made it replace the old row instead of adding a new one?</span>
+<textarea data-doc-title="Block 4 - How the correction flowed"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Document It and See the Lineage</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>When Sarah asks "where does this number come from?", the answer shouldn't depend on one person's memory. dbt generates a documentation site from your project, with every model, column, test and description, and a lineage graph from the CSV files to the report.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Generate and open the documentation (press Ctrl+C to stop the server afterwards):</li>
+</ol>
+<pre>dbt docs generate
+dbt docs serve --port 8080</pre>
+<ol start="2">
+<li>Open <code>http://localhost:8080</code> (in a Codespace, open the forwarded port). Click <code>daily_report</code>, then the lineage button at the bottom right to see the graph. Then list everything upstream of the report from the terminal:</li>
+</ol>
+<pre>dbt ls --select +daily_report --resource-type model source</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Catalog written to …/target/catalog.json
+Serving docs at 8080
+
+boda_express.marts.daily_report
+boda_express.marts.fct_deliveries
+boda_express.staging.stg_deliveries
+boda_express.staging.stg_riders
+source:boda_express.raw.deliveries
+source:boda_express.raw.riders</pre>
+</div>
+<div class="success-card">✅ Check: The docs site shows the lineage graph from the two sources, through the staging models and the fact table, to <code>daily_report</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the lineage graph in dbt docs</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Check Freshness and Plan the 6 AM Run</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Tests catch wrong data; freshness catches <em>missing</em> data. If the 05:30 file never arrives, every test still passes on yesterday's rows and the report quietly shows old numbers. <code>sources.yml</code> says the deliveries should be less than 12 hours old (warning) and never more than 24 (error).</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Check the source's freshness:</li>
+</ol>
+<pre>dbt source freshness</pre>
+<ol start="2">
+<li>Write the command the scheduler runs at 06:00: check freshness first, and only build if it passes:</li>
+</ol>
+<pre>cat &gt; run_6am.sh &lt;&lt;'EOF'
+#!/usr/bin/env bash
+# Boda Express 6 AM report. Stops (and exits non-zero for the alert) if data is late or a test fails.
+set -euo pipefail
+cd "$(dirname "$0")"
+source .venv/bin/activate
+dbt source freshness
+dbt build
+EOF
+chmod +x run_6am.sh &amp;&amp; ./run_6am.sh; echo "exit code: $?"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>1 of 1 START freshness of raw.deliveries ...................... [RUN]
+1 of 1 ERROR STALE freshness of raw.deliveries ................ [ERROR STALE in 0.02s]
+exit code: 1</pre>
+</div>
+<div class="success-card">✅ Check: Freshness reports <code>ERROR STALE</code> and the script stops before building, with a non-zero exit code a scheduler can alert on.</div>
+<div class="info-card"><p>💡 The sample data was loaded on 8–9 December 2026, so unless you run this within a day of that, it's stale, which is exactly what a missed 05:30 delivery would look like. To see it pass, append a row with today's <code>loaded_at</code> time, or remove the freshness line from the script temporarily.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ Describe what happens at 06:00 in each case: fresh good data, fresh bad data, and no new data. Who should be alerted, and how?</span>
+<textarea data-doc-title="Block 6 - The 6 AM plan"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>dbt Core and dbt-duckdb</td><td>Open source, runs locally</td><td>$0.00</td></tr>
+<tr><td>DuckDB</td><td>Open source, runs locally</td><td>$0.00</td></tr>
+<tr><td>GitHub Codespace (optional)</td><td>About 1.5 hours</td><td>$0.00 within the free allowance</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>The whole pipeline runs free on one small machine. Moving it to a cloud warehouse changes only <code>profiles.yml</code>; the warehouse then charges for storage and compute, and incremental models are what keep that bill small as data grows. A hosted scheduler such as dbt Cloud, GitHub Actions or a cloud scheduler is the usual way to run it at 06:00.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate the cost of one wrong report (a wrong decision, a public correction, lost trust) and compare it with the time it takes to maintain the tests.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why did dbt skip the report instead of building it with a warning?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. How did you decide that 'returned' needed the test changed, but duplicates needed the model changed?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. What can go wrong with incremental models, and what protects against it?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. What does a freshness check catch that tests can't?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Explain to Sarah, in four or five sentences, how the report is now built, what stops a wrong number reaching her, how late corrections are handled, and what happens when the data doesn't arrive. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Data Lab 2</h2></div>
+<div class="architecture-card">
+<pre>
+ sources: data/deliveries.csv, data/riders.csv (freshness: warn 12 h, error 24 h)
+ staging: stg_deliveries (types, lowercase status, latest copy per delivery_id), stg_riders
+ tests: unique, not_null, accepted_values (incl. returned), relationships to stg_riders
+ fct_deliveries: incremental, unique_key delivery_id, on_time flag → 250 rows
+ daily_report: per day and zone, with a returned column
+ run_6am.sh: dbt source freshness &amp;&amp; dbt build
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how dbt organises SQL into sources and models with a dependency graph, how to declare data tests and why a failing test should stop downstream models, how to tell a schema change from bad data, how to deduplicate with QUALIFY, how incremental models apply corrections with a unique key, and how documentation, lineage and freshness checks make a pipeline trustworthy.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Sarah what you built, what happened when day two broke the rules, how corrections and late data are handled, and what she'll see on a bad morning.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the tests cover the rules you know today; when the app team changes the data again, the tests and the report must be updated together, so they should tell the data team before releasing changes.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Add a Business Rule Test</h2></div>
+<div class="info-card">
+<p>Sarah says a delivery can't be marked delivered before it was promised minus 2 hours (that would mean a clock error in the app). Write a <em>singular test</em>: a file <code>tests/delivered_too_early.sql</code> containing a SELECT that returns the offending rows from <code>fct_deliveries</code>. Run <code>dbt test --select delivered_too_early</code>. Then set it to warn instead of fail by adding <code>{{ config(severity='warn') }}</code> at the top, and explain when a warning is the better choice.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>dbt Analytics Engineering / Google Professional Data Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="data-lab-2">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> In dbt, a unique test on a staging model fails. What happens to models that depend on it when using dbt build?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>They are skipped</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>They are deleted</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>They are built from the previous version of the staging model</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>They are built with a warning</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> dbt build runs tests in dependency order and skips downstream nodes when a test fails.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A source system adds a valid new status value, causing an accepted_values test to fail. What is the BEST response?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Convert the new status to an existing one</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Delete the rows with the new status</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Remove the test</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Add the new value to the accepted values and update models that depend on status</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> A genuine schema or meaning change requires updating the rule and handling the new value deliberately.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> An incremental model has unique_key set to delivery_id. A corrected row for an existing delivery_id arrives. What happens on the next run?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A second row is added</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The existing row is replaced with the corrected one</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The correction is ignored</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The run fails</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> With a unique key, incremental models update matching rows instead of appending duplicates.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Duplicate rows reached an incremental table before tests were added. After fixing the model, what is needed to remove them?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Adding a not_null test</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A full refresh of the incremental model</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Running dbt docs generate</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Nothing, they disappear on the next run</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Incremental runs only process new rows, so existing bad rows remain until the model is rebuilt with --full-refresh.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> All tests pass, but the 05:30 data file never arrived and the report shows yesterday's numbers. Which dbt feature detects this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Source freshness checks</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Documentation</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Seeds</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Data tests</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Freshness compares the latest loaded timestamp with the current time and warns or errors when data is late.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Leave the virtual environment: <code>deactivate</code></li>
+<li>Delete the folder if you're finished: <code>rm -rf ~/boda</code></li>
+<li>If you used a Codespace, stop it</li>
+</ol>
+<div class="success-card">✅ Check: Nothing to check: no cloud resources were created.</div>
+<div class="info-card"><p>Keep the project: it's a complete, tested dbt example for your portfolio.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>DevOps Lab 1: The Deploy Only One Person Knows How to Do</h2></div>
+<p class="hero-text">A small agency's website is deployed by one developer copying files by hand. You'll build a GitHub Actions pipeline that tests every change and deploys automatically, then protect the main branch.</p>
+<a class="button button-primary" href="devops-lab-1.html">Continue to DevOps Lab 1 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

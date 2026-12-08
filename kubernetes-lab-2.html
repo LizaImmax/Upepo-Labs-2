@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Kubernetes Lab 2 - The Database That Forgot Everything | Upepo Labs">
 <meta property="og:description" content="A scenario-based Kubernetes lab: see an ephemeral database lose its data, then run PostgreSQL as a StatefulSet with a persistent volume, Secrets and ConfigMaps, a namespace with a ResourceQuota and LimitRange, and a NodePort web console.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/kubernetes-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Kubernetes Lab 2 - The Database That Forgot Everything", "description": "A school portal loses every record when its database pod restarts. Give it persistent storage, move its password into a Secret and settings into a ConfigMap, and fence the team into a namespace with quotas.", "url": "https://upepo-labs-2.immaxliza.workers.dev/kubernetes-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["StatefulSets", "Persistent volumes", "Secrets"], "about": "Kubernetes", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Kubernetes Lab 2 - The Database That Forgot Everything", "description": "A school portal loses every record when its database pod restarts. Give it persistent storage, move its password into a Secret and settings into a ConfigMap, and fence the team into a namespace with quotas.", "url": "https://upepo-labs-2.immaxliza.workers.dev/kubernetes-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/kubernetes-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["StatefulSets", "Persistent volumes", "Secrets"], "about": "Kubernetes", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="kubernetes">
@@ -135,13 +137,13 @@ kubectl get storageclass</pre>
 <div class="info-card"><p>💡 kind comes with a storage class called <code>standard</code> that creates volumes as folders on the node. Cloud clusters have their own (for example gp3 disks on EKS, managed disks on AKS, persistent disks on GKE); the manifests stay the same.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Cattle, Pets and Data</h2></div>
 <p class="hero-text">Kubernetes was designed first for <em>stateless</em> apps: any copy can be thrown away and replaced, like the API in Lab 1. Databases are different. Their whole job is to remember. A pod's own filesystem disappears with the pod, so a database that writes there loses everything on every restart, reschedule or upgrade.</p>
 <p class="hero-text">Kubernetes solves this with <strong>persistent volumes</strong> that live independently of pods, and <strong>StatefulSets</strong> that give each database pod a stable name and its own volume. Many teams still choose a managed database service (RDS, Azure Database, Cloud SQL) for production; but whether you run the database or connect to one, the same building blocks, Secrets for passwords, ConfigMaps for settings and namespaces with quotas, apply to every app.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Elimu Online's Monday Mornings</h2></div>
 <div class="scenario-card">
 <p>Elimu Online runs evening revision classes for KCSE candidates in Kisumu and Nakuru. Its developer, Otieno, moved the app to Kubernetes last month, including a PostgreSQL database in a simple Deployment, copied from a blog post.</p>

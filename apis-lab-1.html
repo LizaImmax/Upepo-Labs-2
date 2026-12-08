@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APIs Lab 1 - The Mobile App Reading a Spreadsheet | Upepo Labs</title>
+<meta name="description" content="A free scenario-based API lab: replace a shared spreadsheet with a REST API built in Python with FastAPI, fix a route-order bug, add validation, proper status codes and automatic documentation, and prove it works with automated tests.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/apis-lab-1">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/apis-lab-1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="APIs Lab 1 - The Mobile App Reading a Spreadsheet | Upepo Labs">
+<meta property="og:description" content="A free scenario-based API lab: replace a shared spreadsheet with a REST API built in Python with FastAPI, fix a route-order bug, add validation, proper status codes and automatic documentation, and prove it works with automated tests.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/apis-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "APIs Lab 1 - The Mobile App Reading a Spreadsheet", "description": "A matatu Sacco's driver app reads a shared spreadsheet that breaks weekly. Build a proper REST API with validation, correct status codes and automatic documentation.", "url": "https://upepo-labs-2.immaxliza.workers.dev/apis-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/apis-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["REST", "FastAPI", "OpenAPI"], "about": "APIs and integration", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="apis">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="apis-lab-1">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Free • APIs • REST with FastAPI</p>
+<h1>APIs Lab 1: The Mobile App Reading a Spreadsheet</h1>
+<p class="hero-text">A food delivery app reads its menu straight from a shared spreadsheet, and it crashed on a Friday night when someone typed "1500 RWF" into a price cell. Build a real API between the app and the data, with rules that reject bad input and documentation the app team can trust.</p>
+<p class="hero-text"><em>Maps to API design and development skills used across AWS Certified Developer – Associate, Azure Developer Associate (AZ-204) and Google Professional Cloud Developer: REST, HTTP methods, status codes, validation and OpenAPI</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 60–75 Minutes</span>
+<span>💰 Free: Python and FastAPI on your computer or a GitHub Codespace</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Nothing: this is the first APIs lab. Basic Python helps (functions and dictionaries); every line you add is explained.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Python 3.10 or newer, on your computer or in a free <a href="https://github.com/codespaces" target="_blank" rel="noopener">GitHub Codespace</a></span></label>
+<label><input type="checkbox"><span>A text editor (VS Code is ideal) and two terminal windows</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. FastAPI, its server and pytest are open source and run on your machine</span></label>
+<label><input type="checkbox"><span>About 1 hour 15 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Install FastAPI and Download the Starter</h2></div>
+<pre>mkdir -p ~/chakula &amp;&amp; cd ~/chakula
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install --quiet "fastapi[standard]" pytest
+curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/apis/chakula-api/app.py
+curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/apis/chakula-api/menu.json
+cat app.py</pre>
+<div class="info-card"><p>💡 You'll keep the API running in one terminal and send requests from a second one. In each new terminal, run <code>cd ~/chakula &amp;&amp; source .venv/bin/activate</code> first. The restaurant and menu are fictional.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>What an API Is, and Why Not a Spreadsheet</h2></div>
+<p class="hero-text">An <strong>API</strong> (application programming interface) is a doorway one program uses to talk to another. A <strong>REST API</strong> does it over HTTP, the same protocol as the web: the app sends a request such as <code>GET /items/3</code> and gets back data, usually as JSON, plus a <strong>status code</strong> that says what happened (200 OK, 201 Created, 404 Not Found, 422 invalid input).</p>
+<p class="hero-text">A spreadsheet has no doorway: anyone can type anything into any cell, and every app reading it must cope. An API puts rules in between. It decides what a valid price is, rejects anything else with a clear message, and publishes a description of itself (an <strong>OpenAPI</strong> document) so the app team knows exactly what to send and what they'll get back.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Chakula Express's Friday Night Crash</h2></div>
+<div class="scenario-card">
+<p>Chakula Express delivers food from small restaurants across Kigali. Its mobile app reads the menu, prices and availability from a shared online spreadsheet that restaurant staff edit directly.</p>
+<p>Two Fridays ago, a cashier typed <em>1500 RWF</em> instead of <em>1500</em> into a price cell. The app couldn't read it and crashed for every customer for 50 minutes during the dinner rush. The week before, someone renamed a column and the drinks disappeared.</p>
+<p>The CTO, Aline Uwase, asks: <em>"Put a proper API between the app and the menu. It should refuse bad data with a clear reason, never crash the app, and come with documentation my mobile developers can build against. And I want tests, so we know it still works after every change."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Build a Menu API With Rules</h2></div>
+<div class="success-card">Run the starter API and explore it in its automatic documentation, fix the route-order bug that breaks search, add endpoints to create, update and delete menu items with validation and correct status codes, write automated tests with pytest, and publish the OpenAPI contract for the mobile team.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Which HTTP method and status code fits each action on the menu?</li>
+<li>What makes a price or category valid, and who should enforce it?</li>
+<li>What should the app receive when something is wrong: a crash, or a clear message?</li>
+<li>How will the mobile team know what the API expects?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Tools and Ideas</h2></div>
+<ul class="feature-list">
+<li><strong>FastAPI</strong>: a Python framework for building APIs; it reads your type hints to validate data and generate documentation.</li>
+<li><strong>Pydantic</strong>: the library FastAPI uses to define the shape and rules of data, such as "price is a whole number above 0".</li>
+<li><strong>HTTP methods</strong>: GET reads, POST creates, PATCH changes part of something, DELETE removes.</li>
+<li><strong>Status codes</strong>: 200 OK, 201 Created, 204 No Content, 404 Not Found, 409 Conflict, 422 Unprocessable (invalid input).</li>
+<li><strong>OpenAPI and /docs</strong>: a machine-readable description of every endpoint, shown as interactive documentation.</li>
+<li><strong>pytest and TestClient</strong>: run requests against the API in code and check the answers automatically.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>In production this API would run on a service such as AWS App Runner or Lambda, Azure Container Apps or Google Cloud Run, often behind an API gateway, and store the menu in a database instead of memory. The code you write today wouldn't change much.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Endpoint</strong>: a URL path and method the API answers, such as <code>GET /items</code></li>
+<li><strong>Path parameter</strong>: part of the URL that varies, such as the <code>3</code> in <code>/items/3</code></li>
+<li><strong>Query parameter</strong>: an option after <code>?</code>, such as <code>?category=drinks</code></li>
+<li><strong>Request body</strong>: the JSON data sent with a POST or PATCH</li>
+<li><strong>JSON</strong>: a text format for structured data that almost every language can read</li>
+<li><strong>Validation</strong>: checking input against rules before using it</li>
+<li><strong>Contract</strong>: the agreed shape of requests and responses between an API and its users</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Mobile app / curl / pytest
+   │  HTTP + JSON
+   ▼
+ FastAPI app (app.py) on http://127.0.0.1:8000
+   ├─ GET    /items            list (filter: category, available_only)
+   ├─ GET    /items/search?q=  search by name           ← must come before /items/{item_id}
+   ├─ GET    /items/{item_id}  one item, or 404
+   ├─ POST   /items            create: validated by ItemIn → 201 + Location, 409 duplicate, 422 invalid
+   ├─ PATCH  /items/{item_id}  partial update (ItemUpdate) → 200 or 404
+   └─ DELETE /items/{item_id}  → 204 or 404
+   MENU (in memory, loaded from menu.json)
+ /docs and /openapi.json ── generated automatically from the code
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Spreadsheet, Direct Database Access, or an API?</h2></div>
+<table>
+<thead><tr><th></th><th>App reads a spreadsheet</th><th>App connects to a database</th><th>App calls an API</th></tr></thead>
+<tbody>
+<tr><td>Bad data rejected before it's saved</td><td>No</td><td>Partly (column types)</td><td>Yes, with a reason</td></tr>
+<tr><td>Data layout can change without breaking the app</td><td>No</td><td>No</td><td>Yes, behind the same contract</td></tr>
+<tr><td>Credentials in the mobile app</td><td>A shared link</td><td>Database password (dangerous)</td><td>None needed for a public menu</td></tr>
+<tr><td>Documentation</td><td>None</td><td>Table definitions</td><td>OpenAPI, generated</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> the API is a promise. The data behind it can change; the promise to the app doesn't.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Aline, without jargon, why typing "1500 RWF" crashed the app, and how an API stops that happening.</span>
+<textarea data-doc-title="Checkpoint 1 - Spreadsheet, Direct Database Access, or an API?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Run</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Route order</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Create</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Update</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Tests</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Contract</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Run the Starter and Explore It</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The starter already lists items and finds one by its id. Run it, call it with curl, and open the documentation FastAPI generates from the code, without writing any documentation yourself.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In the first terminal, start the API in development mode (it restarts automatically when you save <code>app.py</code>):</li>
+</ol>
+<pre>fastapi dev app.py</pre>
+<ol start="2">
+<li>In the second terminal, call it:</li>
+</ol>
+<pre>curl -s "localhost:8000/items?category=drinks"; echo
+curl -s localhost:8000/items/3; echo
+curl -s -w " %{http_code}\n" localhost:8000/items/99</pre>
+<ol start="3">
+<li>Open <code>http://localhost:8000/docs</code> in your browser (in a Codespace, open the forwarded port 8000). Expand <strong>GET /items</strong>, click <strong>Try it out</strong>, then <strong>Execute</strong>.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>[{"id":6,"name":"Fresh passion juice","category":"drinks","price_rwf":1500,"available":true},{"id":7,"name":"African tea",…}]
+{"id":3,"name":"Isombe with rice","category":"food","price_rwf":3000,"available":true}
+{"detail":"Item 99 not found"} 404</pre>
+</div>
+<div class="success-card">✅ Check: You get the two drinks, item 3, and a <code>404</code> with a JSON message for item 99. The /docs page lists three endpoints.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the /docs page with GET /items executed</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="block-1 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Search Is Broken: Fix the Route Order</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The app needs search, and <code>app.py</code> already has a search endpoint. Try it. FastAPI checks routes in the order they're written, and that order matters. This is the deliberate debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Search for chips:</li>
+</ol>
+<pre>curl -s -w " %{http_code}\n" "localhost:8000/items/search?q=chips"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"detail":[{"type":"int_parsing","loc":["path","item_id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"search"}]} 422</pre>
+</div>
+<div class="success-card">✅ Check: Instead of search results you get <code>422</code>: FastAPI tried to read <code>search</code> as an item id. Fix it below.</div>
+<div class="debug-card"><strong>🔍 Debug: the first matching route wins</strong>
+<p>Read the error's <code>loc</code>: <code>["path", "item_id"]</code>. The request <code>/items/search</code> matched <code>/items/{item_id}</code> first, because that route is written earlier in the file, and <code>search</code> isn't a whole number. Fixed paths must come before paths with variables that could swallow them.</p>
+<p>In your editor, cut the whole <code>search_items</code> function (from <code>@app.get("/items/search")</code> to its <code>return</code> line) and paste it <strong>above</strong> <code>@app.get("/items/{item_id}")</code>. Save; the server reloads. Then:</p>
+<pre>curl -s "localhost:8000/items/search?q=chips"; echo</pre>
+<p>You should get <em>Chips and salad</em> and <em>Chicken chips</em>.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ Explain the 422 error in your own words. Which part of the error message pointed to the cause?</span>
+<textarea data-doc-title="Block 2 - Route order"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Create Items, With Rules</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>This is where the API earns its place. A Pydantic model states the rules once: names 2 to 60 characters, one of three categories, a whole-number price above 0. FastAPI enforces them on every request, so "1500 RWF" is rejected with a reason instead of crashing anything.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Add the model and the create endpoint to the end of <code>app.py</code> (in a bigger project the imports would go at the top):</li>
+</ol>
+<pre>cat &gt;&gt; app.py &lt;&lt;'EOF'
+# ---------------------------------------------------------------- changes
+from typing import Literal
+
+from fastapi import Response
+from pydantic import BaseModel, Field
+
+
+class ItemIn(BaseModel):
+    name: str = Field(min_length=2, max_length=60)
+    category: Literal["food", "drinks", "extras"]
+    price_rwf: int = Field(gt=0, le=100_000, description="Price in Rwandan francs, whole numbers only")
+    available: bool = True
+
+
+@app.post("/items", status_code=201)
+def create_item(item: ItemIn, response: Response):
+    """Add a menu item. Names must be unique."""
+    if any(i["name"].lower() == item.name.lower() for i in MENU.values()):
+        raise HTTPException(status_code=409, detail=f"An item called '{item.name}' already exists")
+    new_id = max(MENU, default=0) + 1
+    MENU[new_id] = {"id": new_id, **item.model_dump()}
+    response.headers["Location"] = f"/items/{new_id}"
+    return MENU[new_id]
+EOF</pre>
+<ol start="2">
+<li>Send Friday night's bad data, then a good item, then the same item again:</li>
+</ol>
+<pre>curl -s -w " %{http_code}\n" -X POST localhost:8000/items -H "Content-Type: application/json" \
+  -d '{"name": "Rolex", "category": "snacks", "price_rwf": "1500 RWF"}'
+curl -s -i -X POST localhost:8000/items -H "Content-Type: application/json" \
+  -d '{"name": "Rolex (chapati and egg)", "category": "food", "price_rwf": 1500}'
+curl -s -w " %{http_code}\n" -X POST localhost:8000/items -H "Content-Type: application/json" \
+  -d '{"name": "rolex (chapati and egg)", "category": "food", "price_rwf": 1500}'</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"detail":[{"type":"literal_error","loc":["body","category"],"msg":"Input should be 'food', 'drinks' or 'extras'",…},{"type":"int_parsing","loc":["body","price_rwf"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"1500 RWF"}]} 422
+HTTP/1.1 201 Created
+location: /items/9
+{"id":9,"name":"Rolex (chapati and egg)","category":"food","price_rwf":1500,"available":true}
+{"detail":"An item called 'rolex (chapati and egg)' already exists"} 409</pre>
+</div>
+<div class="success-card">✅ Check: Bad data gets <code>422</code> listing <em>both</em> problems, a good item gets <code>201</code> with a <code>Location</code> header, and a duplicate gets <code>409</code>.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Aline asks why the API lists every problem at once. So the restaurant's screen can show all the mistakes together, instead of making the cashier fix them one at a time.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ Why is 422 right for the bad price and 409 right for the duplicate, rather than 400 or 500 for both?</span>
+<textarea data-doc-title="Block 3 - Status codes"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Update and Delete</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Restaurants change prices and run out of dishes daily. <code>PATCH</code> changes only the fields sent, so marking tilapia available doesn't require resending its name and price. <code>DELETE</code> answers <code>204 No Content</code>: success, with nothing to return.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Add the update model and both endpoints:</li>
+</ol>
+<pre>cat &gt;&gt; app.py &lt;&lt;'EOF'
+class ItemUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=60)
+    category: Literal["food", "drinks", "extras"] | None = None
+    price_rwf: int | None = Field(default=None, gt=0, le=100_000)
+    available: bool | None = None
+
+
+@app.patch("/items/{item_id}")
+def update_item(item_id: int, changes: ItemUpdate):
+    """Change some fields of an item, such as its price or availability."""
+    if item_id not in MENU:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+    MENU[item_id].update(changes.model_dump(exclude_unset=True))
+    return MENU[item_id]
+
+
+@app.delete("/items/{item_id}", status_code=204)
+def delete_item(item_id: int):
+    """Remove an item from the menu."""
+    if MENU.pop(item_id, None) is None:
+        raise HTTPException(status_code=404, detail=f"Item {item_id} not found")
+EOF</pre>
+<ol start="2">
+<li>The tilapia is back and costs a little more; the chilli sauce is discontinued:</li>
+</ol>
+<pre>curl -s -X PATCH localhost:8000/items/4 -H "Content-Type: application/json" \
+  -d '{"available": true, "price_rwf": 7000}'; echo
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8000/items/8
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE localhost:8000/items/8</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{"id":4,"name":"Tilapia and plantain","category":"food","price_rwf":7000,"available":true}
+204
+404</pre>
+</div>
+<div class="success-card">✅ Check: The tilapia now costs 7,000 and is available, with its name unchanged; the first delete returns <code>204</code> and the second <code>404</code>.</div>
+<div class="info-card"><p>💡 The menu lives in memory, so restarting the server brings back the original items. That's fine for learning; a real API would save to a database.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the PATCH response and the two DELETE status codes</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Write Automated Tests</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You've checked the API by hand. Tests check it in under a second, every time anything changes, including the Friday-night case. FastAPI's <code>TestClient</code> sends requests to the app directly, without starting a server.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the tests:</li>
+</ol>
+<pre>cat &gt; test_api.py &lt;&lt;'EOF'
+from fastapi.testclient import TestClient
+
+from app import app
+
+client = TestClient(app)
+
+
+def test_list_drinks_only():
+    r = client.get("/items", params={"category": "drinks"})
+    assert r.status_code == 200
+    assert {i["category"] for i in r.json()} == {"drinks"}
+
+
+def test_missing_item_is_404():
+    assert client.get("/items/999").status_code == 404
+
+
+def test_search_finds_chips():
+    names = [i["name"] for i in client.get("/items/search", params={"q": "CHIPS"}).json()]
+    assert "Chips and salad" in names
+
+
+def test_price_must_be_a_number():
+    r = client.post("/items", json={"name": "Samosa", "category": "food", "price_rwf": "500 RWF"})
+    assert r.status_code == 422
+
+
+def test_create_then_duplicate():
+    item = {"name": "Mandazi (3 pieces)", "category": "food", "price_rwf": 500}
+    first = client.post("/items", json=item)
+    assert first.status_code == 201
+    assert first.headers["location"] == f"/items/{first.json()['id']}"
+    assert client.post("/items", json=item).status_code == 409
+
+
+def test_update_and_delete():
+    new = client.post("/items", json={"name": "Ginger tea", "category": "drinks", "price_rwf": 1200}).json()
+    changed = client.patch(f"/items/{new['id']}", json={"price_rwf": 1300})
+    assert changed.json()["price_rwf"] == 1300
+    assert changed.json()["name"] == "Ginger tea"
+    assert client.delete(f"/items/{new['id']}").status_code == 204
+    assert client.get(f"/items/{new['id']}").status_code == 404
+EOF
+pytest -q</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>......                                                                   [100%]
+6 passed in 0.29s</pre>
+</div>
+<div class="success-card">✅ Check: All 6 tests pass. Try breaking something on purpose (for example, change <code>gt=0</code> to <code>ge=0</code> and test a price of 0) to see a test fail, then undo it.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ Which test would have caught the Friday-night crash, and which would catch the route-order bug coming back?</span>
+<textarea data-doc-title="Block 5 - What the tests protect"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Publish the Contract</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The mobile team shouldn't have to read Python to use the API. FastAPI generates an OpenAPI document from the code, listing every endpoint, parameter, rule and response. Saved and shared, it's the contract both teams build against.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Save the contract and list what it describes:</li>
+</ol>
+<pre>curl -s localhost:8000/openapi.json &gt; openapi.json
+python3 -c "import json; d=json.load(open('openapi.json')); [print(m.upper(), p) for p, ms in d['paths'].items() for m in ms]"
+python3 -c "import json; d=json.load(open('openapi.json')); print(json.dumps(d['components']['schemas']['ItemIn']['properties']['price_rwf'], indent=1))"</pre>
+<ol start="2">
+<li>Open <code>http://localhost:8000/redoc</code> for a reading-friendly version of the same documentation.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>GET /items
+POST /items
+GET /items/search
+GET /items/{item_id}
+PATCH /items/{item_id}
+DELETE /items/{item_id}
+{
+ "type": "integer",
+ "maximum": 100000.0,
+ "exclusiveMinimum": 0.0,
+ "title": "Price Rwf",
+ "description": "Price in Rwandan francs, whole numbers only"
+}</pre>
+</div>
+<div class="success-card">✅ Check: The contract lists all six endpoints, and the price rules (whole number, above 0, at most 100,000) appear in it automatically.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ How does the mobile team use openapi.json? What should happen to it when the API changes?</span>
+<textarea data-doc-title="Block 6 - The contract"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Python, FastAPI, pytest</td><td>Open source, runs locally</td><td>$0.00</td></tr>
+<tr><td>GitHub Codespace (optional)</td><td>About 1 hour</td><td>$0.00 within the free allowance</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Hosting an API this size costs little: serverless platforms such as AWS Lambda, Azure Container Apps and Google Cloud Run include free monthly allowances that a single restaurant menu would barely touch. The 50-minute Friday crash cost Chakula Express every order in the dinner rush.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate the orders and fees lost in the 50-minute crash, and compare them with the cost of building and hosting the API.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why did /items/search match the wrong route, and how would you avoid this in a bigger API?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. What's the difference between 404, 409 and 422, and why does the app care?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. Why validate in the API rather than trusting the app or the restaurant staff?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. What would you need to add before this API holds real data (hint: storage and who may change the menu)?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Explain to Aline, in four or five sentences, what the API does, how it handles bad data, how the mobile team knows how to use it, and what's needed before launch. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>APIs Lab 1</h2></div>
+<div class="architecture-card">
+<pre>
+ app.py (FastAPI): GET /items, GET /items/search, GET /items/{id}, POST /items,
+                  PATCH /items/{id}, DELETE /items/{id}
+ ItemIn / ItemUpdate (Pydantic): name 2–60, category food|drinks|extras, price 1–100,000 RWF
+ Status codes: 200, 201 + Location, 204, 404, 409, 422
+ test_api.py: 6 tests (pytest + TestClient)
+ openapi.json: the contract for the mobile team
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how REST APIs use HTTP methods and status codes, how to build endpoints with FastAPI, why route order matters, how Pydantic models validate input and explain errors, how to write automated API tests with pytest, and how OpenAPI documentation is generated and shared as a contract.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Aline what you built, how it handles the Friday-night input, how the app team will use the contract, and what's left before launch.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> anyone who can reach this API can change the menu, and the data lives only in memory; before launch it needs authentication for changes and a database.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Add Paging to the List</h2></div>
+<div class="info-card">
+<p>When Chakula Express has 2,000 menu items across all restaurants, returning them all in one response will be slow on a mobile connection. Add <code>limit</code> (default 20, maximum 100) and <code>offset</code> (default 0) query parameters to <code>GET /items</code>, using <code>Query(ge=…, le=…)</code> from FastAPI so invalid values get a 422. Write two tests for it. You'll go much further with this in APIs Lab 2.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Developer – Associate / Azure Developer Associate (AZ-204)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="apis-lab-1">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> An API has the routes GET /items/{item_id} (integer) and GET /items/search, declared in that order. Requests to /items/search return 422. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The server needs restarting</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The search route needs authentication</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Query strings are not supported on GET</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The first matching route wins, so 'search' is parsed as an item_id and fails validation</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Routes are matched in order; a fixed path such as /items/search must be declared before the parameterised /items/{item_id}.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A client creates a resource successfully. Which response is MOST appropriate?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>200 OK with no body</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>204 No Content</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>302 Found</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>201 Created with the new resource and a Location header</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> 201 Created signals a new resource; the Location header tells the client where to find it.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A client tries to create an item whose name already exists. Which status code fits best?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>400 Bad Request</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>409 Conflict</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>404 Not Found</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>500 Internal Server Error</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> 409 Conflict indicates the request conflicts with the current state of the resource.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> What is the main benefit of declaring request bodies with typed models and constraints (for example price > 0)?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Invalid input is rejected automatically with a clear 422 before your code runs</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Faster database queries</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The API no longer needs tests</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Responses are encrypted</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Schema validation rejects bad input consistently and documents the rules in the OpenAPI contract.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Why publish an OpenAPI document for an API used by a mobile team?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It is required for status code 201</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It makes the API faster</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It replaces the need for HTTPS</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It is a machine-readable contract that clients can read, test against and generate code from</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> An OpenAPI contract tells clients exactly which paths, fields and rules exist, and can drive client generation and tests.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Stop the server with Ctrl+C</li>
+<li>Leave the virtual environment: <code>deactivate</code></li>
+<li>Delete the folder if you're finished: <code>rm -rf ~/chakula</code></li>
+<li>If you used a Codespace, stop it</li>
+</ol>
+<div class="success-card">✅ Check: Nothing to check: nothing was deployed.</div>
+<div class="info-card"><p>Keep <code>app.py</code> and <code>test_api.py</code>: they're a complete small API for your portfolio.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>APIs Lab 2: The Partner Who Called 50,000 Times an Hour</h2></div>
+<p class="hero-text">One partner's app hammered an API until the company's own customers couldn't order. You'll add API keys, per-client rate limits, pagination, versioning and request logs.</p>
+<a class="button button-primary" href="apis-lab-2.html">Continue to APIs Lab 2 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

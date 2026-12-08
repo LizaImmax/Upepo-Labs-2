@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multicloud Lab 2 - The Backups That Lived Next to the Thing They Protect | Upepo Labs</title>
+<meta name="description" content="A scenario-based multicloud lab: use Terraform to build versioned storage on AWS and Google Cloud, back up across clouds with rclone, fix the label rules that break the first apply, survive a simulated ransomware attack and prove every file came back.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-2">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Multicloud Lab 2 - The Backups That Lived Next to the Thing They Protect | Upepo Labs">
+<meta property="og:description" content="A scenario-based multicloud lab: use Terraform to build versioned storage on AWS and Google Cloud, back up across clouds with rclone, fix the label rules that break the first apply, survive a simulated ransomware attack and prove every file came back.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/multicloud-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Multicloud Lab 2 - The Backups That Lived Next to the Thing They Protect", "description": "A savings group keeps its backups with the same provider as its data. Use one Terraform configuration to build storage on AWS and Google Cloud, copy backups across, and prove you can restore.", "url": "https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/multicloud-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Terraform", "Cross-cloud backup", "rclone"], "about": "Multicloud", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="multicloud">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="multicloud-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational plan • Multicloud • Terraform &amp; Cross-Cloud Backup</p>
+<h1>Multicloud Lab 2: The Backups That Lived Next to the Thing They Protect</h1>
+<p class="hero-text">A freight company kept its backups in the same cloud account as its documents, so one stolen password could destroy both. Use Terraform to put the backups in a different cloud, survive a ransomware drill, and prove with checksums that nothing was lost.</p>
+<p class="hero-text"><em>Maps to HashiCorp Terraform Associate, AWS Certified Solutions Architect – Associate and Google Associate Cloud Engineer: infrastructure as code, object storage, versioning and backup design</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 90–105 Minutes</span>
+<span>💰 Free tools; cloud storage costs a few cents (under $0.10), or $0 on free credits</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Multicloud Lab 1, where you hosted one site on two clouds by hand. Today you describe both clouds in code instead, and the copy goes in one direction only: from the primary to the backup.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>An AWS account with the AWS CLI signed in (<code>aws sts get-caller-identity</code> works)</span></label>
+<label><input type="checkbox"><span>A Google Cloud project with billing enabled (the free trial's credits are enough) and the gcloud CLI signed in</span></label>
+<label><input type="checkbox"><span><a href="https://developer.hashicorp.com/terraform/install" target="_blank" rel="noopener">Terraform</a> 1.5 or newer and <a href="https://rclone.org/install/" target="_blank" rel="noopener">rclone</a> (both free and open source). A GitHub Codespace works well</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>a few cents</strong>. The tools are free. You store about 20 small files in each cloud and copy them across a few times, which costs well under $0.10, and $0 if you're on Google Cloud's free trial credits. Run the clean-up at the end</span></label>
+<label><input type="checkbox"><span>About 1 hour 45 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Install the Tools and Sign In to Both Clouds</h2></div>
+<p>On macOS: <code>brew install terraform rclone</code>. On Linux, WSL or a Codespace:</p>
+<pre>sudo apt-get update &amp;&amp; sudo apt-get install -y unzip
+curl -fsSL https://rclone.org/install.sh | sudo bash
+# Terraform: follow the apt instructions on developer.hashicorp.com/terraform/install
+terraform version &amp;&amp; rclone version | head -1</pre>
+<p>Then give Terraform and rclone credentials for both clouds. Google tools read <em>Application Default Credentials</em>, which is a separate sign-in from <code>gcloud auth login</code>:</p>
+<pre>aws sts get-caller-identity --query Account --output text
+gcloud config set project YOUR_PROJECT_ID
+gcloud auth application-default login
+gcloud services enable storage.googleapis.com</pre>
+<div class="info-card"><p>💡 In a Codespace or Cloud Shell without a browser, add <code>--no-launch-browser</code> to the <code>application-default login</code> command and follow the link it prints.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Backups Belong Somewhere Else</h2></div>
+<p class="hero-text">A backup protects you only if whatever destroys the original can't destroy the backup too. For years that meant tapes taken off-site. In the cloud, the equivalent danger is the <strong>account</strong>: if an attacker gets administrator access, or the account is suspended, every bucket and snapshot in it is at risk together. Modern ransomware gangs look for backups first and delete them before encrypting anything.</p>
+<p class="hero-text">The classic <strong>3-2-1 rule</strong> says: keep 3 copies of your data, on 2 different kinds of storage, with 1 copy somewhere else. Putting the off-site copy in a different cloud provider, with different credentials, is a cheap way to meet it. <strong>Infrastructure as code</strong> tools such as Terraform let you describe both clouds in one set of files, so the setup is reviewable and repeatable.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mizigo Freight's Near Miss</h2></div>
+<div class="scenario-card">
+<p>Mizigo Freight moves containers from the port of Mombasa to Kampala and Kigali. Every delivery note, invoice and customs form is scanned into an S3 bucket. Its "backup" is a nightly copy to a second bucket in the same AWS account.</p>
+<p>Last month a competitor's AWS account was taken over through a leaked access key. The attackers deleted the backup buckets first, then encrypted the documents and demanded payment. Mizigo's operations director, Halima Abdalla, realised Mizigo would have been in exactly the same position.</p>
+<p>Halima's request: <em>"I want a copy of our documents that someone who breaks into our AWS account can't touch. Build it so we can recreate it from code, test that we can really restore, and show me the proof."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Back Up Across Clouds, Then Prove It</h2></div>
+<div class="success-card">Write one Terraform configuration that creates a versioned S3 bucket on AWS and a versioned Cloud Storage bucket on Google Cloud (and fix the label rules that break the first apply), load Mizigo's documents and record their checksums, back them up across clouds with rclone, survive a ransomware drill by restoring older versions, and automate the nightly backup with a check.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why must the backup be out of reach of the credentials that protect the original?</li>
+<li>Why should a backup job copy files but never delete them?</li>
+<li>What does versioning add, and why isn't S3 versioning in the same account enough?</li>
+<li>How do you prove a restore is complete, rather than assume it?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Tools and Services</h2></div>
+<ul class="feature-list">
+<li><strong>Terraform</strong>: describes infrastructure in <code>.tf</code> files; <em>providers</em> (aws, google) translate it into each cloud's API calls, and <em>state</em> records what exists.</li>
+<li><strong>Amazon S3 with versioning</strong>: the primary document store; versioning keeps older copies of overwritten files.</li>
+<li><strong>Google Cloud Storage with Object Versioning</strong>: the backup store in another provider, with a lifecycle rule that removes old versions after 30 days.</li>
+<li><strong>Tags and labels</strong>: AWS <em>tags</em> and Google <em>labels</em> both mark resources for cost reports, but follow different rules.</li>
+<li><strong>rclone</strong>: a free command-line tool that copies and checks files between 70+ storage services, including S3 and Cloud Storage.</li>
+<li><strong>sha256sum</strong>: computes a fingerprint of each file, so you can prove a restored file is byte-for-byte the original.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>Azure Blob Storage works the same way as either side: rclone and Terraform both support it. AWS also offers AWS Backup with cross-account copies; that's a good alternative when a second provider isn't wanted.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Infrastructure as code (IaC)</strong>: creating infrastructure from version-controlled files instead of by clicking</li>
+<li><strong>Provider</strong>: a Terraform plugin for one platform's API</li>
+<li><strong>State</strong>: Terraform's record of the resources it manages</li>
+<li><strong>Object versioning</strong>: keeping previous versions of an object when it's overwritten or deleted</li>
+<li><strong>Generation</strong>: Google Cloud Storage's number for one version of an object</li>
+<li><strong>Checksum (hash)</strong>: a short fingerprint calculated from a file's bytes; any change gives a different value</li>
+<li><strong>RPO and RTO</strong>: how much data you can afford to lose, and how long a restore may take</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ main.tf (one Terraform configuration, two providers)
+   │
+   ├─ AWS eu-west-1 ── S3 bucket mizigo-docs-xxxxxx (versioning, tags) ── docs/ (19 files)
+   │                                   │
+   │                       rclone copy (one way, never deletes)
+   │                                   ▼
+   └─ Google Cloud africa-south1 ── GCS bucket mizigo-backup-xxxxxx
+                                       (Object Versioning, lifecycle: old versions 30 days,
+                                        public access prevented, labels)
+ manifest.sha256 ── the proof: every restored file must match
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Where Should the Backup Live?</h2></div>
+<table>
+<thead><tr><th></th><th>Same bucket, versioning</th><th>Another bucket, same account</th><th>Another cloud, other credentials</th></tr></thead>
+<tbody>
+<tr><td>Accidental overwrite</td><td>Recoverable</td><td>Recoverable</td><td>Recoverable</td></tr>
+<tr><td>Region outage</td><td>Lost while it lasts</td><td>Depends on region</td><td>Recoverable</td></tr>
+<tr><td>Stolen AWS admin key</td><td>Lost</td><td>Lost</td><td>Recoverable</td></tr>
+<tr><td>Extra cost</td><td>Old versions only</td><td>Second copy</td><td>Second copy + data transfer</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> a backup's independence matters more than its location. Different credentials and a one-way copy are what keep it safe.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Halima why the competitor's backups didn't save them, and which single design decision would have.</span>
+<textarea data-doc-title="Checkpoint 1 - Where Should the Backup Live?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Terraform</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Apply</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Documents</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Backup</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Drill</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Automate</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Describe Both Clouds in Terraform</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Writing both buckets as code means anyone can review exactly how the backup is protected, and rebuild it if needed. One configuration can use several providers: Terraform simply talks to each cloud's API.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the project folder and the configuration:</li>
+</ol>
+<pre>mkdir -p ~/mizigo/infra &amp;&amp; cd ~/mizigo/infra
+cat &gt; main.tf &lt;&lt;'EOF'
+terraform {
+  required_providers {
+    aws    = { source = "hashicorp/aws", version = "&gt;= 5.0" }
+    google = { source = "hashicorp/google", version = "&gt;= 5.0" }
+    random = { source = "hashicorp/random", version = "&gt;= 3.0" }
+  }
+}
+
+variable "gcp_project" { type = string }
+
+provider "aws" {
+  region = "eu-west-1"
+}
+provider "google" {
+  project = var.gcp_project
+  region  = "africa-south1"
+}
+
+resource "random_id" "suffix" { byte_length = 3 }
+
+locals {
+  tags = { Project = "MizigoDocs", Owner = "Operations", CostCentre = "OPS-01" }
+}
+
+resource "aws_s3_bucket" "primary" {
+  bucket        = "mizigo-docs-${random_id.suffix.hex}"
+  force_destroy = true
+  tags          = local.tags
+}
+resource "aws_s3_bucket_versioning" "primary" {
+  bucket = aws_s3_bucket.primary.id
+  versioning_configuration { status = "Enabled" }
+}
+
+resource "google_storage_bucket" "backup" {
+  name                        = "mizigo-backup-${random_id.suffix.hex}"
+  location                    = "AFRICA-SOUTH1"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  force_destroy               = true
+  labels                      = local.tags
+  versioning { enabled = true }
+  lifecycle_rule {
+    condition { days_since_noncurrent_time = 30 }
+    action { type = "Delete" }
+  }
+}
+
+output "s3_bucket" { value = aws_s3_bucket.primary.bucket }
+output "gcs_bucket" { value = google_storage_bucket.backup.name }
+EOF
+echo "gcp_project = \"$(gcloud config get-value project)\"" &gt; terraform.tfvars
+terraform init
+terraform validate</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Initializing provider plugins...
+- Installing hashicorp/aws v…
+- Installing hashicorp/google v…
+- Installing hashicorp/random v…
+Terraform has been successfully initialized!
+Success! The configuration is valid.</pre>
+</div>
+<div class="success-card">✅ Check: <code>terraform validate</code> prints <code>Success! The configuration is valid.</code></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ What does each provider block do, and why does the configuration use one shared set of tags?</span>
+<textarea data-doc-title="Block 1 - Two providers, one file"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Apply It (and Fix the Label Rules)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p><code>validate</code> only checks the file's syntax. Each cloud checks its own rules when Terraform actually creates something. AWS tags allow capital letters; Google Cloud labels don't. This is the deliberate debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Look at the plan, then apply it:</li>
+</ol>
+<pre>terraform plan
+terraform apply</pre>
+<p>Type <code>yes</code> when asked.</p>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>random_id.suffix: Creation complete after 0s [id=…]
+aws_s3_bucket.primary: Creation complete after 2s [id=mizigo-docs-3fa91c]
+aws_s3_bucket_versioning.primary: Creation complete after 2s
+╷
+│ Error: googleapi: Error 400: Invalid argument., invalid
+│   with google_storage_bucket.backup,</pre>
+</div>
+<div class="success-card">✅ Check: The AWS bucket is created, but the Google bucket fails with an error about an invalid argument (the exact wording varies by provider version). Fix it below.</div>
+<div class="debug-card"><strong>🔍 Debug: tags and labels follow different rules</strong>
+<pre>terraform state list</pre>
+<p>Terraform kept the AWS resources it created: a failed apply is <em>partial</em>, and the next one carries on from the state. The Google bucket failed because label keys and values may only contain <strong>lowercase</strong> letters, numbers, underscores and hyphens, and <code>Project = "MizigoDocs"</code> breaks that. Convert the shared tags for Google, then apply again:</p>
+<pre>sed -i 's|labels                      = local.tags|labels                      = { for k, v in local.tags : lower(k) =&gt; lower(v) }|' main.tf
+grep 'labels' main.tf
+terraform apply
+terraform output</pre>
+<p>On macOS use <code>sed -i ''</code>. This time the plan shows only the Google bucket to add.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ What did the error tell you, why did the AWS bucket still get created, and how did you fix it once for every label?</span>
+<textarea data-doc-title="Block 2 - The label error"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: terraform output showing both bucket names</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Load Mizigo's Documents and Record the Proof</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before backing up anything, record a checksum of every original file. After the drill, these fingerprints are how you'll prove the restore is complete and nothing was quietly corrupted.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Save the bucket names and rclone's settings in one file you can reload later. rclone reads remotes from environment variables, using the same credentials as the AWS CLI and Terraform:</li>
+</ol>
+<pre>cd ~/mizigo
+cat &gt; env.sh &lt;&lt;EOF
+export S3=$(terraform -chdir=infra output -raw s3_bucket)
+export GCS=$(terraform -chdir=infra output -raw gcs_bucket)
+export RCLONE_CONFIG_S3_TYPE=s3
+export RCLONE_CONFIG_S3_PROVIDER=AWS
+export RCLONE_CONFIG_S3_ENV_AUTH=true
+export RCLONE_CONFIG_S3_REGION=eu-west-1
+export RCLONE_CONFIG_GCS_TYPE="google cloud storage"
+export RCLONE_CONFIG_GCS_ENV_AUTH=true
+export RCLONE_CONFIG_GCS_BUCKET_POLICY_ONLY=true
+EOF
+source env.sh &amp;&amp; echo "$S3 -&gt; $GCS"</pre>
+<ol start="2">
+<li>Create the sample documents, record their checksums and upload them to the primary bucket:</li>
+</ol>
+<pre>mkdir -p docs
+for i in $(seq -w 1 12); do
+  printf "Delivery note DN-2026-%s\nRoute: Mombasa to Kampala\nContainer: MSKU%s7731\nReceived in good order\n" $i $i &gt; docs/delivery-note-$i.txt
+done
+for i in $(seq -f %02g 1 6); do
+  printf "Invoice INV-%s\nCustomer: Ziwa Traders\nAmount: KES %s,500\n" $i $((10#$i * 12)) &gt; docs/invoice-$i.txt
+done
+printf "id,container,status\n1,MSKU017731,delivered\n2,MSKU027731,in transit\n" &gt; docs/shipments.csv
+(cd docs &amp;&amp; sha256sum * &gt; ../manifest.sha256)
+wc -l manifest.sha256
+aws s3 cp docs s3://$S3/docs/ --recursive --only-show-errors
+rclone lsf s3:$S3/docs | wc -l</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>mizigo-docs-3fa91c -&gt; mizigo-backup-3fa91c
+19 manifest.sha256
+19</pre>
+</div>
+<div class="success-card">✅ Check: The manifest has 19 lines and rclone lists 19 files in the S3 bucket.</div>
+<div class="info-card"><p>💡 On macOS, <code>sha256sum</code> may be missing: use <code>shasum -a 256</code> in its place (and <code>shasum -a 256 -c</code> later).</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ Why record checksums before the first backup, and what would you be unable to prove without them?</span>
+<textarea data-doc-title="Block 3 - Why checksums?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Back Up Across Clouds</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The backup copies from AWS to Google Cloud. It uses <code>rclone copy</code>, not <code>rclone sync</code>: <code>sync</code> makes the destination match the source exactly, which means a ransomware deletion in AWS would be faithfully repeated in the backup the next night.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Run the first backup and check it:</li>
+</ol>
+<pre>rclone copy s3:$S3/docs gcs:$GCS/docs --checksum -v 2&gt;&amp;1 | tail -3
+rclone check s3:$S3/docs gcs:$GCS/docs --one-way</pre>
+<ol start="2">
+<li>Look at the backup from Google's side, including each file's generation number:</li>
+</ol>
+<pre>gcloud storage ls gs://$GCS/docs/ | wc -l
+gcloud storage ls --all-versions gs://$GCS/docs/invoice-01.txt</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>INFO  : Transferred:   19 / 19, 100%
+NOTICE: S3 bucket mizigo-docs-3fa91c path docs: 0 differences found
+NOTICE: S3 bucket mizigo-docs-3fa91c path docs: 19 matching files
+19
+gs://mizigo-backup-3fa91c/docs/invoice-01.txt#1765191234567890</pre>
+</div>
+<div class="success-card">✅ Check: <code>rclone check</code> reports <code>0 differences found</code> and <code>19 matching files</code>.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Halima asks why the backup doesn't just mirror the bucket. Because a mirror copies mistakes and attacks too. A one-way copy that never deletes, plus versioning, means the backup only ever gains history.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: rclone check showing 19 matching files and 0 differences</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Ransomware Drill: Restore Every File</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now the attack. The "attackers" encrypt three files and delete the rest, and the nightly backup runs before anyone notices. Even <code>copy</code> overwrites the good backups of the encrypted files. Versioning is what saves you: the originals are still there as older generations.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Simulate the attack, then the nightly backup that runs afterwards:</li>
+</ol>
+<pre>for f in invoice-01.txt invoice-02.txt shipments.csv; do
+  echo "ENCRYPTED BY KUFULI. PAY 2 BTC TO RECOVER" | aws s3 cp - s3://$S3/docs/$f
+done
+aws s3 rm s3://$S3/docs/ --recursive --exclude "invoice-0[12].txt" --exclude "shipments.csv" --only-show-errors
+rclone lsf s3:$S3/docs
+rclone copy s3:$S3/docs gcs:$GCS/docs --checksum
+gcloud storage cat gs://$GCS/docs/invoice-01.txt</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>invoice-01.txt
+invoice-02.txt
+shipments.csv
+ENCRYPTED BY KUFULI. PAY 2 BTC TO RECOVER</pre>
+</div>
+<div class="success-card">✅ Check: Only three files remain in S3, and the current backup of <code>invoice-01.txt</code> is the encrypted one. Recover below.</div>
+<div class="debug-card"><strong>🔍 Recover: older generations still hold the originals</strong>
+<pre>gcloud storage ls --all-versions gs://$GCS/docs/invoice-01.txt</pre>
+<p>There are two generations: the original and the encrypted one. Copy the oldest generation of each damaged file back over the live version, then restore the whole folder to AWS and check every file against the manifest:</p>
+<pre>for f in invoice-01.txt invoice-02.txt shipments.csv; do
+  old=$(gcloud storage ls --all-versions gs://$GCS/docs/$f | sort -t'#' -k2 -n | head -1)
+  gcloud storage cp "$old" gs://$GCS/docs/$f
+done
+rclone copy gcs:$GCS/docs s3:$S3/docs --checksum
+rm -rf restored &amp;&amp; rclone copy s3:$S3/docs restored
+(cd restored &amp;&amp; sha256sum -c ../manifest.sha256) | tail -4
+(cd restored &amp;&amp; sha256sum -c --quiet ../manifest.sha256) &amp;&amp; echo "ALL 19 FILES VERIFIED"</pre></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ List the steps of your restore in order, how long it took, and how the manifest proves it's complete.</span>
+<textarea data-doc-title="Block 5 - The restore"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: the ALL 19 FILES VERIFIED line</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Automate the Nightly Backup and Check for Drift</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A backup nobody checks will fail silently one day. The nightly job should copy, verify, and log a clear result. And because the buckets are code, <code>terraform plan</code> can show whether anyone has changed them by hand since.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Write the backup job:</li>
+</ol>
+<pre>cat &gt; backup.sh &lt;&lt;'EOF'
+#!/usr/bin/env bash
+# Nightly Mizigo backup: AWS S3 -&gt; Google Cloud Storage. Copies, never deletes.
+set -uo pipefail
+source "$HOME/mizigo/env.sh"
+LOG="$HOME/mizigo/backup.log"
+stamp() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+if rclone copy "s3:$S3/docs" "gcs:$GCS/docs" --checksum 2&gt;&gt;"$LOG" &amp;&amp; \
+   rclone check "s3:$S3/docs" "gcs:$GCS/docs" --one-way 2&gt;&gt;"$LOG"; then
+  echo "$(stamp) OK backup verified" &gt;&gt; "$LOG"
+else
+  echo "$(stamp) FAILED see errors above" &gt;&gt; "$LOG"; exit 1
+fi
+EOF
+chmod +x backup.sh &amp;&amp; ./backup.sh &amp;&amp; tail -1 backup.log</pre>
+<ol start="2">
+<li>Schedule it for 01:30 every night (on a server you'd use cron or a scheduled job; this shows the line), then check the buckets haven't drifted from the code:</li>
+</ol>
+<pre>echo "30 1 * * * $HOME/mizigo/backup.sh"
+terraform -chdir=infra plan -detailed-exitcode; echo "plan exit code: $?"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>2026-12-08T09:41:07Z OK backup verified
+30 1 * * * /home/you/mizigo/backup.sh
+No changes. Your infrastructure matches the configuration.
+plan exit code: 0</pre>
+</div>
+<div class="success-card">✅ Check: The log's last line says <code>OK backup verified</code> and <code>terraform plan</code> exits with code 0 (no drift).</div>
+<div class="info-card"><p>💡 <strong>Finish the independence.</strong> In production, the backup job runs with a Google service account that can only <em>create</em> objects in this bucket (the <code>roles/storage.objectCreator</code> role), and a read-only AWS role. Then a stolen key on either side can't delete the backup. Plan exit code 2 would mean someone changed a bucket by hand.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ How would Halima find out if the backup failed tonight? What would you add so she's told without reading a log?</span>
+<textarea data-doc-title="Block 6 - Monitoring the backup"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Terraform and rclone</td><td>Free, open source</td><td>$0.00</td></tr>
+<tr><td>Amazon S3 (eu-west-1)</td><td>19 small files plus old versions, a few hundred requests</td><td>Under $0.01</td></tr>
+<tr><td>Google Cloud Storage (africa-south1)</td><td>19 small files plus old versions and soft-deleted copies</td><td>Under $0.01</td></tr>
+<tr><td>Data transfer AWS → Google</td><td>Under 1 MB, a few times</td><td>Under $0.01 (AWS includes 100 GB free out per month)</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>At Mizigo's real size, say 200 GB of scans, a second copy in Cloud Storage is roughly $4 to $5 a month, plus transfer for new files only. Paying a ransom, or losing customs records, costs far more. The tools in this lab are free; the Foundational plan pays for the lab guidance, checks and certificate, not for cloud usage.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate the monthly cost of backing up 200 GB to another cloud, and compare it with a week of Mizigo being unable to prove deliveries or send invoices.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why did the backup use rclone copy instead of sync, and what still went wrong in the drill?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Why is S3 versioning in the same account not enough on its own?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. What did the label error teach you about writing one configuration for two clouds?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. What are Mizigo's RPO and RTO with a nightly backup and the restore you practised?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Explain to Halima, in four or five sentences, where the backup now lives, why an attacker in the AWS account can't destroy it, what the drill proved, and what should be done next. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Multicloud Lab 2</h2></div>
+<div class="architecture-card">
+<pre>
+ infra/main.tf ── Terraform: aws + google + random providers
+   ├─ S3 mizigo-docs-xxxxxx: versioning, tags Project/Owner/CostCentre
+   └─ GCS mizigo-backup-xxxxxx: versioning, 30-day lifecycle for old versions,
+                                public access prevented, lowercase labels
+ backup.sh ── rclone copy (one way) + rclone check ── backup.log
+ manifest.sha256 ── 19 checksums, verified after the restore
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how to manage two cloud providers from one Terraform configuration, why AWS tags and Google labels need different formats, how to back up across clouds with rclone, why a backup must copy and never mirror deletions, how versioning lets you recover overwritten files, and how to prove a restore with checksums.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Halima what you built, how the drill went, what the checksums proved, and the next steps to make the backup fully independent.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> this lab used your own credentials for both clouds; in production the backup job needs its own narrowly scoped identities, or a stolen key could still reach the backup.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Lock the Backup Against Deletion</h2></div>
+<div class="info-card">
+<p>Object versioning protects against overwrites, but someone with enough rights can still delete old versions. Look up Cloud Storage <em>bucket retention policies</em> and <em>Bucket Lock</em>. Note that a bucket can't use a retention policy and Object Versioning together, so design it on a new bucket with Terraform: a 7-day retention policy (not locked, so you can still clean up), then try to delete a file with <code>gcloud storage rm</code> and read the error. Write down when you'd lock it permanently and why that decision can't be undone.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>HashiCorp Terraform Associate / AWS Solutions Architect – Associate</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="multicloud-lab-2">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A company's backups are stored in a second S3 bucket in the same AWS account as the data. Which threat are they MOST exposed to?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An attacker with administrator access to the account</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>High read latency</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>An accidental overwrite of one file</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A single disk failure</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Anyone who controls the account controls both buckets. Backups need separate credentials or a separate account or provider.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A nightly job uses a tool that makes the destination match the source exactly, including deletions. Ransomware deletes most source files. What happens at the next run?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The job refuses to run</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The backup is unaffected</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Deleted files are restored to the source</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The deletions are repeated in the backup</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> A mirror copies deletions too. Backups should copy one way and never delete, ideally with versioning.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A Terraform apply creates an AWS bucket, then fails while creating a Google Cloud bucket. What does the next terraform apply do after the error is fixed?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Creates only the resources still missing, using the state</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Creates a second AWS bucket</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Requires terraform init first</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Deletes the AWS bucket and starts again</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> State records what was created, so a later apply only makes the remaining changes.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A shared Terraform tag map with Project = "MizigoDocs" is applied as labels to a Google Cloud resource and fails. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Google labels can't contain hyphens</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Labels need a region prefix</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Google label keys and values must be lowercase</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Google resources don't support labels</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Google Cloud labels allow only lowercase letters, numbers, underscores and hyphens, unlike AWS tags.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> After restoring 19 files from backup, how can an engineer BEST prove the restore is complete and unaltered?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Check the bucket's total size</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Compare each file's checksum with a manifest recorded before the incident</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Open a few files and read them</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Count the files</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Checksums recorded in advance prove every file is byte-for-byte identical to the original.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Destroy both buckets and everything in them: <code>terraform -chdir=infra destroy</code> (type <code>yes</code>)</li>
+<li>Remove the Application Default Credentials if you don't need them: <code>gcloud auth application-default revoke</code></li>
+<li>Delete the local folder if you're finished: <code>rm -rf ~/mizigo</code></li>
+</ol>
+<div class="success-card">✅ Check: <code>terraform -chdir=infra state list</code> prints nothing, and neither bucket appears in <code>aws s3 ls</code> or <code>gcloud storage ls</code>.</div>
+<div class="info-card"><p>Both buckets use <code>force_destroy = true</code> so the destroy can remove their files and old versions. Never set that on a real backup bucket.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>AI Lab 1: The Clinic Inbox Nobody Can Keep Up With</h2></div>
+<p class="hero-text">A clinic gets hundreds of patient messages a day and urgent ones get buried. You'll train a small text classifier with free tools, measure it honestly and tune it so urgent messages are almost never missed.</p>
+<a class="button button-primary" href="ai-lab-1.html">Continue to AI Lab 1 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

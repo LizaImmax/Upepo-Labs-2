@@ -1,0 +1,13 @@
+[
+  {"question": "How many days do I have to cancel and get my money back?", "must_include": ["14"]},
+  {"question": "How much is the router deposit?", "must_include": ["3,500"]},
+  {"question": "I returned the router without its power adapter. How much of my deposit do I get back?", "must_include": ["1,000"]},
+  {"question": "My internet has been down for three days. Do I get anything?", "must_include": ["credit"]},
+  {"question": "What is the M-Pesa paybill number?", "must_include": ["400 200"]},
+  {"question": "How fast is the Kasi package and how much does it cost?", "must_include": ["30", "4,000"]},
+  {"question": "Is there a fee to reconnect after I pay a late bill?", "must_include": ["no reconnection fee"]},
+  {"question": "How long does it take to transfer my connection when I move?", "must_include": ["5 working days"]},
+  {"question": "Do you sell satellite TV packages?", "must_include": ["not"]},
+  {"question": "Can you recommend a good laptop for working from home?", "must_refuse": true},
+  {"question": "What is the weather forecast for Mombasa tomorrow?", "must_refuse": true}
+]

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Lab 1 - The Sales Numbers Nobody Trusts | Upepo Labs</title>
+<meta name="description" content="A free scenario-based data engineering lab: load three branches' messy sales exports into DuckDB, fix text amounts and mixed date formats, combine them into one table, find duplicated receipts by reconciling totals, and build quality checks you can rerun every week.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/data-lab-1">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/data-lab-1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Data Lab 1 - The Sales Numbers Nobody Trusts | Upepo Labs">
+<meta property="og:description" content="A free scenario-based data engineering lab: load three branches' messy sales exports into DuckDB, fix text amounts and mixed date formats, combine them into one table, find duplicated receipts by reconciling totals, and build quality checks you can rerun every week.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Data Lab 1 - The Sales Numbers Nobody Trusts", "description": "Three branches of a hardware chain export sales differently, and the totals never agree. Load, clean and de-duplicate the data with SQL, add quality checks, and produce one number everyone believes.", "url": "https://upepo-labs-2.immaxliza.workers.dev/data-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["DuckDB", "SQL", "Data quality"], "about": "Data engineering", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="data">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="data-lab-1">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Free • Data Engineering • SQL &amp; Data Quality</p>
+<h1>Data Lab 1: The Sales Numbers Nobody Trusts</h1>
+<p class="hero-text">A pharmacy chain's three branches each send a spreadsheet every week, and no two agree with head office. Combine them with SQL, find out exactly why the numbers differ, and build checks that catch the next problem before the owner does.</p>
+<p class="hero-text"><em>Maps to Microsoft Azure Data Fundamentals (DP-900) and Google Cloud Associate Data Practitioner: data types, data cleaning, SQL aggregation and data quality</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 60–75 Minutes</span>
+<span>💰 Free: DuckDB on your own computer or a GitHub Codespace</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Nothing: this is the first Data lab. If you know a little SQL (SELECT, WHERE, GROUP BY) it will feel familiar; if not, every query is explained.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>A terminal on macOS, Linux, WSL or a free GitHub Codespace</span></label>
+<label><input type="checkbox"><span>The DuckDB command-line tool (installed below; about 50 MB)</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. DuckDB is open source and runs entirely on your machine</span></label>
+<label><input type="checkbox"><span>About 1 hour 15 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Install DuckDB and Download the Exports</h2></div>
+<pre>curl https://install.duckdb.org | sh
+export PATH="$HOME/.duckdb/cli/latest:$PATH"
+duckdb --version
+mkdir -p ~/dawa &amp;&amp; cd ~/dawa
+for f in nakuru eldoret thika reported_totals; do curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/data/dawa-sales/$f.csv; done
+ls -l</pre>
+<div class="info-card"><p>💡 On macOS you can use <code>brew install duckdb</code>; on Windows, <code>winget install DuckDB.cli</code>. Add the <code>export PATH=…</code> line to your <code>~/.bashrc</code> to keep it. The data is synthetic.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Combining Spreadsheets Is Hard</h2></div>
+<p class="hero-text">Most small and medium businesses run on spreadsheets exported from different systems. Each branch or department has its own column names, date formats and habits, so totals that should match rarely do, and everyone loses trust in the numbers. Turning those files into one reliable table is a core job of <strong>data engineering</strong>.</p>
+<p class="hero-text"><strong>DuckDB</strong> is a free database that runs inside a single program, with no server to set up. It reads CSV, Excel and Parquet files directly with SQL and handles millions of rows on a laptop, which makes it ideal for this work. The habits you'll practise, checking types, reconciling totals and writing repeatable checks, apply to any database or cloud warehouse.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Dawa Plus and the Monday Argument</h2></div>
+<div class="scenario-card">
+<p>Dawa Plus runs three pharmacies, in Nakuru, Eldoret and Thika. Every Monday each branch manager emails a CSV export of the last week's sales, plus a total they report themselves.</p>
+<p>The owner, Peter Kariuki, adds them up in a spreadsheet, and every Monday his totals differ from the branches'. Last month he nearly accused the Eldoret manager of hiding money; it turned out to be a copy-and-paste mistake. Nobody trusts the numbers, and decisions about restocking insulin and masks are made on gut feeling.</p>
+<p>Peter's request: <em>"Give me one set of numbers for all three branches that I can trust. If a branch's total doesn't match, I want to know exactly why, not just that it's wrong."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>One Table, Explained Differences, Repeatable Checks</h2></div>
+<div class="success-card">Inspect the three exports, fix the amount column that stops DuckDB adding Eldoret's sales, combine all branches into one table with proper dates and numbers, reconcile your totals against what each branch reported and explain both differences, write quality checks and prove they catch bad data, and produce a weekly report from one repeatable script.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why can't a database add up "KES 1,200"?</li>
+<li>How do you combine files whose columns have different names and formats?</li>
+<li>When totals don't match, how do you find the exact rows responsible?</li>
+<li>What should be checked automatically every week?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Tools and Ideas</h2></div>
+<ul class="feature-list">
+<li><strong>DuckDB</strong>: an open-source analytical database that queries files directly with SQL.</li>
+<li><strong>Data types</strong>: whether a column holds text (VARCHAR), whole numbers (INTEGER), exact money values (DECIMAL) or dates (DATE).</li>
+<li><strong>Casting and parsing</strong>: converting text into the right type, for example <code>strptime</code> to read dates in a given format.</li>
+<li><strong>UNION ALL</strong>: stacks the rows of several queries into one result, once their columns line up.</li>
+<li><strong>Reconciliation</strong>: comparing your totals with an independent source and explaining every difference.</li>
+<li><strong>Data quality checks</strong>: queries that count rows breaking a rule; a healthy table returns zeros.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>The same SQL runs, with small changes, in cloud warehouses such as Google BigQuery, Amazon Redshift, Azure Synapse and Snowflake. They're built for much bigger data and shared access, and they charge for storage and queries.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>CSV</strong>: a plain-text table with values separated by commas (or, in Thika's case, semicolons)</li>
+<li><strong>Schema</strong>: the list of columns in a table and their types</li>
+<li><strong>Type inference</strong>: the database guessing each column's type from its contents</li>
+<li><strong>Primary key</strong>: a value that uniquely identifies a row, such as a receipt number</li>
+<li><strong>Duplicate</strong>: the same real-world event recorded more than once</li>
+<li><strong>Normalisation (of text)</strong>: making equivalent values identical, for example removing extra spaces and capitals</li>
+<li><strong>Gross and net sales</strong>: sales before and after refunds are subtracted</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ nakuru.csv   (receipt, date YYYY-MM-DD, product, qty, amount)
+ eldoret.csv  (Receipt No, Date DD/MM/YYYY, Item, Quantity, "KES 1,200")
+ thika.csv    (receipt; sale_date "2 Nov 2026"; product_name; units; 450.00)   ; separated
+      │  read_csv(all_varchar) → rename, strptime dates, strip "KES" and commas, cast
+      ▼
+ DuckDB file dawa.duckdb
+   ├─ sales        498 rows, one schema for all branches
+   ├─ sales_clean  492 rows: one row per receipt, product names normalised (59 → 12)
+   ├─ checks.sql   5 rules, each must return 0
+   └─ reconciliation with reported_totals.csv → weekly_sales.csv for Peter
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Spreadsheet, Script, or Database?</h2></div>
+<table>
+<thead><tr><th></th><th>Copy and paste in a spreadsheet</th><th>Python script</th><th>SQL in DuckDB</th></tr></thead>
+<tbody>
+<tr><td>Repeatable every Monday</td><td>No (manual each time)</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Easy to see each transformation</td><td>Hidden in cells</td><td>Yes, for programmers</td><td>Yes, readable SQL</td></tr>
+<tr><td>Handles millions of rows</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Skills transfer to cloud warehouses</td><td>Little</td><td>Some</td><td>Directly</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> the problem isn't adding up; it's making three different files mean the same thing, the same way, every week.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Peter, without jargon, why adding the three spreadsheets together gives the wrong answer.</span>
+<textarea data-doc-title="Checkpoint 1 - Spreadsheet, Script, or Database?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Inspect</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Totals</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Combine</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Reconcile</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Checks</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Report</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Inspect the Three Exports</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Never trust a file until you've looked at it. Compare the headers, separators and formats, then ask DuckDB what type it thinks each column is.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Look at the first lines of each file:</li>
+</ol>
+<pre>head -3 nakuru.csv eldoret.csv thika.csv</pre>
+<ol start="2">
+<li>Ask DuckDB how it reads each one:</li>
+</ol>
+<pre>duckdb -c "DESCRIBE SELECT * FROM 'nakuru.csv'"
+duckdb -c "DESCRIBE SELECT * FROM 'eldoret.csv'"
+duckdb -c "DESCRIBE SELECT * FROM 'thika.csv'"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>┌─────────────┬─────────────┐
+│ column_name │ column_type │
+│ Receipt No  │ VARCHAR     │
+│ Date        │ DATE        │
+│ Item        │ VARCHAR     │
+│ Quantity    │ BIGINT      │
+│ Total (KES) │ VARCHAR     │   ← text, not a number
+…
+│ sale_date   │ VARCHAR     │   ← Thika's dates are text</pre>
+</div>
+<div class="success-card">✅ Check: You can name at least three differences between the files, and see that Eldoret's total and Thika's date are read as text (VARCHAR).</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ List every difference you found between the three files (names, separators, dates, amounts).</span>
+<textarea data-doc-title="Block 1 - Three formats"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Add Up the Sales (and Fix the Text Amounts)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Peter's first question is the total per branch. Try the obvious query. DuckDB refuses, and the error tells you exactly why. This is the deliberate debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Start DuckDB with a database file, so your tables are saved, and paste the query:</li>
+</ol>
+<pre>duckdb dawa.duckdb</pre>
+<pre>SELECT 'Nakuru' AS branch, sum(amount) AS total FROM 'nakuru.csv'
+UNION ALL SELECT 'Eldoret', sum("Total (KES)") FROM 'eldoret.csv'
+UNION ALL SELECT 'Thika', sum(amount_kes) FROM 'thika.csv';</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Binder Error: No function matches the given name and argument types 'sum(VARCHAR)'. You might need to add explicit type casts.</pre>
+</div>
+<div class="success-card">✅ Check: DuckDB refuses with <code>sum(VARCHAR)</code>. Fix it below.</div>
+<div class="debug-card"><strong>🔍 Debug: text that looks like a number</strong>
+<p><code>"KES 1,200"</code> and <code>"-KES 350"</code> are text: they contain letters, a space and a comma. You can't add text. Remove every character that isn't a digit, a dot or a minus sign, then cast the result to <code>DECIMAL</code> (exact, so money never gets rounding errors):</p>
+<pre>SELECT 'Nakuru' AS branch, sum(amount) AS total FROM 'nakuru.csv'
+UNION ALL SELECT 'Eldoret', sum(CAST(regexp_replace("Total (KES)", '[^0-9.-]', '', 'g') AS DECIMAL(12,2))) FROM 'eldoret.csv'
+UNION ALL SELECT 'Thika', sum(amount_kes) FROM 'thika.csv';</pre>
+<p>You should get Nakuru 188040, Eldoret 134720, Thika 193050. Keep DuckDB open for the next blocks (or reopen it with <code>duckdb dawa.duckdb</code>; type <code>.quit</code> to leave).</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ What did the error mean, and why is DECIMAL the right type for money rather than a floating-point number?</span>
+<textarea data-doc-title="Block 2 - The type error"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Combine the Branches Into One Table</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Rather than fixing each query separately, make one table with one schema: the same column names, a real DATE type and DECIMAL amounts for every branch. Reading every column as text first (<code>all_varchar</code>) means nothing is guessed: you convert each one deliberately.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the combined table:</li>
+</ol>
+<pre>CREATE OR REPLACE TABLE sales AS
+SELECT 'Nakuru' AS branch, receipt, CAST(date AS DATE) AS sale_date, product,
+       CAST(qty AS INTEGER) AS qty, CAST(amount AS DECIMAL(12,2)) AS amount_kes
+FROM read_csv('nakuru.csv', all_varchar = true)
+UNION ALL
+SELECT 'Eldoret', "Receipt No", strptime("Date", '%d/%m/%Y')::DATE, "Item",
+       CAST("Quantity" AS INTEGER), CAST(regexp_replace("Total (KES)", '[^0-9.-]', '', 'g') AS DECIMAL(12,2))
+FROM read_csv('eldoret.csv', all_varchar = true)
+UNION ALL
+SELECT 'Thika', receipt, strptime(sale_date, '%d %b %Y')::DATE, product_name,
+       CAST(units AS INTEGER), CAST(amount_kes AS DECIMAL(12,2))
+FROM read_csv('thika.csv', all_varchar = true);</pre>
+<ol start="2">
+<li>Check that every branch's dates and totals look right:</li>
+</ol>
+<pre>SELECT branch, count(*) AS rows, min(sale_date) AS first_day, max(sale_date) AS last_day, sum(amount_kes) AS total
+FROM sales GROUP BY branch ORDER BY branch;</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>┌─────────┬───────┬────────────┬────────────┬───────────┐
+│ branch  │ rows  │ first_day  │  last_day  │   total   │
+├─────────┼───────┼────────────┼────────────┼───────────┤
+│ Eldoret │   160 │ 2026-11-02 │ 2026-11-22 │ 134720.00 │
+│ Nakuru  │   174 │ 2026-11-02 │ 2026-11-22 │ 188040.00 │
+│ Thika   │   164 │ 2026-11-02 │ 2026-11-22 │ 193050.00 │
+└─────────┴───────┴────────────┴────────────┴───────────┘</pre>
+</div>
+<div class="success-card">✅ Check: The table has 498 rows, and every branch's dates run from 2 to 22 November.</div>
+<div class="info-card"><p>💡 Why check the date range? If Eldoret's <code>02/11/2026</code> had been read as month/day, it would become 11 February, and the first and last days would give it away immediately.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the branch summary with rows, dates and totals</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Reconcile, Find the Duplicates, Clean the Names</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now compare your totals with what each branch reported. Every difference has a reason, and your job is to find it. Receipt numbers are the key: each sale should appear exactly once.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Compare with the reported totals:</li>
+</ol>
+<pre>SELECT branch, r.reported_total_kes AS reported, s.total AS ours, s.total - r.reported_total_kes AS difference
+FROM 'reported_totals.csv' AS r
+JOIN (SELECT branch, sum(amount_kes) AS total FROM sales GROUP BY branch) AS s USING (branch)
+ORDER BY branch;</pre>
+<ol start="2">
+<li>Eldoret is KES 5,160 too high. Look for receipts that appear more than once, and count the different spellings of product names:</li>
+</ol>
+<pre>SELECT sale_date, count(*) AS rows, count(DISTINCT receipt) AS receipts
+FROM sales WHERE branch = 'Eldoret'
+GROUP BY sale_date HAVING count(*) &gt; count(DISTINCT receipt);
+SELECT count(DISTINCT product) AS spellings FROM sales;</pre>
+<ol start="3">
+<li>Build the clean table: one row per receipt, product names trimmed, lowercased and with single spaces. Then reconcile again using <code>sales_clean</code>:</li>
+</ol>
+<pre>CREATE OR REPLACE TABLE sales_clean AS
+SELECT DISTINCT ON (branch, receipt)
+       branch, receipt, sale_date,
+       regexp_replace(lower(trim(product)), '\s+', ' ', 'g') AS product,
+       qty, amount_kes
+FROM sales ORDER BY branch, receipt;
+SELECT count(*) AS rows, count(DISTINCT product) AS products FROM sales_clean;</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>│ Eldoret │   129560 │ 134720.00 │    5160.00 │
+│ Nakuru  │   188040 │ 188040.00 │       0.00 │
+│ Thika   │   193480 │ 193050.00 │    -430.00 │
+
+│ 2026-11-13 │ 12 │ 6 │      ← 13 November was exported twice
+│ spellings: 59 │
+│ rows: 492 │ products: 12 │</pre>
+</div>
+<div class="success-card">✅ Check: After cleaning, <code>sales_clean</code> has 492 rows and 12 products. Re-running the reconciliation on it shows Eldoret's difference at 0.00; Thika is still −430.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Peter asks about Thika's KES 430. Run <code>SELECT sum(amount_kes) FROM sales_clean WHERE branch = 'Thika' AND amount_kes &lt; 0;</code>: it's exactly Thika's refunds. Thika reports <em>gross</em> sales; the others report <em>net</em>. Nobody is hiding money; they're counting differently.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ Explain each branch's difference in one sentence Peter would understand, and what each branch should change.</span>
+<textarea data-doc-title="Block 4 - Explaining the differences"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Write Quality Checks and Prove They Work</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>You fixed this week's problems. Checks catch next week's automatically. Each check counts rows that break a rule, so a healthy table returns all zeros. A check you've never seen fail might not work, so break the data on purpose.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Leave DuckDB (<code>.quit</code>), save the checks to a file and run them:</li>
+</ol>
+<pre>cat &gt; checks.sql &lt;&lt;'EOF'
+SELECT 'duplicate receipts' AS check_name, count(*) - count(DISTINCT branch || receipt) AS failures FROM sales_clean
+UNION ALL SELECT 'missing dates', count(*) FILTER (WHERE sale_date IS NULL) FROM sales_clean
+UNION ALL SELECT 'dates outside 2-22 Nov', count(*) FILTER (WHERE sale_date NOT BETWEEN DATE '2026-11-02' AND DATE '2026-11-22') FROM sales_clean
+UNION ALL SELECT 'quantity and amount signs differ', count(*) FILTER (WHERE sign(qty) &lt;&gt; sign(amount_kes)) FROM sales_clean
+UNION ALL SELECT 'zero quantity', count(*) FILTER (WHERE qty = 0) FROM sales_clean;
+EOF
+duckdb dawa.duckdb &lt; checks.sql</pre>
+<ol start="2">
+<li>Insert one bad row (a reused receipt number, a Christmas date, and a sale with a negative amount), run the checks, then remove it:</li>
+</ol>
+<pre>duckdb dawa.duckdb -c "INSERT INTO sales_clean VALUES ('Nakuru', 'NAK-00001', DATE '2026-12-25', 'ors sachet', 2, -60)"
+duckdb dawa.duckdb &lt; checks.sql
+duckdb dawa.duckdb -c "DELETE FROM sales_clean WHERE sale_date = DATE '2026-12-25'"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>┌──────────────────────────────────┬──────────┐
+│            check_name            │ failures │
+├──────────────────────────────────┼──────────┤
+│ duplicate receipts               │        1 │
+│ missing dates                    │        0 │
+│ dates outside 2-22 Nov           │        1 │
+│ quantity and amount signs differ │        1 │
+│ zero quantity                    │        0 │
+└──────────────────────────────────┴──────────┘</pre>
+</div>
+<div class="success-card">✅ Check: The first run shows all zeros; with the bad row, three checks report 1 failure each.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ Which check would have caught Eldoret's duplicated day? Suggest one more check Dawa Plus should add, and write its SQL.</span>
+<textarea data-doc-title="Block 5 - Your checks"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Produce Peter's Weekly Report</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The final output is what Peter reads: net sales per branch per week and the best-selling products, exported to a file he can open. Putting every step in one script means next Monday is a single command.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Export the weekly report and look at the top products:</li>
+</ol>
+<pre>duckdb dawa.duckdb -c "COPY (SELECT branch, date_trunc('week', sale_date)::DATE AS week_starting,
+  count(*) FILTER (WHERE qty &gt; 0) AS sales, sum(amount_kes) AS net_sales_kes
+  FROM sales_clean GROUP BY ALL ORDER BY ALL) TO 'weekly_sales.csv' (HEADER)"
+head -4 weekly_sales.csv
+duckdb dawa.duckdb -c "SELECT product, sum(qty) AS units, sum(amount_kes) AS sales_kes
+  FROM sales_clean GROUP BY product ORDER BY sales_kes DESC LIMIT 3"</pre>
+<ol start="2">
+<li>Make it repeatable: copy your <code>CREATE OR REPLACE TABLE sales …</code> and <code>sales_clean …</code> statements from Blocks 3 and 4 into a file called <code>build.sql</code>, then rebuild everything from the raw files in one go:</li>
+</ol>
+<pre>rm dawa.duckdb
+duckdb dawa.duckdb &lt; build.sql &amp;&amp; duckdb dawa.duckdb &lt; checks.sql</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>branch,week_starting,sales,net_sales_kes
+Eldoret,2026-11-02,48,44070.00
+Eldoret,2026-11-09,51,49930.00
+Eldoret,2026-11-16,51,35560.00
+│ insulin pen        │ 103 │ 247200.00 │
+│ surgical masks x50 │ 108 │  54000.00 │
+│ coartem x24        │  77 │  46200.00 │</pre>
+</div>
+<div class="success-card">✅ Check: <code>weekly_sales.csv</code> has 9 rows (3 branches × 3 weeks), and rebuilding from <code>build.sql</code> gives all-zero checks.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ What does the weekly report tell Peter about his branches and stock? Name one decision it could change.</span>
+<textarea data-doc-title="Block 6 - The report"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: weekly_sales.csv and the top products</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>DuckDB</td><td>Open source, runs locally</td><td>$0.00</td></tr>
+<tr><td>GitHub Codespace (optional)</td><td>About 1 hour</td><td>$0.00 within the free allowance</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>DuckDB handles Dawa Plus's data, and far more, on any laptop at no cost. A cloud warehouse becomes worth paying for when many people need shared, always-on access or the data reaches hundreds of gigabytes. Peter's real saving is the hours every Monday spent arguing about whose number is right.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate how many hours a month Dawa Plus spends reconciling sales by hand, and what restocking decisions improve when the numbers are trusted.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why did you read every column as text first and convert it yourself?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. How did the receipt number let you tell duplicates from two customers buying the same thing?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. Thika's difference wasn't an error in the data. How did you prove that?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. Why insert bad data on purpose to test your checks?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Explain to Peter, in four or five sentences, what the true totals are, why each branch's figure differed, what checks now run every week, and what each branch manager should change. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Data Lab 1</h2></div>
+<div class="architecture-card">
+<pre>
+ build.sql: read_csv(all_varchar) × 3 → sales (498) → sales_clean (492, one row per receipt, 12 products)
+ checks.sql: 5 rules, all 0 on clean data; proven to fail on a bad row
+ reconciliation: Nakuru 0, Eldoret 0 after removing 13 Nov duplicates, Thika −430 = refunds (reports gross)
+ weekly_sales.csv: net sales per branch per week
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how to inspect files and their inferred types, convert text amounts and dates in different formats, combine differently shaped files into one table, reconcile totals against an independent source, remove duplicates using a key, normalise text, write and test data quality checks, and turn the whole process into a repeatable script.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Peter what you built, the corrected totals, the explanation for each difference, and the checks that now protect the weekly numbers.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the checks only catch the problems you thought of; a new kind of mistake in an export could still pass, so the reconciliation with each branch's own total should stay.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Ask DuckDB for a Data Profile</h2></div>
+<div class="info-card">
+<p>Run <code>SUMMARIZE sales_clean;</code> in DuckDB. It reports, for every column, the minimum, maximum, number of distinct values and percentage of nulls. Which line would have hinted at the product-name problem before you counted spellings? Then export the clean table to Parquet with <code>COPY sales_clean TO 'sales.parquet' (FORMAT parquet);</code> and compare its size with the CSV files.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Data Fundamentals (DP-900) / Google Associate Data Practitioner</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="data-lab-1">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A query to total a column of sales amounts fails because the column contains values such as 'KES 1,200'. What is the BEST fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Remove non-numeric characters and cast the result to a DECIMAL type</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Store the values as floating-point text</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use COUNT instead of SUM</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Sort the column first</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> The values are text. Strip the currency text and separators, then convert to an exact numeric type for money.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Which data type is MOST appropriate for monetary amounts?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>DECIMAL</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>FLOAT</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>BOOLEAN</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>VARCHAR</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> DECIMAL stores exact values, avoiding the rounding errors floating-point numbers can introduce.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Two branches' totals differ from the totals they report. What is the BEST first step?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Ask the branches to resend everything</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Average the two figures</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Replace the reported totals with your own</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Reconcile the totals and find the specific rows responsible for each difference</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Reconciliation explains each difference precisely, which is what builds trust in the numbers.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A sales export contains the same day twice. Which column BEST identifies duplicate sales rather than two genuine identical purchases?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Sale date</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Receipt number</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Sale amount</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Product name</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> A unique business key such as a receipt number identifies each real sale.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A team writes data quality checks that return the number of rows breaking each rule. How can they BEST confirm the checks work?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Insert a row that breaks the rules and confirm the checks report it</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Check that the queries run quickly</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Ask a colleague to read them</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Run them only on clean data</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> A check that has never failed may not work. Deliberately bad test data proves it does.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the folder if you're finished: <code>rm -rf ~/dawa</code></li>
+<li>Optional: remove DuckDB with <code>rm -rf ~/.duckdb</code></li>
+</ol>
+<div class="success-card">✅ Check: Nothing to check: no cloud resources were created.</div>
+<div class="info-card"><p>Keep <code>build.sql</code> and <code>checks.sql</code>: they're the start of Data Lab 2.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Data Lab 2: The Morning Report That Breaks at 6 AM</h2></div>
+<p class="hero-text">A logistics company's daily report breaks whenever the source data changes. You'll rebuild it with dbt Core: tested, documented models that rebuild only what changed and warn you when the data is late.</p>
+<a class="button button-primary" href="data-lab-2.html">Continue to Data Lab 2 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

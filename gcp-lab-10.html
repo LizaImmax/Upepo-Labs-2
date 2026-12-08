@@ -129,13 +129,13 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 <div class="info-card"><p>💡 Cloud Shell forgets variables when the session restarts. Paste this block again, plus <code>URL</code> from Block 1, if a command later complains about an empty value.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Green Dashboards, Angry Customers</h2></div>
 <p class="hero-text">Most monitoring starts from the inside: is the server running, is CPU normal, is memory fine? All of that can be perfect while customers fail, because of a permission, a bad release or a broken dependency. Site reliability engineering (SRE), the approach Google uses for its own services, starts from the outside instead: <em>what do users actually experience?</em></p>
 <p class="hero-text">SRE gives that a vocabulary. A <strong>service level indicator (SLI)</strong> measures user experience, such as the share of requests that succeed. A <strong>service level objective (SLO)</strong> sets a target, such as 99.5% over 7 days. What's left, 0.5%, is the <strong>error budget</strong>: the amount of failure you can afford. Alerts fire when you're spending that budget too fast, not every time one request fails.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"Your App Is Broken" on Radio Citizen</h2></div>
 <div class="scenario-card">
 <p>Bima Bora sells low-cost motorbike and health cover in Kenya and Tanzania. Customers file claims through a mobile app that calls a claims API. Fast claims are the company's promise: the radio adverts say "Claim in five minutes".</p>
