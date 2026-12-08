@@ -113,7 +113,7 @@
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
 <label><input type="checkbox"><span>An AWS account you can sign in to. New accounts choose a <strong>Free plan</strong> (credits, no charges until you upgrade) or a <strong>Paid plan</strong>; either works for this lab.</span></label>
-<label><input type="checkbox"><span>Two's website files: <a class="download-link" href="assets/labs/aws/two-website/index.html" download>index.html</a> and <a class="download-link" href="assets/labs/aws/two-website/error.html" download>error.html</a>. Save both to one folder on your computer.</span></label>
+<label><input type="checkbox"><span>Jiko's website files: <a class="download-link" href="assets/labs/aws/jiko-website/index.html" download>index.html</a> and <a class="download-link" href="assets/labs/aws/jiko-website/error.html" download>error.html</a>. Save both to one folder on your computer.</span></label>
 <label><input type="checkbox"><span>A modern browser and a way to take screenshots</span></label>
 <label><input type="checkbox"><span>Optional: a phone, to test the site the way an investor would</span></label>
 </div>
@@ -123,7 +123,7 @@
 <div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Into the Console</h2></div>
 <ol>
 <li>Go to <code>console.aws.amazon.com</code> and sign in</li>
-<li>Look at the top-right corner: that's your <strong>Region</strong> selector. Choose a Region close to Two's customers and investors, for example <strong>Europe (Ireland) eu-west-1</strong> or <strong>Africa (Cape Town) af-south-1</strong> if it's enabled on your account, or the default <strong>US East (N. Virginia) us-east-1</strong>. Write down which one you chose. You'll use the same Region in later labs.</li>
+<li>Look at the top-right corner: that's your <strong>Region</strong> selector. Choose a Region close to Jiko's customers and investors, for example <strong>Europe (Ireland) eu-west-1</strong> or <strong>Africa (Cape Town) af-south-1</strong> if it's enabled on your account, or the default <strong>US East (N. Virginia) us-east-1</strong>. Write down which one you chose. You'll use the same Region in later labs.</li>
 <li>If you're signed in as the <strong>root user</strong> (the email address you signed up with), that's OK for today, but Lab 5 will show you why daily work should use a separate identity</li>
 </ol>
 <div class="success-card">✅ Check: You can see the AWS Console home page and you've written down your Region.</div>
@@ -138,24 +138,24 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Investor Demo Day Is Friday</h2></div>
 <div class="scenario-card">
-<p><strong>Two</strong> is a Nairobi meal-kit startup run by two co-founders, Achieng Odhiambo and Moses Kariuki. Their pilot has 412 households, and they've been invited to pitch at an investor demo day this Friday.</p>
-<p>The organisers have asked every startup for a website link to put in the investor pack by Thursday noon. Two has a designer's HTML file, no website, no cloud account history and no technical staff. Achieng explains:</p>
+<p><strong>Jiko</strong> is a Nairobi meal-kit startup run by two co-founders, Ruth and Moses. Their pilot has 412 households, and they've been invited to pitch at an investor demo day this Friday.</p>
+<p>The organisers have asked every startup for a website link to put in the investor pack by Thursday noon. Jiko has a designer's HTML file, no website, no cloud account history and no technical staff. Ruth explains:</p>
 <p><em>"The link has to work on Friday when forty investors open it on their phones. We have almost no money, so it must cost close to nothing. And please don't build something we'll have to look after every week. We need to be cooking, not running servers."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Live by Thursday, Close to $0</h2></div>
-<div class="success-card">Publish Two's landing page on Amazon S3 static website hosting, make exactly the website files public and nothing else, add a friendly error page, prove it works from a phone, and set a budget alert so the founders hear about any spending before it becomes a problem.</div>
+<div class="success-card">Publish Jiko's landing page on Amazon S3 static website hosting, make exactly the website files public and nothing else, add a friendly error page, prove it works from a phone, and set a budget alert so the founders hear about any spending before it becomes a problem.</div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
 <ul class="feature-list">
-<li>Does Two need a server (EC2), or will storage (S3) do the job?</li>
+<li>Does Jiko need a server (EC2), or will storage (S3) do the job?</li>
 <li>Which Region should the website live in, and why?</li>
 <li>AWS blocks public access by default. What is the smallest safe change that lets investors read the site?</li>
-<li>What does Two need to do to avoid a surprise bill?</li>
+<li>What does Jiko need to do to avoid a surprise bill?</li>
 </ul>
 </section>
 
@@ -179,7 +179,7 @@
 <li><strong>Website endpoint</strong>: the special <code>http://bucket.s3-website-region.amazonaws.com</code> address S3 gives a bucket when website hosting is on</li>
 <li><strong>Index document</strong>: the file shown when someone visits the root of the site (usually <code>index.html</code>)</li>
 <li><strong>Error document</strong>: the file shown when a page doesn't exist</li>
-<li><strong>ARN (Amazon Resource Name)</strong>: AWS's unique ID for a resource, such as <code>arn:aws:s3:::two-website-yourname/*</code></li>
+<li><strong>ARN (Amazon Resource Name)</strong>: AWS's unique ID for a resource, such as <code>arn:aws:s3:::jiko-website-yourname/*</code></li>
 <li><strong>403 Forbidden / Access Denied</strong>: "I know what you asked for, and you're not allowed to have it"</li>
 <li><strong>404 Not Found</strong>: "that doesn't exist"</li>
 </ul></div>
@@ -192,10 +192,10 @@
 [Investors' phones and laptops]
             │  HTTP
             ▼
-http://two-website-yourname.s3-website-REGION.amazonaws.com
+http://jiko-website-yourname.s3-website-REGION.amazonaws.com
             │
             ▼
-S3 bucket: two-website-yourname  (static website hosting ON)
+S3 bucket: jiko-website-yourname  (static website hosting ON)
   ├── index.html   ← index document
   └── error.html   ← error document (for any missing page)
   Bucket policy: anyone may GET objects in THIS bucket. Nothing else.
@@ -207,10 +207,10 @@ AWS Budgets: zero-spend alert ──▶ founder's email
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Server or Storage?</h2></div>
-<p class="hero-text">Two's site is a single HTML page with no login, no forms that save data, and no database. A server (Amazon EC2) could host it, but Two would pay for it every hour, have to patch its operating system, and worry about it crashing on Friday. S3 stores the files and serves them directly, scales automatically to any number of investors, and costs fractions of a cent at this size.</p>
+<p class="hero-text">Jiko's site is a single HTML page with no login, no forms that save data, and no database. A server (Amazon EC2) could host it, but Jiko would pay for it every hour, have to patch its operating system, and worry about it crashing on Friday. S3 stores the files and serves them directly, scales automatically to any number of investors, and costs fractions of a cent at this size.</p>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: explain to Achieng why Two doesn't need a server for this website. When <em>would</em> they need one?</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Ruth why Jiko doesn't need a server for this website. When <em>would</em> they need one?</span>
 <textarea data-doc-title="Checkpoint 1 - Server or Storage"></textarea></label>
 </div>
 </section>
@@ -233,7 +233,7 @@ AWS Budgets: zero-spend alert ──▶ founder's email
 
 <!-- BLOCK 1 -->
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create Two's Bucket</h2></div>
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create Jiko's Bucket</h2></div>
 <div class="info-card">
 <strong>Why</strong>
 <p>Every file in S3 lives in a bucket. The bucket's Region decides where the data physically lives, and its name becomes part of the website address.</p>
@@ -244,14 +244,14 @@ AWS Budgets: zero-spend alert ──▶ founder's email
 <li>In the console search bar, type <strong>S3</strong> and open it</li>
 <li>Click <strong>Create bucket</strong></li>
 <li>Bucket type (if asked): <strong>General purpose</strong></li>
-<li>Bucket name: <code>two-website-yourname</code> (lowercase letters, numbers and hyphens only; replace <code>yourname</code> with your name or initials)</li>
+<li>Bucket name: <code>jiko-website-yourname</code> (lowercase letters, numbers and hyphens only; replace <code>yourname</code> with your name or initials)</li>
 <li>Check the Region shown matches the one you wrote down</li>
 <li>Object Ownership: leave <strong>ACLs disabled (recommended)</strong></li>
 <li>Block Public Access settings: leave <strong>Block all public access</strong> ticked for now. You'll change it deliberately in Block 5.</li>
 <li>Leave everything else as default and click <strong>Create bucket</strong></li>
 </ol>
 </div>
-<div class="success-card">✅ Check: <code>two-website-yourname</code> appears in your bucket list with your Region next to it.</div>
+<div class="success-card">✅ Check: <code>jiko-website-yourname</code> appears in your bucket list with your Region next to it.</div>
 <div class="info-card"><p>🪲 <strong>"Bucket with the same name already exists"?</strong> Bucket names are global across every AWS account in the world. Someone (maybe another learner) already has that name. Add more characters, like your initials and a number.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 2</h3>
@@ -299,7 +299,7 @@ AWS Budgets: zero-spend alert ──▶ founder's email
 <li>Index document: <code>index.html</code></li>
 <li>Error document: <code>error.html</code></li>
 <li><strong>Save changes</strong></li>
-<li>Scroll back to <strong>Static website hosting</strong> and copy the <strong>Bucket website endpoint</strong>. It looks like <code>http://two-website-yourname.s3-website-us-east-1.amazonaws.com</code> (some Regions use a dot instead of a dash after <code>s3-website</code>).</li>
+<li>Scroll back to <strong>Static website hosting</strong> and copy the <strong>Bucket website endpoint</strong>. It looks like <code>http://jiko-website-yourname.s3-website-us-east-1.amazonaws.com</code> (some Regions use a dot instead of a dash after <code>s3-website</code>).</li>
 </ol>
 </div>
 <div class="success-card">✅ Check: Static website hosting shows <strong>Enabled</strong> and a Bucket website endpoint. Save the endpoint in your notes.</div>
@@ -310,7 +310,7 @@ AWS Budgets: zero-spend alert ──▶ founder's email
 <div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment: 403 Forbidden</h2></div>
 <div class="info-card">
 <strong>Do: observe</strong>
-<p>Open the website endpoint in your browser. Instead of Two's homepage you get:</p>
+<p>Open the website endpoint in your browser. Instead of Jiko's homepage you get:</p>
 <pre>403 Forbidden
 Code: AccessDenied
 Message: Access Denied</pre>
@@ -370,14 +370,14 @@ Message: Access Denied</pre>
 <tr><td><code>"Effect": "Allow"</code></td><td>This statement grants permission</td></tr>
 <tr><td><code>"Principal": "*"</code></td><td>…to anyone, including people who aren't logged in to AWS</td></tr>
 <tr><td><code>"Action": "s3:GetObject"</code></td><td>…to <em>read</em> (download) a file. Not upload, not delete, not list.</td></tr>
-<tr><td><code>"Resource": "arn:aws:s3:::two-website-yourname/*"</code></td><td>…but only files inside this one bucket</td></tr>
+<tr><td><code>"Resource": "arn:aws:s3:::jiko-website-yourname/*"</code></td><td>…but only files inside this one bucket</td></tr>
 </tbody>
 </table>
-<div class="success-card">✅ Check: Reload the website endpoint: Two's green homepage loads. The bucket now shows a red <strong>Publicly accessible</strong> label in the bucket list. Open it on your phone too.</div>
+<div class="success-card">✅ Check: Reload the website endpoint: Jiko's green homepage loads. The bucket now shows a red <strong>Publicly accessible</strong> label in the bucket list. Open it on your phone too.</div>
 <div class="info-card"><p>🪲 <strong>"Policy has invalid resource"?</strong> The bucket name in the ARN doesn't match exactly, or you deleted <code>/*</code>. <strong>"Access denied" when saving?</strong> Block Public Access is still on; repeat step 1. <strong>Still 403 after saving?</strong> Check that your index document is spelled <code>index.html</code> and the file is called exactly that.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
-<label class="upload-card"><span>📸 Screenshot: Two's homepage loading from the website endpoint (phone or browser)</span>
+<label class="upload-card"><span>📸 Screenshot: Jiko's homepage loading from the website endpoint (phone or browser)</span>
 <input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Website live"></label>
 <label class="doc-card"><span>✍️ In your own words: your policy allows <code>s3:GetObject</code> only. What could an anonymous visitor do if you had written <code>"Action": "s3:*"</code> instead? Name this security principle.</span>
 <textarea data-doc-title="Block 5 - Bucket Policy and Least Privilege"></textarea></label>
@@ -390,13 +390,13 @@ Message: Access Denied</pre>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Add <code>/menu</code> to the end of your website endpoint, for example <code>http://two-website-yourname.s3-website-us-east-1.amazonaws.com/menu</code></li>
-<li>Instead of a raw error, Two's branded "This page isn't on the menu" page appears</li>
+<li>Add <code>/menu</code> to the end of your website endpoint, for example <code>http://jiko-website-yourname.s3-website-us-east-1.amazonaws.com/menu</code></li>
+<li>Instead of a raw error, Jiko's branded "This page isn't on the menu" page appears</li>
 <li>Open your browser's developer tools (<strong>F12</strong> → <strong>Network</strong> tab), reload, and click the first request. Look at the <strong>Status</strong>.</li>
 </ol>
 </div>
 <div class="success-card">✅ Check: The friendly page shows, and the status code is <strong>403</strong>, not 404.</div>
-<div class="info-card"><p>💡 <strong>Why 403 and not 404?</strong> Your policy lets visitors <em>read</em> objects but not <em>list</em> the bucket. When a visitor asks for something that doesn't exist, S3 won't confirm whether it exists to someone who can't list the bucket, so it answers 403 (and still serves your error document). If you also granted <code>s3:ListBucket</code>, missing pages would return 404, but anyone could then list every file in the bucket. For Two, the friendly page matters more than the code. It's a small, real example of S3 not leaking information.</p></div>
+<div class="info-card"><p>💡 <strong>Why 403 and not 404?</strong> Your policy lets visitors <em>read</em> objects but not <em>list</em> the bucket. When a visitor asks for something that doesn't exist, S3 won't confirm whether it exists to someone who can't list the bucket, so it answers 403 (and still serves your error document). If you also granted <code>s3:ListBucket</code>, missing pages would return 404, but anyone could then list every file in the bucket. For Jiko, the friendly page matters more than the code. It's a small, real example of S3 not leaking information.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
 <label class="upload-card"><span>📸 Screenshot: the custom error page with the 404 status visible in DevTools</span>
@@ -472,14 +472,14 @@ Message: Access Denied</pre>
 <tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>For Achieng and Moses:</strong> a small server would have cost roughly $8–15 a month whether anyone visited or not, plus someone's time to patch it. S3 charges for what's stored and served. At demo-day traffic, that rounds to zero. This is the cloud's "pay for what you use" model (<em>variable expense instead of capital expense</em>) in its simplest form.</p></div>
+<div class="info-card"><p><strong>For Ruth and Moses:</strong> a small server would have cost roughly $8–15 a month whether anyone visited or not, plus someone's time to patch it. S3 charges for what's stored and served. At demo-day traffic, that rounds to zero. This is the cloud's "pay for what you use" model (<em>variable expense instead of capital expense</em>) in its simplest form.</p></div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
 <label class="doc-card"><span>1. The site is served over plain HTTP. What risk does that create for an investor reading it on café Wi-Fi, and which AWS service (Lab 8) would you add to fix it?</span>
 <textarea data-doc-title="Debrief 1 - HTTPS"></textarea></label>
-<label class="doc-card"><span>2. Two wants a sign-up form so households can join the waitlist. Can a static S3 site save form submissions by itself? What would you need to add? (Hint: Labs 2 and 9.)</span>
+<label class="doc-card"><span>2. Jiko wants a sign-up form so households can join the waitlist. Can a static S3 site save form submissions by itself? What would you need to add? (Hint: Labs 2 and 9.)</span>
 <textarea data-doc-title="Debrief 2 - Static vs Dynamic"></textarea></label>
 <label class="doc-card"><span>3. You chose one Region. What happens to the website if that Region has a serious outage? Is that an acceptable risk for a demo-day landing page?</span>
 <textarea data-doc-title="Debrief 3 - Region Risk"></textarea></label>
@@ -489,7 +489,7 @@ Message: Access Denied</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences Achieng could read aloud if an investor asks "how is your website hosted?" Use plain business language, no acronyms: cover reliability, cost, and what the team has to maintain. This is the skill interviewers test when they ask you to "explain it to a business stakeholder".</p></div>
+<div class="info-card"><p>Write 3–4 sentences Ruth could read aloud if an investor asks "how is your website hosted?" Use plain business language, no acronyms: cover reliability, cost, and what the team has to maintain. This is the skill interviewers test when they ask you to "explain it to a business stakeholder".</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -511,8 +511,8 @@ Lab 1: [Investors] ──HTTP──▶ [S3 website endpoint] ──▶ [Bucket: 
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>The Handover Email to Two</h2></div>
-<p class="hero-text">Write the email you'd send Achieng and Moses on Thursday: the link for the investor pack, how to update the page if they change a number, what it costs, and the one thing they must not change (the bucket policy).</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>The Handover Email to Jiko</h2></div>
+<p class="hero-text">Write the email you'd send Ruth and Moses on Thursday: the link for the investor pack, how to update the page if they change a number, what it costs, and the one thing they must not change (the bucket policy).</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the site has no HTTPS and no custom domain yet. Say plainly whether that matters for Friday, and what you'd do the week after.</p></div>
 <label class="doc-card"><span>Your handover email</span>
 <textarea data-doc-title="Consultant Summary - Handover Email"></textarea></label>
@@ -522,7 +522,7 @@ Lab 1: [Investors] ──HTTP──▶ [S3 website endpoint] ──▶ [Bucket: 
 <div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Update the Site From the Command Line</h2></div>
 <div class="info-card">
 <p>Open <strong>CloudShell</strong> (the <code>&gt;_</code> icon in the console's top bar) and publish a change without the console:</p>
-<pre>BUCKET=two-website-yourname
+<pre>BUCKET=jiko-website-yourname
 aws s3 cp s3://$BUCKET/index.html index.html
 sed -i 's/412/450/' index.html            # the pilot grew overnight
 aws s3 cp index.html s3://$BUCKET/index.html --content-type text/html
@@ -537,7 +537,7 @@ aws s3 ls s3://$BUCKET/</pre>
 <p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="lab-1">
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Two's founders need their marketing page online before demo day. The page is plain HTML, CSS and images, they have no operations staff, and they want the least possible to maintain. Which approach fits best?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Jiko's founders need their marketing page online before demo day. The page is plain HTML, CSS and images, they have no operations staff, and they want the least possible to maintain. Which approach fits best?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Run the site on an on-premises server and use AWS for backups</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Create an Amazon RDS database to store the HTML</span></button>
@@ -567,7 +567,7 @@ aws s3 ls s3://$BUCKET/</pre>
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> Block Public Access is a safety override: even if a bucket policy grants public read, the setting blocks it. That is why Lab 1 had to change it before the policy could take effect.</div>
 </div>
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Under the AWS shared responsibility model, who is responsible for the bucket policy that made Two's website public?</p>
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Under the AWS shared responsibility model, who is responsible for the bucket policy that made Jiko's website public?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Responsibility is split evenly by contract</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The customer, because configuring access to their data is their responsibility</span></button>
@@ -577,7 +577,7 @@ aws s3 ls s3://$BUCKET/</pre>
 <div class="quiz-explain" hidden><strong>Answer: B.</strong> AWS secures the infrastructure (security OF the cloud). Customers configure their own resources, including who can read their data (security IN the cloud).</div>
 </div>
 <div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Achieng wants an email the moment the AWS account spends any money at all. Which option does this with the least effort?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Ruth wants an email the moment the AWS account spends any money at all. Which option does this with the least effort?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Pricing Calculator</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>AWS Trusted Advisor</span></button>
@@ -603,7 +603,7 @@ aws s3 ls s3://$BUCKET/</pre>
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
 <ol>
-<li>S3 → select <code>two-website-yourname</code> → <strong>Empty</strong> → type <code>permanently delete</code> → <strong>Empty</strong></li>
+<li>S3 → select <code>jiko-website-yourname</code> → <strong>Empty</strong> → type <code>permanently delete</code> → <strong>Empty</strong></li>
 <li>Select the bucket again → <strong>Delete</strong> → type the bucket name → <strong>Delete bucket</strong></li>
 <li><strong>Keep</strong> the <code>two-zero-spend</code> budget. It protects you in every lab that follows.</li>
 </ol>
@@ -612,7 +612,7 @@ aws s3 ls s3://$BUCKET/</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 2: The Coffee Shop Inventory Crisis</h2></div>
-<p class="hero-text">Two's website was static. Kawa Coffee's problem isn't: its inventory changes every hour, lives in a spreadsheet that keeps getting overwritten, and has no backup. In Lab 2 you'll move it into Amazon DynamoDB, protect it with IAM, back it up to S3, and prove you can recover it after deleting the table on purpose.</p>
+<p class="hero-text">Jiko's website was static. Kahawa's problem isn't: its inventory changes every hour, lives in a spreadsheet that keeps getting overwritten, and has no backup. In Lab 2 you'll move it into Amazon DynamoDB, protect it with IAM, back it up to S3, and prove you can recover it after deleting the table on purpose.</p>
 <a class="button button-primary" href="lab-2.html">Continue To Lab 2 →</a>
 </section>
 

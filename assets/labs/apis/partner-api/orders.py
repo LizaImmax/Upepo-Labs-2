@@ -1,4 +1,4 @@
-"""1,200 sample orders for the Chakula Express partner API (synthetic, generated the same way every time)."""
+"""1,200 sample orders for the Chakula partner API (synthetic, generated the same way every time)."""
 import random
 from datetime import datetime, timedelta
 

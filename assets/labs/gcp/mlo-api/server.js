@@ -1,4 +1,4 @@
-// Haraka Eats delivery API - version 1
+// Mlo delivery API - version 1
 // Upepo Labs GCP Lab 3. No dependencies: only Node's built-in http module.
 const http = require("http");
 
@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
     { path: url.pathname, status: res.statusCode, ms: Date.now() - started }));
 
   if (url.pathname === "/") {
-    send(res, 200, { service: "haraka-eats-api", version: VERSION, revision: REVISION });
+    send(res, 200, { service: "mlo-api", version: VERSION, revision: REVISION });
   } else if (url.pathname === "/restaurants") {
     send(res, 200, restaurants);
   } else if (url.pathname === "/quote") {
@@ -54,4 +54,4 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(PORT, () => log("INFO", `Haraka Eats API v${VERSION} listening on ${PORT}`));
+server.listen(PORT, () => log("INFO", `Mlo API v${VERSION} listening on ${PORT}`));

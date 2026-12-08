@@ -140,7 +140,7 @@ gcloud compute networks list --format="value(name)"</pre>
 <div class="scenario-card">
 <p>Sauti is a Nairobi startup streaming music by African artists. After a successful year in Kenya, they're launching in Nigeria, South Africa and among the diaspora in the UK and France, all on the same Friday, with a well-known Afrobeats artist releasing an album exclusively on the platform.</p>
 <p>Their whole service runs on one VM in <code>us-central1</code>, chosen because it was the default. A load test from Lagos showed album pages taking over two seconds, and the VM fell over at a tenth of the expected launch traffic.</p>
-<p>The CTO, Wanjiku Mwangi, gives you the brief: <em>"Servers in Africa and Europe. One address for the apps, because I can't ship different app versions per country. If a region goes down, the other one takes over. And the album cover will be requested millions of times: don't make our servers send it millions of times."</em></p>
+<p>The CTO, Diana, gives you the brief: <em>"Servers in Africa and Europe. One address for the apps, because I can't ship different app versions per country. If a region goes down, the other one takes over. And the album cover will be requested millions of times: don't make our servers send it millions of times."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -223,7 +223,7 @@ gcloud compute networks list --format="value(name)"</pre>
 <div class="info-card"><p><strong>The key insight:</strong> the apps only ever see one address. Which servers answer is Google's decision, made per request, based on distance, health and capacity.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Explain to Wanjiku, in plain words, why a listener in Lagos might be served from Johannesburg while one in Paris is served from Belgium, through the same IP address.</span>
+<label class="doc-card"><span>✍️ Explain to Diana, in plain words, why a listener in Lagos might be served from Johannesburg while one in Paris is served from Belgium, through the same IP address.</span>
 <textarea data-doc-title="Checkpoint 1 - One Region, Many Regions, or the Edge?"></textarea></label>
 </div>
 </section>
@@ -435,7 +435,7 @@ sauti-eu  HEALTHY
 <div class="section-heading"><p class="eyebrow">Block 6</p><h2>Drain a Region and Prove Failover</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Wanjiku asked what happens when a region goes down. You'll simulate it by shrinking the group that's serving you to zero. The health checks notice, and the load balancer sends everyone to the other continent with no change to the address.</p>
+<p>Diana asked what happens when a region goes down. You'll simulate it by shrinking the group that's serving you to zero. The health checks notice, and the load balancer sends everyone to the other continent with no change to the address.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -540,7 +540,7 @@ age: 4
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Wanjiku to share with investors: how listeners on two continents are served, what happens if a region fails, how the album art is delivered, and the monthly cost. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Diana to share with investors: how listeners on two continents are served, what happens if a region fails, how the album art is delivered, and the monthly cost. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -565,7 +565,7 @@ GCP Lab 8: one anycast IP ─▶ Cloud CDN ─▶ global Application LB ─┬�
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Sauti's Launch Readiness Note</h2></div>
-<p class="hero-text">In under 150 words, tell Wanjiku what's ready, what you tested and what's still missing before Friday.</p>
+<p class="hero-text">In under 150 words, tell Diana what's ready, what you tested and what's still missing before Friday.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the site still uses plain HTTP and fixed-size groups. Before launch it needs HTTPS with a managed certificate, autoscaling on each group, and a plan for replacing cached files quickly. The VMs also still have public IP addresses that could be removed.</p></div>
 <label class="doc-card"><span>Sauti's Launch Readiness Note</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -578,65 +578,7 @@ GCP Lab 8: one anycast IP ─▶ Cloud CDN ─▶ global Application LB ─┬�
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="gcp-lab-8">
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Sauti needs one IP address that serves users from the closest healthy region in Africa or Europe. Which load balancer fits?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A VM with nginx as a proxy</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Cloud NAT</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Regional internal passthrough Network Load Balancer</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Global external Application Load Balancer</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> The global external Application Load Balancer uses a single anycast IP and routes to the nearest healthy backend.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> All backends of a new global load balancer are UNHEALTHY although the VMs serve port 80. What's the most likely cause?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The URL map is in the wrong region</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The VMs have no service account</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>No firewall rule allows Google's health check ranges 130.211.0.0/22 and 35.191.0.0/16</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Cloud CDN is disabled</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Health checks come from Google's ranges, which the VPC firewall blocks by default.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> What does a managed instance group use to create identical VMs?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A firewall rule</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A URL map</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>An instance template</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A snapshot schedule</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> MIGs create, recreate and resize VMs from an instance template.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Sauti's album cover is requested millions of times and rarely changes. What reduces load on the backends?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use a larger health check interval</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Enable Cloud CDN on the backend service</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Add more firewall rules</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Switch to a regional load balancer</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Cloud CDN caches content at Google's edge so repeated requests don't reach the backends.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> A load balancer backend service uses --port-name http. What must the instance groups have?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A Cloud SQL connection</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>An external IP on each VM</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A named port http mapped to the serving port, such as http:80</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A static internal IP</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Named ports tell the load balancer which port on each instance group to send traffic to.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

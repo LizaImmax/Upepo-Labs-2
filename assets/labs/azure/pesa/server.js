@@ -1,4 +1,4 @@
-// Pesa Haraka payments API — training app for Upepo Labs (Azure Lab 9).
+// Pesa payments API — training app for Upepo Labs (Azure Lab 9).
 // No frameworks, no dependencies. All data is fictional.
 //
 // POST /pay calls a simulated mobile-money gateway. Every 5th call the
@@ -37,10 +37,10 @@ const server = http.createServer(async (req, res) => {
 
   if (path === "/") {
     res.writeHead(200, { "Content-Type": "text/plain" });
-    return res.end("Pesa Haraka payments API. POST /pay to make a payment, GET /health for status.\n");
+    return res.end("Pesa payments API. POST /pay to make a payment, GET /health for status.\n");
   }
 
   json(res, 404, { error: "not found" });
 });
 
-server.listen(PORT, () => console.log(`[startup] Pesa Haraka API on port ${PORT}, gateway timeout ${TIMEOUT_MS} ms`));
+server.listen(PORT, () => console.log(`[startup] Pesa API on port ${PORT}, gateway timeout ${TIMEOUT_MS} ms`));

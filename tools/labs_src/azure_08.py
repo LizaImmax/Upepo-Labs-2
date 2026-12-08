@@ -13,23 +13,23 @@ LAB = {
  "A way to take screenshots",
  "The clean-up section open in a second tab: backups are deliberately hard to delete, and this lab teaches you the steps",
 ],
-"before_start": ("Set Your Variables", """<pre>RG=rg-dukabora-recovery
+"before_start": ("Set Your Variables", """<pre>RG=rg-duka-recovery
 LOC=southafricanorth            # the vault must be in the same region as the VM
-VAULT=rsv-dukabora-$RANDOM
+VAULT=rsv-duka-$RANDOM
 VM=vm-sales
 echo "Vault name: $VAULT"
-az group create --name $RG --location $LOC --tags client=dukabora -o none</pre>
+az group create --name $RG --location $LOC --tags client=duka -o none</pre>
 <div class="success-card">✅ Check: the vault name prints with a random number. Write it down: if Cloud Shell times out, you'll set <code>VAULT</code> again by hand.</div>"""),
 "context": ("Redundancy Is Not a Backup", [
  "Labs 6 and 7 made systems survive hardware failure: more servers, more zones. None of that helps when the data itself is damaged. If ransomware encrypts a database, or someone runs the wrong delete, every redundant copy faithfully receives the damage within seconds.",
  "A backup is a copy taken at a point in time and stored separately, so you can go back to before the damage. Two numbers describe every backup plan: the <strong>recovery point objective (RPO)</strong>, meaning how much recent data you can afford to lose, and the <strong>recovery time objective (RTO)</strong>, meaning how long you can afford to be down while you restore.",
 ]),
-"scenario": ("Monday Morning at Duka Bora", [
- "Duka Bora runs eleven supermarkets across Nakuru and Naivasha. Every till sends its sales to one server in Azure, which produces the daily takings report that the finance team reconciles with the bank every Monday.",
- "On a Saturday night, an attacker used a reused password to sign in to the server and encrypted every sales file. A note demanded payment in cryptocurrency. On Monday, the finance director, Mercy Wanjiru, found two days of sales she couldn't prove and a bank reconciliation she couldn't finish.",
+"scenario": ("Monday Morning at Duka", [
+ "Duka runs eleven supermarkets across Nakuru and Naivasha. Every till sends its sales to one server in Azure, which produces the daily takings report that the finance team reconciles with the bank every Monday.",
+ "On a Saturday night, an attacker used a reused password to sign in to the server and encrypted every sales file. A note demanded payment in cryptocurrency. On Monday, the finance director, Mercy, found two days of sales she couldn't prove and a bank reconciliation she couldn't finish.",
  "Mercy's questions are blunt: <em>\"Can we get Friday night back without paying? How much would we lose if it happened again tomorrow? And how long would we be closed for?\"</em> She wants a tested answer, not a promise.",
 ]),
-"mission": ("Back Up, Attack, Restore, Prove", "Protect Duka Bora's sales server with Azure Backup, take a backup, simulate the ransomware attack, restore the server as a new VM from the clean recovery point while the attacked one is kept as evidence, and measure the actual RPO and RTO so Mercy gets numbers instead of reassurance."),
+"mission": ("Back Up, Attack, Restore, Prove", "Protect Duka's sales server with Azure Backup, take a backup, simulate the ransomware attack, restore the server as a new VM from the clean recovery point while the attacked one is kept as evidence, and measure the actual RPO and RTO so Mercy gets numbers instead of reassurance."),
 "decide": [
  "Why don't the redundancy designs from Labs 6 and 7 protect against ransomware?",
  "What is the difference between RPO and RTO, and which one does a backup schedule control?",
@@ -54,7 +54,7 @@ az group create --name $RG --location $LOC --tags client=dukabora -o none</pre>
  "<strong>Forensics</strong>: investigating an attack. Keeping the attacked machine preserves the evidence",
  "<strong>3-2-1 rule</strong>: three copies of your data, on two kinds of storage, with one copy kept somewhere else",
 ],
-"architecture": """ vm-sales (the tills report here)            Recovery Services vault  rsv-dukabora-NNNN
+"architecture": """ vm-sales (the tills report here)            Recovery Services vault  rsv-duka-NNNN
    └─ /srv/sales/*.csv  ── daily backup ───▶    ├─ DefaultPolicy (daily, keep 30 days)
                                                 ├─ recovery point: snapshot tier (fast)
    🔒 Saturday: ransomware encrypts files        └─ recovery point: vault tier (separate, soft-delete protected)
@@ -71,7 +71,7 @@ az group create --name $RG --location $LOC --tags client=dukabora -o none</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> a backup you've never restored is a hope, not a plan. Today's real deliverable is the restore, and the measured time it took.</p></div>""",
- "Duka Bora's tills upload sales every 15 minutes. If the server is backed up once a day at 10pm and ransomware strikes at 9pm, how many hours of sales could be lost? What would you need to change to lose less?"),
+ "Duka's tills upload sales every 15 minutes. If the server is backed up once a day at 10pm and ransomware strikes at 9pm, how many hours of sales could be lost? What would you need to change to lose less?"),
 "blocks": [
 {"title": "Build the Sales Server and Its Data", "short": "Sales Server",
  "why": "You need something worth protecting. You'll create a small Linux VM with no public IP (Lab 6's lesson) and write a weekend of fictional till files to it, plus a checksum file so you can prove later that the restored data is exactly right.",
@@ -100,7 +100,7 @@ naivasha-town-sat.csv  nakuru-cbd-sat.csv  nakuru-west-sat.csv
  "check": "Six sales files and a checksum file with six lines.",
  "evidence": [("doc", "Block 1 - Why Checksums?", "The checksum file records a fingerprint of each sales file. How will that help you prove to Mercy that the restored files weren't altered?")]},
 {"title": "Create the Vault and Choose Where Copies Live", "short": "Vault",
- "why": "The vault is separate from the server, so whoever controls the server doesn't automatically control the backups. Storage redundancy must be chosen before anything is protected: afterwards it's locked. For a lab you'll choose locally redundant (LRS) to keep costs down; for Duka Bora's real data you'd weigh geo-redundant.",
+ "why": "The vault is separate from the server, so whoever controls the server doesn't automatically control the backups. Storage redundancy must be chosen before anything is protected: afterwards it's locked. For a lab you'll choose locally redundant (LRS) to keep costs down; for Duka's real data you'd weigh geo-redundant.",
  "do": """<ol>
 <li>Create the vault and set its redundancy:</li>
 </ol>
@@ -119,7 +119,7 @@ Schedule    Time                  KeepDays    SnapshotDays
 ----------  --------------------  ----------  --------------
 Daily       2026-12-07T19:30:00Z  30          2</pre><p>The time of day differs by vault. Soft delete may show as <code>Enabled</code> or <code>AlwaysON</code>, and the lines may appear in a different order.</p>""",
  "check": "The vault shows LocallyRedundant storage and soft delete enabled, and DefaultPolicy runs daily with 30 days' retention.",
- "evidence": [("doc", "Block 2 - Mercy's RPO", "With DefaultPolicy, what is Duka Bora's worst-case RPO? Would you recommend a different policy for sales data, and what would it cost them in storage?")]},
+ "evidence": [("doc", "Block 2 - Mercy's RPO", "With DefaultPolicy, what is Duka's worst-case RPO? Would you recommend a different policy for sales data, and what would it cost them in storage?")]},
 {"title": "Protect the Server and Take a Backup Now", "short": "Backup Now",
  "why": "Enabling protection schedules future backups, but the first scheduled one might be hours away. An on-demand backup gives you a clean recovery point right now, before the attack. In real life, you'd also take one before every risky change.",
  "do": """<ol>
@@ -180,7 +180,7 @@ az vm get-instance-view -g $RG -n $VM --query "instanceView.statuses[1].displayS
  "check": "vm-sales is deallocated and tagged as compromised.",
  "evidence": [("doc", "Block 5 - Contain Before You Restore", "List two things the investigators could learn from the attacked server's disk, and one reason restoring over it would be a mistake.")]},
 {"title": "Restore as a New VM From the Clean Recovery Point", "short": "Restore",
- "why": "You'll restore the pre-attack recovery point as a brand-new VM. The portal is the clearest way to do this the first time: it shows exactly what you're choosing. Start a timer when you click <em>Restore</em>: you're measuring Duka Bora's real RTO.",
+ "why": "You'll restore the pre-attack recovery point as a brand-new VM. The portal is the clearest way to do this the first time: it shows exactly what you're choosing. Start a timer when you click <em>Restore</em>: you're measuring Duka's real RTO.",
  "do": """<ol>
 <li>The restore needs a temporary staging storage account in the same region:</li>
 </ol>
@@ -189,7 +189,7 @@ az storage account create -g $RG -n $STAGE -l $LOC --sku Standard_LRS -o none
 echo "Staging account: $STAGE"</pre>
 <ol start="2">
 <li>In the portal: vault → <strong>Backup items → Azure Virtual Machine → vm-sales → Restore VM</strong>.</li>
-<li>Pick the recovery point from Block 3 (before the attack). Choose <strong>Create new</strong> → <strong>Restore Type: Create new virtual machine</strong>. Name: <code>vm-sales-restored</code>. Resource group: <code>rg-dukabora-recovery</code>. Virtual network and subnet: the ones created with vm-sales (<code>vm-salesVNET</code>, <code>vm-salesSubnet</code>). Staging location: your <code>stdukastage…</code> account.</li>
+<li>Pick the recovery point from Block 3 (before the attack). Choose <strong>Create new</strong> → <strong>Restore Type: Create new virtual machine</strong>. Name: <code>vm-sales-restored</code>. Resource group: <code>rg-duka-recovery</code>. Virtual network and subnet: the ones created with vm-sales (<code>vm-salesVNET</code>, <code>vm-salesSubnet</code>). Staging location: your <code>stdukastage…</code> account.</li>
 <li>Click <strong>Restore</strong> and note the time. Follow progress:</li>
 </ol>
 <pre>az backup job list -g $RG --vault-name $VAULT \\
@@ -220,7 +220,7 @@ Total KES: 156420</pre><p>The total is the sum of Saturday's fictional receipts 
  "evidence": [("shot", "block-7", "six OK lines on vm-sales-restored"),
               ("doc", "Block 7 - Measured RPO and RTO", "Record your real numbers: when was the recovery point taken (RPO), and how long did restore plus verification take (RTO)? Are they good enough for a supermarket?")]},
 {"title": "The Debug Moment: Why You Can't Just Delete Backups", "short": "Debug: Soft Delete",
- "why": "An attacker with your admin password will try to delete your backups before encrypting anything. You'll play the attacker: stop protection and delete the backup data, and see what soft delete does about it. Then you'll undo it, as Duka Bora's administrator would.",
+ "why": "An attacker with your admin password will try to delete your backups before encrypting anything. You'll play the attacker: stop protection and delete the backup data, and see what soft delete does about it. Then you'll undo it, as Duka's administrator would.",
  "do": """<ol>
 <li>As \"the attacker\", stop protection and delete the backup data:</li>
 </ol>
@@ -251,12 +251,12 @@ vm-sales  ProtectionStopped</pre><p>The item is marked for deferred deletion and
  ("Backup storage (LRS) and snapshots", "A few GB for a few hours", "&lt; $0.05"),
  ("Staging storage account", "Temporary restore data", "&lt; $0.02"),
  ("<strong>Total</strong>", "", "<strong>≈ $0.10–0.40</strong>")],
- "note": "Protecting one VM under 50 GB costs about $5 a month plus backup storage, roughly $10–15 a month for a small server. Duka Bora lost two days of takings, a weekend of staff time and an audit headache, and nearly paid a ransom with no guarantee of a key. Check the Azure pricing calculator for your region.",
- "prompt": "Estimate a month of backup for Duka Bora's server (one VM, 64 GB disk, daily backups kept 30 days, LRS) in your region. Then compare GRS. Is the extra cost worth it for sales records?"},
+ "note": "Protecting one VM under 50 GB costs about $5 a month plus backup storage, roughly $10–15 a month for a small server. Duka lost two days of takings, a weekend of staff time and an audit headache, and nearly paid a ransom with no guarantee of a key. Check the Azure pricing calculator for your region.",
+ "prompt": "Estimate a month of backup for Duka's server (one VM, 64 GB disk, daily backups kept 30 days, LRS) in your region. Then compare GRS. Is the extra cost worth it for sales records?"},
 "debrief": [
- "Azure Site Recovery replicates a VM to another region every few minutes. Why would replication alone not have saved Duka Bora from ransomware, and why might they want both Site Recovery and backup?",
+ "Azure Site Recovery replicates a VM to another region every few minutes. Why would replication alone not have saved Duka from ransomware, and why might they want both Site Recovery and backup?",
  "Mercy wants an RPO of 1 hour for sales. A VM backup policy can run at most every few hours (Enhanced policy). What else could lower the RPO: think about where the tills' data could also land.",
- "Who at Duka Bora should be allowed to delete backups? Write the rule as you'd put it in their IT policy.",
+ "Who at Duka should be allowed to delete backups? Write the rule as you'd put it in their IT policy.",
  "The attacker came in with a reused password. Which earlier labs give you the controls that would have stopped the attack before backup was needed?",
 ],
 "brief": "Write 3–4 sentences for Mercy and the board: how much data the business could lose now, how long recovery took in the test, what the protection costs per month, and the one decision they still need to make.",
@@ -273,7 +273,7 @@ Azure Lab 8: vm-sales ── daily backup ──▶ Recovery Services vault (sof
  "Delete the vault: <code>az backup vault delete -g $RG --name $VAULT --yes</code>",
  "Delete the resource group (both VMs, disks, network, staging account): <code>az group delete --name $RG --yes --no-wait</code>",
  "Azure Backup keeps instant-restore snapshots in its own resource group named like <code>AzureBackupRG_southafricanorth_1</code>. Find it with <code>az group list --query \"[?starts_with(name,'AzureBackupRG')].name\" -o tsv</code> and delete it with <code>az group delete --name &lt;that name&gt; --yes</code>",
-], "<code>az group list --query \"[?contains(name,'dukabora') || starts_with(name,'AzureBackupRG')].name\" -o tsv</code> prints nothing.",
+], "<code>az group list --query \"[?contains(name,'duka') || starts_with(name,'AzureBackupRG')].name\" -o tsv</code> prints nothing.",
  "If the vault refuses to delete, the error names what's still inside it. The most common cause is a soft-deleted backup item: undelete it, disable soft delete, stop protection with delete data, then delete the vault again. This is the protection you tested in Block 8, working as designed."),
 "next": ("Azure Lab 9: The Fintech's Silent Failures", "You can now survive failures and recover from attacks, but only if someone notices. In Azure Lab 9, a payments startup's API quietly fails one request in five and nobody knows for days. You'll send its logs to Log Analytics, query them with KQL, and build an alert that wakes the right person.", "azure-lab-9.html", "Continue To Azure Lab 9 →"),
 }

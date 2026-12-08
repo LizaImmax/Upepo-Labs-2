@@ -1,10 +1,10 @@
-"""Chakula Express partner API (starter). Run: fastapi dev app.py"""
+"""Chakula partner API (starter). Run: fastapi dev app.py"""
 from fastapi import Depends, FastAPI, HTTPException
 
 from orders import ORDERS
 from security import current_client
 
-app = FastAPI(title="Chakula Express Partner API", version="1.0.0")
+app = FastAPI(title="Chakula Partner API", version="1.0.0")
 BY_ID = {o["id"]: o for o in ORDERS}
 
 

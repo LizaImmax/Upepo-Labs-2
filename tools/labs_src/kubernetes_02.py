@@ -31,10 +31,10 @@ kubectl get storageclass</pre>
  "Kubernetes was designed first for <em>stateless</em> apps: any copy can be thrown away and replaced, like the API in Lab 1. Databases are different. Their whole job is to remember. A pod's own filesystem disappears with the pod, so a database that writes there loses everything on every restart, reschedule or upgrade.",
  "Kubernetes solves this with <strong>persistent volumes</strong> that live independently of pods, and <strong>StatefulSets</strong> that give each database pod a stable name and its own volume. Many teams still choose a managed database service (RDS, Azure Database, Cloud SQL) for production; but whether you run the database or connect to one, the same building blocks, Secrets for passwords, ConfigMaps for settings and namespaces with quotas, apply to every app.",
 ]),
-"scenario": ("Elimu Online's Monday Mornings", [
- "Elimu Online runs evening revision classes for KCSE candidates in Kisumu and Nakuru. Its developer, Otieno, moved the app to Kubernetes last month, including a PostgreSQL database in a simple Deployment, copied from a blog post.",
+"scenario": ("Elimu's Monday Mornings", [
+ "Elimu runs evening revision classes for KCSE candidates in Kisumu and Nakuru. Its developer, Mark, moved the app to Kubernetes last month, including a PostgreSQL database in a simple Deployment, copied from a blog post.",
  "Twice now, after a node update over the weekend, tutors have arrived on Monday to find every student's progress gone. The database password is also written in plain text in the YAML, which is in a shared folder the whole team can read. And last week a tutor's experimental job used all the cluster's memory and took the database down with it.",
- "The co-founder, Grace Achieng, wants three things: <em>\"Data that survives restarts, a password that isn't sitting in a file, and a fence around our project so nobody else's mistake can take us down.\"</em>",
+ "The co-founder, Grace, wants three things: <em>\"Data that survives restarts, a password that isn't sitting in a file, and a fence around our project so nobody else's mistake can take us down.\"</em>",
 ]),
 "mission": ("Lose It, Keep It, Lock It, Fence It", "Create an <code>elimu</code> namespace with a ResourceQuota, show the current Deployment losing data on restart, move the password into a Secret and settings into a ConfigMap, run PostgreSQL as a StatefulSet with a persistent volume (and fix the quota error it hits), prove the data survives deleting the pod and even the StatefulSet, then publish a web console on a NodePort."),
 "decide": [
@@ -77,7 +77,7 @@ kubectl get storageclass</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> in Kubernetes, pods are temporary by design. Anything that must survive has to live somewhere a pod doesn't own: a volume, or a service outside the cluster.</p></div>""",
- "Otieno says \"the database runs in a container, so it's in Kubernetes, so it's safe\". Explain to Grace why that isn't enough."),
+ "Mark says \"the database runs in a container, so it's in Kubernetes, so it's safe\". Explain to Grace why that isn't enough."),
 "blocks": [
 {"title": "A Namespace With a Fence", "short": "Namespace",
  "why": "Grace's third wish first: a namespace for Elimu with a quota, so the team's workloads can't use more than their share. Setting the fence first also means every later step must respect it, which is how real clusters work.",
@@ -106,7 +106,7 @@ kubectl describe quota elimu-quota</pre>""",
  "check": "The quota exists in the <code>elimu</code> namespace with everything at 0 used.",
  "evidence": [("doc", "Block 1 - Why a quota?", "Explain how this quota would have stopped last week's runaway job from taking down the database.")]},
 {"title": "Watch the Data Disappear", "short": "Lose data",
- "why": "Before fixing anything, prove the problem. Run the database the way Otieno did, as a Deployment with no volume and the password written in the manifest, add some students, restart the pod, and look again.",
+ "why": "Before fixing anything, prove the problem. Run the database the way Mark did, as a Deployment with no volume and the password written in the manifest, add some students, restart the pod, and look again.",
  "do": """<ol>
 <li>Deploy the database as it is today:</li>
 </ol>
@@ -138,7 +138,7 @@ kubectl rollout status deployment/old-db</pre>
 <pre>POD=$(kubectl get pod -l app=old-db -o name)
 sleep 5
 kubectl exec $POD -- psql -U postgres -d elimu -c "CREATE TABLE students(id serial PRIMARY KEY, name text, form int);
-  INSERT INTO students(name, form) VALUES ('Akinyi',4),('Kamau',4),('Wekesa',3);"
+  INSERT INTO students(name, form) VALUES ('Anna',4),('Victor',4),('Ben',3);"
 kubectl exec $POD -- psql -U postgres -d elimu -c "SELECT count(*) FROM students;"
 kubectl delete $POD
 kubectl rollout status deployment/old-db; sleep 5
@@ -235,7 +235,7 @@ sleep 30; kubectl get statefulset,pods,pvc</pre>
 <li>Add the students, delete the pod, and count:</li>
 </ol>
 <pre>kubectl exec elimu-db-0 -- psql -U postgres -d elimu -c "CREATE TABLE students(id serial PRIMARY KEY, name text, form int);
-  INSERT INTO students(name, form) VALUES ('Akinyi',4),('Kamau',4),('Wekesa',3);"
+  INSERT INTO students(name, form) VALUES ('Anna',4),('Victor',4),('Ben',3);"
 kubectl delete pod elimu-db-0
 kubectl wait --for=condition=Ready pod/elimu-db-0 --timeout=120s
 kubectl exec elimu-db-0 -- psql -U postgres -d elimu -c "SELECT count(*) FROM students;"</pre>
@@ -247,7 +247,7 @@ kubectl get pvc
 kubectl apply -f db.yaml
 kubectl wait --for=condition=Ready pod/elimu-db-0 --timeout=120s
 kubectl exec elimu-db-0 -- psql -U postgres -d elimu -c "SELECT name, form FROM students;"</pre>""",
- "expected": "<pre> count\n-------\n     3\n…\nNAME              STATUS   VOLUME     CAPACITY   ACCESS MODES   STORAGECLASS\ndata-elimu-db-0   Bound    pvc-7f3a…  1Gi        RWO            standard\n…\n  name  | form\n--------+------\n Akinyi |    4\n Kamau  |    4\n Wekesa |    3</pre>",
+ "expected": "<pre> count\n-------\n     3\n…\nNAME              STATUS   VOLUME     CAPACITY   ACCESS MODES   STORAGECLASS\ndata-elimu-db-0   Bound    pvc-7f3a…  1Gi        RWO            standard\n…\n  name  | form\n--------+------\n Anna |    4\n Victor  |    4\n Ben |    3</pre>",
  "check": "The three students are still there after deleting the pod and after deleting and recreating the StatefulSet.",
  "evidence": [("doc", "Block 5 - What would delete the data?", "The data survived two kinds of deletion. Name one action that would still destroy it, and how Elimu should protect against that (hint: backups).")]},
 {"title": "Give Tutors a Web Console", "short": "Console",

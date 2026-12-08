@@ -99,20 +99,20 @@
 <section class="lab-hero-detail">
 <p class="eyebrow">Foundational plan • Salesforce • Flow, Approvals &amp; Permission Sets</p>
 <h1>Salesforce Lab 2: The Loan Approvals Lost in Email</h1>
-<p class="hero-text">At Upendo Sacco, loan applications travel by email between branch clerks and the credit committee. Two were approved twice last month, one was lost for three weeks, and nobody can say who approved what. Move the whole process into Salesforce, with rules, approvals and automation you can audit.</p>
+<p class="hero-text">At Upendo, loan applications travel by email between branch clerks and the credit committee. Two were approved twice last month, one was lost for three weeks, and nobody can say who approved what. Move the whole process into Salesforce, with rules, approvals and automation you can audit.</p>
 <p class="hero-text"><em>Maps to Salesforce Certified Platform Administrator and Platform App Builder: relationships and roll-up summaries, security with permission sets, approval processes and record-triggered flows</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 100–120 Minutes</span>
 <span>💰 Free: the Salesforce Developer Edition org from Lab 1</span>
 <span>🎓 Foundational</span>
 </div>
-<p class="hero-text">🔗 Builds on: Salesforce Lab 1, where you created the Member object, imported 900 members and built the Upendo Sacco app. Today loans hang off those members, and a second person, the credit officer, joins the org.</p>
+<p class="hero-text">🔗 Builds on: Salesforce Lab 1, where you created the Member object, imported 900 members and built the Upendo app. Today loans hang off those members, and a second person, the credit officer, joins the org.</p>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
-<label><input type="checkbox"><span>Your Developer Edition org from Salesforce Lab 1, with the 900 members and the Upendo Sacco app</span></label>
+<label><input type="checkbox"><span>Your Developer Edition org from Salesforce Lab 1, with the 900 members and the Upendo app</span></label>
 <label><input type="checkbox"><span>The Salesforce CLI, logged in with the alias <code>sacco</code> (Lab 1, Block 6)</span></label>
 <label><input type="checkbox"><span>An email address you can read, for the credit officer's user (your own is fine)</span></label>
 <label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. Developer Edition includes everything used here, including a second user licence</span></label>
@@ -139,9 +139,9 @@ wc -l loans.csv</pre>
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Approved Twice, Lost Once</h2></div>
 <div class="scenario-card">
-<p>Upendo Sacco lends members up to three times their shares balance. Loans above KES 100,000 must be approved by the credit officer, David Kiprotich; smaller loans can be approved by the branch.</p>
+<p>Upendo lends members up to three times their shares balance. Loans above KES 100,000 must be approved by the credit officer, David; smaller loans can be approved by the branch.</p>
 <p>Today, a clerk emails an application to David, David replies "approved", and the clerk forwards that to the cashier. Last month two loans were paid out twice because the cashier received two forwards, one application sat unread for three weeks, and when the auditor asked who approved a KES 300,000 loan, nobody could find the email.</p>
-<p>Grace Wanjiku, the general manager, asks: <em>"Every loan in Salesforce, linked to its member. Nobody can lend more than the policy allows. Big loans go to David and only David, and the cashier gets exactly one task when a loan is approved. And David should see loans and members, not everything."</em></p>
+<p>Grace, the general manager, asks: <em>"Every loan in Salesforce, linked to its member. Nobody can lend more than the policy allows. Big loans go to David and only David, and the cashier gets exactly one task when a loan is approved. And David should see loans and members, not everything."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -198,7 +198,7 @@ wc -l loans.csv</pre>
  Loan__c: Name (Application Ref), Amount__c, Purpose__c, Term_Months__c, Status__c
    Validation: Within_Lending_Limit   Amount &gt; 3 × Member__r.Shares_Balance__c → blocked
                Committee_Approval_Required   manual "Approved" above KES 100,000 → blocked
-   Approval process "Credit committee": Amount &gt; 100,000 → David Kiprotich
+   Approval process "Credit committee": Amount &gt; 100,000 → David
       submit → Status Submitted + lock · approve → Approved · reject → Rejected · recall → Draft
    Flow "Loan approved: create disbursement task": Status becomes Approved → Task for the member's owner
  David: Minimum Access profile + permission set "Loan Officer" (read members; read, create, edit loans)
@@ -264,7 +264,7 @@ wc -l loans.csv</pre>
 </table>
 <ol start="3">
 <li>In <strong>Member → Fields &amp; Relationships → New</strong>, create a <strong>Roll-Up Summary</strong> field <strong>Approved Loans</strong>: Summarized Object <strong>Loans</strong>, <strong>SUM</strong> of <strong>Amount</strong>, filter <strong>Status equals Approved</strong>.</li>
-<li>In <strong>App Manager</strong>, edit <strong>Upendo Sacco</strong> and add the <strong>Loans</strong> item.</li>
+<li>In <strong>App Manager</strong>, edit <strong>Upendo</strong> and add the <strong>Loans</strong> item.</li>
 </ol>
 </div>
 <div class="info-card">
@@ -279,7 +279,7 @@ wc -l loans.csv</pre>
 Member__c
   Approved_Loans__c Roll-Up Summary (SUM Loan)</pre>
 </div>
-<div class="success-card">✅ Check: Loan has five custom fields including the master-detail to Member, Member has the Approved Loans roll-up, and the Upendo Sacco app has a Loans tab.</div>
+<div class="success-card">✅ Check: Loan has five custom fields including the master-detail to Member, Member has the Approved Loans roll-up, and the Upendo app has a Loans tab.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 2</h3>
 <label class="doc-card"><span>✍️ Why master-detail rather than lookup for loans? Name one thing that would be harder with a lookup.</span>
@@ -343,16 +343,16 @@ FIELD_CUSTOM_VALIDATION_EXCEPTION:Loans can't exceed 3 times the member's shares
 <ul>
 <li><strong>Object Settings → Members → Edit</strong>: Tab <strong>Visible</strong>; Object permission <strong>Read</strong>; save.</li>
 <li><strong>Object Settings → Loans → Edit</strong>: Tab <strong>Visible</strong>; <strong>Read</strong>, <strong>Create</strong>, <strong>Edit</strong> (not Delete); Read and Edit on every field; save.</li>
-<li><strong>Assigned Apps → Edit</strong>: add <strong>Upendo Sacco</strong>; save.</li>
+<li><strong>Assigned Apps → Edit</strong>: add <strong>Upendo</strong>; save.</li>
 </ul></li>
-<li>In Setup, search <strong>Users → New User</strong>: First Name <strong>David</strong>, Last Name <strong>Kiprotich</strong>, your real Email, a unique Username such as <code>david.kiprotich@upendo-sacco-<em>yourname</em>.dev</code>, User License <strong>Salesforce</strong>, Profile <strong>Minimum Access - Salesforce</strong>. Tick <strong>Generate new password and notify user immediately</strong>, save.</li>
+<li>In Setup, search <strong>Users → New User</strong>: First Name <strong>David</strong>, Last Name <strong>Ward</strong>, your real Email, a unique Username such as <code>david.ward@upendo-sacco-<em>yourname</em>.dev</code>, User License <strong>Salesforce</strong>, Profile <strong>Minimum Access - Salesforce</strong>. Tick <strong>Generate new password and notify user immediately</strong>, save.</li>
 <li>On David's user page, under <strong>Permission Set Assignments → Edit Assignments</strong>, add <strong>Loan Officer</strong>.</li>
-<li>Test it: in Setup search <strong>Login Access Policies</strong>, turn on <strong>Administrators Can Log in as Any User</strong> and save. On David's user page click <strong>Login</strong>. Open the Upendo Sacco app, open a member and a loan, then click your name → <strong>Log out</strong> to return.</li>
+<li>Test it: in Setup search <strong>Login Access Policies</strong>, turn on <strong>Administrators Can Log in as Any User</strong> and save. On David's user page click <strong>Login</strong>. Open the Upendo app, open a member and a loan, then click your name → <strong>Log out</strong> to return.</li>
 </ol>
 </div>
 <div class="info-card">
 <strong>Expected output</strong>
-<pre>As David: Upendo Sacco app → Members and Loans tabs visible
+<pre>As David: Upendo app → Members and Loans tabs visible
 Member record: no Edit button   Loan record: Edit, no Delete
 Setup gear: no Setup option</pre>
 </div>
@@ -383,7 +383,7 @@ Setup gear: no Setup option</pre>
 <ul>
 <li>Name <strong>Credit committee</strong>.</li>
 <li>Entry criteria: <strong>Loan: Amount greater than 100000</strong>.</li>
-<li>Select Approver: <strong>Automatically assign to approver(s)</strong> → User <strong>David Kiprotich</strong>. Save.</li>
+<li>Select Approver: <strong>Automatically assign to approver(s)</strong> → User <strong>David Ward</strong>. Save.</li>
 </ul></li>
 <li>On the process's page, add <strong>Field Update</strong> actions (each one: <strong>Add New → Field Update</strong>, Field <strong>Status</strong>, the value below):
 <ul>
@@ -481,7 +481,7 @@ Total number of records retrieved: 1.</pre>
 <strong>Do</strong>
 <ol>
 <li>As yourself, open <strong>LN-2603</strong> and click <strong>Submit for Approval</strong> (in the actions menu ▾ if you don't see the button). Add the comment <code>Member has 250,300 in shares. Requesting 300,000 for 12 months.</code> and submit. Try to <strong>Edit</strong> it: it's locked.</li>
-<li>Log in as David (Setup → Users → David Kiprotich → <strong>Login</strong>). Open the bell icon or the loan's <strong>Approval History</strong>, click <strong>Approve</strong>, add <code>Within limit, good savings history.</code> and approve. Log out.</li>
+<li>Log in as David (Setup → Users → David Ward → <strong>Login</strong>). Open the bell icon or the loan's <strong>Approval History</strong>, click <strong>Approve</strong>, add <code>Within limit, good savings history.</code> and approve. Log out.</li>
 <li>Prove it from the CLI:</li>
 </ol>
 <pre>sf data query --target-org sacco --query "SELECT Name, Status__c, Amount__c, Member__r.Approved_Loans__c FROM Loan__c WHERE Name IN ('LN-2603', 'LN-2604')"
@@ -496,14 +496,14 @@ sf data query --target-org sacco --query "SELECT Assignee.Name, PermissionSet.La
  LN-2604  Approved   20000      20000
 
  TargetObject.Name  Status    LastActor.Name
- LN-2603            Approved  David Kiprotich
+ LN-2603            Approved  David Ward
 
  Subject                           Owner.Name
  Disburse LN-2603 (KES 300000)     &lt;your name&gt;
  Disburse LN-2604 (KES 20000)      &lt;your name&gt;
 
  Assignee.Name     PermissionSet.Label
- David Kiprotich   Loan Officer</pre>
+ David Ward        Loan Officer</pre>
 </div>
 <div class="success-card">✅ Check: LN-2603 is Approved by David through the approval process, each approved loan has exactly one disbursement task, the member's Approved Loans roll-up shows the amount, and David holds only the Loan Officer permission set.</div>
 <div class="info-card"><p>💡 The task belongs to the member's owner, which is you, because you imported the members. In a real Sacco the cashier would own it, or a queue of cashiers would. Your Developer Edition may also show other permission set assignments created by Salesforce; David's is the one that matters.</p></div>
@@ -529,7 +529,7 @@ sf data query --target-org sacco --query "SELECT Assignee.Name, PermissionSet.La
 <strong>The real-world comparison</strong>
 <p>Nothing here costs money. In production, every person who logs in needs a licence, which is why the credit officer gets a minimal profile and a permission set rather than a separate expensive role. Two loans paid twice last month cost the Sacco far more than a month of licences.</p>
 </div>
-<label class="doc-card"><span>✍️ Estimate what last month's two double payments and the three-week delay cost Upendo Sacco, including members' trust.</span>
+<label class="doc-card"><span>✍️ Estimate what last month's two double payments and the three-week delay cost Upendo, including members' trust.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -558,7 +558,7 @@ sf data query --target-org sacco --query "SELECT Assignee.Name, PermissionSet.La
 <pre>
  Member__c ──&lt; Loan__c (22 loans), Approved_Loans__c roll-up on Member
  Validation: Within_Lending_Limit (3 × shares), Committee_Approval_Required (&gt; KES 100,000)
- Approval process "Credit committee" → David Kiprotich, with lock and Approval History
+ Approval process "Credit committee" → David, with lock and Approval History
  Flow: Status becomes Approved → one disbursement Task (only when updated to meet the conditions)
  David: Minimum Access - Salesforce + Loan Officer permission set
  Next: a cashier queue for tasks, and a Disbursed status set when the cashier pays out
@@ -586,65 +586,7 @@ sf data query --target-org sacco --query "SELECT Assignee.Name, PermissionSet.La
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Salesforce Certified Platform Administrator / Platform App Builder</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="salesforce-lab-2">
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Loan records must always belong to a member, and the member record must show the total approved amount. Which design fits?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A text field storing the member number</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A junction object</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A lookup relationship with a formula field</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A master-detail relationship with a roll-up summary field</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Master-detail makes the parent required and enables roll-up summary fields on the parent.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A user needs to read and edit loans but must not delete them or access Setup. What is the recommended approach?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Clone the Standard User profile and add Modify All Data</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Give them the System Administrator profile</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Share your admin login</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Assign a minimal profile plus a permission set granting only the needed object permissions</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Least privilege: a minimal profile with permission sets for exactly the access the job needs.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A record-triggered flow with the condition Status equals Approved creates a new task every time an approved record is edited. Which setting fixes this?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Trigger on create only</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Add a Pause element</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Only when a record is updated to meet the condition requirements</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Run the flow before the record is saved</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> That option runs the flow only when the record changes from not meeting the conditions to meeting them.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Loans above a threshold must be approved by a specific person, locked while pending, and have a recorded decision. What should be used?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A report subscription</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A list view</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A validation rule</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>An approval process with entry criteria</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Approval processes route records to approvers, lock them during review and keep an Approval History.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> A validation rule must stop loans larger than three times the related member's shares balance. How can the formula read the member's balance?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It cannot; use Apex</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>By adding a report filter</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Using VLOOKUP on the Member object</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Using a cross-object reference such as Member__r.Shares_Balance__c</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Validation rules can reference fields on parent records through the relationship name ending in __r.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -658,7 +600,7 @@ sf data query --target-org sacco --query "SELECT Assignee.Name, PermissionSet.La
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
 <ol>
-<li>Deactivate David's user if you won't use it again: Setup → Users → David Kiprotich → Edit → untick Active</li>
+<li>Deactivate David's user if you won't use it again: Setup → Users → David Ward → Edit → untick Active</li>
 <li>Turn off <strong>Administrators Can Log in as Any User</strong> in Login Access Policies</li>
 <li>Delete <code>~/sacco</code> if you don't need the files</li>
 <li>Keep the org: it's a portfolio you can show</li>

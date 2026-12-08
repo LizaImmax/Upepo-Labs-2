@@ -1,4 +1,4 @@
-"""Afya Bora triage model: TF-IDF features + logistic regression.
+"""Afya triage model: TF-IDF features + logistic regression.
 Usage: python train.py FILE.csv [--balanced]"""
 import sys
 import pandas as pd

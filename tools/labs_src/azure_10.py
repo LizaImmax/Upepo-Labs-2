@@ -27,9 +27,9 @@ az group create --name $RG --location $LOC --tags client=mkopo -o none</pre>
  "A <strong>secrets manager</strong> keeps secrets in one guarded place, logs who reads them, keeps old versions, and lets apps fetch them at run time using an identity of their own rather than a password. In Azure, that's <strong>Key Vault</strong>, and the identity is a <strong>managed identity</strong>: credentials Azure creates, rotates and never shows to anyone.",
 ]),
 "scenario": ("The Auditor's Finding", [
- "Mkopo Credit lends small amounts to market traders through a mobile app. When a repayment is due, an SMS reminder goes out through a bulk SMS provider whose API key is the company's most sensitive credential: anyone holding it can send messages in Mkopo's name.",
- "Mkopo is partnering with a commercial bank, and the bank's auditor, Grace Achieng, reviewed their Azure setup. Finding 4 of her report reads: <em>\"The SMS provider API key is stored in plain text in App Service application settings, visible to all eleven staff with Contributor access. The key has not been changed since 2023. There is no record of who has viewed it.\"</em>",
- "The CTO, Daniel Kiprop, has until Friday to close the finding: <em>\"I need the key out of the settings, a way to change it without redeploying, and proof of who can read it.\"</em>",
+ "Mkopo lends small amounts to market traders through a mobile app. When a repayment is due, an SMS reminder goes out through a bulk SMS provider whose API key is the company's most sensitive credential: anyone holding it can send messages in Mkopo's name.",
+ "Mkopo is partnering with a commercial bank, and the bank's auditor, Grace, reviewed their Azure setup. Finding 4 of her report reads: <em>\"The SMS provider API key is stored in plain text in App Service application settings, visible to all eleven staff with Contributor access. The key has not been changed since 2023. There is no record of who has viewed it.\"</em>",
+ "The CTO, Daniel, has until Friday to close the finding: <em>\"I need the key out of the settings, a way to change it without redeploying, and proof of who can read it.\"</em>",
 ]),
 "mission": ("Vault It, Grant It, Rotate It, Recover It", "Store Mkopo's SMS key in an Azure Key Vault that uses Azure RBAC, give the app a managed identity with read-only access to secrets, replace the plain-text setting with a Key Vault reference, rotate the key without changing code, and prove that an accidental deletion can be undone."),
 "decide": [

@@ -111,10 +111,10 @@ cat app.py</pre>
  "An <strong>API</strong> (application programming interface) is a doorway one program uses to talk to another. A <strong>REST API</strong> does it over HTTP, the same protocol as the web: the app sends a request such as <code>GET /items/3</code> and gets back data, usually as JSON, plus a <strong>status code</strong> that says what happened (200 OK, 201 Created, 404 Not Found, 422 invalid input).",
  "A spreadsheet has no doorway: anyone can type anything into any cell, and every app reading it must cope. An API puts rules in between. It decides what a valid price is, rejects anything else with a clear message, and publishes a description of itself (an <strong>OpenAPI</strong> document) so the app team knows exactly what to send and what they'll get back.",
 ]),
-"scenario": ("Chakula Express's Friday Night Crash", [
- "Chakula Express delivers food from small restaurants across Kigali. Its mobile app reads the menu, prices and availability from a shared online spreadsheet that restaurant staff edit directly.",
+"scenario": ("Chakula's Friday Night Crash", [
+ "Chakula delivers food from small restaurants across Kigali. Its mobile app reads the menu, prices and availability from a shared online spreadsheet that restaurant staff edit directly.",
  "Two Fridays ago, a cashier typed <em>1500 RWF</em> instead of <em>1500</em> into a price cell. The app couldn't read it and crashed for every customer for 50 minutes during the dinner rush. The week before, someone renamed a column and the drinks disappeared.",
- "The CTO, Aline Uwase, asks: <em>\"Put a proper API between the app and the menu. It should refuse bad data with a clear reason, never crash the app, and come with documentation my mobile developers can build against. And I want tests, so we know it still works after every change.\"</em>",
+ "The CTO, Aline, asks: <em>\"Put a proper API between the app and the menu. It should refuse bad data with a clear reason, never crash the app, and come with documentation my mobile developers can build against. And I want tests, so we know it still works after every change.\"</em>",
 ]),
 "mission": ("Build a Menu API With Rules", "Run the starter API and explore it in its automatic documentation, fix the route-order bug that breaks search, add endpoints to create, update and delete menu items with validation and correct status codes, write automated tests with pytest, and publish the OpenAPI contract for the mobile team."),
 "decide": [
@@ -265,7 +265,7 @@ python3 -c "import json; d=json.load(open('openapi.json')); print(json.dumps(d['
 ],
 "cost": {
  "rows": [("Python, FastAPI, pytest", "Open source, runs locally", "$0.00"), ("GitHub Codespace (optional)", "About 1 hour", "$0.00 within the free allowance")],
- "note": "Hosting an API this size costs little: serverless platforms such as AWS Lambda, Azure Container Apps and Google Cloud Run include free monthly allowances that a single restaurant menu would barely touch. The 50-minute Friday crash cost Chakula Express every order in the dinner rush.",
+ "note": "Hosting an API this size costs little: serverless platforms such as AWS Lambda, Azure Container Apps and Google Cloud Run include free monthly allowances that a single restaurant menu would barely touch. The 50-minute Friday crash cost Chakula every order in the dinner rush.",
  "prompt": "Estimate the orders and fees lost in the 50-minute crash, and compare them with the cost of building and hosting the API."},
 "debrief": [
  "Why did /items/search match the wrong route, and how would you avoid this in a bigger API?",
@@ -282,7 +282,7 @@ python3 -c "import json; d=json.load(open('openapi.json')); print(json.dumps(d['
  openapi.json: the contract for the mobile team""",
 "learned": "You learned how REST APIs use HTTP methods and status codes, how to build endpoints with FastAPI, why route order matters, how Pydantic models validate input and explain errors, how to write automated API tests with pytest, and how OpenAPI documentation is generated and shared as a contract.",
 "write_before": ("Your Consultant Summary", "Summarise for Aline what you built, how it handles the Friday-night input, how the app team will use the contract, and what's left before launch.", "anyone who can reach this API can change the menu, and the data lives only in memory; before launch it needs authentication for changes and a database."),
-"stretch": ("Add Paging to the List", "<p>When Chakula Express has 2,000 menu items across all restaurants, returning them all in one response will be slow on a mobile connection. Add <code>limit</code> (default 20, maximum 100) and <code>offset</code> (default 0) query parameters to <code>GET /items</code>, using <code>Query(ge=…, le=…)</code> from FastAPI so invalid values get a 422. Write two tests for it. You'll go much further with this in APIs Lab 2.</p>"),
+"stretch": ("Add Paging to the List", "<p>When Chakula has 2,000 menu items across all restaurants, returning them all in one response will be slow on a mobile connection. Add <code>limit</code> (default 20, maximum 100) and <code>offset</code> (default 0) query parameters to <code>GET /items</code>, using <code>Query(ge=…, le=…)</code> from FastAPI so invalid values get a 422. Write two tests for it. You'll go much further with this in APIs Lab 2.</p>"),
 "cleanup": (["Stop the server with Ctrl+C", "Leave the virtual environment: <code>deactivate</code>", "Delete the folder if you're finished: <code>rm -rf ~/chakula</code>", "If you used a Codespace, stop it"], "Nothing to check: nothing was deployed.", "Keep <code>app.py</code> and <code>test_api.py</code>: they're a complete small API for your portfolio."),
 "next": ("APIs Lab 2: The Partner Who Called 50,000 Times an Hour", "One partner's app hammered an API until the company's own customers couldn't order. You'll add API keys, per-client rate limits, pagination, versioning and request logs.", "apis-lab-2.html", "Continue to APIs Lab 2 →"),
 }

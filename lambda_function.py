@@ -11,7 +11,7 @@ WHAT THIS FUNCTION DOES (plain English):
 5. Logs everything it did to CloudWatch Logs automatically — no logging
    code required, Lambda does this for every invocation by default
 
-This is Asha's entire "invoice reminder system." No server. No EC2 instance.
+This is Nina's entire "invoice reminder system." No server. No EC2 instance.
 No cron job running 24/7 waiting for the right moment. Just code that runs
 for a few seconds, once a day, and costs a fraction of a cent to execute.
 """
@@ -73,7 +73,7 @@ def lambda_handler(event, context):
 
     table = dynamodb.Table(TABLE_NAME)
 
-    # Scan reads every item in the table — fine for Asha's small invoice
+    # Scan reads every item in the table — fine for Nina's small invoice
     # list. For a table with thousands of items, you'd use Query instead
     # (you learned the difference between Scan and Query in Lab 2).
     response = table.scan()
@@ -105,7 +105,7 @@ def lambda_handler(event, context):
         # Check if this invoice matches one of our three reminder tiers exactly.
         # This means each invoice gets ONE reminder per tier, not a reminder
         # every single day it's overdue — which would annoy clients and
-        # damage the relationship Asha has worked hard to build.
+        # damage the relationship Nina has worked hard to build.
         if days_overdue in REMINDER_TIERS:
             tier = REMINDER_TIERS[days_overdue]
 
@@ -119,7 +119,7 @@ def lambda_handler(event, context):
             subject = tier["subject"].format(invoice_id=invoice['invoice_id'])
 
             # Publish to SNS — this is what actually sends the email.
-            # In this lab, SNS emails Asha herself (a reminder-to-send-a-reminder).
+            # In this lab, SNS emails Nina herself (a reminder-to-send-a-reminder).
             # In a real production version, you'd route this to the client's
             # actual email address using SES instead of SNS — a natural
             # next step once this pattern is working.

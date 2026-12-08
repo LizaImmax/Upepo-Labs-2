@@ -1,12 +1,12 @@
-"""Chakula Express menu API (starter). Run: fastapi dev app.py"""
+"""Chakula menu API (starter). Run: fastapi dev app.py"""
 import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI(
-    title="Chakula Express Menu API",
-    description="Menu items and prices for the Chakula Express mobile app.",
+    title="Chakula Menu API",
+    description="Menu items and prices for the Chakula mobile app.",
     version="1.0.0",
 )
 

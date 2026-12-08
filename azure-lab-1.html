@@ -114,7 +114,7 @@
 <div class="checklist">
 <label><input type="checkbox"><span>An Azure free account (see the <a href="azure.html">Azure path page</a> for safe setup, including MFA and a budget)</span></label>
 <label><input type="checkbox"><span>A modern browser, plus a private/incognito window for testing links as an outsider</span></label>
-<label><input type="checkbox"><span>The three sample case files: <a class="download-link" href="assets/labs/azure/affidavit-kamande-signed.txt" download>affidavit-kamande-signed.txt</a>, <a class="download-link" href="assets/labs/azure/affidavit-kamande-DRAFT.txt" download>affidavit-kamande-DRAFT.txt</a> and <a class="download-link" href="assets/labs/azure/closed-case-otieno-2019.txt" download>closed-case-otieno-2019.txt</a></span></label>
+<label><input type="checkbox"><span>The three sample case files: <a class="download-link" href="assets/labs/azure/affidavit-hale-signed.txt" download>affidavit-hale-signed.txt</a>, <a class="download-link" href="assets/labs/azure/affidavit-hale-DRAFT.txt" download>affidavit-hale-DRAFT.txt</a> and <a class="download-link" href="assets/labs/azure/closed-case-ward-2019.txt" download>closed-case-ward-2019.txt</a></span></label>
 <label><input type="checkbox"><span>A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</span></label>
 <label><input type="checkbox"><span>About 90 minutes without interruptions. Block 5 is where most of the learning happens, so do not rush it.</span></label>
 </div>
@@ -150,9 +150,9 @@ Microsoft Entra tenant      ← your organisation's identity directory
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Affidavit That Became a Draft</h2></div>
 <div class="scenario-card">
-<p>Wanjiru &amp; Achieng Advocates is a six-lawyer firm on Kenyatta Avenue in Nairobi. All of their case files live on a 2 TB external hard drive plugged into the reception computer, shared over the office network as "S: drive".</p>
+<p>Haki is a six-lawyer firm on Kenyatta Avenue in Nairobi. All of their case files live on a 2 TB external hard drive plugged into the reception computer, shared over the office network as "S: drive".</p>
 <p>Last Tuesday, a clerk working late saved a working draft over the <em>signed and commissioned</em> affidavit for an upcoming hearing. Nobody noticed until the morning of the filing deadline. The signed version existed nowhere else. The client had to come back in, re-swear, and pay for the commissioner again. The firm absorbed the cost and the embarrassment.</p>
-<p>Two other things worry the managing partner, Achieng Otieno. Closed cases going back to 2012 take up most of the drive, and the firm's policy is to keep them for seven years. And clients regularly ask for documents, which are sent as email attachments that sit forever in inboxes nobody controls.</p>
+<p>Two other things worry the managing partner, Ruth. Closed cases going back to 2012 take up most of the drive, and the firm's policy is to keep them for seven years. And clients regularly ask for documents, which are sent as email attachments that sit forever in inboxes nobody controls.</p>
 <p><em>"I don't need to understand the cloud. I need three things: when someone overwrites or deletes a file, we can get it back. Old files shouldn't cost us like new ones. And when I send a client a document, I want the link to stop working after a day."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
@@ -160,7 +160,7 @@ Microsoft Entra tenant      ← your organisation's identity directory
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Recoverable, Affordable, Shareable</h2></div>
-<div class="success-card">Build Wanjiru &amp; Achieng a private Azure storage account where overwritten and deleted files can be restored, closed cases move to cheaper storage automatically, and clients receive secure links that expire, then explain it to Achieng in plain language.</div>
+<div class="success-card">Build Irene &amp; Ruth a private Azure storage account where overwritten and deleted files can be restored, closed cases move to cheaper storage automatically, and clients receive secure links that expire, then explain it to Ruth in plain language.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -210,12 +210,12 @@ Microsoft Entra tenant      ← your organisation's identity directory
 [Lawyers &amp; clerks] ── Azure portal (signed in) ──┐
                                                   ▼
 Resource group: rg-wa-advocates
-  └── Storage account: waadvocates&lt;yourinitials&gt;  (Standard, LRS, private)
+  └── Storage account: hakiadvocates&lt;yourinitials&gt;  (Standard, LRS, private)
         ├── Data protection: soft delete (7 days) + versioning
         ├── Container: active-cases   (private, Hot tier)
-        │     └── affidavit-kamande-signed.txt  ← versions kept on overwrite
+        │     └── affidavit-hale-signed.txt  ← versions kept on overwrite
         ├── Container: closed-cases   (private)
-        │     └── closed-case-otieno-2019.txt   ← Cool / Archive tier
+        │     └── closed-case-ward-2019.txt   ← Cool / Archive tier
         └── Lifecycle rule: closed-cases → Cool after 30 days → Archive after 180
 
 [Client's browser] ── SAS URL (read-only, HTTPS, expires in 24h) ──▶ one blob
@@ -238,7 +238,7 @@ Resource group: rg-wa-advocates
 <div class="info-card"><p><strong>The key insight:</strong> redundancy is not backup. Azure keeping three copies of your file means three copies of the <em>wrong</em> file if someone overwrites it. Many beginners, and some professionals, get this wrong.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: explain to Achieng why the S: drive lost the affidavit, and which of the four features in the table would have prevented it. Write it the way you would say it across her desk, with no jargon.</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Ruth why the S: drive lost the affidavit, and which of the four features in the table would have prevented it. Write it the way you would say it across her desk, with no jargon.</span>
 <textarea data-doc-title="Checkpoint 1 - Why the Affidavit Was Lost"></textarea></label>
 </div>
 </section>
@@ -300,11 +300,11 @@ Resource group: rg-wa-advocates
 <ol>
 <li>Search <strong>Storage accounts</strong> → <strong>+ Create</strong></li>
 <li>Resource group: <code>rg-wa-advocates</code></li>
-<li>Storage account name: <code>waadvocates</code> + your initials + a number, for example <code>waadvocatesjm01</code>. It must be 3–24 characters, lowercase letters and numbers only, and unique across all of Azure.</li>
+<li>Storage account name: <code>hakiadvocates</code> + your initials + a number, for example <code>hakiadvocatesjm01</code>. It must be 3–24 characters, lowercase letters and numbers only, and unique across all of Azure.</li>
 <li>Region: the same region as your resource group</li>
 <li>Primary service: <strong>Azure Blob Storage or Azure Data Lake Storage Gen 2</strong> (if the portal asks)</li>
 <li>Performance: <strong>Standard</strong></li>
-<li>Redundancy: <strong>Locally-redundant storage (LRS)</strong>. This is the cheapest option and the one covered by the free account. You will discuss GRS with Achieng in the debrief.</li>
+<li>Redundancy: <strong>Locally-redundant storage (LRS)</strong>. This is the cheapest option and the one covered by the free account. You will discuss GRS with Ruth in the debrief.</li>
 </ol>
 <strong>Do: Advanced tab</strong>
 <ol>
@@ -351,8 +351,8 @@ Resource group: rg-wa-advocates
 <li>In your storage account, open <strong>Data storage → Containers</strong></li>
 <li>Click <strong>+ Container</strong> (or <strong>+ Add container</strong>). Name: <code>active-cases</code>. Anonymous access level: <strong>Private (no anonymous access)</strong>, which is the only option because you disabled anonymous access. Click <strong>Create</strong>.</li>
 <li>Create a second container named <code>closed-cases</code> the same way</li>
-<li>Open <code>active-cases</code> → <strong>Upload</strong> → select <code>affidavit-kamande-signed.txt</code> → <strong>Upload</strong></li>
-<li>Open <code>closed-cases</code> → <strong>Upload</strong> → select <code>closed-case-otieno-2019.txt</code> → <strong>Upload</strong></li>
+<li>Open <code>active-cases</code> → <strong>Upload</strong> → select <code>affidavit-hale-signed.txt</code> → <strong>Upload</strong></li>
+<li>Open <code>closed-cases</code> → <strong>Upload</strong> → select <code>closed-case-ward-2019.txt</code> → <strong>Upload</strong></li>
 <li>Click the affidavit blob and look at its properties: URL, access tier (Hot), size, and the <strong>Versions</strong> tab (one version so far)</li>
 </ol>
 </div>
@@ -371,12 +371,12 @@ Resource group: rg-wa-advocates
 <div class="section-heading"><p class="eyebrow">Block 4</p><h2>The Debug Moment: Why Can't Anyone Open the Link?</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Achieng's first instinct will be "just send the client the link". Let's see what happens, read the error properly, and understand why it is the <em>correct</em> behaviour.</p>
+<p>Ruth's first instinct will be "just send the client the link". Let's see what happens, read the error properly, and understand why it is the <em>correct</em> behaviour.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Copy the affidavit's URL from Block 3. It looks like <code>https://waadvocatesjm01.blob.core.windows.net/active-cases/affidavit-kamande-signed.txt</code></li>
+<li>Copy the affidavit's URL from Block 3. It looks like <code>https://hakiadvocatesjm01.blob.core.windows.net/active-cases/affidavit-hale-signed.txt</code></li>
 <li>Open a <strong>private/incognito</strong> browser window, which has no Azure sign-in, and paste the URL</li>
 <li>Read the XML error carefully. You should see an error code such as <code>PublicAccessNotPermitted</code> ("Public access is not permitted on this storage account") or <code>ResourceNotFound</code>.</li>
 </ol>
@@ -406,7 +406,7 @@ Resource group: rg-wa-advocates
 <div class="info-card">
 <strong>Do: Part A, the overwrite</strong>
 <ol>
-<li>On your computer, make a <strong>copy</strong> of <code>affidavit-kamande-DRAFT.txt</code> and rename the copy to <code>affidavit-kamande-signed.txt</code>. This is the clerk's mistake: a draft with the signed file's name.</li>
+<li>On your computer, make a <strong>copy</strong> of <code>affidavit-hale-DRAFT.txt</code> and rename the copy to <code>affidavit-hale-signed.txt</code>. This is the clerk's mistake: a draft with the signed file's name.</li>
 <li>In <code>active-cases</code>, click <strong>Upload</strong>, choose your renamed draft, tick <strong>Overwrite if files already exist</strong>, and upload</li>
 <li>Click the blob → <strong>Edit</strong> (or Download) and confirm it now says <code>STATUS: DRAFT — NOT FOR FILING</code>. The signed affidavit appears to be gone.</li>
 <li>Open the blob's <strong>Versions</strong> tab. You should see two versions: the current one and an older one with an earlier timestamp.</li>
@@ -456,7 +456,7 @@ Resource group: rg-wa-advocates
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Open <code>closed-cases</code> → click <code>closed-case-otieno-2019.txt</code></li>
+<li>Open <code>closed-cases</code> → click <code>closed-case-ward-2019.txt</code></li>
 <li>Click <strong>Change tier</strong> → select <strong>Cool</strong> → <strong>Save</strong>. Note that you can still open the file instantly.</li>
 <li>Click <strong>Change tier</strong> again → select <strong>Archive</strong> → <strong>Save</strong></li>
 <li>Now try <strong>Edit</strong> or <strong>Download</strong>. Azure refuses, because archived blobs are offline.</li>
@@ -469,7 +469,7 @@ Resource group: rg-wa-advocates
 <h3>📍 Checkpoint 7</h3>
 <label class="upload-card"><span>📸 Screenshot: the closed case blob showing Access tier: Archive</span>
 <input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Archive tier screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: a judge suddenly asks for a 2019 closed file by 2pm tomorrow. It is in Archive. What happens, and how would you explain the trade-off to Achieng before she approves archiving?</span>
+<label class="doc-card"><span>✍️ In your own words: a judge suddenly asks for a 2019 closed file by 2pm tomorrow. It is in Archive. What happens, and how would you explain the trade-off to Ruth before she approves archiving?</span>
 <textarea data-doc-title="Block 6 - Archive Trade-off"></textarea></label>
 </div>
 </section>
@@ -508,7 +508,7 @@ Resource group: rg-wa-advocates
 <div class="section-heading"><p class="eyebrow">Block 8</p><h2>SAS Links: Share One File, for One Day, and Revoke It</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Joseph Kamande, the client, needs a copy of his signed affidavit. A SAS URL is the blob's normal URL plus a signed token that says "read only, this file only, HTTPS only, until tomorrow at 5pm". Nobody needs an Azure account and nothing becomes public.</p>
+<p>Joseph Hale, the client, needs a copy of his signed affidavit. A SAS URL is the blob's normal URL plus a signed token that says "read only, this file only, HTTPS only, until tomorrow at 5pm". Nobody needs an Azure account and nothing becomes public.</p>
 </div>
 <div class="info-card">
 <strong>Do: create the link</strong>
@@ -524,7 +524,7 @@ Resource group: rg-wa-advocates
 </ol>
 <strong>Do: the revocation problem</strong>
 <ol>
-<li>Imagine Achieng sent the link to the wrong email address. How do you stop it working before it expires?</li>
+<li>Imagine Ruth sent the link to the wrong email address. How do you stop it working before it expires?</li>
 <li>Go to <strong>Security + networking → Access keys</strong>. Next to <strong>key1</strong>, click <strong>Rotate key</strong> and confirm.</li>
 <li>Refresh the SAS URL in the private window. It now fails with <code>AuthenticationFailed</code>, because the signature was made with a key that no longer exists.</li>
 </ol>
@@ -559,7 +559,7 @@ Resource group: rg-wa-advocates
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>Wanjiru &amp; Achieng's 2 TB drive cost about KES 12,000 once, with no redundancy, no versioning and no off-site copy. In Azure, around 300 GB of active files in Hot plus 1.5 TB of closed files in Cool or Archive would typically cost in the region of a few thousand shillings a month, depending on region and tier mix. Use the <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">Azure pricing calculator</a> to produce a real estimate for your recommendation.</p>
+<p>Irene &amp; Ruth's 2 TB drive cost about KES 12,000 once, with no redundancy, no versioning and no off-site copy. In Azure, around 300 GB of active files in Hot plus 1.5 TB of closed files in Cool or Archive would typically cost in the region of a few thousand shillings a month, depending on region and tier mix. Use the <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">Azure pricing calculator</a> to produce a real estimate for your recommendation.</p>
 </div>
 <label class="doc-card"><span>✍️ Use the pricing calculator to estimate a monthly cost for 300 GB Hot + 1,500 GB Archive (LRS) in your region. Was the re-sworn affidavit, the lawyer's time and the reputational damage worth more or less than a year of that bill?</span>
 <textarea data-doc-title="Cost Receipt - Monthly Estimate"></textarea></label>
@@ -602,11 +602,11 @@ Azure Lab 1: [Firm staff] → [Storage account: LRS, private]
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Achieng's One-Page Recommendation</h2></div>
-<p class="hero-text">Achieng will take your recommendation to the partners' meeting. Write a short note covering the three things she asked for: recovery, cost and sharing. Keep it under 150 words, in business language.</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Ruth's One-Page Recommendation</h2></div>
+<p class="hero-text">Ruth will take your recommendation to the partners' meeting. Write a short note covering the three things she asked for: recovery, cost and sharing. Keep it under 150 words, in business language.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> today's setup protects against human mistakes, not against someone with full admin access deleting the entire account, and it keeps data in one datacentre. Say what you would add for production (GRS, longer retention, resource locks, a separate backup) and roughly what it would cost.</p></div>
-<label class="doc-card"><span>Achieng's recommendation</span>
-<textarea data-doc-title="Consultant Summary - Achieng's Recommendation"></textarea></label>
+<label class="doc-card"><span>Ruth's recommendation</span>
+<textarea data-doc-title="Consultant Summary - Ruth's Recommendation"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -617,7 +617,7 @@ Azure Lab 1: [Firm staff] → [Storage account: LRS, private]
 <li>Click the <strong>Cloud Shell</strong> icon (&gt;_) in the portal's top bar and choose <strong>Bash</strong>. If asked about storage, choose the option that does not create a storage account (ephemeral session) if offered.</li>
 <li>Run the commands below, replacing the account name with yours</li>
 </ol>
-<pre>ACCOUNT=waadvocatesjm01
+<pre>ACCOUNT=hakiadvocatesjm01
 RG=rg-wa-advocates
 
 # Show the protection settings you enabled in the portal

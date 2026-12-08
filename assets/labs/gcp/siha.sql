@@ -1,5 +1,5 @@
--- Afya Pamoja Clinics: appointments database (Upepo Labs GCP Lab 7).
--- All names and data are fictional. Run inside psql with:  \i afya-pamoja.sql
+-- Siha Clinics: appointments database (Upepo Labs GCP Lab 7).
+-- All names and data are fictional. Run inside psql with:  \i siha.sql
 
 DROP TABLE IF EXISTS appointments;
 DROP TABLE IF EXISTS clinics;
@@ -20,10 +20,10 @@ CREATE TABLE appointments (
 );
 
 INSERT INTO clinics (name, town) VALUES
-  ('Afya Pamoja Kisumu Central', 'Kisumu'),
-  ('Afya Pamoja Kakamega',       'Kakamega'),
-  ('Afya Pamoja Bungoma',        'Bungoma'),
-  ('Afya Pamoja Busia',          'Busia');
+  ('Siha Kisumu Central', 'Kisumu'),
+  ('Siha Kakamega',       'Kakamega'),
+  ('Siha Bungoma',        'Bungoma'),
+  ('Siha Busia',          'Busia');
 
 -- 120 appointments spread across the four clinics over the next five days.
 INSERT INTO appointments (clinic_id, patient, service, starts_at)

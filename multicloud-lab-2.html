@@ -142,11 +142,11 @@ gcloud services enable storage.googleapis.com</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mizigo Freight's Near Miss</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mizigo's Near Miss</h2></div>
 <div class="scenario-card">
-<p>Mizigo Freight moves containers from the port of Mombasa to Kampala and Kigali. Every delivery note, invoice and customs form is scanned into an S3 bucket. Its "backup" is a nightly copy to a second bucket in the same AWS account.</p>
-<p>Last month a competitor's AWS account was taken over through a leaked access key. The attackers deleted the backup buckets first, then encrypted the documents and demanded payment. Mizigo's operations director, Halima Abdalla, realised Mizigo would have been in exactly the same position.</p>
-<p>Halima's request: <em>"I want a copy of our documents that someone who breaks into our AWS account can't touch. Build it so we can recreate it from code, test that we can really restore, and show me the proof."</em></p>
+<p>Mizigo moves containers from the port of Mombasa to Kampala and Kigali. Every delivery note, invoice and customs form is scanned into an S3 bucket. Its "backup" is a nightly copy to a second bucket in the same AWS account.</p>
+<p>Last month a competitor's AWS account was taken over through a leaked access key. The attackers deleted the backup buckets first, then encrypted the documents and demanded payment. Mizigo's operations director, Helen, realised Mizigo would have been in exactly the same position.</p>
+<p>Helen's request: <em>"I want a copy of our documents that someone who breaks into our AWS account can't touch. Build it so we can recreate it from code, test that we can really restore, and show me the proof."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -227,7 +227,7 @@ gcloud services enable storage.googleapis.com</pre>
 <div class="info-card"><p><strong>The key insight:</strong> a backup's independence matters more than its location. Different credentials and a one-way copy are what keep it safe.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Explain to Halima why the competitor's backups didn't save them, and which single design decision would have.</span>
+<label class="doc-card"><span>✍️ Explain to Helen why the competitor's backups didn't save them, and which single design decision would have.</span>
 <textarea data-doc-title="Checkpoint 1 - Where Should the Backup Live?"></textarea></label>
 </div>
 </section>
@@ -461,7 +461,7 @@ gs://mizigo-backup-3fa91c/docs/invoice-01.txt#1765191234567890</pre>
 </div>
 <div class="success-card">✅ Check: <code>rclone check</code> reports <code>0 differences found</code> and <code>19 matching files</code>.</div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Halima asks why the backup doesn't just mirror the bucket. Because a mirror copies mistakes and attacks too. A one-way copy that never deletes, plus versioning, means the backup only ever gains history.</p></div>
+<p>Helen asks why the backup doesn't just mirror the bucket. Because a mirror copies mistakes and attacks too. A one-way copy that never deletes, plus versioning, means the backup only ever gains history.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
 <label class="upload-card"><span>📸 Screenshot: rclone check showing 19 matching files and 0 differences</span>
@@ -561,7 +561,7 @@ plan exit code: 0</pre>
 <div class="info-card"><p>💡 <strong>Finish the independence.</strong> In production, the backup job runs with a Google service account that can only <em>create</em> objects in this bucket (the <code>roles/storage.objectCreator</code> role), and a read-only AWS role. Then a stolen key on either side can't delete the backup. Plan exit code 2 would mean someone changed a bucket by hand.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 7</h3>
-<label class="doc-card"><span>✍️ How would Halima find out if the backup failed tonight? What would you add so she's told without reading a log?</span>
+<label class="doc-card"><span>✍️ How would Helen find out if the backup failed tonight? What would you add so she's told without reading a log?</span>
 <textarea data-doc-title="Block 6 - Monitoring the backup"></textarea></label>
 </div>
 </section>
@@ -599,7 +599,7 @@ plan exit code: 0</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Explain to Halima, in four or five sentences, where the backup now lives, why an attacker in the AWS account can't destroy it, what the drill proved, and what should be done next. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Explain to Helen, in four or five sentences, where the backup now lives, why an attacker in the AWS account can't destroy it, what the drill proved, and what should be done next. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -625,7 +625,7 @@ plan exit code: 0</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
-<p class="hero-text">Summarise for Halima what you built, how the drill went, what the checksums proved, and the next steps to make the backup fully independent.</p>
+<p class="hero-text">Summarise for Helen what you built, how the drill went, what the checksums proved, and the next steps to make the backup fully independent.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> this lab used your own credentials for both clouds; in production the backup job needs its own narrowly scoped identities, or a stolen key could still reach the backup.</p></div>
 <label class="doc-card"><span>Your Consultant Summary</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -638,65 +638,7 @@ plan exit code: 0</pre>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>HashiCorp Terraform Associate / AWS Solutions Architect – Associate</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="multicloud-lab-2">
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A company's backups are stored in a second S3 bucket in the same AWS account as the data. Which threat are they MOST exposed to?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An attacker with administrator access to the account</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>High read latency</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>An accidental overwrite of one file</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A single disk failure</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Anyone who controls the account controls both buckets. Backups need separate credentials or a separate account or provider.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A nightly job uses a tool that makes the destination match the source exactly, including deletions. Ransomware deletes most source files. What happens at the next run?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The job refuses to run</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The backup is unaffected</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Deleted files are restored to the source</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The deletions are repeated in the backup</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> A mirror copies deletions too. Backups should copy one way and never delete, ideally with versioning.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A Terraform apply creates an AWS bucket, then fails while creating a Google Cloud bucket. What does the next terraform apply do after the error is fixed?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Creates only the resources still missing, using the state</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Creates a second AWS bucket</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Requires terraform init first</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Deletes the AWS bucket and starts again</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> State records what was created, so a later apply only makes the remaining changes.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A shared Terraform tag map with Project = "MizigoDocs" is applied as labels to a Google Cloud resource and fails. Why?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Google labels can't contain hyphens</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Labels need a region prefix</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Google label keys and values must be lowercase</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Google resources don't support labels</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Google Cloud labels allow only lowercase letters, numbers, underscores and hyphens, unlike AWS tags.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> After restoring 19 files from backup, how can an engineer BEST prove the restore is complete and unaltered?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Check the bucket's total size</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Compare each file's checksum with a manifest recorded before the incident</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Open a few files and read them</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Count the files</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Checksums recorded in advance prove every file is byte-for-byte identical to the original.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

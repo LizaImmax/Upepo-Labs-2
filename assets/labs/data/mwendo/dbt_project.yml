@@ -1,11 +1,11 @@
-name: boda_express
+name: mwendo
 version: "1.0.0"
-profile: boda_express
+profile: mwendo
 
 model-paths: ["models"]
 
 models:
-  boda_express:
+  mwendo:
     staging:
       +materialized: view
     marts:

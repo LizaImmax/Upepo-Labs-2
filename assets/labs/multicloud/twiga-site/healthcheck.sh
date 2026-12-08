@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Twiga Trails health check (first version, from Upepo Labs Multicloud Lab 1).
+# Twiga health check (first version, from Upepo Labs Multicloud Lab 1).
 # Usage: ./healthcheck.sh PRIMARY_URL SECONDARY_URL
 # Prints which copy of the site visitors should be sent to.
 PRIMARY="$1"

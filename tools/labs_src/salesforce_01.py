@@ -5,7 +5,7 @@ LAB = {
 "title": "The Sacco Running on Spreadsheets",
 "description": "A free scenario-based Salesforce lab: move a savings co-operative's 900 members from Excel into a free Salesforce Developer Edition org with a custom object, typed fields, a data import (and its restricted-picklist failure), validation rules, list views, an app and a board report, then prove it with the Salesforce CLI.",
 "eyebrow": "Free • Salesforce • Custom Objects, Validation &amp; Reports",
-"hero": "Upendo Sacco keeps 900 members in one Excel file that four branch clerks email back and forth. Nobody trusts the totals, and the board meets on Friday. Build the member records in Salesforce, with rules that keep bad data out and a report the board can read.",
+"hero": "Upendo keeps 900 members in one Excel file that four branch clerks email back and forth. Nobody trusts the totals, and the board meets on Friday. Build the member records in Salesforce, with rules that keep bad data out and a report the board can read.",
 "maps_to": "Salesforce Certified Platform Administrator and Platform App Builder: custom objects and fields, data import, validation rules, list views, Lightning apps and reports",
 "time": "75–90 Minutes", "cost_meta": "Free: Salesforce Developer Edition, no card needed", "level": "Foundational",
 "builds_on": "Nothing: this is the first Salesforce lab. If you've done the Data labs, you'll recognise the problem: data typed by hand in several places never agrees.",
@@ -29,10 +29,10 @@ wc -l members.csv</pre>
  "A spreadsheet accepts anything in any cell. Salesforce stores records in <strong>objects</strong> (like database tables) with typed <strong>fields</strong>, so a date is always a date and a branch is always one of four branches. <strong>Validation rules</strong> stop bad data at the moment someone saves it, and <strong>reports</strong> read live data instead of last week's copy.",
  "Everything in this lab is built with clicks, not code. That's the core of the Salesforce Administrator role, and the same skills apply whether the org has 900 records or 9 million.",
 ]),
-"scenario": ("Upendo Sacco's Four Versions of the Truth", [
- "Upendo Sacco is a savings and credit co-operative with branches in Nakuru, Nyeri, Kisumu and Thika. Members save every month and can borrow against their shares.",
+"scenario": ("Upendo's Four Versions of the Truth", [
+ "Upendo is a savings and credit co-operative with branches in Nakuru, Nyeri, Kisumu and Thika. Members save every month and can borrow against their shares.",
  "Each branch clerk keeps a copy of <code>members.xlsx</code> and emails it to head office at the end of the month. The Nyeri clerk types the branch as \"Nyeri Branch\", Thika's as \"Thika Town\", and some phone numbers start with 0 while others start with +254. Last month the board was given three different counts of active members.",
- "Grace Wanjiku, the general manager, asks: <em>\"I want one place where member records live, rules that stop clerks typing rubbish, and a report I can open on Friday morning showing active members and monthly savings per branch.\"</em>",
+ "Grace, the general manager, asks: <em>\"I want one place where member records live, rules that stop clerks typing rubbish, and a report I can open on Friday morning showing active members and monthly savings per branch.\"</em>",
 ]),
 "mission": ("One Source of Truth for 900 Members", "Create a Member object with the right field types, import the spreadsheet (and fix the rows Salesforce rejects), add validation rules, build list views and a Sacco app for the clerks, create the board report, then prove the result with the Salesforce CLI."),
 "decide": [
@@ -67,7 +67,7 @@ wc -l members.csv</pre>
              Monthly_Savings__c, Shares_Balance__c (currency, KES), Status__c (picklist)
    ├─ Validation rules: phone format · exit date needed when exited · savings ≥ KES 500
    ├─ List views: Nakuru dormant members · Phones to fix
-   ├─ Lightning app: Upendo Sacco (Members tab)
+   ├─ Lightning app: Upendo (Members tab)
    └─ Report: active members and monthly savings by branch → the board, every Friday
  Salesforce CLI (sf) → SOQL queries that prove the counts""",
 "before_build": ("Restricted or Open Picklists?", """<table>
@@ -180,14 +180,14 @@ cut -d, -f5 members_clean.csv | sort | uniq -c</pre>
 {"title": "List Views and the Sacco App", "short": "App",
  "why": "Clerks shouldn't have to search Setup or the App Launcher. A Lightning app gives them one place with the Members tab, and list views give them ready-made, filtered lists.",
  "do": """<ol>
-<li>In Setup, search <strong>App Manager → New Lightning App</strong>. Name it <strong>Upendo Sacco</strong>, click <strong>Next</strong> through the options, add the <strong>Members</strong> and <strong>Reports</strong> items, then assign it to the <strong>System Administrator</strong> profile and <strong>Save &amp; Finish</strong>.</li>
-<li>Open the App Launcher → <strong>Upendo Sacco</strong> → <strong>Members</strong>. Click the <strong>gear icon by the list → New</strong>, name the view <strong>Nakuru dormant members</strong>, choose <strong>All users can see this list view</strong>, and add the filters <strong>Branch equals Nakuru</strong> and <strong>Status equals Dormant</strong>. Save, then use <strong>Select Fields to Display</strong> to show Member Number, Full Name, Phone and Shares Balance.</li>
+<li>In Setup, search <strong>App Manager → New Lightning App</strong>. Name it <strong>Upendo</strong>, click <strong>Next</strong> through the options, add the <strong>Members</strong> and <strong>Reports</strong> items, then assign it to the <strong>System Administrator</strong> profile and <strong>Save &amp; Finish</strong>.</li>
+<li>Open the App Launcher → <strong>Upendo</strong> → <strong>Members</strong>. Click the <strong>gear icon by the list → New</strong>, name the view <strong>Nakuru dormant members</strong>, choose <strong>All users can see this list view</strong>, and add the filters <strong>Branch equals Nakuru</strong> and <strong>Status equals Dormant</strong>. Save, then use <strong>Select Fields to Display</strong> to show Member Number, Full Name, Phone and Shares Balance.</li>
 <li>Create a second view, <strong>Phones to fix</strong>, with the filter <strong>Phone starts with 0</strong>.</li>
 <li>In <strong>Phones to fix</strong>, open <strong>MBR-0299</strong>, change the phone from <code>07…</code> to <code>+2547…</code> (same digits) and save. Go back to the list.</li>
 </ol>""",
  "expected": "<pre>Nakuru dormant members   35 items\nPhones to fix            9 items   →   8 items after fixing MBR-0299</pre>",
- "check": "The Upendo Sacco app has a Members tab, <strong>Nakuru dormant members</strong> shows 35 members and <strong>Phones to fix</strong> drops from 9 to 8.",
- "evidence": [("doc", "Block 5 - Lists for each job", "Suggest one more list view a branch clerk would use every week, with its filters."), ("shot", "block-5", "the Nakuru dormant members list view in the Upendo Sacco app")]},
+ "check": "The Upendo app has a Members tab, <strong>Nakuru dormant members</strong> shows 35 members and <strong>Phones to fix</strong> drops from 9 to 8.",
+ "evidence": [("doc", "Block 5 - Lists for each job", "Suggest one more list view a branch clerk would use every week, with its filters."), ("shot", "block-5", "the Nakuru dormant members list view in the Upendo app")]},
 {"title": "The Board Report, and Proof From the CLI", "short": "Report",
  "why": "The board needs the same answer every time: active members and monthly savings per branch, read live from the records. Then the Salesforce CLI proves the counts from outside the browser, the same way scripts and pipelines talk to Salesforce.",
  "do": """<ol>
@@ -225,12 +225,12 @@ sf data query --target-org sacco --use-tooling-api --query "SELECT ValidationNam
 "brief": "Explain to Grace, in four or five sentences, where member data now lives, what stops bad data getting in, and how the board gets its numbers.",
 "arch_so_far": """ Member__c: 900 records, 10 fields, Member Number as External ID
  Validation: Phone_Format, Exit_Date_Required, Minimum_Savings (all active)
- Upendo Sacco app → Members tab, list views: Nakuru dormant members (35), Phones to fix (8)
+ Upendo app → Members tab, list views: Nakuru dormant members (35), Phones to fix (8)
  Report: Active members by branch (708 members, KES 2,004,500 a month)
  Still missing: loans, approvals and who is allowed to see what (Salesforce Lab 2)""",
 "learned": "You learned how to design a custom object with the right field types, import data with the Data Import Wizard using an External ID, diagnose and fix restricted-picklist import failures, write validation rules, build list views, a Lightning app and a grouped report, and query an org with the Salesforce CLI.",
 "write_before": ("Your Consultant Summary", "Summarise for Grace what you built, what the 17 failed rows revealed, which rules now protect the data, and what the board report shows.", "all clerks still log in as one administrator in this lab; real clerks need their own users with only the access they need, and loans aren't tracked yet."),
-"stretch": ("A Dashboard for the Board", "<p>From the <strong>Dashboards</strong> tab (add it to the Upendo Sacco app), create <strong>Upendo Sacco overview</strong> with three components from reports you build: active members by branch (bar chart), members by status (donut), and total shares balance (metric). Then add a fourth validation rule of your own, such as \"Join Date can't be in the future\", and test it.</p>"),
+"stretch": ("A Dashboard for the Board", "<p>From the <strong>Dashboards</strong> tab (add it to the Upendo app), create <strong>Upendo overview</strong> with three components from reports you build: active members by branch (bar chart), members by status (donut), and total shares balance (metric). Then add a fourth validation rule of your own, such as \"Join Date can't be in the future\", and test it.</p>"),
 "cleanup": (["Delete the CSV files if you don't need them: <code>rm -r ~/sacco</code>", "Keep your Developer Edition org: Salesforce Lab 2 builds on it", "Log in at least once every few months: inactive Developer Edition orgs can be deactivated"], "Nothing to check: Developer Edition orgs never bill you.", "Export the report (<strong>Export → Formatted Report</strong>) as part of your portfolio."),
-"next": ("Salesforce Lab 2: The Loan Approvals Lost in Email", "Loan applications at Upendo Sacco get lost in email threads. You'll add loans to this org, enforce the Sacco's lending rule, route big loans through an approval process, automate the follow-up with a Flow and give a credit officer only the access they need.", "salesforce-lab-2.html", "Continue to Salesforce Lab 2 →"),
+"next": ("Salesforce Lab 2: The Loan Approvals Lost in Email", "Loan applications at Upendo get lost in email threads. You'll add loans to this org, enforce the Sacco's lending rule, route big loans through an approval process, automate the follow-up with a Flow and give a credit officer only the access they need.", "salesforce-lab-2.html", "Continue to Salesforce Lab 2 →"),
 }

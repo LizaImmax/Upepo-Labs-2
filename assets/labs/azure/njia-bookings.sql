@@ -1,5 +1,5 @@
 -- =====================================================================
--- Safari Line Sacco — bookings database (Upepo Labs, Azure Lab 4)
+-- Njia — bookings database (Upepo Labs, Azure Lab 4)
 -- Fictional training data. Run in the Azure SQL Database query editor.
 -- =====================================================================
 
@@ -69,7 +69,7 @@ VALUES
 (1017, 3, 1, '2026-12-19', '09:00', 10, N'Daniel Barasa', '0732140838', 700, 0, 'CANCELLED'),
 (1018, 3, 1, '2026-12-19', '09:00', 11, N'Kevin Ouma', '0775627516', 700, 700, 'CONFIRMED'),
 (1019, 1, 1, '2026-12-20', '07:00', 1, N'Zawadi Wekesa', '0789774974', 600, 600, 'CONFIRMED'),
-(1020, 1, 1, '2026-12-20', '07:00', 11, N'Tabitha Nyambura', '0719229206', 600, 0, 'CANCELLED'),
+(1020, 1, 1, '2026-12-20', '07:00', 11, N'Tabitha Moss', '0719229206', 600, 0, 'CANCELLED'),
 (1021, 1, 1, '2026-12-20', '07:00', 2, N'Chebet Cheruiyot', '0773632401', 600, 600, 'CONFIRMED'),
 (1022, 1, 1, '2026-12-20', '07:00', 9, N'Yusuf Mwangi', '0718142912', 600, 600, 'CONFIRMED'),
 (1023, 1, 1, '2026-12-20', '07:00', 10, N'Zawadi Atieno', '0796856164', 600, 600, 'CONFIRMED'),

@@ -53,25 +53,25 @@ CHECKS = {
          "host": AWS_S3_SITE,
          "rules": [
              {"status": 200, "hint": "The endpoint did not return 200. Check the bucket policy (Block 5) and that index.html is uploaded."},
-             {"re": r"Fresh meal kits", "hint": "The page loaded but it is not Two's landing page. Upload the lab's index.html."},
+             {"re": r"Fresh meal kits", "hint": "The page loaded but it is not Jiko's landing page. Upload the lab's index.html."},
          ]},
     ],
     "lab-2": [
         {"id": "items", "block": 2, "mode": "paste",
-         "title": "The inventory table holds Kawa's items",
-         "command": "aws dynamodb scan --table-name kawa-inventory --select COUNT --output json",
+         "title": "The inventory table holds Kahawa's items",
+         "command": "aws dynamodb scan --table-name kahawa-inventory --select COUNT --output json",
          "rules": [
              {"re": r'"Count"\s*:\s*([5-9]|[1-9]\d+)\b', "hint": "Fewer than 5 items. Add the inventory items from Block 2."},
          ]},
         {"id": "pitr", "block": 5, "mode": "paste",
          "title": "Point-in-time recovery is on",
-         "command": "aws dynamodb describe-continuous-backups --table-name kawa-inventory --output json",
+         "command": "aws dynamodb describe-continuous-backups --table-name kahawa-inventory --output json",
          "rules": [
              {"re": r'"PointInTimeRecoveryStatus"\s*:\s*"ENABLED"', "hint": "Point-in-time recovery is not enabled yet (Block 5)."},
          ]},
         {"id": "restored", "block": 8, "mode": "paste",
          "title": "The recovery drill restored the table",
-         "command": "aws dynamodb scan --table-name kawa-inventory-restored --select COUNT --output json",
+         "command": "aws dynamodb scan --table-name kahawa-inventory-restored --select COUNT --output json",
          "rules": [
              {"re": r'"Count"\s*:\s*([1-9]\d*)', "hint": "The restored table is empty or missing. Finish the recovery drill in Block 8."},
          ]},
@@ -200,13 +200,13 @@ CHECKS = {
          "path": r"^/donation-portal-latency-test\.html$",
          "rules": [
              {"status": 200, "hint": "CloudFront did not return 200. Check the origin and that the file is uploaded."},
-             {"re": r"Pamoja Foundation", "hint": "The page loaded but it is not the Pamoja test page."},
+             {"re": r"Pamoja", "hint": "The page loaded but it is not the Pamoja test page."},
              {"header": "x-cache", "re": r"cloudfront", "hint": "The response did not come through CloudFront."},
          ]},
     ],
     "lab-9": [
         {"id": "invoices", "block": 1, "mode": "paste",
-         "title": "Asha's invoices are loaded",
+         "title": "Nina's invoices are loaded",
          "command": "aws dynamodb scan --table-name asha-invoices --select COUNT --output json",
          "rules": [
              {"re": r'"Count"\s*:\s*(1[0-9]|[2-9]\d|\d{3,})\b', "hint": "Expected 12 invoices in asha-invoices (Block 1)."},
@@ -228,22 +228,22 @@ CHECKS = {
     "lab-10": [
         {"id": "multi-az", "block": 4, "mode": "paste",
          "title": "The orders database is Multi-AZ with backups",
-         "command": "aws rds describe-db-instances --db-instance-identifier kawa-orders-db --query 'DBInstances[0].{MultiAZ:MultiAZ,Backups:BackupRetentionPeriod,Status:DBInstanceStatus}' --output json",
+         "command": "aws rds describe-db-instances --db-instance-identifier kahawa-orders-db --query 'DBInstances[0].{MultiAZ:MultiAZ,Backups:BackupRetentionPeriod,Status:DBInstanceStatus}' --output json",
          "rules": [
              {"re": r'"MultiAZ"\s*:\s*true', "hint": "Multi-AZ is not enabled yet (Block 4)."},
              {"re": r'"Backups"\s*:\s*[1-9]', "hint": "Automated backups are off (Block 5)."},
          ]},
         {"id": "snapshot", "block": 5, "mode": "paste",
          "title": "A manual snapshot exists before the drill",
-         "command": "aws rds describe-db-snapshots --db-snapshot-identifier kawa-orders-pre-drill-snapshot --query 'DBSnapshots[0].Status' --output json",
+         "command": "aws rds describe-db-snapshots --db-snapshot-identifier kahawa-orders-pre-drill-snapshot --query 'DBSnapshots[0].Status' --output json",
          "rules": [
              {"re": r'"available"', "hint": "The snapshot is missing or not yet available (Block 5)."},
          ]},
         {"id": "restored", "block": 7, "mode": "paste",
          "title": "The point-in-time restore produced a working database",
-         "command": "aws rds describe-db-instances --db-instance-identifier kawa-orders-restored --query 'DBInstances[0].DBInstanceStatus' --output json",
+         "command": "aws rds describe-db-instances --db-instance-identifier kahawa-orders-restored --query 'DBInstances[0].DBInstanceStatus' --output json",
          "rules": [
-             {"re": r'"available"', "hint": "kawa-orders-restored is missing or not available yet (Block 7)."},
+             {"re": r'"available"', "hint": "kahawa-orders-restored is missing or not available yet (Block 7)."},
          ]},
     ],
     # ---------------------------------------------------------------- Azure
@@ -279,7 +279,7 @@ CHECKS = {
          ]},
         {"id": "roles", "block": 4, "mode": "paste",
          "title": "Roles are granted to groups, at the resource group",
-         "command": "az role assignment list --resource-group rg-afya-bora --query \"[].{who:principalName, type:principalType, role:roleDefinitionName}\" -o json",
+         "command": "az role assignment list --resource-group rg-afya --query \"[].{who:principalName, type:principalType, role:roleDefinitionName}\" -o json",
          "rules": [
              {"re": r'"type"\s*:\s*"Group"', "hint": "No role is granted to a group. Grant roles to groups, not people (Block 4)."},
              {"re": r"Storage Blob Data Reader", "hint": "Storage Blob Data Reader is not assigned (Block 4)."},
@@ -314,28 +314,28 @@ CHECKS = {
     "azure-lab-4": [
         {"id": "database", "block": 1, "mode": "paste",
          "title": "The bookings database is online",
-         "command": "az sql db show --resource-group rg-safariline --server $SERVER --name safariline-bookings --query \"{status:status, sku:currentSku.name}\" -o json",
+         "command": "az sql db show --resource-group rg-njia --server $SERVER --name njia-bookings --query \"{status:status, sku:currentSku.name}\" -o json",
          "rules": [
-             {"re": r'"status"\s*:\s*"Online"', "hint": "safariline-bookings is not Online (Block 1)."},
+             {"re": r'"status"\s*:\s*"Online"', "hint": "njia-bookings is not Online (Block 1)."},
          ]},
         {"id": "restore", "block": 7, "mode": "paste",
          "title": "Point-in-time restore brought the bookings back",
-         "command": "az sql db list --server $SERVER --resource-group rg-safariline --query \"[].name\" -o json",
+         "command": "az sql db list --server $SERVER --resource-group rg-njia --query \"[].name\" -o json",
          "rules": [
-             {"re": r"safariline-bookings-restored", "hint": "No safariline-bookings-restored database (Block 7)."},
+             {"re": r"njia-bookings-restored", "hint": "No njia-bookings-restored database (Block 7)."},
          ]},
     ],
     "azure-lab-5": [
         {"id": "tags", "block": 3, "mode": "paste",
          "title": "Dev and prod resource groups are tagged",
-         "command": "az group list --query \"[?starts_with(name,'rg-kodipay')].{name:name, tags:tags}\" -o json",
+         "command": "az group list --query \"[?starts_with(name,'rg-kodi')].{name:name, tags:tags}\" -o json",
          "rules": [
-             {"re": r'"env"\s*:\s*"prod"', "hint": "rg-kodipay-prod is missing env=prod (Block 3)."},
-             {"re": r'"env"\s*:\s*"dev"', "hint": "rg-kodipay-dev is missing env=dev (Block 3)."},
+             {"re": r'"env"\s*:\s*"prod"', "hint": "rg-kodi-prod is missing env=prod (Block 3)."},
+             {"re": r'"env"\s*:\s*"dev"', "hint": "rg-kodi-dev is missing env=dev (Block 3)."},
          ]},
         {"id": "lock", "block": 8, "mode": "paste",
          "title": "Production cannot be deleted by accident",
-         "command": "az lock list --resource-group rg-kodipay-prod -o json",
+         "command": "az lock list --resource-group rg-kodi-prod -o json",
          "rules": [
              {"re": r"no-delete-prod", "hint": "The no-delete-prod lock is missing (Block 8)."},
              {"re": r'"level"\s*:\s*"CanNotDelete"', "hint": "The lock should be CanNotDelete."},
@@ -365,13 +365,13 @@ CHECKS = {
     "azure-lab-7": [
         {"id": "zones", "block": 2, "mode": "paste",
          "title": "The scale set spreads across zones",
-         "command": "az vmss show -g rg-habahaba-dispatch -n vmss-dispatch --query \"{zones:zones, capacity:sku.capacity}\" -o json",
+         "command": "az vmss show -g rg-tuma-dispatch -n vmss-dispatch --query \"{zones:zones, capacity:sku.capacity}\" -o json",
          "rules": [
              {"count": r'"[123]"', "min": 2, "hint": "The scale set should use at least two zones (Block 2)."},
          ]},
         {"id": "autoscale", "block": 7, "mode": "paste",
          "title": "Autoscale rules handle the midnight rush",
-         "command": "az monitor autoscale list -g rg-habahaba-dispatch --query \"[].{name:name, enabled:enabled, rules:length(profiles[0].rules)}\" -o json",
+         "command": "az monitor autoscale list -g rg-tuma-dispatch --query \"[].{name:name, enabled:enabled, rules:length(profiles[0].rules)}\" -o json",
          "rules": [
              {"re": r'"enabled"\s*:\s*true', "hint": "No enabled autoscale setting (Block 7)."},
              {"re": r'"rules"\s*:\s*([2-9]|\d{2,})', "hint": "Add both a scale-out and a scale-in rule (Block 7)."},
@@ -380,13 +380,13 @@ CHECKS = {
     "azure-lab-8": [
         {"id": "protected", "block": 3, "mode": "paste",
          "title": "The sales server is protected by the vault",
-         "command": "az backup item list -g rg-dukabora-recovery --vault-name $VAULT --query \"[].{name:properties.friendlyName, state:properties.protectionState}\" -o json",
+         "command": "az backup item list -g rg-duka-recovery --vault-name $VAULT --query \"[].{name:properties.friendlyName, state:properties.protectionState}\" -o json",
          "rules": [
              {"re": r'"state"\s*:\s*"Protected"', "hint": "No protected item yet. Enable backup and take the first backup (Block 3)."},
          ]},
         {"id": "restored", "block": 6, "mode": "paste",
          "title": "A clean VM was restored from the recovery point",
-         "command": "az vm list -g rg-dukabora-recovery --query \"[].name\" -o json",
+         "command": "az vm list -g rg-duka-recovery --query \"[].name\" -o json",
          "rules": [
              {"re": r"vm-sales-restored", "hint": "No vm-sales-restored VM (Block 6)."},
          ]},
@@ -394,14 +394,14 @@ CHECKS = {
     "azure-lab-9": [
         {"id": "diagnostics", "block": 4, "mode": "paste",
          "title": "App logs flow to Log Analytics",
-         "command": "az monitor diagnostic-settings list --resource $(az webapp show -g rg-pesaharaka-monitor -n $APP --query id -o tsv) -o json",
+         "command": "az monitor diagnostic-settings list --resource $(az webapp show -g rg-pesa-monitor -n $APP --query id -o tsv) -o json",
          "rules": [
              {"re": r"to-law", "hint": "The to-law diagnostic setting is missing (Block 4)."},
-             {"re": r"law-pesaharaka", "hint": "The setting does not send to law-pesaharaka."},
+             {"re": r"law-pesa", "hint": "The setting does not send to law-pesa."},
          ]},
         {"id": "alert", "block": 6, "mode": "paste",
          "title": "An alert pages the on-call engineer",
-         "command": "az monitor scheduled-query list -g rg-pesaharaka-monitor --query \"[].{name:name, enabled:enabled, groups:actions.actionGroups}\" -o json",
+         "command": "az monitor scheduled-query list -g rg-pesa-monitor --query \"[].{name:name, enabled:enabled, groups:actions.actionGroups}\" -o json",
          "rules": [
              {"re": r'"enabled"\s*:\s*true', "hint": "No enabled log alert rule (Block 6)."},
              {"re": r"ag-oncall", "hint": "The alert does not notify the ag-oncall action group."},
@@ -442,10 +442,10 @@ CHECKS = {
          "title": "The album page is public",
          "prompt": "Your page URL (https://storage.googleapis.com/YOUR-BUCKET/index.html)",
          "host": r"^storage\.googleapis\.com$",
-         "path": r"^/nyokabi-pepo-[a-z0-9-]+/",
+         "path": r"^/nyota-pepo-[a-z0-9-]+/",
          "rules": [
              {"status": 200, "hint": "The page is not public yet. See the Debug Moment in Block 4."},
-             {"re": r"Nyokabi", "hint": "The page loaded but it is not Nyokabi's album page."},
+             {"re": r"Nyota", "hint": "The page loaded but it is not Nyota's album page."},
          ]},
     ],
     "gcp-lab-2": [
@@ -467,18 +467,18 @@ CHECKS = {
     "gcp-lab-3": [
         {"id": "secret", "block": 6, "mode": "paste",
          "title": "The payment key comes from Secret Manager",
-         "command": "gcloud run services describe haraka-api --region $REGION --format=json",
+         "command": "gcloud run services describe mlo-api --region $REGION --format=json",
          "rules": [
              {"re": r'"secretKeyRef"', "hint": "The service does not read any value from Secret Manager (Block 6)."},
-             {"re": r"haraka-run-sa@", "hint": "The service should run as haraka-run-sa."},
+             {"re": r"mlo-run-sa@", "hint": "The service should run as mlo-run-sa."},
          ]},
         {"id": "live-api", "block": 2, "mode": "live",
          "title": "The API answers on Cloud Run",
-         "prompt": "Your service URL (https://haraka-api-….run.app)",
+         "prompt": "Your service URL (https://mlo-api-….run.app)",
          "host": RUN_APP,
          "rules": [
              {"status": 200, "hint": "The service did not return 200. Check the logs (Block 3)."},
-             {"re": r'"service"\s*:\s*"haraka-eats-api"', "hint": "The URL answered but it is not haraka-api."},
+             {"re": r'"service"\s*:\s*"mlo-api"', "hint": "The URL answered but it is not mlo-api."},
          ]},
     ],
     "gcp-lab-4": [

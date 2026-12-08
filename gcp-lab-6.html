@@ -140,9 +140,9 @@ echo "Project $PROJECT ($PNUM) in $REGION"</pre>
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Ping That Stopped the Fleet</h2></div>
 <div class="scenario-card">
-<p>Safiri Freight runs 140 trucks between Mombasa, Nairobi, Kampala and Kigali. Each truck sends a GPS ping every minute: position and speed. The operations room uses the pings to answer customers' "where's my container?" calls and to catch drivers speeding through towns.</p>
+<p>Safiri runs 140 trucks between Mombasa, Nairobi, Kampala and Kigali. Each truck sends a GPS ping every minute: position and speed. The operations room uses the pings to answer customers' "where's my container?" calls and to catch drivers speeding through towns.</p>
 <p>Today the trucks post pings directly to one server, which processes them one at a time in order. Last week a tracker with a failing SIM card started sending garbled text instead of proper data. The server crashed on it, restarted, read the same broken ping, and crashed again. For three hours, no truck appeared on the map.</p>
-<p>The operations manager, Esther Nyambura, puts it simply: <em>"One broken tracker shouldn't blind me to 139 good ones. And when the server is down for maintenance, I don't want to lose the pings, I want them to wait."</em></p>
+<p>The operations manager, Esther, puts it simply: <em>"One broken tracker shouldn't blind me to 139 good ones. And when the server is down for maintenance, I don't want to lose the pings, I want them to wait."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -590,65 +590,7 @@ GCP Lab 6: trucks ─▶ Pub/Sub truck-pings ─┬─▶ function safiri-ping �
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="gcp-lab-6">
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Safiri's map processor and its audit team both need every truck ping, processed independently at different speeds. What's the right Pub/Sub design?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Two topics with one shared subscription</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>One topic with two subscriptions</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Cloud Storage with a lifecycle rule</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>One subscription read by both teams</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Each subscription receives its own copy of every message on the topic, so consumers are independent.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A garbled message makes a Pub/Sub-triggered function fail every time, and retries are enabled. What stops it retrying indefinitely?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increasing the function's memory</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A dead-letter topic with a maximum number of delivery attempts on the subscription</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Disabling Cloud Logging</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Moving the function to another region</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> After the maximum delivery attempts, Pub/Sub forwards the message to the dead-letter topic.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> After configuring a dead-letter topic, failed messages never arrive there. What's commonly missing?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A larger ack deadline</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The Pub/Sub service agent needs publisher on the dead-letter topic and subscriber on the source subscription</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A Cloud NAT gateway</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A firewall rule for port 443</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Pub/Sub's service account must be allowed to publish to the dead-letter topic and acknowledge from the original subscription.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Pub/Sub delivers each message at least once. What does that require of the processing code?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It must run on GKE</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It must use a pull subscription</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It must be idempotent, so processing a duplicate has no extra effect</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It must sort messages by time</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Occasional duplicates are possible, so handlers should tolerate them.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Which flag deploys a Cloud Run function that runs for every message published to a topic?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>--max-instances</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>--trigger-topic</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>--trigger-http</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>--allow-unauthenticated</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> --trigger-topic creates an Eventarc trigger with a push subscription that invokes the function for each message.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

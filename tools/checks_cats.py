@@ -76,8 +76,8 @@ CATS = {
          "title": "The students survived deleting the StatefulSet",
          "command": "kubectl get pod elimu-db-0 -n elimu -o jsonpath='{.metadata.creationTimestamp}{\"\\n\"}'; kubectl exec -n elimu elimu-db-0 -- psql -U postgres -d elimu -c \"SELECT name, form FROM students ORDER BY id;\"",
          "rules": [
-             {"re": r"Akinyi", "hint": "Akinyi isn't in the students table (Block 5)."},
-             {"re": r"Wekesa", "hint": "Wekesa isn't in the students table (Block 5)."},
+             {"re": r"Anna", "hint": "Anna isn't in the students table (Block 5)."},
+             {"re": r"Ben", "hint": "Ben isn't in the students table (Block 5)."},
              {"re": r"\(3 rows\)", "hint": "Expected exactly 3 students."},
          ]},
     ],
@@ -95,7 +95,7 @@ CATS = {
          "command": "grep -A2 '^check()' healthcheck.sh",
          "rules": [
              {"re": r"curl\s+-fs", "hint": "The check should use curl -f so HTTP errors count as failures (Block 5)."},
-             {"re": r"grep\s+-q\s+\"?Twiga Trails", "hint": "The check should confirm the page contains Twiga Trails (Block 5)."},
+             {"re": r"grep\s+-q\s+\"?Twiga", "hint": "The check should confirm the page contains Twiga (Block 5)."},
          ]},
         {"id": "released", "block": 6, "mode": "paste",
          "title": "Version 1.1 is live on both clouds",
@@ -232,7 +232,7 @@ CATS = {
     "devops-lab-1": [
         {"id": "pages", "block": 3, "mode": "paste",
          "title": "The site is live and shows the deployed commit",
-         "command": "curl -s \"https://$(gh api user --jq .login).github.io/mama-ntilie-site/\" | grep 'Site version'; git rev-parse --short=7 HEAD",
+         "command": "curl -s \"https://$(gh api user --jq .login).github.io/ladha-site/\" | grep 'Site version'; git rev-parse --short=7 HEAD",
          "rules": [
              {"re": r"Site version ([0-9a-f]{7})", "hint": "The live footer should show a 7-character commit ID (Block 3)."},
              {"not": r"__VERSION__", "hint": "The version placeholder wasn't replaced: check the 'Stamp the version' step."},
@@ -247,7 +247,7 @@ CATS = {
          ]},
         {"id": "rollback", "block": 6, "mode": "paste",
          "title": "The bad price was reverted and redeployed",
-         "command": "gh run list --workflow deploy.yml --limit 2; curl -s \"https://$(gh api user --jq .login).github.io/mama-ntilie-site/menu.html\" | grep -o 'TSh 6[0,]*000'",
+         "command": "gh run list --workflow deploy.yml --limit 2; curl -s \"https://$(gh api user --jq .login).github.io/ladha-site/menu.html\" | grep -o 'TSh 6[0,]*000'",
          "rules": [
              {"re": r"Revert", "hint": "The latest deploy should be the revert (Block 6)."},
              {"re": r"^TSh 6,000$", "flags": "m", "hint": "The live menu should show TSh 6,000 for pilau (Block 6)."},
@@ -264,7 +264,7 @@ CATS = {
          ]},
         {"id": "protected", "block": 5, "mode": "paste",
          "title": "The data volume can't be destroyed by Terraform",
-         "command": "terraform destroy -auto-approve 2>&1 | grep -A1 'Error'; docker exec shule-db psql -U postgres -d shule -c 'SELECT count(*) FROM notices;'",
+         "command": "terraform destroy -auto-approve 2>&1 | grep -A1 'Error'; docker exec darasa-db psql -U postgres -d darasa -c 'SELECT count(*) FROM notices;'",
          "rules": [
              {"re": r"Instance cannot be destroyed", "hint": "Add lifecycle { prevent_destroy = true } to the docker_volume (Block 5)."},
              {"re": r"^\s*2\s*$", "flags": "m", "hint": "The notices table should still have 2 rows."},
@@ -330,7 +330,7 @@ CATS = {
              {"re": r"^sunset: .*2027", "flags": "im", "hint": "Add a Sunset header with the retirement date (Block 6)."},
              {"re": r"successor-version", "hint": "The Link header should point to /v2/orders as the successor version."},
              {"re": r"^x-request-id:", "flags": "im", "hint": "Every response should carry an X-Request-ID (Block 5)."},
-             {"re": r"\"client\": \"duka-connect\"", "hint": "api.log should record the client for each request (Block 5)."},
+             {"re": r"\"client\": \"karamu\"", "hint": "api.log should record the client for each request (Block 5)."},
          ]},
     ],
     # ----------------------------------------------------------- Salesforce
@@ -381,8 +381,8 @@ CATS = {
          "title": "David approved the big loan through the approval process",
          "command": "sf data query --target-org sacco --query \"SELECT TargetObject.Name, Status, LastActor.Name FROM ProcessInstance\"; sf data query --target-org sacco --query \"SELECT Assignee.Name, PermissionSet.Label FROM PermissionSetAssignment WHERE PermissionSet.IsOwnedByProfile = false\"",
          "rules": [
-             {"re": r"LN-2603\W+Approved\W+David Kiprotich", "hint": "Submit LN-2603 for approval and approve it while logged in as David (Block 6)."},
-             {"re": r"David Kiprotich\W+Loan Officer", "hint": "Assign the Loan Officer permission set to David (Block 3)."},
+             {"re": r"LN-2603\W+Approved\W+David", "hint": "Submit LN-2603 for approval and approve it while logged in as David (Block 6)."},
+             {"re": r"David(?: \w+)?\W+Loan Officer", "hint": "Assign the Loan Officer permission set to David (Block 3)."},
          ]},
     ],
 }

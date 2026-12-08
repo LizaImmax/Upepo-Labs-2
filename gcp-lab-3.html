@@ -113,7 +113,7 @@
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
 <label><input type="checkbox"><span>Your <code>upepo-labs</code> Google Cloud project, with billing linked</span></label>
-<label><input type="checkbox"><span>The Haraka Eats API source (you'll download it in Cloud Shell). For reference: <a class="download-link" href="assets/labs/gcp/haraka-api/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/gcp/haraka-api/server-v2.js" download>server-v2.js</a> and <a class="download-link" href="assets/labs/gcp/haraka-api/package.json" download>package.json</a></span></label>
+<label><input type="checkbox"><span>The Mlo API source (you'll download it in Cloud Shell). For reference: <a class="download-link" href="assets/labs/gcp/mlo-api/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/gcp/mlo-api/server-v2.js" download>server-v2.js</a> and <a class="download-link" href="assets/labs/gcp/mlo-api/package.json" download>package.json</a></span></label>
 <label><input type="checkbox"><span>A way to take screenshots</span></label>
 <label><input type="checkbox"><span>No Docker knowledge needed. Cloud Run will build the container for you.</span></label>
 </div>
@@ -137,15 +137,15 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"We Lose Customers Every Lunchtime"</h2></div>
 <div class="scenario-card">
-<p>Haraka Eats is a Kampala food-delivery startup with 40 partner restaurants and about 6,000 orders a day, almost half of them between 12:00 and 14:00. Its API runs on one rented virtual server. Every weekday around 12:30 the server hits 100% CPU, quotes time out, and customers give up and call the restaurant directly.</p>
-<p>The co-founder and only full-time engineer, Brian Okello, explains: <em>"We tried a bigger server. It cost three times as much, it was idle all night, and it still struggled on the Friday before a public holiday. And every deploy is scary. Last month I pushed a bug at 11:55 and we were down for the whole lunch rush."</em></p>
+<p>Mlo is a Kampala food-delivery startup with 40 partner restaurants and about 6,000 orders a day, almost half of them between 12:00 and 14:00. Its API runs on one rented virtual server. Every weekday around 12:30 the server hits 100% CPU, quotes time out, and customers give up and call the restaurant directly.</p>
+<p>The co-founder and only full-time engineer, Brian, explains: <em>"We tried a bigger server. It cost three times as much, it was idle all night, and it still struggled on the Friday before a public holiday. And every deploy is scary. Last month I pushed a bug at 11:55 and we were down for the whole lunch rush."</em></p>
 <p><em>"I need three things: survive lunch, pay nothing at 3am, and release new versions without betting the whole business on them."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Serverless, Safely</h2></div>
-<div class="success-card">Deploy the Haraka Eats API to Cloud Run from source, find your way around its logs, roll out version 2 behind a test URL and then to 10% of traffic, keep the payment key out of the code with Secret Manager, and set scaling limits that survive lunch without surprising the bank account.</div>
+<div class="success-card">Deploy the Mlo API to Cloud Run from source, find your way around its logs, roll out version 2 behind a test URL and then to 10% of traffic, keep the payment key out of the code with Secret Manager, and set scaling limits that survive lunch without surprising the bank account.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -175,10 +175,10 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 <div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
 <div class="info-card"><ul class="feature-list">
 <li><strong>Container</strong>: your app plus everything it needs to run, packaged as one image</li>
-<li><strong>Service</strong>: the long-lived Cloud Run resource with a stable URL (here, <code>haraka-api</code>)</li>
+<li><strong>Service</strong>: the long-lived Cloud Run resource with a stable URL (here, <code>mlo-api</code>)</li>
 <li><strong>Revision</strong>: an immutable snapshot of a service's code and settings. Every deploy creates one.</li>
 <li><strong>Traffic split</strong>: the percentage of requests sent to each revision</li>
-<li><strong>Tag</strong>: a name for a revision that gives it its own URL, such as <code>beta---haraka-api-….run.app</code></li>
+<li><strong>Tag</strong>: a name for a revision that gives it its own URL, such as <code>beta---mlo-api-….run.app</code></li>
 <li><strong>Concurrency</strong>: how many requests one instance handles at the same time</li>
 <li><strong>Max / min instances</strong>: the ceiling and floor for how many copies Cloud Run runs</li>
 <li><strong>Cold start</strong>: the extra delay when a request arrives and no instance is running yet</li>
@@ -190,13 +190,13 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
-[Customers' app] ── HTTPS ──▶ https://haraka-api-….run.app
+[Customers' app] ── HTTPS ──▶ https://mlo-api-….run.app
                                    │  traffic split
                        ┌───────────┴────────────┐
                   90%  ▼                    10%  ▼
           revision v1 (00001)          revision v2 (tag: beta)
           0 … 5 instances              CURRENCY=UGX, PAYMENT_API_KEY ◀── Secret Manager
-          concurrency 10                runs as haraka-run-sa (secretAccessor on ONE secret)
+          concurrency 10                runs as mlo-run-sa (secretAccessor on ONE secret)
                        │                         │
                        └──── JSON logs ──────────┴──▶ Cloud Logging
 
@@ -241,8 +241,8 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 </div>
 <div class="info-card">
 <strong>Do</strong>
-<pre>mkdir -p ~/haraka-api && cd ~/haraka-api
-BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/haraka-api
+<pre>mkdir -p ~/mlo-api && cd ~/mlo-api
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/mlo-api
 for f in server.js server-v2.js package.json; do curl -fsS -O "$BASE/$f"; done
 ls
 
@@ -266,19 +266,19 @@ kill %1</pre>
 <div class="section-heading"><p class="eyebrow">Block 2</p><h2>Deploy Version 1 From Source</h2></div>
 <div class="info-card">
 <strong>Do</strong>
-<pre>gcloud run deploy haraka-api --source . --region=$REGION \
+<pre>gcloud run deploy mlo-api --source . --region=$REGION \
   --allow-unauthenticated --max-instances=5</pre>
 <ol>
 <li>If asked to create an Artifact Registry repository named <code>cloud-run-source-deploy</code>, answer <strong>Y</strong></li>
 <li>Watch the steps: upload source → build container → create revision → route traffic. The first build takes 2–4 minutes.</li>
 <li>Save the URL and test it:</li>
 </ol>
-<pre>URL=$(gcloud run services describe haraka-api --format='value(status.url)')
+<pre>URL=$(gcloud run services describe mlo-api --format='value(status.url)')
 echo $URL
 curl -s $URL/
 curl -s "$URL/quote?km=4"</pre>
 <ol start="4">
-<li>In the console, open <strong>Cloud Run → haraka-api → Revisions</strong>. Find revision <code>haraka-api-00001-…</code> receiving 100% of traffic.</li>
+<li>In the console, open <strong>Cloud Run → mlo-api → Revisions</strong>. Find revision <code>mlo-api-00001-…</code> receiving 100% of traffic.</li>
 </ol>
 </div>
 <div class="success-card">✅ Check: <code>$URL/</code> returns version 1, over HTTPS, with a <code>revision</code> field naming the revision that answered.</div>
@@ -306,12 +306,12 @@ for km in 2 5 0 40 8; do curl -s -o /dev/null -w "%{http_code} " "$URL/quote?km=
 curl -s -o /dev/null -w "%{http_code}\n" $URL/menu
 
 # Recent logs from the command line
-gcloud run services logs read haraka-api --limit=15</pre>
+gcloud run services logs read mlo-api --limit=15</pre>
 <ol>
 <li>In the console, open <strong>Logging → Logs Explorer</strong> and paste this query, then click <strong>Run query</strong>:</li>
 </ol>
 <pre>resource.type="cloud_run_revision"
-resource.labels.service_name="haraka-api"
+resource.labels.service_name="mlo-api"
 severity&gt;=WARNING</pre>
 <ol start="2">
 <li>Expand one entry and find <code>jsonPayload.path</code> and <code>jsonPayload.status</code></li>
@@ -337,7 +337,7 @@ severity&gt;=WARNING</pre>
 <div class="info-card">
 <strong>Do: observe</strong>
 <pre>cp server-v2.js server.js
-gcloud run deploy haraka-api --source . --no-traffic --tag=beta</pre>
+gcloud run deploy mlo-api --source . --no-traffic --tag=beta</pre>
 <p>The deploy fails with a message like <em>"The user-provided container failed to start and listen on the port defined by the PORT=8080 environment variable"</em>.</p>
 <p>Now check what customers see:</p>
 <pre>curl -s $URL/</pre>
@@ -351,10 +351,10 @@ gcloud run deploy haraka-api --source . --no-traffic --tag=beta</pre>
 </div>
 <div class="info-card">
 <strong>Do: fix it</strong>
-<pre>gcloud run deploy haraka-api --source . --no-traffic --tag=beta \
+<pre>gcloud run deploy mlo-api --source . --no-traffic --tag=beta \
   --set-env-vars=CURRENCY=UGX,LUNCH_SURCHARGE=500
 
-gcloud run services describe haraka-api --format='yaml(status.traffic)'</pre>
+gcloud run services describe mlo-api --format='yaml(status.traffic)'</pre>
 <p>Copy the <code>url</code> listed under <code>tag: beta</code> (it starts with <code>https://beta---</code>) and test it:</p>
 <pre>BETA=https://beta---PASTE-THE-REST-HERE
 curl -s $BETA/
@@ -379,23 +379,23 @@ curl -s $URL/        # customers: still version 1</pre>
 <div class="info-card">
 <strong>Do</strong>
 <pre># 1. Canary: 10% of real traffic to beta
-gcloud run services update-traffic haraka-api --to-tags=beta=10
+gcloud run services update-traffic mlo-api --to-tags=beta=10
 for i in $(seq 1 40); do curl -s $URL/ | grep -o '"version": "[0-9]"'; done | sort | uniq -c
 
 # 2. Looks healthy: send everyone to the latest revision
-gcloud run services update-traffic haraka-api --to-latest
+gcloud run services update-traffic mlo-api --to-latest
 for i in $(seq 1 10); do curl -s $URL/ | grep -o '"version": "[0-9]"'; done | sort | uniq -c
 
 # 3. Practise the emergency: instant rollback to v1
-gcloud run revisions list --service=haraka-api
-V1=$(gcloud run revisions list --service=haraka-api --sort-by=metadata.creationTimestamp \
+gcloud run revisions list --service=mlo-api
+V1=$(gcloud run revisions list --service=mlo-api --sort-by=metadata.creationTimestamp \
   --limit=1 --format='value(metadata.name)')
 echo "Rolling back to $V1"
-gcloud run services update-traffic haraka-api --to-revisions=$V1=100
+gcloud run services update-traffic mlo-api --to-revisions=$V1=100
 curl -s $URL/
 
 # 4. Roll forward again
-gcloud run services update-traffic haraka-api --to-latest</pre>
+gcloud run services update-traffic mlo-api --to-latest</pre>
 </div>
 <div class="success-card">✅ Check: Step 1 shows roughly 4 of 40 responses from version 2 (it varies), step 2 shows all version 2, the rollback returns version 1 within seconds, and you end on version 2.</div>
 <div class="info-card"><p>💡 Rollback took seconds because nothing was rebuilt. The old revision still existed; Cloud Run just moved the traffic. Keep old revisions until you're sure you won't need them.</p></div>
@@ -421,14 +421,14 @@ gcloud run services update-traffic haraka-api --to-latest</pre>
 printf 'sk_test_haraka_7Qm2' | gcloud secrets create payment-api-key --data-file=-
 
 # 2. A dedicated identity for the API, with no roles yet (same idea as GCP Lab 2)
-gcloud iam service-accounts create haraka-run-sa --display-name="Haraka API on Cloud Run"
-RUN_SA=haraka-run-sa@$PROJECT.iam.gserviceaccount.com
+gcloud iam service-accounts create mlo-run-sa --display-name="Haraka API on Cloud Run"
+RUN_SA=mlo-run-sa@$PROJECT.iam.gserviceaccount.com
 
 # 3. Deploy using that identity and the secret
-gcloud run deploy haraka-api --source . --service-account=$RUN_SA \
+gcloud run deploy mlo-api --source . --service-account=$RUN_SA \
   --set-env-vars=CURRENCY=UGX,LUNCH_SURCHARGE=500 \
   --update-secrets=PAYMENT_API_KEY=payment-api-key:latest</pre>
-<p>This deploy fails with <em>Permission denied on secret … for Revision service account haraka-run-sa</em>. Customers are still served by the previous revision.</p>
+<p>This deploy fails with <em>Permission denied on secret … for Revision service account mlo-run-sa</em>. Customers are still served by the previous revision.</p>
 </div>
 <div class="info-card">
 <strong>🔍 Diagnosis and fix</strong>
@@ -436,7 +436,7 @@ gcloud run deploy haraka-api --source . --service-account=$RUN_SA \
 <pre>gcloud secrets add-iam-policy-binding payment-api-key \
   --member=serviceAccount:$RUN_SA --role=roles/secretmanager.secretAccessor
 
-gcloud run deploy haraka-api --source . --service-account=$RUN_SA \
+gcloud run deploy mlo-api --source . --service-account=$RUN_SA \
   --set-env-vars=CURRENCY=UGX,LUNCH_SURCHARGE=500 \
   --update-secrets=PAYMENT_API_KEY=payment-api-key:latest
 
@@ -461,18 +461,18 @@ curl -s $URL/payments/status</pre>
 </div>
 <div class="info-card">
 <strong>Do</strong>
-<pre>gcloud run services update haraka-api --concurrency=10 --max-instances=5
+<pre>gcloud run services update mlo-api --concurrency=10 --max-instances=5
 
 time (seq 1 400 | xargs -P 40 -I{} curl -s -o /dev/null -w "%{http_code}\n" \
   "$URL/work?ms=300" | sort | uniq -c)</pre>
 <ol>
-<li>In the console, open <strong>haraka-api → Metrics</strong>. Look at <strong>Container instance count</strong> and <strong>Request latencies</strong> for the last few minutes (metrics can take 2–3 minutes to appear).</li>
+<li>In the console, open <strong>mlo-api → Metrics</strong>. Look at <strong>Container instance count</strong> and <strong>Request latencies</strong> for the last few minutes (metrics can take 2–3 minutes to appear).</li>
 <li>Now squeeze it: one instance only, and run the same test:</li>
 </ol>
-<pre>gcloud run services update haraka-api --max-instances=1
+<pre>gcloud run services update mlo-api --max-instances=1
 time (seq 1 400 | xargs -P 40 -I{} curl -s -o /dev/null -w "%{http_code}\n" \
   "$URL/work?ms=300" | sort | uniq -c)
-gcloud run services update haraka-api --max-instances=5   # restore</pre>
+gcloud run services update mlo-api --max-instances=5   # restore</pre>
 </div>
 <div class="success-card">✅ Check: With 5 instances, all (or nearly all) responses are <code>200</code> and the instance count rises above 1. With 1 instance, the test takes much longer and you may see <code>429</code> or <code>500</code> responses: requests waited for capacity that wasn't allowed to exist.</div>
 <div class="evidence-section">
@@ -508,7 +508,7 @@ gcloud run services update haraka-api --max-instances=5   # restore</pre>
 </table>
 <div class="evidence-section">
 <h3>📍 Checkpoint 9</h3>
-<label class="doc-card"><span>✍️ Should Haraka Eats keep one instance warm? Weigh a one-second delay for the first customer against a monthly bill. (Hint: you could raise min-instances only from 11:30 to 14:30 with a scheduled job.)</span>
+<label class="doc-card"><span>✍️ Should Mlo keep one instance warm? Weigh a one-second delay for the first customer against a monthly bill. (Hint: you could raise min-instances only from 11:30 to 14:30 with a scheduled job.)</span>
 <textarea data-doc-title="Block 8 - Cold Starts"></textarea></label>
 </div>
 </section>
@@ -526,14 +526,14 @@ gcloud run services update haraka-api --max-instances=5   # restore</pre>
 <tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>For Brian:</strong> Haraka Eats' real traffic (~6,000 orders a day, maybe 100,000 API calls) is likely to stay inside or close to the free tier. Even beyond it, he pays per request-second, so a quiet Sunday costs less than a busy Friday. Check current Cloud Run pricing and free tier limits before quoting numbers.</p></div>
+<div class="info-card"><p><strong>For Brian:</strong> Mlo' real traffic (~6,000 orders a day, maybe 100,000 API calls) is likely to stay inside or close to the free tier. Even beyond it, he pays per request-second, so a quiet Sunday costs less than a busy Friday. Check current Cloud Run pricing and free tier limits before quoting numbers.</p></div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
 <label class="doc-card"><span>1. Cloud Run vs the VM from GCP Lab 2: list two things that are easier on Cloud Run and one thing that's harder or impossible (hint: long-running background jobs, local files, SSH).</span>
 <textarea data-doc-title="Debrief 1 - Cloud Run vs VM"></textarea></label>
-<label class="doc-card"><span>2. Instances can disappear at any time. Haraka Eats' API must not keep orders in memory. Where should orders live instead?</span>
+<label class="doc-card"><span>2. Instances can disappear at any time. Mlo' API must not keep orders in memory. Where should orders live instead?</span>
 <textarea data-doc-title="Debrief 2 - Stateless"></textarea></label>
 <label class="doc-card"><span>3. The 10% canary still showed v2 to real customers. When would you want a canary, and when would the tagged beta URL alone be enough?</span>
 <textarea data-doc-title="Debrief 3 - Canary vs Beta"></textarea></label>
@@ -543,7 +543,7 @@ gcloud run services update haraka-api --max-instances=5   # restore</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Haraka Eats' investors: why the app no longer crashes at lunchtime, and why the bill goes down at night. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Mlo' investors: why the app no longer crashes at lunchtime, and why the bill goes down at night. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -555,7 +555,7 @@ gcloud run services update haraka-api --max-instances=5   # restore</pre>
 GCP Lab 1: [Fans] → [Cloud Storage: static site, cache, versions]
 GCP Lab 2: [Farmers] → [VM + firewall tag] → (least-privilege SA) → [private bucket]
 GCP Lab 3: [Customers] → [Cloud Run: revisions, 90/10 split, 0–5 instances]
-                              ├── runs as haraka-run-sa → [Secret Manager: payment key]
+                              ├── runs as mlo-run-sa → [Secret Manager: payment key]
                               └── JSON logs → [Cloud Logging]
 </pre>
 </div>
@@ -578,7 +578,7 @@ GCP Lab 3: [Customers] → [Cloud Run: revisions, 90/10 split, 0–5 instances]
 <div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Rotate the Secret Without a Code Change</h2></div>
 <div class="info-card">
 <pre>printf 'sk_test_haraka_NEW9' | gcloud secrets versions add payment-api-key --data-file=-
-gcloud run services update haraka-api --update-secrets=PAYMENT_API_KEY=payment-api-key:latest
+gcloud run services update mlo-api --update-secrets=PAYMENT_API_KEY=payment-api-key:latest
 curl -s $URL/payments/status     # key_ends_with: NEW9
 gcloud secrets versions disable 1 --secret=payment-api-key</pre>
 <p>Notice that a new revision is needed for the new value: secrets exposed as environment variables are read when an instance starts.</p>
@@ -591,7 +591,7 @@ gcloud secrets versions disable 1 --secret=payment-api-key</pre>
 <p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="gcp-lab-3">
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Haraka Eats needs its containerised API to absorb the lunch rush, cost almost nothing overnight, and need no servers managed. Which service fits best?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Mlo needs its containerised API to absorb the lunch rush, cost almost nothing overnight, and need no servers managed. Which service fits best?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud Storage</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A single large Compute Engine VM</span></button>
@@ -656,7 +656,7 @@ gcloud secrets versions disable 1 --secret=payment-api-key</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
-<pre>gcloud run services delete haraka-api --quiet
+<pre>gcloud run services delete mlo-api --quiet
 gcloud secrets delete payment-api-key --quiet
 gcloud iam service-accounts delete $RUN_SA --quiet
 gcloud artifacts repositories delete cloud-run-source-deploy --location=$REGION --quiet</pre>
@@ -669,7 +669,7 @@ gcloud artifacts repositories delete cloud-run-source-deploy --location=$REGION 
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What's Next?</p><h2>GCP Lab 4: The Water Survey Nobody Could Analyse</h2></div>
-<p class="hero-text">Haraka Eats' API produces data; next you'll learn to ask questions of data. In GCP Lab 4, a water NGO's pilot survey produced three different answers from three different spreadsheets. You'll load the data into BigQuery, find what went wrong, and answer the board's questions with SQL anyone can re-run.</p>
+<p class="hero-text">Mlo' API produces data; next you'll learn to ask questions of data. In GCP Lab 4, a water NGO's pilot survey produced three different answers from three different spreadsheets. You'll load the data into BigQuery, find what went wrong, and answer the board's questions with SQL anyone can re-run.</p>
 <a class="button button-primary" href="gcp-lab-4.html">Continue To GCP Lab 4 →</a>
 </section>
 

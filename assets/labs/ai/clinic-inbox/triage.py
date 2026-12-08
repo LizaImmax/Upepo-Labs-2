@@ -1,4 +1,4 @@
-"""Afya Bora triage tool. Usage: python triage.py "message" ["message" ...]
+"""Afya triage tool. Usage: python triage.py "message" ["message" ...]
 A message is URGENT if it contains a red-flag phrase OR the model gives it
 at least THRESHOLD chance of being urgent."""
 import sys

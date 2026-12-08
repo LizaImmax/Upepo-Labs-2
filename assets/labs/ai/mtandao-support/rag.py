@@ -1,4 +1,4 @@
-"""Mtandao Fibre support assistant: retrieval-augmented generation (RAG)
+"""Mtandao support assistant: retrieval-augmented generation (RAG)
 with a local model served by Ollama. Standard library only.
 
   python rag.py ingest              read policies/, split, embed, save index.json
@@ -70,7 +70,7 @@ def search(question):
     return sorted(chunks, key=lambda c: c["score"], reverse=True)[:TOP_K]
 
 
-PROMPT = """You are the support assistant for Mtandao Fibre, a home internet provider.
+PROMPT = """You are the support assistant for Mtandao, a home internet provider.
 Answer the customer's question using ONLY the policy extracts below.
 After each fact, cite its source in square brackets, like [refunds.md#2].
 If the extracts do not contain the answer, reply exactly:

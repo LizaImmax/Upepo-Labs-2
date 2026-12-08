@@ -14,4 +14,4 @@ sources:
             warn_after: {count: 12, period: hour}
             error_after: {count: 24, period: hour}
       - name: riders
-        description: "Boda Express riders and their home zones."
+        description: "Mwendo riders and their home zones."

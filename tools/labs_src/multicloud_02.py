@@ -29,10 +29,10 @@ gcloud services enable storage.googleapis.com</pre>
  "A backup protects you only if whatever destroys the original can't destroy the backup too. For years that meant tapes taken off-site. In the cloud, the equivalent danger is the <strong>account</strong>: if an attacker gets administrator access, or the account is suspended, every bucket and snapshot in it is at risk together. Modern ransomware gangs look for backups first and delete them before encrypting anything.",
  "The classic <strong>3-2-1 rule</strong> says: keep 3 copies of your data, on 2 different kinds of storage, with 1 copy somewhere else. Putting the off-site copy in a different cloud provider, with different credentials, is a cheap way to meet it. <strong>Infrastructure as code</strong> tools such as Terraform let you describe both clouds in one set of files, so the setup is reviewable and repeatable.",
 ]),
-"scenario": ("Mizigo Freight's Near Miss", [
- "Mizigo Freight moves containers from the port of Mombasa to Kampala and Kigali. Every delivery note, invoice and customs form is scanned into an S3 bucket. Its \"backup\" is a nightly copy to a second bucket in the same AWS account.",
- "Last month a competitor's AWS account was taken over through a leaked access key. The attackers deleted the backup buckets first, then encrypted the documents and demanded payment. Mizigo's operations director, Halima Abdalla, realised Mizigo would have been in exactly the same position.",
- "Halima's request: <em>\"I want a copy of our documents that someone who breaks into our AWS account can't touch. Build it so we can recreate it from code, test that we can really restore, and show me the proof.\"</em>",
+"scenario": ("Mizigo's Near Miss", [
+ "Mizigo moves containers from the port of Mombasa to Kampala and Kigali. Every delivery note, invoice and customs form is scanned into an S3 bucket. Its \"backup\" is a nightly copy to a second bucket in the same AWS account.",
+ "Last month a competitor's AWS account was taken over through a leaked access key. The attackers deleted the backup buckets first, then encrypted the documents and demanded payment. Mizigo's operations director, Helen, realised Mizigo would have been in exactly the same position.",
+ "Helen's request: <em>\"I want a copy of our documents that someone who breaks into our AWS account can't touch. Build it so we can recreate it from code, test that we can really restore, and show me the proof.\"</em>",
 ]),
 "mission": ("Back Up Across Clouds, Then Prove It", "Write one Terraform configuration that creates a versioned S3 bucket on AWS and a versioned Cloud Storage bucket on Google Cloud (and fix the label rules that break the first apply), load Mizigo's documents and record their checksums, back them up across clouds with rclone, survive a ransomware drill by restoring older versions, and automate the nightly backup with a check."),
 "decide": [
@@ -78,7 +78,7 @@ gcloud services enable storage.googleapis.com</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> a backup's independence matters more than its location. Different credentials and a one-way copy are what keep it safe.</p></div>""",
- "Explain to Halima why the competitor's backups didn't save them, and which single design decision would have."),
+ "Explain to Helen why the competitor's backups didn't save them, and which single design decision would have."),
 "blocks": [
 {"title": "Describe Both Clouds in Terraform", "short": "Terraform",
  "why": "Writing both buckets as code means anyone can review exactly how the backup is protected, and rebuild it if needed. One configuration can use several providers: Terraform simply talks to each cloud's API.",
@@ -214,7 +214,7 @@ rclone check s3:$S3/docs gcs:$GCS/docs --one-way</pre>
 gcloud storage ls --all-versions gs://$GCS/docs/invoice-01.txt</pre>""",
  "expected": "<pre>INFO  : Transferred:   19 / 19, 100%\nNOTICE: S3 bucket mizigo-docs-3fa91c path docs: 0 differences found\nNOTICE: S3 bucket mizigo-docs-3fa91c path docs: 19 matching files\n19\ngs://mizigo-backup-3fa91c/docs/invoice-01.txt#1765191234567890</pre>",
  "check": "<code>rclone check</code> reports <code>0 differences found</code> and <code>19 matching files</code>.",
- "manager": "Halima asks why the backup doesn't just mirror the bucket. Because a mirror copies mistakes and attacks too. A one-way copy that never deletes, plus versioning, means the backup only ever gains history.",
+ "manager": "Helen asks why the backup doesn't just mirror the bucket. Because a mirror copies mistakes and attacks too. A one-way copy that never deletes, plus versioning, means the backup only ever gains history.",
  "evidence": [("shot", "block-4", "rclone check showing 19 matching files and 0 differences")]},
 {"title": "Ransomware Drill: Restore Every File", "short": "Drill",
  "why": "Now the attack. The \"attackers\" encrypt three files and delete the rest, and the nightly backup runs before anyone notices. Even <code>copy</code> overwrites the good backups of the encrypted files. Versioning is what saves you: the originals are still there as older generations.",
@@ -270,7 +270,7 @@ terraform -chdir=infra plan -detailed-exitcode; echo "plan exit code: $?"</pre>"
  "expected": "<pre>2026-12-08T09:41:07Z OK backup verified\n30 1 * * * /home/you/mizigo/backup.sh\nNo changes. Your infrastructure matches the configuration.\nplan exit code: 0</pre>",
  "check": "The log's last line says <code>OK backup verified</code> and <code>terraform plan</code> exits with code 0 (no drift).",
  "extra": """<div class="info-card"><p>💡 <strong>Finish the independence.</strong> In production, the backup job runs with a Google service account that can only <em>create</em> objects in this bucket (the <code>roles/storage.objectCreator</code> role), and a read-only AWS role. Then a stolen key on either side can't delete the backup. Plan exit code 2 would mean someone changed a bucket by hand.</p></div>""",
- "evidence": [("doc", "Block 6 - Monitoring the backup", "How would Halima find out if the backup failed tonight? What would you add so she's told without reading a log?")]},
+ "evidence": [("doc", "Block 6 - Monitoring the backup", "How would Helen find out if the backup failed tonight? What would you add so she's told without reading a log?")]},
 ],
 "cost": {
  "rows": [("Terraform and rclone", "Free, open source", "$0.00"),
@@ -285,7 +285,7 @@ terraform -chdir=infra plan -detailed-exitcode; echo "plan exit code: $?"</pre>"
  "What did the label error teach you about writing one configuration for two clouds?",
  "What are Mizigo's RPO and RTO with a nightly backup and the restore you practised?",
 ],
-"brief": "Explain to Halima, in four or five sentences, where the backup now lives, why an attacker in the AWS account can't destroy it, what the drill proved, and what should be done next.",
+"brief": "Explain to Helen, in four or five sentences, where the backup now lives, why an attacker in the AWS account can't destroy it, what the drill proved, and what should be done next.",
 "arch_so_far": """ infra/main.tf ── Terraform: aws + google + random providers
    ├─ S3 mizigo-docs-xxxxxx: versioning, tags Project/Owner/CostCentre
    └─ GCS mizigo-backup-xxxxxx: versioning, 30-day lifecycle for old versions,
@@ -293,7 +293,7 @@ terraform -chdir=infra plan -detailed-exitcode; echo "plan exit code: $?"</pre>"
  backup.sh ── rclone copy (one way) + rclone check ── backup.log
  manifest.sha256 ── 19 checksums, verified after the restore""",
 "learned": "You learned how to manage two cloud providers from one Terraform configuration, why AWS tags and Google labels need different formats, how to back up across clouds with rclone, why a backup must copy and never mirror deletions, how versioning lets you recover overwritten files, and how to prove a restore with checksums.",
-"write_before": ("Your Consultant Summary", "Summarise for Halima what you built, how the drill went, what the checksums proved, and the next steps to make the backup fully independent.", "this lab used your own credentials for both clouds; in production the backup job needs its own narrowly scoped identities, or a stolen key could still reach the backup."),
+"write_before": ("Your Consultant Summary", "Summarise for Helen what you built, how the drill went, what the checksums proved, and the next steps to make the backup fully independent.", "this lab used your own credentials for both clouds; in production the backup job needs its own narrowly scoped identities, or a stolen key could still reach the backup."),
 "stretch": ("Lock the Backup Against Deletion", "<p>Object versioning protects against overwrites, but someone with enough rights can still delete old versions. Look up Cloud Storage <em>bucket retention policies</em> and <em>Bucket Lock</em>. Note that a bucket can't use a retention policy and Object Versioning together, so design it on a new bucket with Terraform: a 7-day retention policy (not locked, so you can still clean up), then try to delete a file with <code>gcloud storage rm</code> and read the error. Write down when you'd lock it permanently and why that decision can't be undone.</p>"),
 "cleanup": (["Destroy both buckets and everything in them: <code>terraform -chdir=infra destroy</code> (type <code>yes</code>)", "Remove the Application Default Credentials if you don't need them: <code>gcloud auth application-default revoke</code>", "Delete the local folder if you're finished: <code>rm -rf ~/mizigo</code>"],
  "<code>terraform -chdir=infra state list</code> prints nothing, and neither bucket appears in <code>aws s3 ls</code> or <code>gcloud storage ls</code>.", "Both buckets use <code>force_destroy = true</code> so the destroy can remove their files and old versions. Never set that on a real backup bucket."),

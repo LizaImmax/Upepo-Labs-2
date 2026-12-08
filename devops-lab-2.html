@@ -138,11 +138,11 @@ docker info --format '{{.ServerVersion}}'</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Shule Bora's Mystery Server</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Darasa's Mystery Server</h2></div>
 <div class="scenario-card">
-<p>Shule Bora Academy is a secondary school in Arusha. Parents check notices, fees and term dates on a small portal: two web servers and a database, running as containers on one machine in the school office.</p>
+<p>Darasa is a secondary school in Arusha. Parents check notices, fees and term dates on a small portal: two web servers and a database, running as containers on one machine in the school office.</p>
 <p>The technician who set it up left last year. In October the machine's disk failed. It took a contractor four days to rebuild the portal by trial and error, and a term's notices were lost because nobody knew where the database stored its data.</p>
-<p>The deputy head, Mr. Joseph Laizer, says: <em>"I want the whole setup written down in a way a computer can rebuild. If someone changes something by hand, we should find out. And whatever happens to the machine, the parents' data must survive."</em></p>
+<p>The deputy head, Mr. Joseph Ward, says: <em>"I want the whole setup written down in a way a computer can rebuild. If someone changes something by hand, we should find out. And whatever happens to the machine, the parents' data must survive."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -195,15 +195,15 @@ docker info --format '{{.ServerVersion}}'</pre>
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
- ~/shule (Git repository: main.tf, index.html.tftpl, .gitignore)
+ ~/darasa (Git repository: main.tf, index.html.tftpl, .gitignore)
    │ terraform plan / apply  (state in terraform.tfstate, password from TF_VAR_db_password)
    ▼
  Docker on your machine
-   ├─ network shule-net
-   ├─ volume shule-db-data   (lifecycle: prevent_destroy)
-   ├─ shule-db       postgres:16-alpine ── data in shule-db-data
-   ├─ shule-web-1    nginx:1.27-alpine ── http://localhost:8080
-   └─ shule-web-2    nginx:1.27-alpine ── http://localhost:8081   (count = web_replicas)
+   ├─ network darasa-net
+   ├─ volume darasa-db-data   (lifecycle: prevent_destroy)
+   ├─ darasa-db       postgres:16-alpine ── data in darasa-db-data
+   ├─ darasa-web-1    nginx:1.27-alpine ── http://localhost:8080
+   └─ darasa-web-2    nginx:1.27-alpine ── http://localhost:8081   (count = web_replicas)
 </pre>
 </div>
 </section>
@@ -222,7 +222,7 @@ docker info --format '{{.ServerVersion}}'</pre>
 <div class="info-card"><p><strong>The key insight:</strong> a script records how you built it once; Terraform records what should exist, and keeps checking.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Explain to Mr. Laizer why it took four days to rebuild the portal, and what would make the next rebuild take minutes.</span>
+<label class="doc-card"><span>✍️ Explain to Mr. Ward why it took four days to rebuild the portal, and what would make the next rebuild take minutes.</span>
 <textarea data-doc-title="Checkpoint 1 - Rebuild by Hand, by Script, or by Terraform?"></textarea></label>
 </div>
 </section>
@@ -253,7 +253,7 @@ docker info --format '{{.ServerVersion}}'</pre>
 <ol>
 <li>Create the project and write <code>main.tf</code>:</li>
 </ol>
-<pre>mkdir -p ~/shule &amp;&amp; cd ~/shule &amp;&amp; git init -q
+<pre>mkdir -p ~/darasa &amp;&amp; cd ~/darasa &amp;&amp; git init -q
 cat &gt; main.tf &lt;&lt;'EOF'
 terraform {
   required_providers {
@@ -276,12 +276,12 @@ variable "db_password" {
   sensitive = true
 }
 
-resource "docker_network" "shule" {
-  name = "shule-net"
+resource "docker_network" "darasa" {
+  name = "darasa-net"
 }
 
 resource "docker_volume" "db" {
-  name = "shule-db-data"
+  name = "darasa-db-data"
 }
 
 resource "docker_image" "postgres" {
@@ -295,12 +295,12 @@ resource "docker_image" "nginx" {
 }
 
 resource "docker_container" "db" {
-  name    = "shule-db"
+  name    = "darasa-db"
   image   = docker_image.postgres.image_id
   restart = "unless-stopped"
-  env     = ["POSTGRES_PASSWORD=${var.db_password}", "POSTGRES_DB=shule"]
+  env     = ["POSTGRES_PASSWORD=${var.db_password}", "POSTGRES_DB=darasa"]
   networks_advanced {
-    name = docker_network.shule.id
+    name = docker_network.darasa.id
   }
   volumes {
     volume_name    = docker_volume.db.name
@@ -324,7 +324,7 @@ Success! The configuration is valid.
       + env   = (sensitive value)
   # docker_image.nginx will be created
   # docker_image.postgres will be created
-  # docker_network.shule will be created
+  # docker_network.darasa will be created
   # docker_volume.db will be created
 Plan: 5 to add, 0 to change, 0 to destroy.</pre>
 </div>
@@ -350,14 +350,14 @@ Plan: 5 to add, 0 to change, 0 to destroy.</pre>
 </ol>
 <pre>terraform apply
 terraform state list
-docker ps --filter name=shule</pre>
+docker ps --filter name=darasa</pre>
 <ol start="2">
 <li>Add notices to the database (wait a few seconds after the apply for PostgreSQL to start):</li>
 </ol>
-<pre>docker exec shule-db psql -U postgres -d shule -c \
+<pre>docker exec darasa-db psql -U postgres -d darasa -c \
   "CREATE TABLE notices (id serial PRIMARY KEY, title text);
    INSERT INTO notices (title) VALUES ('Sports day moved to Friday'), ('Fees due by 15 January');"
-docker exec shule-db psql -U postgres -d shule -c "SELECT * FROM notices;"</pre>
+docker exec darasa-db psql -U postgres -d darasa -c "SELECT * FROM notices;"</pre>
 </div>
 <div class="info-card">
 <strong>Expected output</strong>
@@ -365,7 +365,7 @@ docker exec shule-db psql -U postgres -d shule -c "SELECT * FROM notices;"</pre>
 docker_container.db
 docker_image.nginx
 docker_image.postgres
-docker_network.shule
+docker_network.darasa
 docker_volume.db
  id |           title
 ----+----------------------------
@@ -373,7 +373,7 @@ docker_volume.db
   2 | Fees due by 15 January
 (2 rows)</pre>
 </div>
-<div class="success-card">✅ Check: Terraform tracks 5 resources, <code>shule-db</code> is running, and the notices table has 2 rows.</div>
+<div class="success-card">✅ Check: Terraform tracks 5 resources, <code>darasa-db</code> is running, and the notices table has 2 rows.</div>
 <div class="info-card"><p>💡 <code>psql: error: connection … failed</code>? PostgreSQL is still starting. Wait five seconds and try again. Run <code>terraform apply</code> a second time and notice it changes nothing: that's what <em>idempotent</em> means.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 3</h3>
@@ -394,16 +394,16 @@ docker_volume.db
 <ol>
 <li>Download the page template and add the web servers to <code>main.tf</code>:</li>
 </ol>
-<pre>curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/devops/shule-infra/index.html.tftpl
+<pre>curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/devops/darasa-infra/index.html.tftpl
 cat &gt;&gt; main.tf &lt;&lt;'EOF'
 
 resource "docker_container" "web" {
   count   = var.web_replicas
-  name    = "shule-web-${count.index + 1}"
+  name    = "darasa-web-${count.index + 1}"
   image   = docker_image.nginx.image_id
   restart = "unless-stopped"
   networks_advanced {
-    name = docker_network.shule.id
+    name = docker_network.darasa.id
   }
   ports {
     internal = 80
@@ -425,11 +425,11 @@ terraform apply</pre>
 <strong>Expected output</strong>
 <pre>docker_container.web[0]: Creation complete after 1s [id=…]
 ╷
-│ Error: Unable to start container: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint shule-web-2 (…): Bind for 0.0.0.0:8080 failed: port is already allocated
+│ Error: Unable to start container: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint darasa-web-2 (…): Bind for 0.0.0.0:8080 failed: port is already allocated
 │
 │   with docker_container.web[1],</pre>
 </div>
-<div class="success-card">✅ Check: <code>shule-web-1</code> is created but <code>shule-web-2</code> fails with <code>port is already allocated</code>. Fix it below.</div>
+<div class="success-card">✅ Check: <code>darasa-web-1</code> is created but <code>darasa-web-2</code> fails with <code>port is already allocated</code>. Fix it below.</div>
 <div class="debug-card"><strong>🔍 Debug: one port, one listener</strong>
 <p>Both copies asked for port 8080 on your machine. Inside each container nginx can use port 80, but outside each needs its own. <code>count.index</code> is 0 for the first copy and 1 for the second, so use it to give each a different port. Terraform kept <code>web[0]</code> in its state and will only fix what's missing:</p>
 <pre>sed -i 's/    external = 8080$/    external = 8080 + count.index/' main.tf
@@ -458,7 +458,7 @@ curl -s localhost:8081 | grep 'Served by'</pre>
 <ol>
 <li>Make the manual change, then check the site and ask Terraform:</li>
 </ol>
-<pre>docker rm -f shule-web-2
+<pre>docker rm -f darasa-web-2
 curl -s -o /dev/null -w "web 2: %{http_code}\n" localhost:8081
 terraform plan -detailed-exitcode; echo "plan exit code: $?"</pre>
 <ol start="2">
@@ -481,7 +481,7 @@ plan exit code: 0</pre>
 </div>
 <div class="success-card">✅ Check: The plan finds 1 resource to add (exit code 2 means changes are needed); after the apply, the plan exits with 0.</div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Mr. Laizer asks how he'd know about manual changes without asking. Run <code>terraform plan -detailed-exitcode</code> on a schedule: exit code 2 means someone changed something, and that can send an alert.</p></div>
+<p>Mr. Ward asks how he'd know about manual changes without asking. Run <code>terraform plan -detailed-exitcode</code> on a schedule: exit code 2 means someone changed something, and that can send an alert.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
 <label class="doc-card"><span>✍️ What does exit code 2 mean, and how would you use it to detect drift every night?</span>
@@ -503,11 +503,11 @@ plan exit code: 0</pre>
 </ol>
 <pre>terraform apply -replace=docker_container.db -auto-approve
 sleep 5
-docker exec shule-db psql -U postgres -d shule -c "SELECT * FROM notices;"</pre>
+docker exec darasa-db psql -U postgres -d darasa -c "SELECT * FROM notices;"</pre>
 <ol start="2">
 <li>Add a lifecycle rule to the volume, apply, and try to destroy everything:</li>
 </ol>
-<pre>sed -i 's|  name = "shule-db-data"|  name = "shule-db-data"\n  lifecycle {\n    prevent_destroy = true\n  }|' main.tf
+<pre>sed -i 's|  name = "darasa-db-data"|  name = "darasa-db-data"\n  lifecycle {\n    prevent_destroy = true\n  }|' main.tf
 sed -n '/resource "docker_volume"/,/^}/p' main.tf
 terraform apply -auto-approve
 terraform destroy</pre>
@@ -531,7 +531,7 @@ Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
 <div class="info-card"><p>💡 <code>prevent_destroy</code> protects against Terraform, not against <code>docker volume rm</code> or a dead disk. Real protection also needs backups stored somewhere else, as in Multicloud Lab 2. On macOS, replace the first <code>sed</code> by adding the three <code>lifecycle</code> lines inside the <code>docker_volume</code> block in your editor.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
-<label class="doc-card"><span>✍️ Explain to Mr. Laizer why replacing the database container didn't lose the notices, and what prevent_destroy does and doesn't protect against.</span>
+<label class="doc-card"><span>✍️ Explain to Mr. Ward why replacing the database container didn't lose the notices, and what prevent_destroy does and doesn't protect against.</span>
 <textarea data-doc-title="Block 5 - Where the data lives"></textarea></label>
 </div>
 </section>
@@ -546,24 +546,24 @@ Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Simulate the failure: remove every Shule container and the network by hand (the volume survives, as it would on a separate data disk):</li>
+<li>Simulate the failure: remove every Darasa container and the network by hand (the volume survives, as it would on a separate data disk):</li>
 </ol>
-<pre>docker rm -f $(docker ps -aq --filter name=shule-)
-docker network rm shule-net
-docker ps -a --filter name=shule</pre>
+<pre>docker rm -f $(docker ps -aq --filter name=darasa-)
+docker network rm darasa-net
+docker ps -a --filter name=darasa</pre>
 <ol start="2">
 <li>Rebuild, timing it, with three web servers this time, and check the data and the sites:</li>
 </ol>
 <pre>time terraform apply -auto-approve -var web_replicas=3
 sleep 5
-docker exec shule-db psql -U postgres -d shule -c "SELECT count(*) FROM notices;"
+docker exec darasa-db psql -U postgres -d darasa -c "SELECT count(*) FROM notices;"
 for p in 8080 8081 8082; do curl -s localhost:$p | grep -o 'web server [0-9]'; done</pre>
 <ol start="3">
 <li>Commit the code, keeping state and secrets out of Git:</li>
 </ol>
 <pre>printf '.terraform/\n*.tfstate\n*.tfstate.*\n*.tfvars\n' &gt; .gitignore
 git add main.tf index.html.tftpl .gitignore .terraform.lock.hcl
-git commit -qm "Shule Bora portal as code" &amp;&amp; git show --stat HEAD | tail -5</pre>
+git commit -qm "Darasa portal as code" &amp;&amp; git show --stat HEAD | tail -5</pre>
 </div>
 <div class="info-card">
 <strong>Expected output</strong>
@@ -606,7 +606,7 @@ web server 3
 <strong>The real-world comparison</strong>
 <p>Everything ran on your own machine. The same Terraform code pointed at a cloud provider would create real servers that cost money by the hour, which is why the plan step (seeing exactly what will be created before it is) matters so much in the cloud.</p>
 </div>
-<label class="doc-card"><span>✍️ Estimate what the four-day rebuild in October cost Shule Bora (contractor fees, staff time, parents without information) and compare it with the time to maintain this code.</span>
+<label class="doc-card"><span>✍️ Estimate what the four-day rebuild in October cost Darasa (contractor fees, staff time, parents without information) and compare it with the time to maintain this code.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -624,7 +624,7 @@ web server 3
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Explain to Mr. Laizer, in four or five sentences, what is now written down, how manual changes are noticed, how the data is protected, and how long a rebuild takes. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Explain to Mr. Ward, in four or five sentences, what is now written down, how manual changes are noticed, how the data is protected, and how long a rebuild takes. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -636,7 +636,7 @@ web server 3
  main.tf: docker provider; network, volume (prevent_destroy), 2 images, db, web × web_replicas
  ports: 8080 + count.index; password: TF_VAR_db_password (sensitive)
  drift: terraform plan -detailed-exitcode (0 = clean, 2 = changed)
- rebuild after losing all containers: one apply, data intact in shule-db-data
+ rebuild after losing all containers: one apply, data intact in darasa-db-data
  Git: main.tf, template, lock file, .gitignore (no state, no tfvars)
 </pre>
 </div>
@@ -649,7 +649,7 @@ web server 3
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
-<p class="hero-text">Summarise for Mr. Laizer what you built, what the drift and disaster drills proved, how the data is protected, and the next steps.</p>
+<p class="hero-text">Summarise for Mr. Ward what you built, what the drift and disaster drills proved, how the data is protected, and the next steps.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> everything still runs on one machine with local state; a real setup needs off-machine database backups and remote Terraform state so the code and data survive the machine too.</p></div>
 <label class="doc-card"><span>Your Consultant Summary</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -662,65 +662,7 @@ web server 3
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>HashiCorp Terraform Associate</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="devops-lab-2">
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Someone deletes a container that Terraform manages, outside Terraform. What does the next terraform plan show?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An error that state is corrupt</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The container is removed from the configuration</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>No changes</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The container will be created again</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Terraform refreshes real state, notices the resource is missing and plans to recreate it: this is drift detection.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Two copies of a resource created with count both request the same host port. How can each get a different port?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use depends_on</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Run terraform apply twice</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use a sensitive variable</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use count.index in the port expression</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> count.index gives each copy a distinct number, so expressions like 8080 + count.index produce unique values.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Which setting stops Terraform from destroying a critical storage resource?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>sensitive = true</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>ignore_changes = all</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>keep_locally = true</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>lifecycle { prevent_destroy = true }</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> prevent_destroy causes any plan that would destroy the resource to fail.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Why should terraform.tfstate not be committed to Git?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It is too small</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Terraform deletes it after every apply</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It can contain secrets in plain text and needs locking when shared</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Git cannot store JSON files</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> State may include sensitive values; teams store it in a secured remote backend with locking.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> What does terraform plan -detailed-exitcode return when changes are needed?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>2</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>1</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>0</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>3</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Exit code 0 means no changes, 1 means an error, and 2 means the plan contains changes.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -738,7 +680,7 @@ web server 3
 <li>Optional: remove the images with <code>docker rmi nginx:1.27-alpine postgres:16-alpine</code></li>
 <li>If you used a Codespace, stop it</li>
 </ol>
-<div class="success-card">✅ Check: <code>docker ps -a --filter name=shule</code> and <code>docker volume ls --filter name=shule</code> print nothing.</div>
+<div class="success-card">✅ Check: <code>docker ps -a --filter name=darasa</code> and <code>docker volume ls --filter name=darasa</code> print nothing.</div>
 <div class="info-card"><p>No cloud resources were created.</p></div>
 </section>
 

@@ -1,4 +1,4 @@
-// Haraka Eats delivery API - version 2
+// Mlo delivery API - version 2
 // New in v2: prices show a currency, a lunch-hour surcharge, and a payments status check.
 const http = require("http");
 
@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
     { path: url.pathname, status: res.statusCode, ms: Date.now() - started }));
 
   if (url.pathname === "/") {
-    send(res, 200, { service: "haraka-eats-api", version: VERSION, revision: REVISION, currency: CURRENCY });
+    send(res, 200, { service: "mlo-api", version: VERSION, revision: REVISION, currency: CURRENCY });
   } else if (url.pathname === "/restaurants") {
     send(res, 200, restaurants);
   } else if (url.pathname === "/quote") {
@@ -75,4 +75,4 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(PORT, () => log("INFO", `Haraka Eats API v${VERSION} listening on ${PORT} (${CURRENCY})`));
+server.listen(PORT, () => log("INFO", `Mlo API v${VERSION} listening on ${PORT} (${CURRENCY})`));

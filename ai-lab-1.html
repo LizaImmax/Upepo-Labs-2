@@ -138,11 +138,11 @@ ls</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Afya Bora's Three-Hour Delay</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Afya's Three-Hour Delay</h2></div>
 <div class="scenario-card">
-<p>Afya Bora is a busy outpatient clinic in Kisumu. Patients send WhatsApp messages to book appointments, ask about bills and, sometimes, describe emergencies. Two receptionists read about 400 messages a day, oldest first.</p>
-<p>Last month a mother wrote at 07:40 that her baby was very hot and wouldn't feed. The message was answered at 10:50. The baby recovered, but the clinic's medical director, Dr. Rehema Atieno, was shaken.</p>
-<p>Dr. Atieno's request: <em>"I'm not asking a computer to diagnose anyone. I want urgent-sounding messages moved to the top so a nurse sees them first. It must almost never miss an urgent one, and I need to understand how often it's wrong."</em></p>
+<p>Afya is a busy outpatient clinic in Kisumu. Patients send WhatsApp messages to book appointments, ask about bills and, sometimes, describe emergencies. Two receptionists read about 400 messages a day, oldest first.</p>
+<p>Last month a mother wrote at 07:40 that her baby was very hot and wouldn't feed. The message was answered at 10:50. The baby recovered, but the clinic's medical director, Dr. Clara Hale, was shaken.</p>
+<p>Dr. Hale's request: <em>"I'm not asking a computer to diagnose anyone. I want urgent-sounding messages moved to the top so a nurse sees them first. It must almost never miss an urgent one, and I need to understand how often it's wrong."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -225,7 +225,7 @@ ls</pre>
 <div class="info-card"><p><strong>The key insight:</strong> for one narrow, high-volume decision, start small and measurable. You'll combine a classifier with a few rules, which together beat either alone.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Explain to Dr. Atieno, without jargon, what "training a model" means and why you'll test it on messages it hasn't seen.</span>
+<label class="doc-card"><span>✍️ Explain to Dr. Hale, without jargon, what "training a model" means and why you'll test it on messages it hasn't seen.</span>
 <textarea data-doc-title="Checkpoint 1 - Rules, a Classifier, or a Large Language Model?"></textarea></label>
 </div>
 </section>
@@ -366,7 +366,7 @@ Urgent messages the model missed (5):
 </div>
 <div class="success-card">✅ Check: The model is 96% accurate, but urgent recall is 0.83: it missed 5 of the 30 urgent test messages.</div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Dr. Atieno hears "96% accurate" and is pleased. Show her the five missed messages. Accuracy counts a missed emergency the same as a mislabelled billing question; she cares about the first far more.</p></div>
+<p>Dr. Hale hears "96% accurate" and is pleased. Show her the five missed messages. Accuracy counts a missed emergency the same as a mislabelled billing question; she cares about the first far more.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
 <label class="doc-card"><span>✍️ Explain, using the confusion matrix, why 96% accuracy isn't good enough for this clinic.</span>
@@ -440,10 +440,10 @@ On the test set with threshold 0.3:
 </div>
 <div class="success-card">✅ Check: At 0.3 the model catches 29 of 30 urgent test messages with a single false alarm.</div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>This is a decision for Dr. Atieno, not for you: going from 0.3 to 0.15 catches slightly more, but flags twice as many messages and the nurses start ignoring the flag. Show her the table and let her choose.</p></div>
+<p>This is a decision for Dr. Hale, not for you: going from 0.3 to 0.15 catches slightly more, but flags twice as many messages and the nurses start ignoring the flag. Show her the table and let her choose.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
-<label class="doc-card"><span>✍️ Which threshold would you recommend to Dr. Atieno, and what is the cost of going lower?</span>
+<label class="doc-card"><span>✍️ Which threshold would you recommend to Dr. Hale, and what is the cost of going lower?</span>
 <textarea data-doc-title="Block 5 - Choosing the threshold"></textarea></label>
 </div>
 </section>
@@ -517,7 +517,7 @@ URGENT  -&gt; nurse calls back within 15 minutes (model 32% urgent): Mzee ameang
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Explain to Dr. Atieno, in four or five sentences, what the tool does, how often it misses urgent messages and raises false alarms, what still depends on staff, and how it should be monitored. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Explain to Dr. Hale, in four or five sentences, what the tool does, how often it misses urgent messages and raises false alarms, what still depends on staff, and how it should be monitored. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -541,7 +541,7 @@ URGENT  -&gt; nurse calls back within 15 minutes (model 32% urgent): Mzee ameang
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
-<p class="hero-text">Summarise for Dr. Atieno what you built, the numbers that describe how well it works, the choice she must make about the threshold, and how to keep it safe over time.</p>
+<p class="hero-text">Summarise for Dr. Hale what you built, the numbers that describe how well it works, the choice she must make about the threshold, and how to keep it safe over time.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the training data is three weeks of messages labelled by receptionists, not clinicians; before relying on it, a nurse should review the labels and the model should be retested on new months.</p></div>
 <label class="doc-card"><span>Your Consultant Summary</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -554,65 +554,7 @@ URGENT  -&gt; nurse calls back within 15 minutes (model 32% urgent): Mzee ameang
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Microsoft Azure AI Fundamentals (AI-900) / AWS Certified AI Practitioner</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="ai-lab-1">
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A model that sorts patient messages is 96% accurate, but misses 1 in 6 urgent messages. Urgent messages are 20% of the data. Which metric BEST describes the problem?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Recall for urgent messages</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Precision for urgent messages</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Overall accuracy</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Training time</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Recall measures how many truly urgent messages were caught. Accuracy hides it because urgent messages are a minority.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A training dataset has the labels 'urgent', 'Urgent' and 'URGENT '. What happens if the data is used as is?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The model merges them automatically</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Only the first spelling is used</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The model treats them as separate categories, splitting the examples</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Training fails with an error</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Labels are compared exactly, so inconsistent spellings become different classes. Clean and standardise labels first.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Why should a model be scored on data it was not trained on?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>To estimate how it will perform on new, unseen messages</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It makes training faster</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>To use less memory</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Because test data is cleaner</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Scoring on training data measures memorisation. A held-out test set estimates real-world performance.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A clinic wants to miss as few urgent messages as possible and accepts some false alarms. What is the MOST direct change?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Lower the probability threshold for flagging urgent</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Use fewer features</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Raise the probability threshold for flagging urgent</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Remove urgent examples from training</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> A lower threshold flags more messages as urgent, raising recall at the cost of more false positives.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Which practice BEST supports responsible use of a triage model in a clinic?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Hide the model's mistakes from staff</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Let the model reply to patients automatically</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Never retrain the model</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Show why each message was flagged and keep a nurse reviewing the queue</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Transparency and human oversight are core responsible AI principles, especially where safety is involved.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

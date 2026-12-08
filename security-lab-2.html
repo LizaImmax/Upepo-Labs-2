@@ -137,11 +137,11 @@ echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Shule Bora's Shared Login</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Shule's Shared Login</h2></div>
 <div class="scenario-card">
-<p>Shule Bora Academy is a private secondary school in Eldoret with 900 students. Its IT teacher, Mr. Kiprono, set up an AWS account two years ago to store exam results and host the parents' portal. To keep things simple, he gave every staff member who needed access the same administrator permissions, and the root password is on a sticky note in the bursar's office.</p>
+<p>Shule is a private secondary school in Eldoret with 900 students. Its IT teacher, Mr. Grant, set up an AWS account two years ago to store exam results and host the parents' portal. To keep things simple, he gave every staff member who needed access the same administrator permissions, and the root password is on a sticky note in the bursar's office.</p>
 <p>This morning, an email from AWS mentioned a sign-in from an unfamiliar location. Nobody knows whether it was real, because nothing records what happens in the account. The exam results for 300 Form 4 students are in there.</p>
-<p>The principal, Mrs. Jepkosgei, has two questions: <em>"Did someone get in? And if they try again, will we know, and will they be able to do anything?"</em> You can't answer the first question from the past, but you can make sure the second one gets a confident yes.</p>
+<p>The principal, Mrs. Moore, has two questions: <em>"Did someone get in? And if they try again, will we know, and will they be able to do anything?"</em> You can't answer the first question from the past, but you can make sure the second one gets a confident yes.</p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -222,7 +222,7 @@ echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
 <div class="info-card"><p><strong>The key insight:</strong> no single control is enough. Prevention fails eventually; limiting damage and detecting quickly is what turns a breach into an incident you can handle.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Mrs. Jepkosgei asks why she can't just change the shared password and be done. Explain in two or three sentences why that leaves the school exposed.</span>
+<label class="doc-card"><span>✍️ Mrs. Moore asks why she can't just change the shared password and be done. Explain in two or three sentences why that leaves the school exposed.</span>
 <textarea data-doc-title="Checkpoint 1 - Prevent, Limit, Detect"></textarea></label>
 </div>
 </section>
@@ -360,7 +360,7 @@ simulate s3:PutObject arn:aws:s3:::$RESULTS/results/form4-2026.csv
 simulate s3:PutObject arn:aws:s3:::$RESULTS/finance/salaries.csv</pre>
 <p>Now uploads to <code>results/</code> are <code>allowed</code> and uploads to <code>finance/</code> stay <code>implicitDeny</code>.</p></div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Mrs. Jepkosgei asks: "If the exams officer's password is stolen, what can the thief do now?" Answer with what the simulator showed: read and upload files in results/, nothing else.</p></div>
+<p>Mrs. Moore asks: "If the exams officer's password is stolen, what can the thief do now?" Answer with what the simulator showed: read and upload files in results/, nothing else.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
 <label class="doc-card"><span>✍️ Explain the bug in one sentence, and say why it's better to find it in the simulator than when the officer is uploading results on deadline day.</span>
@@ -468,7 +468,7 @@ aws cloudtrail get-trail-status --name shule-trail --query "{Logging:IsLogging}"
 <div class="section-heading"><p class="eyebrow">Block 6</p><h2>Let GuardDuty Watch</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Nobody at Shule Bora will read CloudTrail logs every morning. GuardDuty analyses them automatically and raises findings for things like sign-ins from unusual locations or instances talking to crypto-mining pools. Sample findings let you see what an alert looks like without a real attack.</p>
+<p>Nobody at Shule will read CloudTrail logs every morning. GuardDuty analyses them automatically and raises findings for things like sign-ins from unusual locations or instances talking to crypto-mining pools. Sample findings let you see what an alert looks like without a real attack.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -494,7 +494,7 @@ aws guardduty list-findings --detector-id $DET --query FindingIds --output text 
 <div class="success-card">✅ Check: GuardDuty is enabled and shows the two sample findings with their severity.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 7</h3>
-<label class="doc-card"><span>✍️ GuardDuty findings sit in the console unless someone is told. Who at Shule Bora should be notified, how (email or SMS), and for which severity?</span>
+<label class="doc-card"><span>✍️ GuardDuty findings sit in the console unless someone is told. Who at Shule should be notified, how (email or SMS), and for which severity?</span>
 <textarea data-doc-title="Block 6 - Who gets the alert?"></textarea></label>
 </div>
 </section>
@@ -512,9 +512,9 @@ aws guardduty list-findings --detector-id $DET --query FindingIds --output text 
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>For a small account like Shule Bora's, CloudTrail costs nothing beyond pennies of storage, and GuardDuty after its trial is typically a few dollars a month. Compare that with the cost of 300 students' exam results being altered or leaked, and of not being able to say what happened.</p>
+<p>For a small account like Shule's, CloudTrail costs nothing beyond pennies of storage, and GuardDuty after its trial is typically a few dollars a month. Compare that with the cost of 300 students' exam results being altered or leaked, and of not being able to say what happened.</p>
 </div>
-<label class="doc-card"><span>✍️ Estimate what these controls would cost Shule Bora per month after the GuardDuty trial, and argue whether it's worth it.</span>
+<label class="doc-card"><span>✍️ Estimate what these controls would cost Shule per month after the GuardDuty trial, and argue whether it's worth it.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -532,7 +532,7 @@ aws guardduty list-findings --detector-id $DET --query FindingIds --output text 
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write a short note to Mrs. Jepkosgei answering her two questions: could someone get in now, and if they tried, would the school know? Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write a short note to Mrs. Moore answering her two questions: could someone get in now, and if they tried, would the school know? Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -541,7 +541,7 @@ aws guardduty list-findings --detector-id $DET --query FindingIds --output text 
 <div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Security Lab 2</h2></div>
 <div class="architecture-card">
 <pre>
- Shule Bora AWS account
+ Shule AWS account
  ├─ Root: MFA, no access keys
  ├─ staff group: ForceMFA
  ├─ exams-officer: ExamsResults (results/ only), no admin
@@ -571,65 +571,7 @@ aws guardduty list-findings --detector-id $DET --query FindingIds --output text 
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>CompTIA Security+ / AWS Certified Security Specialty</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="security-lab-2">
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A small organisation shares its AWS root user password among several staff. Which action BEST reduces the risk?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Attach AdministratorAccess to the root user</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Create IAM identities for each person, enable MFA on root and stop using root for daily work</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Change the root password monthly</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Delete the root user</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Root can't be restricted by policies, so it should be protected with MFA and kept for account-level tasks; people get individual identities.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> An IAM policy allows s3:PutObject with Resource arn:aws:s3:::results-bucket, yet uploads are denied. Why?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Object actions need an object ARN such as arn:aws:s3:::results-bucket/*</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>S3 does not support IAM policies</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The bucket must be public</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>PutObject also needs s3:DeleteBucket</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Bucket-level actions use the bucket ARN; object-level actions apply to object ARNs, so the resource must include /* or a prefix.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Which AWS feature lets an administrator test what a user's policies allow, without performing real actions?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Trusted Advisor</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The IAM policy simulator</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>AWS Config rules</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Amazon Inspector</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> The policy simulator evaluates identity policies (and context such as MFA) and returns allowed, implicitDeny or explicitDeny.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A school must be able to investigate who changed a resource up to a year ago, in any Region. What should it configure?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>CloudTrail event history only</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>VPC Flow Logs</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon GuardDuty only</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A multi-Region CloudTrail trail delivering to an S3 bucket</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Event history covers 90 days; a multi-Region trail stores records in S3 for as long as required, with optional log file validation.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Which service analyses CloudTrail, network and DNS activity to flag suspicious behaviour such as crypto-mining, without managing any software?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS WAF</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Amazon Macie</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon GuardDuty</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>AWS Shield Standard</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> GuardDuty is managed threat detection that produces findings from AWS log sources.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

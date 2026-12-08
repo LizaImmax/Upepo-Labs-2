@@ -8,6 +8,10 @@ Upepo Labs is the research, innovation, and experimentation hub of the
 into prototypes, projects, and solutions that push the boundaries of cloud
 technology, AI, and open-source collaboration.
 
+This repository is the hub's scenario-based labs platform, one of its
+experiments: hands-on projects where builders practise the cloud, AI and
+open-source skills the hub works with, and prove their work.
+
 Each lab is a small consulting engagement: a real client with a real problem,
 a guided build in a live account, a deliberate debug moment, and evidence of
 what you did and why.

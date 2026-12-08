@@ -138,10 +138,10 @@ docker info --format '{{.ServerVersion}}'</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Haraka Deliveries' Fragile Laptop</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Haraka' Fragile Laptop</h2></div>
 <div class="scenario-card">
-<p>Haraka Deliveries matches motorbike riders with restaurants in Nairobi. Its dispatch API was written by the founder, Brian Mwangi, and it runs in a terminal window on his laptop, exposed through a tunnel. When the laptop sleeps, riders stop receiving orders.</p>
-<p>Last Friday, Brian's laptop restarted for an update during the lunch rush. For 40 minutes, 60 riders sat idle and restaurants phoned to complain. A new developer, Zawadi, has joined and can't even get the app running: she has a different Python version.</p>
+<p>Haraka matches motorbike riders with restaurants in Nairobi. Its dispatch API was written by the founder, Brian, and it runs in a terminal window on his laptop, exposed through a tunnel. When the laptop sleeps, riders stop receiving orders.</p>
+<p>Last Friday, Brian's laptop restarted for an update during the lunch rush. For 40 minutes, 60 riders sat idle and restaurants phoned to complain. A new developer, Ivy, has joined and can't even get the app running: she has a different Python version.</p>
 <p>Brian's request: <em>"I want it to run the same everywhere, I want more than one copy so one crash doesn't stop us, and I want to update it without taking it down. Show me on your machine first, then we'll move it to the cloud."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
@@ -306,7 +306,7 @@ Image: "haraka-api:1.0" with ID "sha256:…" not yet present on node "haraka-con
 <div class="success-card">✅ Check: The container answers with JSON, and <code>kind load</code> loads <code>haraka-api:1.0</code> onto the node.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 3</h3>
-<label class="doc-card"><span>✍️ Zawadi couldn't run the app because of her Python version. Explain in two sentences why the container fixes that.</span>
+<label class="doc-card"><span>✍️ Ivy couldn't run the app because of her Python version. Explain in two sentences why the container fixes that.</span>
 <textarea data-doc-title="Block 2 - Why containers?"></textarea></label>
 </div>
 </section>
@@ -547,65 +547,7 @@ deployment "haraka-api" successfully rolled out
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Kubernetes and Cloud Native Associate (KCNA) / CKAD</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="kubernetes-lab-1">
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Which Kubernetes object keeps a specified number of identical pods running and replaces them during updates?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Service</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Namespace</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>ConfigMap</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Deployment</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> A Deployment manages ReplicaSets to maintain the desired replica count and perform rolling updates.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Pods behind an app are replaced often and get new IP addresses. How should other workloads reach the app reliably?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Through the container image name</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Through a Service that selects the pods by label</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>By the pod's IP address</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>By the node's hostname</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> A Service gives a stable name and virtual IP and load-balances across all pods matching its selector.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A pod shows ImagePullBackOff on a local cluster, although the image was loaded onto the node. The container spec sets imagePullPolicy: Always. What fixes it?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete the Service</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Set imagePullPolicy to IfNotPresent, or push the image to a registry</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Increase the pod's memory limit</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Add a readiness probe</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Always forces a pull from a registry; IfNotPresent uses the image already on the node.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> You delete a pod managed by a Deployment with replicas: 2. What happens?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A new pod is created to restore 2 replicas</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Nothing until you run kubectl apply again</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The Deployment scales down to 1</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The Service is deleted</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Controllers continuously reconcile actual state with desired state, so a replacement pod is created.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> What does a rolling update provide when you change a Deployment's pod template?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>All pods restart at the same time</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The cluster is upgraded</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Pods are replaced gradually so the app keeps serving</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Old pods are kept forever</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> A rolling update replaces pods incrementally, respecting maxUnavailable and maxSurge, and can be undone with kubectl rollout undo.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

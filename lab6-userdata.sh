@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ============================================================
-# Upepo Labs — Lab 6: Pamoja Foundation Donation Portal
+# Upepo Labs — Lab 6: Pamoja Donation Portal
 # EC2 Launch Template User Data Script
 #
 # What this script does (in plain English):
@@ -63,7 +63,7 @@ cp /tmp/portal.html /var/www/html/index.html
 # When the load balancer distributes traffic, refreshing the
 # page will show DIFFERENT instance IDs — proof it's working.
 
-echo "Pamoja Foundation portal deployed successfully"
+echo "Pamoja portal deployed successfully"
 echo "Instance ID: $INSTANCE_ID"
 echo "Availability Zone: $AVAILABILITY_ZONE"
 echo "Region: $REGION"

@@ -114,7 +114,7 @@
 <div class="checklist">
 <label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
 <label><input type="checkbox"><span>A modern browser</span></label>
-<label><input type="checkbox"><span>invoices.csv — <a class="download-link" href="invoices.csv" download>download it here</a> — Asha's real invoice list, including some familiar clients</span></label>
+<label><input type="checkbox"><span>invoices.csv — <a class="download-link" href="invoices.csv" download>download it here</a> — Nina's real invoice list, including some familiar clients</span></label>
 <label><input type="checkbox"><span>invoices-batch.json — <a class="download-link" href="invoices-batch.json" download>download it here</a> — the same 12 invoices in DynamoDB format, for a one-command load (Block 1)</span></label>
 <label><input type="checkbox"><span>lambda_function.py — <a class="download-link" href="lambda_function.py" download>download it here</a> — reads its SNS topic and table name from environment variables, not hardcoded values (real AWS practice)</span></label>
 <label><input type="checkbox"><span>A way to take screenshots</span></label>
@@ -139,15 +139,15 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Getting Paid On Time Is Not Good</h2></div>
 <div class="scenario-card">
-<p>Asha Odhiambo is a freelance graphic designer with a growing client list — some you'll recognise. She designed Kawa Coffee's brand refresh, Two's investor pitch deck, and Zara's business cards. Business is good. Getting paid on time is not.</p>
-<p>Asha tracks invoices in a spreadsheet and manually emails clients when payment is late. She forgets constantly. By the time she remembers, an invoice is 45 days overdue and the conversation is awkward instead of routine.</p>
+<p>Nina is a freelance graphic designer with a growing client list — some you'll recognise. She designed Kahawa's brand refresh, Jiko's investor pitch deck, and Zara's business cards. Business is good. Getting paid on time is not.</p>
+<p>Nina tracks invoices in a spreadsheet and manually emails clients when payment is late. She forgets constantly. By the time she remembers, an invoice is 45 days overdue and the conversation is awkward instead of routine.</p>
 <p><em>"I don't want to become someone who chases money for a living,"</em> she tells you. <em>"I just want the reminders to happen without me having to remember."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Automate The Reminders</h2></div>
-<div class="success-card">Build Asha a fully automated invoice reminder system — a database of invoices, a function that checks them daily and sends tiered reminders automatically, real monitoring so you know it's working, and a schedule that runs it without her ever thinking about this task again.</div>
+<div class="success-card">Build Nina a fully automated invoice reminder system — a database of invoices, a function that checks them daily and sends tiered reminders automatically, real monitoring so you know it's working, and a schedule that runs it without her ever thinking about this task again.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -165,7 +165,7 @@
 <ul class="feature-list">
 <li><strong>AWS Lambda</strong> — runs your code in response to an event, without you provisioning or managing any server. You pay only for the milliseconds it actually executes.</li>
 <li><strong>Amazon EventBridge</strong> — AWS's event routing and scheduling service. Today it's a very reliable alarm clock: "run this Lambda function every day at 9am," with no cron job, no server, no missed alarms.</li>
-<li><strong>DynamoDB</strong> (returning from Lab 2) — stores Asha's invoices, now read by code instead of a human clicking through the console.</li>
+<li><strong>DynamoDB</strong> (returning from Lab 2) — stores Nina's invoices, now read by code instead of a human clicking through the console.</li>
 <li><strong>SNS</strong> (returning from Lab 3) — delivers the reminder emails.</li>
 </ul>
 </section>
@@ -173,7 +173,7 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Read Before You Build</p><h2>What Is Serverless?</h2></div>
 <p class="hero-text"><em>"Serverless" doesn't mean there's no server — it means you never think about the server.</em> AWS still runs your code on a physical machine somewhere. But you never provision it, patch it, choose its size, or pay for it while idle. Compare this to EC2 in Lab 4: you chose an instance type, kept it running 24/7, and paid by the hour whether or not anyone visited the site.</p>
-<p class="hero-text">A Lambda function only exists for the seconds it takes to run. For Asha's reminder check — once a day, under a second — this is the difference between paying for a server idle 23 hours 59 minutes and 55 seconds a day, and paying for exactly the work that happened.</p>
+<p class="hero-text">A Lambda function only exists for the seconds it takes to run. For Nina's reminder check — once a day, under a second — this is the difference between paying for a server idle 23 hours 59 minutes and 55 seconds a day, and paying for exactly the work that happened.</p>
 </section>
 
 <section class="lab-detail-section">
@@ -203,7 +203,7 @@
 [Lambda: check-overdue-invoices]
    ├── reads env vars ──→ [Configuration: SNS_TOPIC_ARN, TABLE_NAME]
    ├── reads ──→ [DynamoDB: asha-invoices]
-   ├── publishes ──→ [SNS: asha-invoice-reminders] ──→ Asha's email
+   ├── publishes ──→ [SNS: asha-invoice-reminders] ──→ Nina's email
    └── logs automatically ──→ [CloudWatch Logs] ──→ [Monitor tab: Invocations, Duration, Errors]
 </pre>
 </div>
@@ -226,7 +226,7 @@
 
 <!-- BLOCK 1 -->
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Loading Asha's Invoices into DynamoDB</h2></div>
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Loading Nina's Invoices into DynamoDB</h2></div>
 <div class="info-card"><strong>Why</strong>
 <p>Automation needs invoices somewhere code can read them — exactly the table/partition key pattern from Lab 2.</p></div>
 <div class="info-card"><strong>Do</strong>
@@ -248,7 +248,7 @@ Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is
 <h3>📍 Checkpoint 1</h3>
 <label class="upload-card"><span>📸 Screenshot: your asha-invoices table showing the items you added</span>
 <input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Invoices Table Screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: Sum the amount_kes for every row in invoices.csv where status = Unpaid. That total is real money currently uncollected (check yourself: it should come to KES 275,000). Why is framing this system as "accelerates recovery of KES [your total]" a stronger pitch to Asha than "saves you time"?</span>
+<label class="doc-card"><span>✍️ In your own words: Sum the amount_kes for every row in invoices.csv where status = Unpaid. That total is real money currently uncollected (check yourself: it should come to KES 275,000). Why is framing this system as "accelerates recovery of KES [your total]" a stronger pitch to Nina than "saves you time"?</span>
 <textarea data-doc-title="Block 1 - Unpaid Total and Pitch"></textarea></label>
 </div>
 </section>
@@ -313,7 +313,7 @@ Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is
 <li>Add another: Key <code>TABLE_NAME</code>, Value <code>asha-invoices</code></li>
 <li>Save</li>
 </ol>
-<p>💡 <strong>Why this matters:</strong> The code never needed editing to point at your real SNS topic — you configured it externally. If Asha later wants a staging environment for testing changes safely, you'd deploy the same code with different environment variables, not different code. This is standard practice, not a lab shortcut.</p>
+<p>💡 <strong>Why this matters:</strong> The code never needed editing to point at your real SNS topic — you configured it externally. If Nina later wants a staging environment for testing changes safely, you'd deploy the same code with different environment variables, not different code. This is standard practice, not a lab shortcut.</p>
 <p><strong>Reading the code before running it:</strong></p>
 <ol start="9">
 <li>Find <code>REMINDER_TIERS</code> — three message tones for 7/14/30 days overdue</li>
@@ -377,7 +377,7 @@ Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is
 <div class="info-card"><strong>Do</strong>
 <ol>
 <li>EventBridge → in the left menu under Scheduler, <strong>Schedules</strong> → Create schedule → name <code>daily-invoice-check</code>. (If you start from Rules → Create rule → Schedule instead, the console now offers to continue in EventBridge Scheduler; choose that. Scheduler is the current home for timed jobs.)</li>
-<li>Schedule pattern: Recurring schedule → Cron-based schedule → <code>0 9 * * ? *</code> (minute, hour, day-of-month, month, day-of-week, year) → Time zone: <code>Africa/Nairobi</code> so "9am" means Asha's 9am → Flexible time window: Off → Next</li>
+<li>Schedule pattern: Recurring schedule → Cron-based schedule → <code>0 9 * * ? *</code> (minute, hour, day-of-month, month, day-of-week, year) → Time zone: <code>Africa/Nairobi</code> so "9am" means Nina's 9am → Flexible time window: Off → Next</li>
 <li>Target: AWS Lambda <strong>Invoke</strong> → function <code>check-overdue-invoices</code> → leave the payload as <code>{}</code> → Next</li>
 <li>Permissions: Create new role for this schedule (Scheduler needs its own permission to call your function) → Next → Create schedule</li>
 </ol>
@@ -394,7 +394,7 @@ Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is
 <h3>📍 Checkpoint 5</h3>
 <label class="upload-card"><span>📸 Screenshot: the CloudWatch log stream timestamp showing an invocation that occurred without a manual Test click</span>
 <input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Automatic Invocation Screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: What's the difference between "EventBridge is configured as a trigger" and what you just watched happen? Why does the second one matter more when explaining this system to Asha?</span>
+<label class="doc-card"><span>✍️ In your own words: What's the difference between "EventBridge is configured as a trigger" and what you just watched happen? Why does the second one matter more when explaining this system to Nina?</span>
 <textarea data-doc-title="Block 6 - Configured vs Proven"></textarea></label>
 </div>
 </section>
@@ -409,7 +409,7 @@ Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is
 <li>Lambda → your function → Monitor tab → View CloudWatch metrics</li>
 <li>Review the four core graphs: Invocations, Duration, Errors, Throttles</li>
 <li>Note today's single (or few) invocation(s) reflected in the Invocations graph</li>
-<li>This tab is now Asha's — or your — at-a-glance answer to "did yesterday's run succeed, and how long did it take?"</li>
+<li>This tab is now Nina's — or your — at-a-glance answer to "did yesterday's run succeed, and how long did it take?"</li>
 </ol></div>
 <div class="success-card">✅ Check: You can locate and read all four core Lambda metrics.</div>
 </section>
@@ -417,7 +417,7 @@ Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
 <div class="info-card"><strong>Calculate it yourself first</strong>
-<p>If Asha ran a t2.micro 24/7 for a year just to fire a cron job once a day: $8.50/month × 12 = <strong>$______/year</strong></p>
+<p>If Nina ran a t2.micro 24/7 for a year just to fire a cron job once a day: $8.50/month × 12 = <strong>$______/year</strong></p>
 <p>Lambda's actual cost for 365 daily invocations, each under a second: <strong>$0.00</strong> — inside the always-free tier, every month, indefinitely.</p></div>
 <label class="doc-card"><span>Your calculation: the idle-server cost per year</span>
 <textarea data-doc-title="Cost Receipt - Idle Server Calculation"></textarea></label>
@@ -436,19 +436,19 @@ Expected: <code>"UnprocessedItems": {}</code> from the first command (INV-103 is
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
-<label class="doc-card"><span>1. Idempotency: If EventBridge somehow invoked the function twice in the same minute, would Asha's clients get two reminder emails? Trace the "if days_overdue in REMINDER_TIERS:" logic to answer — does it check "have I sent this before," or something else?</span>
+<label class="doc-card"><span>1. Idempotency: If EventBridge somehow invoked the function twice in the same minute, would Nina's clients get two reminder emails? Trace the "if days_overdue in REMINDER_TIERS:" logic to answer — does it check "have I sent this before," or something else?</span>
 <textarea data-doc-title="Debrief 1 - Idempotency"></textarea></label>
 <label class="doc-card"><span>2. Dead Letter Queue: If SNS were briefly unavailable mid-execution, or a malformed DynamoDB item crashed the function, that invocation's reminder is simply lost — nobody notified. A Dead Letter Queue (an SQS queue Lambda routes failed invocations to) is the standard fix. You didn't build one today — where would you add it, and what would you do with a message that landed there?</span>
 <textarea data-doc-title="Debrief 2 - Dead Letter Queue"></textarea></label>
-<label class="doc-card"><span>3. Versions and aliases: If Asha's business grows and someone needs to update the reminder wording without risking tomorrow's live 9am run, how would you test a change safely? (Lambda versions are code snapshots; aliases are pointers you can shift between them.) Why is editing the live function directly, like you did in this lab, risky for a real production system?</span>
+<label class="doc-card"><span>3. Versions and aliases: If Nina's business grows and someone needs to update the reminder wording without risking tomorrow's live 9am run, how would you test a change safely? (Lambda versions are code snapshots; aliases are pointers you can shift between them.) Why is editing the live function directly, like you did in this lab, risky for a real production system?</span>
 <textarea data-doc-title="Debrief 3 - Versions and Aliases"></textarea></label>
-<label class="doc-card"><span>4. The Scan limitation: Your function uses table.scan(). What happens to cost and speed if Asha grows to 10,000 invoices? What would you change?</span>
+<label class="doc-card"><span>4. The Scan limitation: Your function uses table.scan(). What happens to cost and speed if Nina grows to 10,000 invoices? What would you change?</span>
 <textarea data-doc-title="Debrief 4 - Scan Limitation"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Asha's accountant: what now happens automatically each morning, how much uncollected money it is chasing, and what it costs to run. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Nina's accountant: what now happens automatically each morning, how much uncollected money it is chasing, and what it costs to run. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -467,7 +467,7 @@ Lab 9: [EventBridge: daily 9am schedule]
               ↓ reads              ↓ publishes
        [DynamoDB: asha-invoices]  [SNS: asha-invoice-reminders]
               ↓                          ↓
-       [CloudWatch Logs + Monitor tab]  [Asha's email]
+       [CloudWatch Logs + Monitor tab]  [Nina's email]
 </pre>
 </div>
 </section>
@@ -478,7 +478,7 @@ Lab 9: [EventBridge: daily 9am schedule]
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">If Asha's Business Grew to 50 Clients</p><h2>What Changes At Scale</h2></div>
+<div class="section-heading"><p class="eyebrow">If Nina's Business Grew to 50 Clients</p><h2>What Changes At Scale</h2></div>
 <p class="hero-text">The Scan operation would slow and cost more as the table grows. A DynamoDB Global Secondary Index on the status field would let the function Query only unpaid invoices directly. Worth knowing the name even without implementing it today.</p>
 </section>
 
@@ -493,7 +493,7 @@ Lab 9: [EventBridge: daily 9am schedule]
 <p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="lab-9">
 <div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Asha needs a small piece of code to run once a day, for a few seconds, with no server to manage. Which combination fits best?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Nina needs a small piece of code to run once a day, for a few seconds, with no server to manage. Which combination fits best?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Batch with a dedicated compute environment</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Amazon RDS with a stored procedure</span></button>
@@ -503,7 +503,7 @@ Lab 9: [EventBridge: daily 9am schedule]
 <div class="quiz-explain" hidden><strong>Answer: D.</strong> Lambda runs code on demand and bills per request and duration, and EventBridge Scheduler triggers it on a cron or rate schedule. Nothing runs, or costs, in between.</div>
 </div>
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Asha's function fails with "Task timed out after 2.00 seconds". What is the correct fix?</p>
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Nina's function fails with "Task timed out after 2.00 seconds". What is the correct fix?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Enable DynamoDB Streams</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Increase the function's timeout setting (up to 15 minutes)</span></button>
@@ -520,20 +520,20 @@ Lab 9: [EventBridge: daily 9am schedule]
 <button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>By the number of requests and the compute time used (memory × duration)</span></button>
 <button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>By the size of the code package</span></button>
 </div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Lambda charges per request and per GB-second of duration. Idle functions cost nothing, which is why Asha's bill is effectively $0.</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Lambda charges per request and per GB-second of duration. Idle functions cost nothing, which is why Nina's bill is effectively $0.</div>
 </div>
 <div class="quiz-q" data-answer="D">
 <p class="quiz-stem"><span class="quiz-num">Q4</span> The function must read the asha-invoices table and publish to SNS. How should it get these permissions?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Make the table public</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Grant the permissions to Asha's console user</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Grant the permissions to Nina's console user</span></button>
 <button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Hard-code an IAM user's access keys in the function</span></button>
 <button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use an execution role with the needed DynamoDB and SNS permissions</span></button>
 </div>
 <div class="quiz-explain" hidden><strong>Answer: D.</strong> Lambda assumes its execution role on each invocation and receives temporary credentials, so no keys appear in the code.</div>
 </div>
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> If an asynchronous invocation of the reminder function keeps failing, Asha wants the event kept for investigation rather than lost. What should she configure?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> If an asynchronous invocation of the reminder function keeps failing, Nina wants the event kept for investigation rather than lost. What should she configure?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Provisioned concurrency</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A dead-letter queue or on-failure destination such as Amazon SQS</span></button>
@@ -570,7 +570,7 @@ Lab 9: [EventBridge: daily 9am schedule]
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 10: The Disaster Recovery Wake-Up Call</h2></div>
-<p class="hero-text">Lab 10 is the capstone. Kawa Coffee has grown to 8 locations with a full online ordering system. A regional outage just took their database offline for 18 hours. You'll meet RDS for the first time, design real disaster recovery with Multi-AZ failover, test recovery from both infrastructure failure AND bad data, and connect all ten labs into one coherent architecture.</p>
+<p class="hero-text">Lab 10 is the capstone. Kahawa has grown to 8 locations with a full online ordering system. A regional outage just took their database offline for 18 hours. You'll meet RDS for the first time, design real disaster recovery with Multi-AZ failover, test recovery from both infrastructure failure AND bad data, and connect all ten labs into one coherent architecture.</p>
 <a class="button button-primary" href="lab-10.html">Continue To Lab 10 →</a>
 </section>
 

@@ -126,7 +126,7 @@
 curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/security/lipa-repo/setup.sh
 less setup.sh          # press q to quit
 bash setup.sh
-cd lipa-haraka-api</pre>
+cd lipa-api</pre>
 <div class="info-card"><p>💡 <strong>Every key in this repository is fake.</strong> The keys have the same shape as real AWS and GitHub keys so the scanner recognises them, but they don't work anywhere. Never practise with real keys.</p></div>
 </section>
 
@@ -139,16 +139,16 @@ cd lipa-haraka-api</pre>
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>A Weekend of Free Cloud Servers</h2></div>
 <div class="scenario-card">
-<p>Lipa Haraka is a four-person startup in Nairobi that lets small shops take card and mobile-money payments. Their code is about to go public on GitHub, because they want contributors and to look credible to investors.</p>
-<p>On Monday morning, the founder, Achieng Otieno, gets an AWS bill alert: $1,900 in two days, from crypto-mining servers in three regions nobody uses. A sister company had the same thing happen last month after a key leaked in a public repository.</p>
-<p>"We deleted the .env file weeks ago," says the developer who added it. Achieng isn't convinced. <em>"Before this repo goes public, I want to know every secret that has ever been in it, I want them all changed, and I want it to be impossible to commit a key again. Can you do that today?"</em></p>
+<p>Lipa is a four-person startup in Nairobi that lets small shops take card and mobile-money payments. Their code is about to go public on GitHub, because they want contributors and to look credible to investors.</p>
+<p>On Monday morning, the founder, Ruth, gets an AWS bill alert: $1,900 in two days, from crypto-mining servers in three regions nobody uses. A sister company had the same thing happen last month after a key leaked in a public repository.</p>
+<p>"We deleted the .env file weeks ago," says the developer who added it. Ruth isn't convinced. <em>"Before this repo goes public, I want to know every secret that has ever been in it, I want them all changed, and I want it to be impossible to commit a key again. Can you do that today?"</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Find, Rotate, Remove, Prevent</h2></div>
-<div class="success-card">Scan Lipa Haraka's repository, including its full history, for secrets. Record what you find and the rotation each one needs. Move secrets out of the code into environment variables, add a pre-commit hook that blocks new secrets (and fix it when it silently doesn't run), handle a test fixture that is flagged on purpose, and rewrite the history so the scan comes back clean.</div>
+<div class="success-card">Scan Lipa's repository, including its full history, for secrets. Record what you find and the rotation each one needs. Move secrets out of the code into environment variables, add a pre-commit hook that blocks new secrets (and fix it when it silently doesn't run), handle a test fixture that is flagged on purpose, and rewrite the history so the scan comes back clean.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -221,7 +221,7 @@ cd lipa-haraka-api</pre>
 <div class="info-card"><p><strong>The key insight:</strong> a leaked secret is an incident, not a code clean-up. Rotation protects you; clean-up and prevention stop it happening again.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ The developer says "we deleted the .env file, so we're fine". Explain to Achieng in two or three sentences why that isn't true.</span>
+<label class="doc-card"><span>✍️ The developer says "we deleted the .env file, so we're fine". Explain to Ruth in two or three sentences why that isn't true.</span>
 <textarea data-doc-title="Checkpoint 1 - Delete, or Revoke First?"></textarea></label>
 </div>
 </section>
@@ -351,10 +351,10 @@ exit code: 1</pre><p>Your commit IDs will differ. The secret access key on the l
 </div>
 <div class="success-card">✅ Check: The history scan finds the key in <code>.env</code> (commit "Add AWS settings"), which the file scan missed, and gitleaks exits with code 1.</div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Achieng asks: "How many secrets, which systems do they unlock, and since when have they been exposed?" Your report answers all three: the rule names tell you the system, the commit dates tell you the exposure window.</p></div>
+<p>Ruth asks: "How many secrets, which systems do they unlock, and since when have they been exposed?" Your report answers all three: the rule names tell you the system, the commit dates tell you the exposure window.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
-<label class="doc-card"><span>✍️ Fill in a short table for Achieng: each secret, the system it unlocks, the date it was first committed, and the action needed (rotate, or mark as a harmless fixture).</span>
+<label class="doc-card"><span>✍️ Fill in a short table for Ruth: each secret, the system it unlocks, the date it was first committed, and the action needed (rotate, or mark as a harmless fixture).</span>
 <textarea data-doc-title="Block 3 - Incident record"></textarea></label>
 </div>
 </section>
@@ -479,7 +479,7 @@ WRN leaks found: 1</pre><p>The commit is blocked and <code>git log</code> doesn'
 <li>Install git filter-repo and make a backup first (rewriting history can't be undone):</li>
 </ol>
 <pre>python3 -m pip install --user git-filter-repo
-cp -r ../lipa-haraka-api ../lipa-haraka-backup</pre>
+cp -r ../lipa-api ../lipa-backup</pre>
 <ol start="2">
 <li>Remove <code>.env</code> from every commit, and replace the GitHub token wherever it appears:</li>
 </ol>
@@ -521,9 +521,9 @@ INF no leaks found</pre>
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>Lipa Haraka's leaked key cost $1,900 in two days. A secret scanner and a hook cost nothing and take ten minutes to set up. GitHub secret scanning with push protection is free for public repositories; for private repositories it's part of the paid GitHub Advanced Security.</p>
+<p>Lipa's leaked key cost $1,900 in two days. A secret scanner and a hook cost nothing and take ten minutes to set up. GitHub secret scanning with push protection is free for public repositories; for private repositories it's part of the paid GitHub Advanced Security.</p>
 </div>
-<label class="doc-card"><span>✍️ Estimate what one leaked cloud key could cost a small company like Lipa Haraka in a weekend, and compare it with the cost of the controls you set up today.</span>
+<label class="doc-card"><span>✍️ Estimate what one leaked cloud key could cost a small company like Lipa in a weekend, and compare it with the cost of the controls you set up today.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -535,13 +535,13 @@ INF no leaks found</pre>
 <textarea data-doc-title="Debrief 2"></textarea></label>
 <label class="doc-card"><span>3. When is it right to allowlist a finding, and what should you record when you do?</span>
 <textarea data-doc-title="Debrief 3"></textarea></label>
-<label class="doc-card"><span>4. Where should Lipa Haraka keep its real production secrets, and who should be able to read them?</span>
+<label class="doc-card"><span>4. Where should Lipa keep its real production secrets, and who should be able to read them?</span>
 <textarea data-doc-title="Debrief 4"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write four or five sentences for Achieng about what was exposed, what you changed, and the one remaining risk. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write four or five sentences for Ruth about what was exposed, what you changed, and the one remaining risk. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -550,7 +550,7 @@ INF no leaks found</pre>
 <div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Security Lab 1</h2></div>
 <div class="architecture-card">
 <pre>
- Lipa Haraka repository
+ Lipa repository
  ├─ code reads secrets from the environment (no secrets in files)
  ├─ .env ignored; .env.example documents the settings
  ├─ pre-commit hook: gitleaks blocks staged secrets
@@ -568,7 +568,7 @@ INF no leaks found</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
-<p class="hero-text">Write a short summary for Achieng: what you found, what you rotated and changed, and what Lipa Haraka must do before the repository goes public.</p>
+<p class="hero-text">Write a short summary for Ruth: what you found, what you rotated and changed, and what Lipa must do before the repository goes public.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the hook only runs on machines where it's installed, and history rewrites don't recall copies that were already made.</p></div>
 <label class="doc-card"><span>Your Consultant Summary</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -581,65 +581,7 @@ INF no leaks found</pre>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>CompTIA Security+</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="security-lab-1">
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A developer deleted a .env file containing a cloud access key in a later commit, and the repository was pushed to a public host last week. What is the FIRST action to take?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Revoke the exposed key and issue a new one</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Make the repository private</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Add .env to .gitignore</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Rewrite the Git history to remove the file</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Anyone may already have copied the key. Revoking it is the only action that stops it working; clean-up and prevention come after.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Which control would MOST effectively stop developers from committing new secrets in the first place?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A password complexity policy</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Encrypting the repository at rest</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A quarterly manual code review</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A pre-commit hook that scans staged changes for secrets</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> A pre-commit hook blocks the secret before it ever enters history, which is cheaper than finding it later.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A secret scanner flags a value in a unit-test fixture. The team confirms it is a made-up key used only by tests. What is the BEST response?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Disable the scanner for the whole repository</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Ignore the warning each time it appears</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Record the reviewed finding in the scanner's allowlist with a note</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Delete the test</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Allowlisting the specific, reviewed finding keeps the scanner useful for everything else and documents the decision.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Where should an application's production API keys be stored?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>In the source code, in a constants file</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>In the README so the team can find them</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>In a managed secrets vault, injected at runtime</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>In a spreadsheet shared with developers</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> A vault (such as AWS Secrets Manager, Azure Key Vault or Google Secret Manager) controls and audits access and supports rotation.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> A security engineer installs a pre-commit hook, but a test commit containing a fake token is not blocked and Git shows no error. What is the MOST likely cause?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The repository has no remote</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Git hooks only run on push</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The hook file is not executable</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The token format is not supported by any scanner</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Git silently skips hook files that aren't executable. Always test a control by trying to trigger it.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

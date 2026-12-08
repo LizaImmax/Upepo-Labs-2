@@ -19,18 +19,18 @@ LAB = {
 curl -fsSLO {BASE}/setup.sh
 less setup.sh          # press q to quit
 bash setup.sh
-cd lipa-haraka-api</pre>
+cd lipa-api</pre>
 <div class="info-card"><p>💡 <strong>Every key in this repository is fake.</strong> The keys have the same shape as real AWS and GitHub keys so the scanner recognises them, but they don't work anywhere. Never practise with real keys.</p></div>"""),
 "context": ("Deleted Is Not Gone", [
  "Secrets in source code are one of the most common ways organisations are breached. Automated bots scan public GitHub repositories around the clock, and studies of leaked cloud keys have found them being tried by attackers within minutes of being pushed. Reports from code-security companies count millions of new secrets exposed on public GitHub every year.",
  "The trap is that Git is designed never to forget. Deleting a file creates a new commit, but every earlier commit, with the file in it, is still in the repository and in every clone of it. If a secret was ever pushed, you must assume it was copied. The fix is always the same order: <strong>revoke and rotate the secret first</strong>, then clean up the code and history, then stop it happening again.",
 ]),
 "scenario": ("A Weekend of Free Cloud Servers", [
- "Lipa Haraka is a four-person startup in Nairobi that lets small shops take card and mobile-money payments. Their code is about to go public on GitHub, because they want contributors and to look credible to investors.",
- "On Monday morning, the founder, Achieng Otieno, gets an AWS bill alert: $1,900 in two days, from crypto-mining servers in three regions nobody uses. A sister company had the same thing happen last month after a key leaked in a public repository.",
- "\"We deleted the .env file weeks ago,\" says the developer who added it. Achieng isn't convinced. <em>\"Before this repo goes public, I want to know every secret that has ever been in it, I want them all changed, and I want it to be impossible to commit a key again. Can you do that today?\"</em>",
+ "Lipa is a four-person startup in Nairobi that lets small shops take card and mobile-money payments. Their code is about to go public on GitHub, because they want contributors and to look credible to investors.",
+ "On Monday morning, the founder, Ruth, gets an AWS bill alert: $1,900 in two days, from crypto-mining servers in three regions nobody uses. A sister company had the same thing happen last month after a key leaked in a public repository.",
+ "\"We deleted the .env file weeks ago,\" says the developer who added it. Ruth isn't convinced. <em>\"Before this repo goes public, I want to know every secret that has ever been in it, I want them all changed, and I want it to be impossible to commit a key again. Can you do that today?\"</em>",
 ]),
-"mission": ("Find, Rotate, Remove, Prevent", "Scan Lipa Haraka's repository, including its full history, for secrets. Record what you find and the rotation each one needs. Move secrets out of the code into environment variables, add a pre-commit hook that blocks new secrets (and fix it when it silently doesn't run), handle a test fixture that is flagged on purpose, and rewrite the history so the scan comes back clean."),
+"mission": ("Find, Rotate, Remove, Prevent", "Scan Lipa's repository, including its full history, for secrets. Record what you find and the rotation each one needs. Move secrets out of the code into environment variables, add a pre-commit hook that blocks new secrets (and fix it when it silently doesn't run), handle a test fixture that is flagged on purpose, and rewrite the history so the scan comes back clean."),
 "decide": [
  "If a key was in a commit that has since been deleted, is it safe?",
  "What must happen first when a secret leaks: delete it from the code, or revoke it?",
@@ -73,7 +73,7 @@ cd lipa-haraka-api</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> a leaked secret is an incident, not a code clean-up. Rotation protects you; clean-up and prevention stop it happening again.</p></div>""",
- "The developer says \"we deleted the .env file, so we're fine\". Explain to Achieng in two or three sentences why that isn't true."),
+ "The developer says \"we deleted the .env file, so we're fine\". Explain to Ruth in two or three sentences why that isn't true."),
 "blocks": [
 {"title": "Look at the History Like an Attacker", "short": "History",
  "why": "Before using any tool, see the problem with your own eyes. The current files look clean: there is no <code>.env</code>. But anyone who clones the repository gets every commit too.",
@@ -138,8 +138,8 @@ aws-access-token .env 298e888 2026-09-03
 ...
 exit code: 1</pre><p>Your commit IDs will differ. The secret access key on the line below the AWS key may also be reported (by the <code>generic-api-key</code> rule).</p>""",
  "check": "The history scan finds the key in <code>.env</code> (commit \"Add AWS settings\"), which the file scan missed, and gitleaks exits with code 1.",
- "manager": "Achieng asks: \"How many secrets, which systems do they unlock, and since when have they been exposed?\" Your report answers all three: the rule names tell you the system, the commit dates tell you the exposure window.",
- "evidence": [("doc", "Block 3 - Incident record", "Fill in a short table for Achieng: each secret, the system it unlocks, the date it was first committed, and the action needed (rotate, or mark as a harmless fixture).")]},
+ "manager": "Ruth asks: \"How many secrets, which systems do they unlock, and since when have they been exposed?\" Your report answers all three: the rule names tell you the system, the commit dates tell you the exposure window.",
+ "evidence": [("doc", "Block 3 - Incident record", "Fill in a short table for Ruth: each secret, the system it unlocks, the date it was first committed, and the action needed (rotate, or mark as a harmless fixture).")]},
 {"title": "Rotate, Then Move Secrets Out of the Code", "short": "Rotate",
  "why": "With real keys, you would now revoke them: in AWS, deactivate and delete the access key in IAM and create a new one (better still, switch to a role with no long-lived key); on GitHub, delete the token under Settings → Developer settings. Our keys are fake, so record the rotation and fix the code so secrets never live in it again.",
  "do": """<ol>
@@ -209,7 +209,7 @@ git commit -m "Add Slack notifications"</pre>""",
 <li>Install git filter-repo and make a backup first (rewriting history can't be undone):</li>
 </ol>
 <pre>python3 -m pip install --user git-filter-repo
-cp -r ../lipa-haraka-api ../lipa-haraka-backup</pre>
+cp -r ../lipa-api ../lipa-backup</pre>
 <ol start="2">
 <li>Remove <code>.env</code> from every commit, and replace the GitHub token wherever it appears:</li>
 </ol>
@@ -232,16 +232,16 @@ gitleaks git . -v</pre>""",
 ],
 "cost": {
  "rows": [("Git, gitleaks, git filter-repo", "This lab", "$0.00"), ("GitHub Codespace (optional)", "About 1 hour", "$0.00 (within the free 60 hours a month)")],
- "note": "Lipa Haraka's leaked key cost $1,900 in two days. A secret scanner and a hook cost nothing and take ten minutes to set up. GitHub secret scanning with push protection is free for public repositories; for private repositories it's part of the paid GitHub Advanced Security.",
- "prompt": "Estimate what one leaked cloud key could cost a small company like Lipa Haraka in a weekend, and compare it with the cost of the controls you set up today."},
+ "note": "Lipa's leaked key cost $1,900 in two days. A secret scanner and a hook cost nothing and take ten minutes to set up. GitHub secret scanning with push protection is free for public repositories; for private repositories it's part of the paid GitHub Advanced Security.",
+ "prompt": "Estimate what one leaked cloud key could cost a small company like Lipa in a weekend, and compare it with the cost of the controls you set up today."},
 "debrief": [
  "Why must rotation come before cleaning history?",
  "The hook only protects developers who install it. What would you add so that a secret is still caught if someone skips the hook?",
  "When is it right to allowlist a finding, and what should you record when you do?",
- "Where should Lipa Haraka keep its real production secrets, and who should be able to read them?",
+ "Where should Lipa keep its real production secrets, and who should be able to read them?",
 ],
-"brief": "Write four or five sentences for Achieng about what was exposed, what you changed, and the one remaining risk.",
-"arch_so_far": """ Lipa Haraka repository
+"brief": "Write four or five sentences for Ruth about what was exposed, what you changed, and the one remaining risk.",
+"arch_so_far": """ Lipa repository
  ├─ code reads secrets from the environment (no secrets in files)
  ├─ .env ignored; .env.example documents the settings
  ├─ pre-commit hook: gitleaks blocks staged secrets
@@ -249,7 +249,7 @@ gitleaks git . -v</pre>""",
  ├─ .gitleaksignore: one reviewed fake fixture
  └─ SECURITY-INCIDENT.md: what leaked, what was rotated""",
 "learned": "You learned that Git history keeps deleted secrets, how to scan files and full history with gitleaks, why rotation is the real fix, how to keep secrets out of code with environment variables and <code>.gitignore</code>, how to block new leaks with a pre-commit hook (and why you test that it actually runs), how to rewrite history with git filter-repo, and how to handle a finding that is harmless on purpose.",
-"write_before": ("Your Consultant Summary", "Write a short summary for Achieng: what you found, what you rotated and changed, and what Lipa Haraka must do before the repository goes public.", "the hook only runs on machines where it's installed, and history rewrites don't recall copies that were already made."),
+"write_before": ("Your Consultant Summary", "Write a short summary for Ruth: what you found, what you rotated and changed, and what Lipa must do before the repository goes public.", "the hook only runs on machines where it's installed, and history rewrites don't recall copies that were already made."),
 "stretch": ("Add a Second Net in CI", "<p>Push your cleaned repository to a new <strong>private</strong> GitHub repository and add a GitHub Actions workflow that runs gitleaks on every push and pull request (the gitleaks project publishes an official action). Then turn on secret scanning and push protection in the repository settings if available, and try pushing a fake token from a machine without the hook.</p>"),
 "cleanup": (["Delete the practice folders: <code>rm -rf ~/upepo-security</code>", "If you used a Codespace, stop it so it doesn't use your free hours"], "<code>ls ~/upepo-security</code> says the folder doesn't exist.", "Nothing in this lab created anything in a cloud account, so there is nothing to delete there."),
 "next": ("Security Lab 2: The Sign-In Nobody Recognised", "Someone signs in to a school's AWS account from another country. You'll lock down the root user, enforce MFA, turn on audit trails and threat detection, and cut access to least privilege.", "security-lab-2.html", "Continue to Security Lab 2 →"),

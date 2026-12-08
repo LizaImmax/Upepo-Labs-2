@@ -1,6 +1,6 @@
 #!/bin/bash
 # =====================================================================
-# Mavuno Dairy Co-op price board — Compute Engine startup script
+# Mavuno Co-op price board — Compute Engine startup script
 # Upepo Labs, GCP Lab 2. Runs as root every time the VM boots.
 # =====================================================================
 set -u
@@ -34,13 +34,13 @@ page_head() {
 cat <<HTML
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="300">
-<title>Mavuno Dairy Co-op | Today's Prices</title>
+<title>Mavuno Co-op | Today's Prices</title>
 <style>body{font-family:system-ui,sans-serif;background:#f3f8ef;color:#1d3318;margin:0}
 header{background:#2f6b1f;color:#fff;padding:20px 24px}h1{margin:0;font-size:24px}
 main{max-width:640px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
 th,td{padding:12px;border-bottom:1px solid #dfe9d9;text-align:left}th{background:#e6f0df}.p{font-weight:800;font-size:20px}
 .err{background:#fff4e5;border:1px solid #f0c36d;padding:16px;border-radius:10px}small{color:#5e7356}</style></head>
-<body><header><h1>Mavuno Dairy Co-operative</h1><div>Official prices · Updated $NOW</div></header><main>
+<body><header><h1>Mavuno</h1><div>Official prices · Updated $NOW</div></header><main>
 HTML
 }
 

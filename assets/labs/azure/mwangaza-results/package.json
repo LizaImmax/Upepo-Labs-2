@@ -1,7 +1,7 @@
 {
   "name": "mwangaza-results",
   "version": "1.0.0",
-  "description": "Mwangaza Academy exam results portal (Upepo Labs Azure Lab 3 training app)",
+  "description": "Mwangaza exam results portal (Upepo Labs Azure Lab 3 training app)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

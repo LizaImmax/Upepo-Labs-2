@@ -1,15 +1,15 @@
 -- ============================================================
 -- Upepo Labs — Lab 10: The Disaster Recovery Wake-Up Call
--- Kawa Coffee Online Ordering System — RDS Schema + Seed Data
+-- Kahawa Online Ordering System — RDS Schema + Seed Data
 --
 -- WHY THIS IS RELATIONAL DATA (and why RDS, not DynamoDB):
--- In Lab 2, Kawa Coffee's inventory was simple: independent items,
+-- In Lab 2, Kahawa's inventory was simple: independent items,
 -- no relationships between them. DynamoDB was the right call.
 --
 -- This is different. An order BELONGS TO a customer. An order
 -- CONTAINS MULTIPLE order_items. Each order_item REFERENCES a
 -- specific product. Answering a real business question like
--- "what did customer Amina Yusuf order last month, and what did
+-- "what did customer Laura Grant order last month, and what did
 -- it cost?" requires JOINing three tables together — exactly
 -- what relational databases are built for, and exactly what
 -- NoSQL databases make awkward.
@@ -54,16 +54,16 @@ CREATE TABLE order_items (
 -- ── Seed Data ──────────────────────────────────────────────
 
 INSERT INTO customers (full_name, email, location, joined_date) VALUES
-('Amina Yusuf', 'amina.yusuf@example.com', 'Nairobi CBD', '2025-11-02'),
+('Laura Grant', 'laura.grant@example.com', 'Nairobi CBD', '2025-11-02'),
 ('Brian Kiprop', 'brian.kiprop@example.com', 'Westlands', '2025-12-15'),
 ('Cynthia Wambui', 'cynthia.wambui@example.com', 'Kilimani', '2026-01-08'),
-('Dennis Otieno', 'dennis.otieno@example.com', 'Nairobi CBD', '2026-02-20'),
+('Dennis Ward', 'dennis.ward@example.com', 'Nairobi CBD', '2026-02-20'),
 ('Esther Nakato', 'esther.nakato@example.com', 'Karen', '2026-03-11');
 
 INSERT INTO products (product_name, category, price_kes) VALUES
 ('Arabica Filter Coffee', 'Beans', 850.00),
 ('Cold Brew Concentrate', 'Ready-to-drink', 650.00),
-('Kawa House Blend 250g', 'Beans', 1200.00),
+('Kahawa House Blend 250g', 'Beans', 1200.00),
 ('Oat Milk Latte Kit', 'Kit', 950.00),
 ('Espresso Capsules (10pk)', 'Capsules', 700.00);
 
@@ -114,7 +114,7 @@ INSERT INTO order_items (order_id, product_id, quantity) VALUES
 -- drill is testing the recovery mechanism, not re-seeding by hand.
 
 -- ── The Query That Proves Why RDS Was the Right Call ───────
--- This single query answers "what has Amina Yusuf ordered and
+-- This single query answers "what has Laura Grant ordered and
 -- what has she spent?" — joining all four tables together.
 -- Try recreating this in DynamoDB and notice how much harder
 -- it is without relational joins.
@@ -130,5 +130,5 @@ INSERT INTO order_items (order_id, product_id, quantity) VALUES
 -- JOIN orders o ON c.customer_id = o.customer_id
 -- JOIN order_items oi ON o.order_id = oi.order_id
 -- JOIN products p ON oi.product_id = p.product_id
--- WHERE c.full_name = 'Amina Yusuf'
+-- WHERE c.full_name = 'Laura Grant'
 -- ORDER BY o.order_date;

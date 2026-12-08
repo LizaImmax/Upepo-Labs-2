@@ -1,4 +1,4 @@
-BASE = "https://upepo-labs-2.immaxliza.workers.dev/assets/labs/data/boda-express"
+BASE = "https://upepo-labs-2.immaxliza.workers.dev/assets/labs/data/mwendo"
 SCHEMA = """version: 2
 
 models:
@@ -38,7 +38,7 @@ LAB = {
  "💰 Cost: <strong>free</strong>. dbt Core and DuckDB are open source and run locally. (dbt Cloud, the hosted version, is optional and has its own pricing; you don't need it)",
  "About 1 hour 45 minutes",
 ],
-"before_start": ("Install dbt and Download the Project", """<pre>mkdir -p ~/boda &amp;&amp; cd ~/boda
+"before_start": ("Install dbt and Download the Project", """<pre>mkdir -p ~/mwendo &amp;&amp; cd ~/mwendo
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install --quiet dbt-duckdb
 mkdir -p models/staging models/marts data
@@ -50,17 +50,17 @@ for f in dbt_project.yml profiles.yml models/sources.yml \\
 done
 dbt --version | head -5
 dbt debug | tail -2</pre>
-<div class="info-card"><p>💡 <code>dbt debug</code> should end with <code>All checks passed!</code>. dbt finds <code>profiles.yml</code> in the project folder, which tells it to use a DuckDB file called <code>boda.duckdb</code>. The data is synthetic.</p></div>"""),
+<div class="info-card"><p>💡 <code>dbt debug</code> should end with <code>All checks passed!</code>. dbt finds <code>profiles.yml</code> in the project folder, which tells it to use a DuckDB file called <code>mwendo.duckdb</code>. The data is synthetic.</p></div>"""),
 "context": ("Why Data Teams Use dbt", [
  "Most reports start as one long SQL query someone wrote in a hurry. Then a second query depends on the first, someone copies a piece into a spreadsheet, and soon nobody knows which step does what, or what breaks when the source data changes. When it breaks, it often breaks silently: the report still appears, just with wrong numbers.",
  "<strong>dbt</strong> (data build tool) applies software engineering habits to SQL. Each step is a <strong>model</strong>, a SELECT statement in its own file. dbt works out the order to build them from the <code>ref()</code> links between them, runs <strong>tests</strong> on the results, and stops anything downstream when a test fails. dbt Core is free and works with DuckDB, BigQuery, Snowflake, Redshift, Databricks and more.",
 ]),
-"scenario": ("Boda Express's Wrong Number", [
- "Boda Express runs motorbike deliveries across Kampala for shops and pharmacies. The rider app drops each day's deliveries into a file at 05:30, and at 6 AM a set of SQL queries produces the daily report the operations manager reads to the team.",
- "Last week the app team added a new status, <em>returned</em>, and a network problem made the app resend some deliveries. The report still ran. It showed more deliveries than happened and a delivery rate that looked better than it was. Operations manager Sarah Nakimuli praised the riders for a record day in front of the whole company, then found out it wasn't one.",
+"scenario": ("Mwendo's Wrong Number", [
+ "Mwendo runs motorbike deliveries across Kampala for shops and pharmacies. The rider app drops each day's deliveries into a file at 05:30, and at 6 AM a set of SQL queries produces the daily report the operations manager reads to the team.",
+ "Last week the app team added a new status, <em>returned</em>, and a network problem made the app resend some deliveries. The report still ran. It showed more deliveries than happened and a delivery rate that looked better than it was. Operations manager Sarah praised the riders for a record day in front of the whole company, then found out it wasn't one.",
  "Sarah's request: <em>\"I'd rather have no report than a wrong one. If the data is broken, late or changed, the report should stop and tell us why. And when riders correct a delivery later, the report must pick up the correction.\"</em>",
 ]),
-"mission": ("Models, Tests, and a Report You Can Trust", "Build Boda Express's pipeline as dbt models (staging, fact table, daily report), add tests for keys, statuses and relationships, load a second day's data that breaks two tests and fix both causes properly, apply a late correction through an incremental model, then generate documentation with a lineage graph and check the source data is fresh."),
+"mission": ("Models, Tests, and a Report You Can Trust", "Build Mwendo's pipeline as dbt models (staging, fact table, daily report), add tests for keys, statuses and relationships, load a second day's data that breaks two tests and fix both causes properly, apply a late correction through an incremental model, then generate documentation with a lineage graph and check the source data is fresh."),
 "decide": [
  "What should happen to the report when the input data breaks a rule?",
  "Is a new status value an error in the data, or a change the report must handle?",
@@ -173,7 +173,7 @@ dbt show --inline "select count(*) as rows, count(distinct delivery_id) as ids f
  "expected": "<pre>| delivery_id | status     | on_time | loaded_at           |\n| D00002      | in_transit | False   | 2026-12-08 05:30:00 |\n…\n| D00002      | delivered  | True    | 2026-12-09 07:10:00 |\n| rows | ids |\n|  250 | 250 |</pre>",
  "check": "D00002 is now <code>delivered</code>, the table still has 250 rows with 250 unique IDs, and the 7 December Makindye row now shows 56 delivered instead of 55.",
  "extra": """<div class="info-card"><p>💡 <strong>The risk of incremental models.</strong> They only look at new rows, so a mistake that got <em>into</em> the table stays there even after you fix the model. If the duplicates had reached <code>fct_deliveries</code> before your tests existed, you'd need <code>dbt build --full-refresh</code> to rebuild it from scratch. Tests on the staging model are what keep bad rows out in the first place.</p></div>""",
- "manager": "Sarah asks why not rebuild everything every morning. At Boda Express's size you could. At a million deliveries a day, processing only new rows is the difference between a pipeline that finishes at 05:45 and one that's still running at 06:30.",
+ "manager": "Sarah asks why not rebuild everything every morning. At Mwendo's size you could. At a million deliveries a day, processing only new rows is the difference between a pipeline that finishes at 05:45 and one that's still running at 06:30.",
  "evidence": [("doc", "Block 4 - How the correction flowed", "Trace the correction from the CSV file to the report. Which setting made it replace the old row instead of adding a new one?")]},
 {"title": "Document It and See the Lineage", "short": "Docs",
  "why": "When Sarah asks \"where does this number come from?\", the answer shouldn't depend on one person's memory. dbt generates a documentation site from your project, with every model, column, test and description, and a lineage graph from the CSV files to the report.",
@@ -186,7 +186,7 @@ dbt docs serve --port 8080</pre>
 <li>Open <code>http://localhost:8080</code> (in a Codespace, open the forwarded port). Click <code>daily_report</code>, then the lineage button at the bottom right to see the graph. Then list everything upstream of the report from the terminal:</li>
 </ol>
 <pre>dbt ls --select +daily_report --resource-type model source</pre>""",
- "expected": "<pre>Catalog written to …/target/catalog.json\nServing docs at 8080\n\nboda_express.marts.daily_report\nboda_express.marts.fct_deliveries\nboda_express.staging.stg_deliveries\nboda_express.staging.stg_riders\nsource:boda_express.raw.deliveries\nsource:boda_express.raw.riders</pre>",
+ "expected": "<pre>Catalog written to …/target/catalog.json\nServing docs at 8080\n\nmwendo.marts.daily_report\nmwendo.marts.fct_deliveries\nmwendo.staging.stg_deliveries\nmwendo.staging.stg_riders\nsource:mwendo.raw.deliveries\nsource:mwendo.raw.riders</pre>",
  "check": "The docs site shows the lineage graph from the two sources, through the staging models and the fact table, to <code>daily_report</code>.",
  "evidence": [("shot", "block-5", "the lineage graph in dbt docs")]},
 {"title": "Check Freshness and Plan the 6 AM Run", "short": "Freshness",
@@ -200,7 +200,7 @@ dbt docs serve --port 8080</pre>
 </ol>
 <pre>cat &gt; run_6am.sh &lt;&lt;'EOF'
 #!/usr/bin/env bash
-# Boda Express 6 AM report. Stops (and exits non-zero for the alert) if data is late or a test fails.
+# Mwendo 6 AM report. Stops (and exits non-zero for the alert) if data is late or a test fails.
 set -euo pipefail
 cd "$(dirname "$0")"
 source .venv/bin/activate
@@ -233,6 +233,6 @@ chmod +x run_6am.sh &amp;&amp; ./run_6am.sh; echo "exit code: $?"</pre>""",
 "learned": "You learned how dbt organises SQL into sources and models with a dependency graph, how to declare data tests and why a failing test should stop downstream models, how to tell a schema change from bad data, how to deduplicate with QUALIFY, how incremental models apply corrections with a unique key, and how documentation, lineage and freshness checks make a pipeline trustworthy.",
 "write_before": ("Your Consultant Summary", "Summarise for Sarah what you built, what happened when day two broke the rules, how corrections and late data are handled, and what she'll see on a bad morning.", "the tests cover the rules you know today; when the app team changes the data again, the tests and the report must be updated together, so they should tell the data team before releasing changes."),
 "stretch": ("Add a Business Rule Test", "<p>Sarah says a delivery can't be marked delivered before it was promised minus 2 hours (that would mean a clock error in the app). Write a <em>singular test</em>: a file <code>tests/delivered_too_early.sql</code> containing a SELECT that returns the offending rows from <code>fct_deliveries</code>. Run <code>dbt test --select delivered_too_early</code>. Then set it to warn instead of fail by adding <code>{{ config(severity='warn') }}</code> at the top, and explain when a warning is the better choice.</p>"),
-"cleanup": (["Leave the virtual environment: <code>deactivate</code>", "Delete the folder if you're finished: <code>rm -rf ~/boda</code>", "If you used a Codespace, stop it"], "Nothing to check: no cloud resources were created.", "Keep the project: it's a complete, tested dbt example for your portfolio."),
+"cleanup": (["Leave the virtual environment: <code>deactivate</code>", "Delete the folder if you're finished: <code>rm -rf ~/mwendo</code>", "If you used a Codespace, stop it"], "Nothing to check: no cloud resources were created.", "Keep the project: it's a complete, tested dbt example for your portfolio."),
 "next": ("DevOps Lab 1: The Deploy Only One Person Knows How to Do", "A small agency's website is deployed by one developer copying files by hand. You'll build a GitHub Actions pipeline that tests every change and deploys automatically, then protect the main branch.", "devops-lab-1.html", "Continue to DevOps Lab 1 →"),
 }

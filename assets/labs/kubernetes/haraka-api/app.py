@@ -1,4 +1,4 @@
-"""Haraka Deliveries API: a tiny web service for Upepo Labs Kubernetes Lab 1.
+"""Haraka API: a tiny web service for Upepo Labs Kubernetes Lab 1.
 Answers every request with the service name, its version and the pod
 (container host name) that answered, so you can see load balancing."""
 import json

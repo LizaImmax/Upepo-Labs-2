@@ -137,16 +137,16 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>1,200 Parents at 6pm</h2></div>
 <div class="scenario-card">
-<p>Mwangaza Academy is a secondary school in Nakuru with about 1,200 students. Three years ago a teacher who "knows computers" built a small results portal. It runs on a desktop PC in the staff room, connected to the school's home-grade internet router.</p>
+<p>Mwangaza is a secondary school in Nakuru with about 1,200 students. Three years ago a teacher who "knows computers" built a small results portal. It runs on a desktop PC in the staff room, connected to the school's home-grade internet router.</p>
 <p>On mock results day, the school announced results would be live at 6pm. By 6:02pm the portal was unreachable. The PC's fan was roaring and the router had restarted twice. Parents called the school office until 10pm. Two days later a cleaner unplugged the PC to charge a phone, and the portal was down again over the weekend.</p>
-<p>The deputy principal, Mr. Kiprono, has the national exam results coming in March.</p>
+<p>The deputy principal, Mr. Grant, has the national exam results coming in March.</p>
 <p><em>"I don't want to buy a server. I don't want a teacher to be on call. I want the portal to stay up, I want to switch results on at exactly 6pm without anyone editing code, and if it breaks I want someone to be able to see why."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Move It to Managed Hosting</h2></div>
-<div class="success-card">Deploy Mwangaza's results portal to Azure App Service, fix it when it fails to start, make "results released" a switch Mr. Kiprono's team can flip in the portal, prove you can see live logs and metrics, and recommend the right plan for results day.</div>
+<div class="success-card">Deploy Mwangaza's results portal to Azure App Service, fix it when it fails to start, make "results released" a switch Mr. Grant's team can flip in the portal, prove you can see live logs and metrics, and recommend the right plan for results day.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -232,7 +232,7 @@ Resource group: rg-mwangaza              ▼
 </table>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: explain to Mr. Kiprono, in 3–4 sentences, why "buy a faster PC" would fix only one of the four problems.</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Mr. Grant, in 3–4 sentences, why "buy a faster PC" would fix only one of the four problems.</span>
 <textarea data-doc-title="Checkpoint 1 - Four Problems"></textarea></label>
 </div>
 </section>
@@ -343,7 +343,7 @@ az webapp up --name $APP --resource-group $RG --location $LOCATION \
 <div class="info-card">
 <strong>🔍 Read the evidence</strong>
 <p>Look for two lines. The app itself says:</p>
-<pre>[startup] Mwangaza Academy results portal listening on port 3000</pre>
+<pre>[startup] Mwangaza results portal listening on port 3000</pre>
 <p>And the platform says something like:</p>
 <pre>Container mwangaza-results-…_0 didn't respond to HTTP pings on port: 8080, failing site start.</pre>
 <p><strong>Diagnosis:</strong> App Service routes web traffic to the port it gives your app in the <code>PORT</code> environment variable (8080 here). The staff-room code ignores that and always listens on 3000. Azure knocks on door 8080, nobody answers, and Azure concludes the app failed. This is one of the most common real deployment bugs, and it's why you never hard-code environment-specific values.</p>
@@ -381,17 +381,17 @@ grep -n "const PORT" server.js</pre>
 <div class="section-heading"><p class="eyebrow">Block 4</p><h2>Release Results at 6pm Without Touching Code</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Mr. Kiprono wanted to "switch results on at exactly 6pm without anyone editing code". App settings are environment variables that you edit in the portal. Changing one restarts the app with the new value in seconds, with no redeploy needed.</p>
+<p>Mr. Grant wanted to "switch results on at exactly 6pm without anyone editing code". App settings are environment variables that you edit in the portal. Changing one restarts the app with the new value in seconds, with no redeploy needed.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
 <li>Visit <code>/results?adm=MA2026-001</code> on your app. It says "Results are not yet released".</li>
 <li>In the web app, open <strong>Settings → Environment variables</strong> → <strong>App settings</strong> tab → <strong>+ Add</strong>:
-<ul><li>Name <code>SCHOOL_NAME</code>, Value <code>Mwangaza Academy, Nakuru</code></li>
+<ul><li>Name <code>SCHOOL_NAME</code>, Value <code>Mwangaza, Nakuru</code></li>
 <li>Name <code>RESULTS_RELEASED</code>, Value <code>true</code></li></ul></li>
 <li>Click <strong>Apply</strong> (and <strong>Confirm</strong> the restart)</li>
-<li>Wait about 30 seconds, then reload <code>/results?adm=MA2026-001</code>. Achieng Atieno's A- appears, and the header shows the new school name.</li>
+<li>Wait about 30 seconds, then reload <code>/results?adm=MA2026-001</code>. Ruth Mason's A- appears, and the header shows the new school name.</li>
 <li>Try an admission number that does not exist, such as <code>MA2026-999</code></li>
 </ol>
 <p>The same change from the CLI, for when you want to schedule it:</p>
@@ -584,8 +584,8 @@ Azure Lab 3: [Parents] ─HTTPS─▶ [App Service web app]
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Mr. Kiprono's Results Day Runbook</h2></div>
-<p class="hero-text">Write a short runbook Mr. Kiprono's team can follow on results day: what to do the day before, at 5:30pm, at 6pm, and the day after. Include who to call if <code>/health</code> fails.</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Mr. Grant's Results Day Runbook</h2></div>
+<p class="hero-text">Write a short runbook Mr. Grant's team can follow on results day: what to do the day before, at 5:30pm, at 6pm, and the day after. Include who to call if <code>/health</code> fails.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> today's app has no login, keeps results in a file, and runs on a free tier that sleeps and cannot scale out. Be clear about what must change before March.</p></div>
 <label class="doc-card"><span>Results day runbook</span>
 <textarea data-doc-title="Consultant Summary - Results Day Runbook"></textarea></label>
@@ -610,7 +610,7 @@ Azure Lab 3: [Parents] ─HTTPS─▶ [App Service web app]
 <p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="azure-lab-3">
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Mwangaza Academy wants its results portal hosted without managing an operating system, patches or web server software. Which service fits best?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Mwangaza wants its results portal hosted without managing an operating system, patches or web server software. Which service fits best?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Blob Storage alone</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure App Service</span></button>
@@ -640,7 +640,7 @@ Azure Lab 3: [Parents] ─HTTPS─▶ [App Service web app]
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> With PaaS, the provider manages the OS and infrastructure; the customer stays responsible for their app, data, accounts and access.</div>
 </div>
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Mr. Kiprono wants to switch results on at 6pm without redeploying code. Where should the release flag live?</p>
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Mr. Grant wants to switch results on at 6pm without redeploying code. Where should the release flag live?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Hard-coded in the HTML</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>In an App Service application setting (environment variable)</span></button>

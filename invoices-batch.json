@@ -7,13 +7,13 @@
             "S": "INV-101"
           },
           "client_name": {
-            "S": "Amani Wafula"
+            "S": "Joy"
           },
           "client_business": {
-            "S": "Kawa Coffee"
+            "S": "Kahawa"
           },
           "client_email": {
-            "S": "amani@kawacoffee.example"
+            "S": "joy@kahawa.example"
           },
           "service_description": {
             "S": "Brand refresh + menu design"
@@ -46,10 +46,10 @@
             "S": "Founder"
           },
           "client_business": {
-            "S": "Two (meal-kit startup)"
+            "S": "Jiko (meal-kit startup)"
           },
           "client_email": {
-            "S": "hello@twomealkit.example"
+            "S": "hello@jikomealkit.example"
           },
           "service_description": {
             "S": "Landing page visual design"
@@ -79,7 +79,7 @@
             "S": "INV-103"
           },
           "client_name": {
-            "S": "Zara Mwenda"
+            "S": "Zara"
           },
           "client_business": {
             "S": "Zara Photography Studio"
@@ -115,13 +115,13 @@
             "S": "INV-104"
           },
           "client_name": {
-            "S": "Wanjiru Kamau"
+            "S": "Irene"
           },
           "client_business": {
-            "S": "Pamoja Foundation"
+            "S": "Pamoja"
           },
           "client_email": {
-            "S": "wanjiru@pamojafoundation.example"
+            "S": "irene@pamojafoundation.example"
           },
           "service_description": {
             "S": "Annual report layout design"
@@ -151,13 +151,13 @@
             "S": "INV-105"
           },
           "client_name": {
-            "S": "Josephine Achieng"
+            "S": "Josephine"
           },
           "client_business": {
-            "S": "Baraka Tech Conference"
+            "S": "Wazo Tech Conference"
           },
           "client_email": {
-            "S": "josephine@barakatech.example"
+            "S": "josephine@wazotech.example"
           },
           "service_description": {
             "S": "Conference branding package"
@@ -187,13 +187,13 @@
             "S": "INV-106"
           },
           "client_name": {
-            "S": "David Otieno"
+            "S": "David"
           },
           "client_business": {
-            "S": "Otieno & Sons Hardware"
+            "S": "Chuma Hardware"
           },
           "client_email": {
-            "S": "david@otienohardware.example"
+            "S": "david@chumahardware.example"
           },
           "service_description": {
             "S": "Storefront signage design"
@@ -223,13 +223,13 @@
             "S": "INV-107"
           },
           "client_name": {
-            "S": "Faith Mumbi"
+            "S": "Faith"
           },
           "client_business": {
-            "S": "Mumbi's Bakery"
+            "S": "Mkate Bakery"
           },
           "client_email": {
-            "S": "faith@mumbisbakery.example"
+            "S": "faith@mkatebakery.example"
           },
           "service_description": {
             "S": "Packaging label redesign"
@@ -259,13 +259,13 @@
             "S": "INV-108"
           },
           "client_name": {
-            "S": "Samuel Kiptoo"
+            "S": "Samuel"
           },
           "client_business": {
-            "S": "Kiptoo Fitness Studio"
+            "S": "Nguvu Fitness Studio"
           },
           "client_email": {
-            "S": "samuel@kiptoofitness.example"
+            "S": "samuel@nguvufitness.example"
           },
           "service_description": {
             "S": "Social media template set"
@@ -295,13 +295,13 @@
             "S": "INV-109"
           },
           "client_name": {
-            "S": "Grace Nyambura"
+            "S": "Grace"
           },
           "client_business": {
-            "S": "Nyambura Legal Associates"
+            "S": "Sheria Legal Associates"
           },
           "client_email": {
-            "S": "grace@nyamburalegal.example"
+            "S": "grace@sherialegal.example"
           },
           "service_description": {
             "S": "Website redesign"
@@ -331,13 +331,13 @@
             "S": "INV-110"
           },
           "client_name": {
-            "S": "Peter Mwangi"
+            "S": "Peter"
           },
           "client_business": {
-            "S": "Mwangi Auto Repair"
+            "S": "Gari Auto Repair"
           },
           "client_email": {
-            "S": "peter@mwangiauto.example"
+            "S": "peter@gariauto.example"
           },
           "service_description": {
             "S": "Business card + invoice template"
@@ -367,13 +367,13 @@
             "S": "INV-111"
           },
           "client_name": {
-            "S": "Aisha Hassan"
+            "S": "Alice"
           },
           "client_business": {
             "S": "Coastal Crafts Co-op"
           },
           "client_email": {
-            "S": "aisha@coastalcrafts.example"
+            "S": "alice@coastalcrafts.example"
           },
           "service_description": {
             "S": "Product catalog design"
@@ -403,13 +403,13 @@
             "S": "INV-112"
           },
           "client_name": {
-            "S": "Two Founder Team"
+            "S": "Jiko Founder Team"
           },
           "client_business": {
-            "S": "Two (meal-kit startup)"
+            "S": "Jiko (meal-kit startup)"
           },
           "client_email": {
-            "S": "hello@twomealkit.example"
+            "S": "hello@jikomealkit.example"
           },
           "service_description": {
             "S": "Investor pitch deck design"

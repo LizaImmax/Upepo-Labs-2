@@ -24,7 +24,7 @@ MORE = {
   "B", "NSG rules are evaluated from lowest to highest priority number; the first matching rule decides."),
 ]),
 "azure-lab-7.html": (AZ, [
- ("Haba Haba needs its dispatch servers to survive the failure of an entire datacentre within a region. What should they use?",
+ ("Tuma needs its dispatch servers to survive the failure of an entire datacentre within a region. What should they use?",
   ["An availability set", "Virtual machines spread across availability zones", "A larger VM size", "A single VM with premium SSD"],
   "B", "Availability zones are physically separate datacentres in a region. Availability sets only protect against rack and maintenance failures inside one datacentre."),
  ("A Standard Load Balancer returns nothing, yet nginx runs on every instance on port 80. The health probe checks port 8080. What's happening?",
@@ -41,7 +41,7 @@ MORE = {
   "C", "Two or more VMs across availability zones carry a 99.99% SLA; availability sets carry 99.95%."),
 ]),
 "azure-lab-8.html": (AZ, [
- ("Duka Bora's VMs run in a zone-redundant scale set. Ransomware encrypts their data. Why doesn't redundancy help?",
+ ("Duka's VMs run in a zone-redundant scale set. Ransomware encrypts their data. Why doesn't redundancy help?",
   ["Redundant copies receive the damaging change too; only a point-in-time backup can go back before it", "Scale sets don't support data disks", "Zones are in different regions", "Redundancy only covers networking"],
   "A", "Replication and redundancy copy every change, good or bad. Backups preserve earlier states."),
  ("What does the recovery point objective (RPO) describe?",
@@ -58,7 +58,7 @@ MORE = {
   "B", "Containing and preserving the attacked system supports forensics and avoids restoring into the same compromised state."),
 ]),
 "azure-lab-9.html": (AZ, [
- ("Pesa Haraka can see an Http 5xx chart but queries on AppServiceHTTPLogs fail. What's missing?",
+ ("Pesa can see an Http 5xx chart but queries on AppServiceHTTPLogs fail. What's missing?",
   ["An App Service Environment", "A diagnostic setting sending the log category to a Log Analytics workspace", "A Premium plan", "Azure Advisor recommendations"],
   "B", "Platform metrics are collected automatically; resource logs must be routed by a diagnostic setting before they can be queried."),
  ("Which language do you use to query data in a Log Analytics workspace?",
@@ -109,7 +109,7 @@ MORE = {
   "A", "--trigger-topic creates an Eventarc trigger with a push subscription that invokes the function for each message."),
 ]),
 "gcp-lab-7.html": (ACE, [
- ("Afya Pamoja's Cloud SQL database must keep running if one zone fails. What should you configure?",
+ ("Siha's Cloud SQL database must keep running if one zone fails. What should you configure?",
   ["High availability (regional) with a standby in another zone", "A read replica in the same zone", "Daily backups only", "A larger machine type"],
   "A", "Regional HA keeps a synchronous standby in a second zone and fails over automatically."),
  ("A receptionist deleted every appointment at 07:52. The nightly backup ran at 02:00. How can you recover data up to 07:51?",
@@ -143,7 +143,7 @@ MORE = {
   "A", "Named ports tell the load balancer which port on each instance group to send traffic to."),
 ]),
 "gcp-lab-9.html": (ACE, [
- ("Boda Go wants managed Kubernetes without sizing or managing nodes, paying for what pods request. Which option fits?",
+ ("Pikipiki wants managed Kubernetes without sizing or managing nodes, paying for what pods request. Which option fits?",
   ["GKE Autopilot", "GKE Standard with manually sized node pools", "Compute Engine with Docker installed", "App Engine standard"],
   "A", "Autopilot manages nodes for you and bills per pod resource request."),
  ("A new version's pods never become ready because the readiness probe checks the wrong port. With maxUnavailable: 0, what happens to users?",
@@ -163,7 +163,7 @@ MORE = {
  ("A Cloud Run service works for engineers using identity tokens but returns 403 to the public mobile app. What allows public calls?",
   ["Grant roles/run.invoker to allUsers (or disable the invoker IAM check)", "Increase max instances", "Add a Cloud NAT gateway", "Use a larger memory limit"],
   "A", "Services deployed with --no-allow-unauthenticated require an IAM-authorised identity token for every call."),
- ("Bima Bora wants to alert on the number of claim requests that fail with 5xx. Cloud Run already logs each request. What should you create?",
+ ("Bima wants to alert on the number of claim requests that fail with 5xx. Cloud Run already logs each request. What should you create?",
   ["A log-based metric filtered on httpRequest.status>=500, then an alerting policy on it", "A new VPC", "A Cloud Storage lifecycle rule", "A service account key"],
   "A", "Log-based metrics turn matching log entries into a time series you can chart and alert on."),
  ("Your SLO is 99.5% of requests succeeding over 7 days. What is the error budget?",

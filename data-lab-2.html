@@ -122,7 +122,7 @@
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Install dbt and Download the Project</h2></div>
-<pre>mkdir -p ~/boda &amp;&amp; cd ~/boda
+<pre>mkdir -p ~/mwendo &amp;&amp; cd ~/mwendo
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install --quiet dbt-duckdb
 mkdir -p models/staging models/marts data
@@ -130,11 +130,11 @@ for f in dbt_project.yml profiles.yml models/sources.yml \
          models/staging/stg_deliveries.sql models/staging/stg_riders.sql \
          models/marts/fct_deliveries.sql models/marts/daily_report.sql \
          data/riders.csv data/deliveries_day1.csv data/deliveries_day2.csv data/deliveries_correction.csv; do
-  curl -fsSL -o $f https://upepo-labs-2.immaxliza.workers.dev/assets/labs/data/boda-express/$f
+  curl -fsSL -o $f https://upepo-labs-2.immaxliza.workers.dev/assets/labs/data/mwendo/$f
 done
 dbt --version | head -5
 dbt debug | tail -2</pre>
-<div class="info-card"><p>💡 <code>dbt debug</code> should end with <code>All checks passed!</code>. dbt finds <code>profiles.yml</code> in the project folder, which tells it to use a DuckDB file called <code>boda.duckdb</code>. The data is synthetic.</p></div>
+<div class="info-card"><p>💡 <code>dbt debug</code> should end with <code>All checks passed!</code>. dbt finds <code>profiles.yml</code> in the project folder, which tells it to use a DuckDB file called <code>mwendo.duckdb</code>. The data is synthetic.</p></div>
 </section>
 
 <section class="lab-detail-section" data-teaser>
@@ -144,10 +144,10 @@ dbt debug | tail -2</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Boda Express's Wrong Number</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mwendo's Wrong Number</h2></div>
 <div class="scenario-card">
-<p>Boda Express runs motorbike deliveries across Kampala for shops and pharmacies. The rider app drops each day's deliveries into a file at 05:30, and at 6 AM a set of SQL queries produces the daily report the operations manager reads to the team.</p>
-<p>Last week the app team added a new status, <em>returned</em>, and a network problem made the app resend some deliveries. The report still ran. It showed more deliveries than happened and a delivery rate that looked better than it was. Operations manager Sarah Nakimuli praised the riders for a record day in front of the whole company, then found out it wasn't one.</p>
+<p>Mwendo runs motorbike deliveries across Kampala for shops and pharmacies. The rider app drops each day's deliveries into a file at 05:30, and at 6 AM a set of SQL queries produces the daily report the operations manager reads to the team.</p>
+<p>Last week the app team added a new status, <em>returned</em>, and a network problem made the app resend some deliveries. The report still ran. It showed more deliveries than happened and a delivery rate that looked better than it was. Operations manager Sarah praised the riders for a record day in front of the whole company, then found out it wasn't one.</p>
 <p>Sarah's request: <em>"I'd rather have no report than a wrong one. If the data is broken, late or changed, the report should stop and tell us why. And when riders correct a delivery later, the report must pick up the correction."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
@@ -155,7 +155,7 @@ dbt debug | tail -2</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Models, Tests, and a Report You Can Trust</h2></div>
-<div class="success-card">Build Boda Express's pipeline as dbt models (staging, fact table, daily report), add tests for keys, statuses and relationships, load a second day's data that breaks two tests and fix both causes properly, apply a late correction through an incremental model, then generate documentation with a lineage graph and check the source data is fresh.</div>
+<div class="success-card">Build Mwendo's pipeline as dbt models (staging, fact table, daily report), add tests for keys, statuses and relationships, load a second day's data that breaks two tests and fix both causes properly, apply a late correction through an incremental model, then generate documentation with a lineage graph and check the source data is fresh.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -423,7 +423,7 @@ dbt show --inline "select count(*) as rows, count(distinct delivery_id) as ids f
 <div class="success-card">✅ Check: D00002 is now <code>delivered</code>, the table still has 250 rows with 250 unique IDs, and the 7 December Makindye row now shows 56 delivered instead of 55.</div>
 <div class="info-card"><p>💡 <strong>The risk of incremental models.</strong> They only look at new rows, so a mistake that got <em>into</em> the table stays there even after you fix the model. If the duplicates had reached <code>fct_deliveries</code> before your tests existed, you'd need <code>dbt build --full-refresh</code> to rebuild it from scratch. Tests on the staging model are what keep bad rows out in the first place.</p></div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Sarah asks why not rebuild everything every morning. At Boda Express's size you could. At a million deliveries a day, processing only new rows is the difference between a pipeline that finishes at 05:45 and one that's still running at 06:30.</p></div>
+<p>Sarah asks why not rebuild everything every morning. At Mwendo's size you could. At a million deliveries a day, processing only new rows is the difference between a pipeline that finishes at 05:45 and one that's still running at 06:30.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
 <label class="doc-card"><span>✍️ Trace the correction from the CSV file to the report. Which setting made it replace the old row instead of adding a new one?</span>
@@ -455,12 +455,12 @@ dbt docs serve --port 8080</pre>
 <pre>Catalog written to …/target/catalog.json
 Serving docs at 8080
 
-boda_express.marts.daily_report
-boda_express.marts.fct_deliveries
-boda_express.staging.stg_deliveries
-boda_express.staging.stg_riders
-source:boda_express.raw.deliveries
-source:boda_express.raw.riders</pre>
+mwendo.marts.daily_report
+mwendo.marts.fct_deliveries
+mwendo.staging.stg_deliveries
+mwendo.staging.stg_riders
+source:mwendo.raw.deliveries
+source:mwendo.raw.riders</pre>
 </div>
 <div class="success-card">✅ Check: The docs site shows the lineage graph from the two sources, through the staging models and the fact table, to <code>daily_report</code>.</div>
 <div class="evidence-section">
@@ -488,7 +488,7 @@ source:boda_express.raw.riders</pre>
 </ol>
 <pre>cat &gt; run_6am.sh &lt;&lt;'EOF'
 #!/usr/bin/env bash
-# Boda Express 6 AM report. Stops (and exits non-zero for the alert) if data is late or a test fails.
+# Mwendo 6 AM report. Stops (and exits non-zero for the alert) if data is late or a test fails.
 set -euo pipefail
 cd "$(dirname "$0")"
 source .venv/bin/activate
@@ -583,65 +583,7 @@ exit code: 1</pre>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>dbt Analytics Engineering / Google Professional Data Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="data-lab-2">
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> In dbt, a unique test on a staging model fails. What happens to models that depend on it when using dbt build?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>They are skipped</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>They are deleted</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>They are built from the previous version of the staging model</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>They are built with a warning</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> dbt build runs tests in dependency order and skips downstream nodes when a test fails.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A source system adds a valid new status value, causing an accepted_values test to fail. What is the BEST response?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Convert the new status to an existing one</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Delete the rows with the new status</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Remove the test</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Add the new value to the accepted values and update models that depend on status</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> A genuine schema or meaning change requires updating the rule and handling the new value deliberately.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> An incremental model has unique_key set to delivery_id. A corrected row for an existing delivery_id arrives. What happens on the next run?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A second row is added</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The existing row is replaced with the corrected one</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The correction is ignored</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The run fails</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> With a unique key, incremental models update matching rows instead of appending duplicates.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Duplicate rows reached an incremental table before tests were added. After fixing the model, what is needed to remove them?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Adding a not_null test</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A full refresh of the incremental model</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Running dbt docs generate</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Nothing, they disappear on the next run</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Incremental runs only process new rows, so existing bad rows remain until the model is rebuilt with --full-refresh.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> All tests pass, but the 05:30 data file never arrived and the report shows yesterday's numbers. Which dbt feature detects this?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Source freshness checks</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Documentation</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Seeds</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Data tests</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Freshness compares the latest loaded timestamp with the current time and warns or errors when data is late.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -656,7 +598,7 @@ exit code: 1</pre>
 <div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
 <ol>
 <li>Leave the virtual environment: <code>deactivate</code></li>
-<li>Delete the folder if you're finished: <code>rm -rf ~/boda</code></li>
+<li>Delete the folder if you're finished: <code>rm -rf ~/mwendo</code></li>
 <li>If you used a Codespace, stop it</li>
 </ol>
 <div class="success-card">✅ Check: Nothing to check: no cloud resources were created.</div>

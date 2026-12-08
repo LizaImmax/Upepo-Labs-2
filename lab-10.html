@@ -99,7 +99,7 @@
 <section class="lab-hero-detail">
 <p class="eyebrow">Foundational • Capstone • AWS</p>
 <h1>Lab 10: The Disaster Recovery Wake-Up Call</h1>
-<p class="hero-text"><strong>The capstone lab — a regional outage takes Kawa Coffee's ordering system down for 18 hours during its biggest sales week. Design, build, and actually test recovery from BOTH infrastructure failure and bad data — then connect all ten labs into one story.</strong></p>
+<p class="hero-text"><strong>The capstone lab — a regional outage takes Kahawa's ordering system down for 18 hours during its biggest sales week. Design, build, and actually test recovery from BOTH infrastructure failure and bad data — then connect all ten labs into one story.</strong></p>
 <p class="hero-text"><em>Maps to AWS Cloud Practitioner Domain 1, 2, 3 &amp; 4 — the full exam blueprint</em></p>
 <div class="lab-detail-meta">
 <span>⏱ 150–170 Minutes</span>
@@ -115,7 +115,7 @@
 <label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
 <label><input type="checkbox"><span>A modern browser</span></label>
 <label><input type="checkbox"><span>dr-runbook-template.md — <a class="download-link" href="dr-runbook-template.md" download>download it here</a> — now with a communications plan, a bad-data recovery drill, and a full-series service inventory</span></label>
-<label><input type="checkbox"><span>kawa-orders-schema.sql — <a class="download-link" href="kawa-orders-schema.sql" download>download it here</a> — includes the exact statement you'll use for the deliberate data-loss drill</span></label>
+<label><input type="checkbox"><span>kahawa-orders-schema.sql — <a class="download-link" href="kahawa-orders-schema.sql" download>download it here</a> — includes the exact statement you'll use for the deliberate data-loss drill</span></label>
 <label><input type="checkbox"><span>A way to take screenshots</span></label>
 <label><input type="checkbox"><span>A notebook or doc for Checkpoint writing</span></label>
 </div>
@@ -137,22 +137,22 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>KES 940,000 In Lost Sales</h2></div>
 <div class="scenario-card">
-<p>Kawa Coffee has grown. Since Amani first called you in Lab 2, the business expanded from 3 to 8 locations and launched a full online ordering system. It runs on a single EC2 instance and a single RDS database, both in one Availability Zone.</p>
-<p>Last week, during Kawa's biggest sales period — a national coffee festival sponsorship — a regional connectivity issue took their database offline for 18 hours. Amani estimates KES 940,000 in lost sales.</p>
-<p><em>"I built this business up from one dying spreadsheet,"</em> Amani tells you, referencing Lab 2. <em>"I need to know — really know, not just hope — that we can recover fast next time. And I need to know what happens if someone on my team makes a mistake, not just if AWS has a bad day."</em></p>
+<p>Kahawa has grown. Since Joy first called you in Lab 2, the business expanded from 3 to 8 locations and launched a full online ordering system. It runs on a single EC2 instance and a single RDS database, both in one Availability Zone.</p>
+<p>Last week, during Kahawa's biggest sales period — a national coffee festival sponsorship — a regional connectivity issue took their database offline for 18 hours. Joy estimates KES 940,000 in lost sales.</p>
+<p><em>"I built this business up from one dying spreadsheet,"</em> Joy tells you, referencing Lab 2. <em>"I need to know — really know, not just hope — that we can recover fast next time. And I need to know what happens if someone on my team makes a mistake, not just if AWS has a bad day."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Plan, Build, Break, Recover</h2></div>
-<div class="success-card">Migrate Kawa's ordering data to RDS, design a disaster recovery plan with real RTO/RPO targets, build Multi-AZ redundancy, then <strong>simulate two different disasters</strong> — an infrastructure failure and a human data mistake — and prove recovery works for both, not just on paper.</div>
+<div class="success-card">Migrate Kahawa's ordering data to RDS, design a disaster recovery plan with real RTO/RPO targets, build Multi-AZ redundancy, then <strong>simulate two different disasters</strong> — an infrastructure failure and a human data mistake — and prove recovery works for both, not just on paper.</div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
 <ul class="feature-list">
 <li>Why does an ordering system need a relational database when Lab 2's inventory didn't?</li>
-<li>How much downtime, and how much data loss, can Kawa Coffee actually tolerate?</li>
+<li>How much downtime, and how much data loss, can Kahawa actually tolerate?</li>
 <li>What's the difference between a backup that exists and a backup that's been tested?</li>
 <li>What does disaster recovery mean beyond "the servers turned back on"?</li>
 </ul>
@@ -171,7 +171,7 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Service Decision</p><h2>Why RDS Now, When Lab 2 Chose DynamoDB</h2></div>
 <p class="hero-text">Lab 2's inventory was independent items — no item needed to know about any other. DynamoDB was correct.</p>
-<p class="hero-text">Today's ordering system is different: an <strong>order</strong> belongs to a <strong>customer</strong> and <strong>contains multiple order items</strong>, each referencing a <strong>product</strong>. Open kawa-orders-schema.sql and find the commented join query — it pulls from four tables in one operation. Recreating that in DynamoDB requires multiple round-trip queries stitched together in application code.</p>
+<p class="hero-text">Today's ordering system is different: an <strong>order</strong> belongs to a <strong>customer</strong> and <strong>contains multiple order items</strong>, each referencing a <strong>product</strong>. Open kahawa-orders-schema.sql and find the commented join query — it pulls from four tables in one operation. Recreating that in DynamoDB requires multiple round-trip queries stitched together in application code.</p>
 <p class="hero-text"><strong>The rule:</strong> independent, flexible records → DynamoDB. Related records queried together → RDS. Same principle as Lab 2, opposite conclusion — because the data shape is genuinely different.</p>
 </section>
 
@@ -250,11 +250,11 @@ AFTER:
 <ul>
 <li>What is the actual business impact of downtime during a sales peak?</li>
 <li>What RTO feels right?</li>
-<li>What RPO feels right — can Kawa Coffee tolerate losing 5 minutes of orders? An hour?</li>
+<li>What RPO feels right — can Kahawa tolerate losing 5 minutes of orders? An hour?</li>
 </ul></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1 — Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: State your RTO and RPO for Kawa Coffee, justifying each with one sentence tied to real business impact.</span>
+<label class="doc-card"><span>✍️ In your own words: State your RTO and RPO for Kahawa, justifying each with one sentence tied to real business impact.</span>
 <textarea data-doc-title="Checkpoint 1 - RTO and RPO"></textarea></label>
 </div>
 </section>
@@ -267,11 +267,11 @@ AFTER:
 <div class="info-card"><strong>Do</strong>
 <ol>
 <li>RDS → Create database → Standard create → Engine: MySQL → Templates: Free tier</li>
-<li>DB instance identifier: <code>kawa-orders-db</code> → Master username: <code>admin</code> → set and record a strong password</li>
+<li>DB instance identifier: <code>kahawa-orders-db</code> → Master username: <code>admin</code> → set and record a strong password</li>
 <li>Leave instance configuration at the free-tier default</li>
 <li>Multi-AZ deployment: No for now — you'll upgrade deliberately in Block 4 to feel the before/after</li>
 <li>Connectivity → Public access: Yes (lab simplicity only)</li>
-<li>New security group: <code>kawa-rds-sg</code> → Create database (5–10 min)</li>
+<li>New security group: <code>kahawa-rds-sg</code> → Create database (5–10 min)</li>
 </ol></div>
 <div class="success-card">✅ Check: Status shows Available.</div>
 <div class="evidence-section">
@@ -290,10 +290,10 @@ AFTER:
 <p>Confirm you can query real related data — a different connection skill than S3 or EC2.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>Note the RDS Endpoint and Port (3306): RDS → Databases → kawa-orders-db → Connectivity &amp; security</li>
+<li>Note the RDS Endpoint and Port (3306): RDS → Databases → kahawa-orders-db → Connectivity &amp; security</li>
 <li>Open CloudShell <strong>in the same Region</strong> and find the address it connects from (this is CloudShell's public IP, not your laptop's, so the console's "My IP" option would be wrong here):
 <pre><code>curl -s https://checkip.amazonaws.com</code></pre></li>
-<li>EC2 → Security Groups → <code>kawa-rds-sg</code> → Edit inbound rules → Add rule: Type <strong>MYSQL/Aurora</strong>, port 3306, Source <strong>Custom</strong> → the IP from the last step followed by <code>/32</code> → Save. CloudShell's IP can change when its session restarts; if a later connection hangs, repeat these two steps.</li>
+<li>EC2 → Security Groups → <code>kahawa-rds-sg</code> → Edit inbound rules → Add rule: Type <strong>MYSQL/Aurora</strong>, port 3306, Source <strong>Custom</strong> → the IP from the last step followed by <code>/32</code> → Save. CloudShell's IP can change when its session restarts; if a later connection hangs, repeat these two steps.</li>
 <li>Connect from CloudShell (enter the master password when asked):</li>
 </ol>
 <pre>mysql -h YOUR-RDS-ENDPOINT -P 3306 -u admin -p</pre>
@@ -301,13 +301,13 @@ AFTER:
 <ol start="4">
 <li>Create and use the database:</li>
 </ol>
-<pre>CREATE DATABASE kawa_orders;
-USE kawa_orders;</pre>
+<pre>CREATE DATABASE kahawa_orders;
+USE kahawa_orders;</pre>
 <ol start="5">
-<li>Paste the entire contents of kawa-orders-schema.sql (this creates all four tables and loads seed data — <strong>skip the commented-out DELETE statement</strong>, that's for Block 7)</li>
+<li>Paste the entire contents of kahawa-orders-schema.sql (this creates all four tables and loads seed data — <strong>skip the commented-out DELETE statement</strong>, that's for Block 7)</li>
 <li>Run the join query at the bottom (uncomment first) to confirm it works</li>
 </ol></div>
-<div class="success-card">✅ Check: Query returns Amina Yusuf's order history across joined tables.</div>
+<div class="success-card">✅ Check: Query returns Laura Grant's order history across joined tables.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 3</h3>
 <label class="upload-card"><span>📸 Screenshot: successful join query results</span>
@@ -347,10 +347,10 @@ USE kawa_orders;</pre>
 <p>Multi-AZ protects against infrastructure failure. Backups protect against a completely different disaster — bad data. If someone runs a wrong DELETE, Multi-AZ instantly replicates that mistake to the standby too. Only a backup taken <em>before</em> the mistake can undo it — which is exactly what Block 7 will prove.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>RDS → kawa-orders-db → Maintenance &amp; backups → confirm Automated backups are <strong>Enabled</strong>. The free-tier template may set retention to 1 day; any value from 1 to 7 is fine for this lab, because point-in-time recovery works anywhere inside that window. Record the value you see.</li>
+<li>RDS → kahawa-orders-db → Maintenance &amp; backups → confirm Automated backups are <strong>Enabled</strong>. The free-tier template may set retention to 1 day; any value from 1 to 7 is fine for this lab, because point-in-time recovery works anywhere inside that window. Record the value you see.</li>
 <li>Note the <strong>Latest restore time</strong> shown on the same tab. It trails the present by about 5 minutes, because RDS uploads transaction logs to S3 roughly every 5 minutes. That gap is your real RPO for this setup.</li>
 <li>Note the backup window</li>
-<li>Take a manual snapshot: Actions → Take snapshot → name <code>kawa-orders-pre-drill-snapshot</code></li>
+<li>Take a manual snapshot: Actions → Take snapshot → name <code>kahawa-orders-pre-drill-snapshot</code></li>
 <li>Wait for Available</li>
 </ol></div>
 <div class="success-card">✅ Check: Automated backups confirmed. Snapshot Available.</div>
@@ -371,7 +371,7 @@ USE kawa_orders;</pre>
 <li>Note the time → record in <strong>Section 6</strong> of your runbook</li>
 <li>RDS → Actions → Reboot → check Reboot with failover? → Confirm</li>
 <li>Watch the status dip and recover; try <code>SELECT COUNT(*) FROM orders;</code> during the window</li>
-<li>Once reconnected, re-run the Amina Yusuf join query — confirm data intact</li>
+<li>Once reconnected, re-run the Laura Grant join query — confirm data intact</li>
 <li>RDS → Monitoring → observe the connection dip around your failover time</li>
 <li>Record time restored, calculate actual downtime, complete Section 6</li>
 </ol></div>
@@ -397,22 +397,22 @@ USE kawa_orders;</pre>
 <li>Note the exact current time — write it in <strong>Section 6B</strong> of your runbook as "Time the bad change was made"</li>
 <li>Reconnect via CloudShell → run the deliberate mistake:</li>
 </ol>
-<pre>USE kawa_orders;
+<pre>USE kahawa_orders;
 DELETE FROM orders WHERE order_id = 3;</pre>
-<p><strong>Expected: it fails.</strong> <code>ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails</code>. Order 3 still has a line in <code>order_items</code> (3 Cold Brew Concentrates), and the foreign key refuses to leave that line pointing at nothing. The database just protected Kawa. Now make the mistake the way a tired person really would, by deleting the line first:</p>
+<p><strong>Expected: it fails.</strong> <code>ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails</code>. Order 3 still has a line in <code>order_items</code> (3 Cold Brew Concentrates), and the foreign key refuses to leave that line pointing at nothing. The database just protected Kahawa. Now make the mistake the way a tired person really would, by deleting the line first:</p>
 <pre>DELETE FROM order_items WHERE order_id = 3;
 DELETE FROM orders WHERE order_id = 3;</pre>
 <ol start="3">
 <li>Confirm it's gone: <code>SELECT * FROM orders WHERE order_id = 3;</code> returns <code>Empty set</code>, and <code>SELECT COUNT(*) FROM orders;</code> returns 6</li>
 <li><strong>Do not simply re-run the INSERT statement.</strong> The point is testing real recovery.</li>
 <li><strong>Wait about 10 minutes</strong>, then check Maintenance &amp; backups → Latest restore time is <em>after</em> your DELETE. You can only restore to a moment RDS has already backed up, so a restore point a few seconds ago isn't available yet.</li>
-<li>RDS console → kawa-orders-db → Actions → Restore to point in time</li>
+<li>RDS console → kahawa-orders-db → Actions → Restore to point in time</li>
 <li>Restore time: <strong>Custom date and time</strong> → a timestamp 1–2 minutes before you ran the DELETE. The console shows times in UTC; convert from your note if needed.</li>
-<li>DB instance identifier: <code>kawa-orders-restored</code>. Deployment: <strong>Single-AZ</strong> (this copy is for checking, not production). Connectivity: <strong>Public access: Yes</strong> and <strong>existing</strong> security group <code>kawa-rds-sg</code> (remove <code>default</code>), otherwise CloudShell can't reach it → Restore to point in time</li>
+<li>DB instance identifier: <code>kahawa-orders-restored</code>. Deployment: <strong>Single-AZ</strong> (this copy is for checking, not production). Connectivity: <strong>Public access: Yes</strong> and <strong>existing</strong> security group <code>kahawa-rds-sg</code> (remove <code>default</code>), otherwise CloudShell can't reach it → Restore to point in time</li>
 <li>This creates a <strong>new</strong> RDS instance (point-in-time recovery always restores to a new instance, never overwrites the original — an intentional AWS safety design)</li>
 <li>Wait for the new instance to become Available (several minutes)</li>
-<li>Connect to the new instance's endpoint (same username and password, since it is a copy) → <code>USE kawa_orders;</code> → <code>SELECT * FROM orders WHERE order_id = 3;</code> → the order is back, and <code>SELECT * FROM order_items WHERE order_id = 3;</code> shows its line item too</li>
-<li>In a real incident you'd now copy the missing rows back into production, or point the application at the restored instance. Write down which you would choose for Kawa and why.</li>
+<li>Connect to the new instance's endpoint (same username and password, since it is a copy) → <code>USE kahawa_orders;</code> → <code>SELECT * FROM orders WHERE order_id = 3;</code> → the order is back, and <code>SELECT * FROM order_items WHERE order_id = 3;</code> shows its line item too</li>
+<li>In a real incident you'd now copy the missing rows back into production, or point the application at the restored instance. Write down which you would choose for Kahawa and why.</li>
 <li>Record the restore point selected and time recovery completed in Section 6B</li>
 </ol></div>
 <div class="success-card">✅ Check: The deleted order exists again in the newly restored instance.</div>
@@ -440,7 +440,7 @@ DELETE FROM orders WHERE order_id = 3;</pre>
 <div class="success-card">✅ Check: Either rebuilt or clearly documented as a deliberate carry-over decision. SPOF audit table complete.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 8</h3>
-<label class="doc-card"><span>✍️ In your own words: Why would fixing only the database and not the compute layer still leave Kawa Coffee vulnerable? What's the weakest remaining link today?</span>
+<label class="doc-card"><span>✍️ In your own words: Why would fixing only the database and not the compute layer still leave Kahawa vulnerable? What's the weakest remaining link today?</span>
 <textarea data-doc-title="Block 8 - Weakest Remaining Link"></textarea></label>
 </div>
 </section>
@@ -452,9 +452,9 @@ DELETE FROM orders WHERE order_id = 3;</pre>
 <p>Lab 7 taught dashboard-building for compliance. A production database deserves the same depth, not just one alarm.</p></div>
 <div class="info-card"><strong>Do</strong>
 <ol>
-<li>CloudWatch → Dashboards → Create → name <code>Kawa-Orders-Operations</code></li>
+<li>CloudWatch → Dashboards → Create → name <code>Kahawa-Orders-Operations</code></li>
 <li>Add widgets for RDS metrics: CPUUtilization, DatabaseConnections, FreeableMemory, and (since you're Multi-AZ) ReplicaLag</li>
-<li>Create at least one alarm — e.g. DatabaseConnections dropping unexpectedly to 0 — routed via SNS to Amani's email (reusing the Lab 3/6/7 pattern)</li>
+<li>Create at least one alarm — e.g. DatabaseConnections dropping unexpectedly to 0 — routed via SNS to Joy's email (reusing the Lab 3/6/7 pattern)</li>
 </ol></div>
 <div class="success-card">✅ Check: Dashboard exists with all four RDS metrics. At least one alarm connected to SNS.</div>
 </section>
@@ -465,10 +465,10 @@ DELETE FROM orders WHERE order_id = 3;</pre>
 <div class="info-card"><strong>Why</strong>
 <p>Multi-AZ protects against a data centre failure within a region. It does nothing if the entire region has an issue — a different, larger category of disaster.</p></div>
 <p class="hero-text">Read and answer, no implementation needed:</p>
-<p class="hero-text"><em>Two AWS features solve this next-level problem: a <strong>cross-region read replica</strong> (a synchronized copy of your database running in an entirely different AWS region), or <strong>cross-region automated backup copying</strong> (snapshots copied to a second region automatically). Neither is needed at Kawa Coffee's current 8-location scale — but both are the direct answer to "what if Kawa Coffee grows to 50 locations across multiple countries?"</em></p>
+<p class="hero-text"><em>Two AWS features solve this next-level problem: a <strong>cross-region read replica</strong> (a synchronized copy of your database running in an entirely different AWS region), or <strong>cross-region automated backup copying</strong> (snapshots copied to a second region automatically). Neither is needed at Kahawa's current 8-location scale — but both are the direct answer to "what if Kahawa grows to 50 locations across multiple countries?"</em></p>
 <div class="evidence-section">
 <h3>📍 Checkpoint 9</h3>
-<label class="doc-card"><span>✍️ In your own words: Name the specific AWS feature you'd reach for if Kawa Coffee needed to survive an entire AWS region becoming unavailable, not just one Availability Zone.</span>
+<label class="doc-card"><span>✍️ In your own words: Name the specific AWS feature you'd reach for if Kahawa needed to survive an entire AWS region becoming unavailable, not just one Availability Zone.</span>
 <textarea data-doc-title="Block 10 - Regional Disaster Feature"></textarea></label>
 </div>
 </section>
@@ -502,7 +502,7 @@ DELETE FROM orders WHERE order_id = 3;</pre>
 </tbody>
 </table>
 <div class="info-card"><strong>The cost of doing nothing</strong>
-<p>In Lab 4, Pamoja's single EC2 instance was a single point of failure. Kawa's single-AZ database was the exact same pattern, a different service. "It hasn't failed yet" was never evidence it was safe — it was evidence the disaster hadn't happened <em>yet</em>.</p>
+<p>In Lab 4, Pamoja's single EC2 instance was a single point of failure. Kahawa's single-AZ database was the exact same pattern, a different service. "It hasn't failed yet" was never evidence it was safe — it was evidence the disaster hadn't happened <em>yet</em>.</p>
 <p>Multi-AZ roughly doubles database cost (~$13/month more). The single outage this plan prevents cost an estimated KES 940,000 (~$6,500). <strong>Complete Section 7 now</strong> with your own numbers.</p></div>
 <label class="doc-card"><span>Your Section 7 numbers: Multi-AZ cost versus the cost of one outage</span>
 <textarea data-doc-title="Cost Receipt - Section 7 Numbers"></textarea></label>
@@ -516,13 +516,13 @@ DELETE FROM orders WHERE order_id = 3;</pre>
 <textarea data-doc-title="Debrief 2 - Using Recovered Data"></textarea></label>
 <label class="doc-card"><span>3. You set Public access to Yes on RDS for lab simplicity. Why does that matter more for a database than it did for S3 buckets in earlier labs?</span>
 <textarea data-doc-title="Debrief 3 - Public Database Access"></textarea></label>
-<label class="doc-card"><span>4. If Kawa Coffee expands to 50 locations, does today's single-region Multi-AZ setup still fully protect them, or does a new category of disaster enter the picture? (You named the answer in Block 10.)</span>
+<label class="doc-card"><span>4. If Kahawa expands to 50 locations, does today's single-region Multi-AZ setup still fully protect them, or does a new category of disaster enter the picture? (You named the answer in Block 10.)</span>
 <textarea data-doc-title="Debrief 4 - Expansion To 50 Locations"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Amani to share with Kawa's investors after the 18-hour outage: the two kinds of disaster you tested, how long recovery took for each, and the monthly cost of the protection. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Joy to share with Kahawa's investors after the 18-hour outage: the two kinds of disaster you tested, how long recovery took for each, and the monthly cost of the protection. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -554,10 +554,10 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Amani's Board Update</p><h2>Write It Using Your Runbook</h2></div>
-<p class="hero-text">Using your completed runbook, write Amani a short update: what happened, what you built, what you tested (both drills), and what confidence her partners should have going into the next sales peak.</p>
-<label class="doc-card"><span>Amani's board update</span>
-<textarea data-doc-title="Consultant Summary - Amani's Board Update"></textarea></label>
+<div class="section-heading"><p class="eyebrow">Joy's Board Update</p><h2>Write It Using Your Runbook</h2></div>
+<p class="hero-text">Using your completed runbook, write Joy a short update: what happened, what you built, what you tested (both drills), and what confidence her partners should have going into the next sales peak.</p>
+<label class="doc-card"><span>Joy's board update</span>
+<textarea data-doc-title="Consultant Summary - Joy's Board Update"></textarea></label>
 </section>
 
 <!-- exam:start -->
@@ -566,7 +566,7 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="lab-10">
 <div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Kawa's ordering database must keep running automatically if its Availability Zone fails. Which RDS feature provides this?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Kahawa's ordering database must keep running automatically if its Availability Zone fails. Which RDS feature provides this?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Multi-AZ deployment</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Read replicas</span></button>
@@ -576,7 +576,7 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> Multi-AZ keeps a synchronous standby in another AZ and fails over automatically. Read replicas are asynchronous and need manual promotion.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A staff member deleted an order 15 minutes ago and the deletion has already reached the Multi-AZ standby. How does Kawa get the data back?</p>
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A staff member deleted an order 15 minutes ago and the deletion has already reached the Multi-AZ standby. How does Kahawa get the data back?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increase the backup retention period</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Promote a read replica</span></button>
@@ -586,7 +586,7 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <div class="quiz-explain" hidden><strong>Answer: C.</strong> Multi-AZ copies mistakes instantly, so only a backup taken before the mistake helps. Point-in-time restore always creates a new instance.</div>
 </div>
 <div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Kawa's accountant runs heavy monthly reports that slow down customer orders. Which RDS feature offloads that read traffic?</p>
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Kahawa's accountant runs heavy monthly reports that slow down customer orders. Which RDS feature offloads that read traffic?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A read replica</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A manual snapshot</span></button>
@@ -596,7 +596,7 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> Read replicas serve read-only queries from a separate instance. A Multi-AZ standby (in the classic configuration) can't serve reads.</div>
 </div>
 <div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Kawa says it can lose at most 5 minutes of orders. Which disaster recovery metric is this?</p>
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Kahawa says it can lose at most 5 minutes of orders. Which disaster recovery metric is this?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Mean Time Between Failures (MTBF)</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Recovery Time Objective (RTO)</span></button>
@@ -606,7 +606,7 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <div class="quiz-explain" hidden><strong>Answer: D.</strong> RPO is the maximum acceptable data loss measured in time. RTO is how long recovery may take.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Under the shared responsibility model, which task stays with Kawa when using Amazon RDS?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Under the shared responsibility model, which task stays with Kahawa when using Amazon RDS?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Maintaining the physical network</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Replacing failed disks in the AWS data centre</span></button>
@@ -637,8 +637,8 @@ Lab 5: [CloudTrail + IAM + Object Lock]       Lab 10: [RDS Multi-AZ + 2 tested d
 <li>RDS → delete the point-in-time-recovery instance from Block 7 first</li>
 <li>RDS → your main database → Modify → disable Multi-AZ if desired → or proceed directly to delete</li>
 <li>RDS → Actions → Delete → decide on a final snapshot → confirm</li>
-<li>RDS → Snapshots → delete kawa-orders-pre-drill-snapshot if not keeping it</li>
-<li>Security Groups → delete kawa-rds-sg</li>
+<li>RDS → Snapshots → delete kahawa-orders-pre-drill-snapshot if not keeping it</li>
+<li>Security Groups → delete kahawa-rds-sg</li>
 <li>CloudWatch → delete the dashboard and alarm from Block 9</li>
 <li>SNS → delete the associated topic/subscription if created fresh</li>
 </ol>

@@ -1,7 +1,7 @@
-boda_express:
+mwendo:
   target: dev
   outputs:
     dev:
       type: duckdb
-      path: boda.duckdb
+      path: mwendo.duckdb
       threads: 4

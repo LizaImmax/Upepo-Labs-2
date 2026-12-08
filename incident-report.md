@@ -1,5 +1,5 @@
 # Security Incident Report
-## Pamoja Foundation — AWS Environment
+## Pamoja — AWS Environment
 ### Incident Reference: INC-2026-001
 
 ---
@@ -102,7 +102,7 @@ _______________________________________________
 
 ## SECTION 5: Recommendations to Leadership
 
-Write 3–5 bullet points you would present to Pamoja Foundation's board.
+Write 3–5 bullet points you would present to Pamoja's board.
 Use plain language — no AWS jargon.
 
 •  _______________________________________________

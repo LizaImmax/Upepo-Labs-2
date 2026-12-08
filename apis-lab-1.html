@@ -137,11 +137,11 @@ cat app.py</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Chakula Express's Friday Night Crash</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Chakula's Friday Night Crash</h2></div>
 <div class="scenario-card">
-<p>Chakula Express delivers food from small restaurants across Kigali. Its mobile app reads the menu, prices and availability from a shared online spreadsheet that restaurant staff edit directly.</p>
+<p>Chakula delivers food from small restaurants across Kigali. Its mobile app reads the menu, prices and availability from a shared online spreadsheet that restaurant staff edit directly.</p>
 <p>Two Fridays ago, a cashier typed <em>1500 RWF</em> instead of <em>1500</em> into a price cell. The app couldn't read it and crashed for every customer for 50 minutes during the dinner rush. The week before, someone renamed a column and the drinks disappeared.</p>
-<p>The CTO, Aline Uwase, asks: <em>"Put a proper API between the app and the menu. It should refuse bad data with a clear reason, never crash the app, and come with documentation my mobile developers can build against. And I want tests, so we know it still works after every change."</em></p>
+<p>The CTO, Aline, asks: <em>"Put a proper API between the app and the menu. It should refuse bad data with a clear reason, never crash the app, and come with documentation my mobile developers can build against. And I want tests, so we know it still works after every change."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -559,7 +559,7 @@ DELETE /items/{item_id}
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>Hosting an API this size costs little: serverless platforms such as AWS Lambda, Azure Container Apps and Google Cloud Run include free monthly allowances that a single restaurant menu would barely touch. The 50-minute Friday crash cost Chakula Express every order in the dinner rush.</p>
+<p>Hosting an API this size costs little: serverless platforms such as AWS Lambda, Azure Container Apps and Google Cloud Run include free monthly allowances that a single restaurant menu would barely touch. The 50-minute Friday crash cost Chakula every order in the dinner rush.</p>
 </div>
 <label class="doc-card"><span>✍️ Estimate the orders and fees lost in the 50-minute crash, and compare them with the cost of building and hosting the API.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
@@ -614,69 +614,11 @@ DELETE /items/{item_id}
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Add Paging to the List</h2></div>
 <div class="info-card">
-<p>When Chakula Express has 2,000 menu items across all restaurants, returning them all in one response will be slow on a mobile connection. Add <code>limit</code> (default 20, maximum 100) and <code>offset</code> (default 0) query parameters to <code>GET /items</code>, using <code>Query(ge=…, le=…)</code> from FastAPI so invalid values get a 422. Write two tests for it. You'll go much further with this in APIs Lab 2.</p>
+<p>When Chakula has 2,000 menu items across all restaurants, returning them all in one response will be slow on a mobile connection. Add <code>limit</code> (default 20, maximum 100) and <code>offset</code> (default 0) query parameters to <code>GET /items</code>, using <code>Query(ge=…, le=…)</code> from FastAPI so invalid values get a 422. Write two tests for it. You'll go much further with this in APIs Lab 2.</p>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>AWS Certified Developer – Associate / Azure Developer Associate (AZ-204)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="apis-lab-1">
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> An API has the routes GET /items/{item_id} (integer) and GET /items/search, declared in that order. Requests to /items/search return 422. Why?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The server needs restarting</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The search route needs authentication</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Query strings are not supported on GET</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The first matching route wins, so 'search' is parsed as an item_id and fails validation</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Routes are matched in order; a fixed path such as /items/search must be declared before the parameterised /items/{item_id}.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A client creates a resource successfully. Which response is MOST appropriate?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>200 OK with no body</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>204 No Content</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>302 Found</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>201 Created with the new resource and a Location header</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> 201 Created signals a new resource; the Location header tells the client where to find it.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A client tries to create an item whose name already exists. Which status code fits best?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>400 Bad Request</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>409 Conflict</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>404 Not Found</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>500 Internal Server Error</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> 409 Conflict indicates the request conflicts with the current state of the resource.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> What is the main benefit of declaring request bodies with typed models and constraints (for example price > 0)?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Invalid input is rejected automatically with a clear 422 before your code runs</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Faster database queries</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The API no longer needs tests</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Responses are encrypted</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Schema validation rejects bad input consistently and documents the rules in the OpenAPI contract.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Why publish an OpenAPI document for an API used by a mobile team?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It is required for status code 201</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It makes the API faster</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It replaces the need for HTTPS</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It is a machine-readable contract that clients can read, test against and generate code from</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> An OpenAPI contract tells clients exactly which paths, fields and rules exist, and can drive client generation and tests.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

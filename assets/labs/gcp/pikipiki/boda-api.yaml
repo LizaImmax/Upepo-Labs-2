@@ -1,6 +1,5 @@
-# Boda Go ride-matching API, version 2 (Upepo Labs GCP Lab 9).
-# This is the release a developer pushed on Friday. Compare it with
-# boda-api.yaml: one line in the readiness probe is wrong.
+# Pikipiki ride-matching API, version 1 (Upepo Labs GCP Lab 9).
+# A Deployment runs the pods; a Service gives them one stable address.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,8 +14,8 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
+      maxUnavailable: 0   # never take a working pod away before its replacement is ready
+      maxSurge: 1         # add one new pod at a time
   template:
     metadata:
       labels:
@@ -24,16 +23,28 @@ spec:
     spec:
       containers:
         - name: hello-app
-          image: us-docker.pkg.dev/google-samples/containers/gke/hello-app:2.0
+          image: us-docker.pkg.dev/google-samples/containers/gke/hello-app:1.0
           ports:
             - containerPort: 8080
           readinessProbe:
             httpGet:
               path: /
-              port: 8081
+              port: 8080
             initialDelaySeconds: 3
             periodSeconds: 5
           resources:
             requests:
               cpu: 250m
               memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: boda-api
+spec:
+  type: LoadBalancer
+  selector:
+    app: boda-api
+  ports:
+    - port: 80
+      targetPort: 8080

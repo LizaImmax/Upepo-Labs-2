@@ -24,10 +24,10 @@ echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
  "Year after year, breach reports find that stolen or weak credentials are the most common way in. In cloud accounts the pattern repeats: a shared password, no MFA, an old access key, and broad permissions that let one compromised login do everything.",
  "The defences are not exotic. Protect the root user, require multi-factor authentication, give each person only the permissions their job needs, and record every action so an unusual one is noticed. AWS turns several of these on or recommends them by default, but in older or hastily built accounts they are often missing.",
 ]),
-"scenario": ("Shule Bora's Shared Login", [
- "Shule Bora Academy is a private secondary school in Eldoret with 900 students. Its IT teacher, Mr. Kiprono, set up an AWS account two years ago to store exam results and host the parents' portal. To keep things simple, he gave every staff member who needed access the same administrator permissions, and the root password is on a sticky note in the bursar's office.",
+"scenario": ("Shule's Shared Login", [
+ "Shule is a private secondary school in Eldoret with 900 students. Its IT teacher, Mr. Grant, set up an AWS account two years ago to store exam results and host the parents' portal. To keep things simple, he gave every staff member who needed access the same administrator permissions, and the root password is on a sticky note in the bursar's office.",
  "This morning, an email from AWS mentioned a sign-in from an unfamiliar location. Nobody knows whether it was real, because nothing records what happens in the account. The exam results for 300 Form 4 students are in there.",
- "The principal, Mrs. Jepkosgei, has two questions: <em>\"Did someone get in? And if they try again, will we know, and will they be able to do anything?\"</em> You can't answer the first question from the past, but you can make sure the second one gets a confident yes.",
+ "The principal, Mrs. Moore, has two questions: <em>\"Did someone get in? And if they try again, will we know, and will they be able to do anything?\"</em> You can't answer the first question from the past, but you can make sure the second one gets a confident yes.",
 ]),
 "mission": ("Investigate, Lock Down, Least Privilege, Detect", "Use the IAM credential report to see every identity and its MFA status, secure the root user with MFA and no access keys, enforce MFA for staff with a policy, replace an exams officer's administrator rights with a least-privilege policy (and debug why it denies the very thing it should allow), then record every action with a multi-Region CloudTrail trail and let GuardDuty flag suspicious ones."),
 "decide": [
@@ -73,7 +73,7 @@ echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> no single control is enough. Prevention fails eventually; limiting damage and detecting quickly is what turns a breach into an incident you can handle.</p></div>""",
- "Mrs. Jepkosgei asks why she can't just change the shared password and be done. Explain in two or three sentences why that leaves the school exposed."),
+ "Mrs. Moore asks why she can't just change the shared password and be done. Explain in two or three sentences why that leaves the school exposed."),
 "blocks": [
 {"title": "Investigate: Who Can Get In?", "short": "Investigate",
  "why": "Start with facts. The account summary shows whether root has MFA and access keys; the credential report lists every IAM user, whether they have a password and MFA, and how old their access keys are.",
@@ -138,7 +138,7 @@ aws iam put-user-policy --user-name exams-officer --policy-name ExamsResults --p
 simulate s3:PutObject arn:aws:s3:::$RESULTS/results/form4-2026.csv
 simulate s3:PutObject arn:aws:s3:::$RESULTS/finance/salaries.csv</pre>
 <p>Now uploads to <code>results/</code> are <code>allowed</code> and uploads to <code>finance/</code> stay <code>implicitDeny</code>.</p></div>""",
- "manager": "Mrs. Jepkosgei asks: \"If the exams officer's password is stolen, what can the thief do now?\" Answer with what the simulator showed: read and upload files in results/, nothing else.",
+ "manager": "Mrs. Moore asks: \"If the exams officer's password is stolen, what can the thief do now?\" Answer with what the simulator showed: read and upload files in results/, nothing else.",
  "evidence": [("doc", "Block 3 - The ARN bug", "Explain the bug in one sentence, and say why it's better to find it in the simulator than when the officer is uploading results on deadline day.")]},
 {"title": "Force MFA for Staff", "short": "Force MFA",
  "why": "Telling people to turn on MFA doesn't work; a policy does. This policy, based on AWS's published example, denies almost every action unless the request was made with MFA, while still letting a user sign in and set up their own MFA device.",
@@ -199,7 +199,7 @@ aws cloudtrail get-trail-status --name shule-trail --query "{Logging:IsLogging}"
  "check": "<code>shule-trail</code> is logging, covers all Regions and has log file validation on.",
  "evidence": [("shot", "block-5", "the trail status and the ConsoleLogin event table")]},
 {"title": "Let GuardDuty Watch", "short": "GuardDuty",
- "why": "Nobody at Shule Bora will read CloudTrail logs every morning. GuardDuty analyses them automatically and raises findings for things like sign-ins from unusual locations or instances talking to crypto-mining pools. Sample findings let you see what an alert looks like without a real attack.",
+ "why": "Nobody at Shule will read CloudTrail logs every morning. GuardDuty analyses them automatically and raises findings for things like sign-ins from unusual locations or instances talking to crypto-mining pools. Sample findings let you see what an alert looks like without a real attack.",
  "do": """<ol>
 <li>Turn on GuardDuty in this Region (the 30-day trial starts now):</li>
 </ol>
@@ -215,23 +215,23 @@ aws guardduty list-findings --detector-id $DET --query FindingIds --output text 
   aws guardduty get-findings --detector-id $DET --query "Findings[].[Severity,Type,Title]" --output table --finding-ids</pre>""",
  "expected": "<pre>|  5.0 |  UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B | ... |\n|  8.0 |  CryptoCurrency:EC2/BitcoinTool.B!DNS               | ... |</pre><p>Sample findings are marked as samples in the console, so they're never mistaken for real ones.</p>",
  "check": "GuardDuty is enabled and shows the two sample findings with their severity.",
- "evidence": [("doc", "Block 6 - Who gets the alert?", "GuardDuty findings sit in the console unless someone is told. Who at Shule Bora should be notified, how (email or SMS), and for which severity?")]},
+ "evidence": [("doc", "Block 6 - Who gets the alert?", "GuardDuty findings sit in the console unless someone is told. Who at Shule should be notified, how (email or SMS), and for which severity?")]},
 ],
 "cost": {
  "rows": [("IAM, credential report, policy simulator", "This lab", "$0.00"),
           ("CloudTrail: one trail of management events", "This lab", "$0.00 (first copy is free)"),
           ("S3: a few MB of logs", "One day", "&lt; $0.01"),
           ("GuardDuty", "30-day free trial", "$0.00 if deleted at Clean-Up; afterwards charged by volume of events")],
- "note": "For a small account like Shule Bora's, CloudTrail costs nothing beyond pennies of storage, and GuardDuty after its trial is typically a few dollars a month. Compare that with the cost of 300 students' exam results being altered or leaked, and of not being able to say what happened.",
- "prompt": "Estimate what these controls would cost Shule Bora per month after the GuardDuty trial, and argue whether it's worth it."},
+ "note": "For a small account like Shule's, CloudTrail costs nothing beyond pennies of storage, and GuardDuty after its trial is typically a few dollars a month. Compare that with the cost of 300 students' exam results being altered or leaked, and of not being able to say what happened.",
+ "prompt": "Estimate what these controls would cost Shule per month after the GuardDuty trial, and argue whether it's worth it."},
 "debrief": [
  "Why can't an IAM policy restrict the root user, and what does that mean for how root should be used?",
  "Your first exams policy denied uploads. What would have happened if you'd tested it on deadline day instead of in the simulator?",
  "The ForceMFA policy uses BoolIfExists. What could go wrong if it used Bool instead, for requests that don't carry the MFA key at all?",
  "CloudTrail records events; GuardDuty interprets them. Why do you need both?",
 ],
-"brief": "Write a short note to Mrs. Jepkosgei answering her two questions: could someone get in now, and if they tried, would the school know?",
-"arch_so_far": """ Shule Bora AWS account
+"brief": "Write a short note to Mrs. Moore answering her two questions: could someone get in now, and if they tried, would the school know?",
+"arch_so_far": """ Shule AWS account
  ├─ Root: MFA, no access keys
  ├─ staff group: ForceMFA
  ├─ exams-officer: ExamsResults (results/ only), no admin

@@ -9,7 +9,7 @@ LAB = {
 "builds_on": "GCP Lab 2 (a VM you looked after yourself) and Azure Lab 8 (RPO and RTO). Today the database is managed for you, but the decisions about failure are still yours.",
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell",
- 'The clinics\' database script: <a class="download-link" href="assets/labs/gcp/afya-pamoja.sql" download>afya-pamoja.sql</a> (creates 4 clinics and 120 fictional appointments; you\'ll download it in Block 3)',
+ 'The clinics\' database script: <a class="download-link" href="assets/labs/gcp/siha.sql" download>siha.sql</a> (creates 4 clinics and 120 fictional appointments; you\'ll download it in Block 3)',
  "About 2 hours. Creating a highly available database takes 10–15 minutes; the page tells you what to read meanwhile",
  "The clean-up section open in a second tab: Cloud SQL bills by the hour while it exists, even when idle",
 ],
@@ -25,9 +25,9 @@ gcloud services enable sqladmin.googleapis.com</pre>
  "Managed doesn't mean you stop deciding. You still choose how available it must be (one zone or two), how far back you can recover, and who can connect. Above all, you have to practise recovering, because the moment you need it is the worst moment to learn how.",
 ]),
 "scenario": ("Monday, 7:52am in Kisumu", [
- "Afya Pamoja runs four clinics in western Kenya: Kisumu, Kakamega, Bungoma and Busia. All four use one appointments system, backed by a single PostgreSQL database on a VM that the founder's nephew set up three years ago.",
+ "Siha runs four clinics in western Kenya: Kisumu, Kakamega, Bungoma and Busia. All four use one appointments system, backed by a single PostgreSQL database on a VM that the founder's nephew set up three years ago.",
  "Last Monday at 7:52am, a receptionist in Kisumu tried to cancel one patient's appointment using a database tool she'd been shown once. She ran the delete without the condition that picks the one appointment. Every booking in all four clinics vanished. The nightly backup was from 2am, but bookings made by the call centre overnight and early in the morning were lost, and mothers turned up for antenatal checks the system didn't know about.",
- "The operations director, Dr. Wycliffe Odhiambo, has asked for three things: <em>\"A database that doesn't go down when one machine does. A way to go back to any minute, not just 2am. And a test, done in front of me, that proves it works.\"</em>",
+ "The operations director, Dr. Henry Cole, has asked for three things: <em>\"A database that doesn't go down when one machine does. A way to go back to any minute, not just 2am. And a test, done in front of me, that proves it works.\"</em>",
 ]),
 "mission": ("Available, Reachable, Recoverable", "Create a highly available Cloud SQL for PostgreSQL instance with automated backups and point-in-time recovery, connect to it the safe way, load the clinics' appointments, run a failover drill, reproduce the receptionist's mistake, and restore the data to the minute before it happened."),
 "decide": [
@@ -70,8 +70,8 @@ gcloud services enable sqladmin.googleapis.com</pre>
 <tr><td>Point-in-time recovery</td><td>Mistakes and corruption</td><td>Mistakes older than the recovery window</td><td>Seconds</td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>The key insight:</strong> high availability and backups solve different problems. Afya Pamoja's receptionist would have deleted the appointments from both the primary and the standby in the same instant. Only PITR gets them back to 7:51.</p></div>""",
- "Dr. Odhiambo asks: \"If we have a standby database, why do we also need backups?\" Answer him in two sentences."),
+<div class="info-card"><p><strong>The key insight:</strong> high availability and backups solve different problems. Siha's receptionist would have deleted the appointments from both the primary and the standby in the same instant. Only PITR gets them back to 7:51.</p></div>""",
+ "Dr. Cole asks: \"If we have a standby database, why do we also need backups?\" Answer him in two sentences."),
 "blocks": [
 {"title": "Create a Highly Available Database", "short": "HA Instance",
  "why": "One command creates the primary and standby in different zones, turns on daily backups and enables point-in-time recovery. Choosing the Enterprise edition and a small machine keeps the lab cheap.",
@@ -104,13 +104,13 @@ psql "host=$DBIP user=postgres dbname=postgres connect_timeout=10"</pre>""",
  "expected": "<pre>psql: error: connection to server at \"34.x.x.x\", port 5432 failed: timeout expired</pre>",
  "check": "The direct connection times out after 10 seconds.",
  "extra": """<div class="info-card"><p>💡 <strong>The tempting wrong fix</strong> is to add <code>0.0.0.0/0</code> to the authorised networks so \"it just works\". That opens the database's login page to the whole internet, where automated scanners will try passwords within hours. The right fixes are a short-lived authorisation (next block), the Cloud SQL Auth Proxy, or a private IP inside your VPC.</p></div>""",
- "evidence": [("doc", "Block 2 - Why Block by Default?", "Explain to Dr. Odhiambo why a database holding patient appointments should refuse connections unless they come through an approved path.")]},
+ "evidence": [("doc", "Block 2 - Why Block by Default?", "Explain to Dr. Cole why a database holding patient appointments should refuse connections unless they come through an approved path.")]},
 {"title": "Connect the Safe Way and Load the Appointments", "short": "Load Data",
  "why": "<code>gcloud sql connect</code> uses your Google login to authorise your Cloud Shell's address for five minutes and then opens <code>psql</code>. You'll create the clinics' database and load the appointments.",
  "do": """<ol>
 <li>Download the script and create the database:</li>
 </ol>
-<pre>cd ~ &amp;&amp; curl -fsSO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/afya-pamoja.sql
+<pre>cd ~ &amp;&amp; curl -fsSO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/siha.sql
 gcloud sql databases create afya --instance $DB</pre>
 <ol start="2">
 <li>Connect (it takes about 30 seconds to authorise; paste the password when asked):</li>
@@ -119,7 +119,7 @@ gcloud sql databases create afya --instance $DB</pre>
 <ol start="3">
 <li>At the <code>afya=&gt;</code> prompt, load the script and check it:</li>
 </ol>
-<pre>\\i afya-pamoja.sql
+<pre>\\i siha.sql
 SELECT count(*) FROM appointments;</pre>
 <ol start="4">
 <li>Type <code>\\q</code> to leave <code>psql</code>.</li>
@@ -229,7 +229,7 @@ gcloud sql instances describe $DB --format="value(settings.backupConfiguration.b
  "expected": """<pre>ID             TYPE       STATUS      DESCRIPTION
 1765100000000  ON_DEMAND  SUCCESSFUL  after-recovery-2026-12-07
 
-7	7</pre><p>7 backups kept and 7 days of transaction logs: Afya Pamoja can go back to any second in the last week.</p>""",
+7	7</pre><p>7 backups kept and 7 days of transaction logs: Siha can go back to any second in the last week.</p>""",
  "check": "An ON_DEMAND backup shows SUCCESSFUL, and the original instance keeps 7 backups and 7 days of logs.",
  "evidence": [("doc", "Block 7 - Prevent It Happening Again", "Recovery worked, but prevention is cheaper. Suggest two changes so a receptionist can't delete every appointment again (think about who connects to the database, and with which permissions).")]},
 ],
@@ -238,28 +238,28 @@ gcloud sql instances describe $DB --format="value(settings.backupConfiguration.b
  ("afya-db-restored (clone, also HA)", "About 45 minutes", "≈ $0.10–0.25"),
  ("Storage, backups and logs", "10 GB SSD each, a few hours", "≈ $0.05"),
  ("<strong>Total</strong>", "", "<strong>≈ $0.50–1.50</strong>")],
- "note": "A small HA Cloud SQL instance costs roughly $100–150 a month, about twice a single-zone one. Afya Pamoja's lost morning meant patients turned away, a call centre rebooking 120 appointments by hand, and lost trust in a health service. Check the Cloud SQL pricing page for your region and edition.",
- "prompt": "Price Afya Pamoja's database for a month two ways: single-zone and HA (same 2 vCPU / 7.5 GB machine and 20 GB SSD). Is HA worth the difference for four clinics? What about for forty?"},
+ "note": "A small HA Cloud SQL instance costs roughly $100–150 a month, about twice a single-zone one. Siha's lost morning meant patients turned away, a call centre rebooking 120 appointments by hand, and lost trust in a health service. Check the Cloud SQL pricing page for your region and edition.",
+ "prompt": "Price Siha's database for a month two ways: single-zone and HA (same 2 vCPU / 7.5 GB machine and 20 GB SSD). Is HA worth the difference for four clinics? What about for forty?"},
 "debrief": [
  "PITR goes back 7 days by default. A billing error is discovered after 3 weeks. Which other protection would let you recover, and how would you set it up?",
  "The clinic app currently logs in as <code>postgres</code>, the most powerful user. Design the database users you'd create instead, and what each may do.",
  "A read replica in another region could take reporting load off the primary. What else could it do in a regional disaster, and what would it not protect against?",
- "Dr. Odhiambo asks for the database to be \"100% safe\". Write the honest answer.",
+ "Dr. Cole asks for the database to be \"100% safe\". Write the honest answer.",
 ],
-"brief": "Write 3–4 sentences for Dr. Odhiambo: what happens now if a server fails, how far back the clinics can recover a mistake, what it costs per month, and what the test showed.",
+"brief": "Write 3–4 sentences for Dr. Cole: what happens now if a server fails, how far back the clinics can recover a mistake, what it costs per month, and what the test showed.",
 "arch_so_far": """GCP Lab 6: events through Pub/Sub (messages wait, bad ones set aside)
 GCP Lab 7: Cloud SQL afya-db (HA: primary + standby in two zones)
              ├─ daily backups + on-demand backups
              └─ PITR ─▶ clone at the safe point (recovers human error)""",
 "learned": "Managed databases · Cloud SQL editions and machine tiers · regional high availability with synchronous replication · failover and its measured duration · public IP, authorised networks and gcloud sql connect · why not 0.0.0.0/0 · automated and on-demand backups · write-ahead logs and point-in-time recovery · recovering into a clone · HA vs backups vs PITR · human error as the main risk · least-privilege database users",
-"write_before": ("Dr. Odhiambo's Recovery Test Report", "In under 150 words, report what you tested, the measured failover time, how much data PITR recovered, and what you recommend.", "recovery created a separate copy of the database; moving the data back into service still needs a careful, rehearsed procedure, and any bookings made after the mistake must be merged. The bigger fix is preventing it: the clinics' tools shouldn't connect as an all-powerful user."),
+"write_before": ("Dr. Cole's Recovery Test Report", "In under 150 words, report what you tested, the measured failover time, how much data PITR recovered, and what you recommend.", "recovery created a separate copy of the database; moving the data back into service still needs a careful, rehearsed procedure, and any bookings made after the mistake must be merged. The bigger fix is preventing it: the clinics' tools shouldn't connect as an all-powerful user."),
 "stretch": ("Add a Read Replica for Reports", """<p>The head office runs heavy monthly reports that slow down the receptionists. Create a read replica: <code>gcloud sql instances create afya-db-replica --master-instance-name $DB --region $REGION --tier db-custom-1-3840</code> (10 minutes). Connect to it and run <code>SELECT count(*) FROM clinics;</code>, then try <code>INSERT INTO clinics (name, town) VALUES ('Test','Test');</code>: it fails because a replica is read-only. Delete the replica at clean-up before the primary.</p>"""),
 "cleanup": ([
  "Delete the clone: <code>gcloud sql instances delete afya-db-restored --quiet</code>",
  "If you did the stretch goal, delete the replica: <code>gcloud sql instances delete afya-db-replica --quiet</code>",
  "Delete the original: <code>gcloud sql instances delete $DB --quiet</code>",
- "Remove the script if you like: <code>rm ~/afya-pamoja.sql</code>",
-], "<code>gcloud sql instances list</code> shows no Afya Pamoja instances.",
+ "Remove the script if you like: <code>rm ~/siha.sql</code>",
+], "<code>gcloud sql instances list</code> shows no Siha instances.",
  "Deleting an instance also deletes its automated and on-demand backups. In real life, export anything you must keep to Cloud Storage first. The instance name can't be reused for about a week."),
-"next": ("GCP Lab 8: The Streaming Startup's Global Launch", "Afya Pamoja's data is safe in one region. In GCP Lab 8, a music-streaming startup launches across Africa and Europe on the same day, and its single server in Iowa can't keep up. You'll put a global load balancer in front of servers on two continents and add a CDN.", "gcp-lab-8.html", "Continue To GCP Lab 8 →"),
+"next": ("GCP Lab 8: The Streaming Startup's Global Launch", "Siha's data is safe in one region. In GCP Lab 8, a music-streaming startup launches across Africa and Europe on the same day, and its single server in Iowa can't keep up. You'll put a global load balancer in front of servers on two continents and add a CDN.", "gcp-lab-8.html", "Continue To GCP Lab 8 →"),
 }

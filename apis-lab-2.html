@@ -139,11 +139,11 @@ cat app.py security.py</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Chakula Express's Lost Lunch Hour</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Chakula's Lost Lunch Hour</h2></div>
 <div class="scenario-card">
-<p>Chakula Express (from APIs Lab 1) now lets partner apps, such as office-catering platform Duka Connect, read order data through a partner API.</p>
-<p>Duka Connect's app asked for <em>every</em> order, all 1,200 of them, every few seconds, from every installed copy. During Tuesday's lunch rush that reached 50,000 requests an hour. The server slowed to a crawl, and Chakula Express's own customers couldn't place orders for 40 minutes. Nobody could even say who was calling: the API had no keys and no logs.</p>
-<p>Aline Uwase, the CTO, asks: <em>"Every caller needs its own key. No partner should ever be able to slow down our own app. Big lists must come in pages. And when we change the API, partners need time to move, with a clear warning."</em></p>
+<p>Chakula (from APIs Lab 1) now lets partner apps, such as office-catering platform Karamu, read order data through a partner API.</p>
+<p>Karamu's app asked for <em>every</em> order, all 1,200 of them, every few seconds, from every installed copy. During Tuesday's lunch rush that reached 50,000 requests an hour. The server slowed to a crawl, and Chakula's own customers couldn't place orders for 40 minutes. Nobody could even say who was calling: the API had no keys and no logs.</p>
+<p>Aline, the CTO, asks: <em>"Every caller needs its own key. No partner should ever be able to slow down our own app. Big lists must come in pages. And when we change the API, partners need time to move, with a clear warning."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -196,7 +196,7 @@ cat app.py security.py</pre>
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
- Partner app (duka-connect) ─┐                     ┌─ X-API-Key → sha256 → keys.json → client name
+ Partner app (karamu) ─┐                     ┌─ X-API-Key → sha256 → keys.json → client name
  Own app (chakula-mobile) ───┼─► FastAPI ──────────┤  rate_limited: 60 per client per minute → 429 + Retry-After
  Support / curl ─────────────┘   middleware:       └─ endpoints
                                   log_requests → api.log (JSON, X-Request-ID)
@@ -222,7 +222,7 @@ cat app.py security.py</pre>
 <div class="info-card"><p><strong>The key insight:</strong> the concepts are the same either way. Once you've built them, a gateway's settings will make sense immediately.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Explain to Aline, without jargon, how one partner's app could stop Chakula Express's own customers from ordering.</span>
+<label class="doc-card"><span>✍️ Explain to Aline, without jargon, how one partner's app could stop Chakula's own customers from ordering.</span>
 <textarea data-doc-title="Checkpoint 1 - Where Should These Controls Live?"></textarea></label>
 </div>
 </section>
@@ -246,7 +246,7 @@ cat app.py security.py</pre>
 <div class="section-heading"><p class="eyebrow">Block 1</p><h2>Measure the Problem</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Start with numbers. How big is the response Duka Connect asked for every few seconds, and what does that add up to at 50,000 requests an hour?</p>
+<p>Start with numbers. How big is the response Karamu asked for every few seconds, and what does that add up to at 50,000 requests an hour?</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -329,7 +329,7 @@ python walk.py</pre>
 <div class="success-card">✅ Check: A page of 3 ends with <code>"next_after":3</code>, a limit of 500 is refused with <code>422</code>, and walking all pages returns exactly 1,200 orders.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 3</h3>
-<label class="doc-card"><span>✍️ After the first full walk, how would Duka Connect fetch only new orders? Why is next_after safer than page numbers when new orders keep arriving?</span>
+<label class="doc-card"><span>✍️ After the first full walk, how would Karamu fetch only new orders? Why is next_after safer than page numbers when new orders keep arriving?</span>
 <textarea data-doc-title="Block 2 - Why a cursor?"></textarea></label>
 </div>
 </section>
@@ -346,9 +346,9 @@ python walk.py</pre>
 <ol>
 <li>Create a key for the company's own app and one for the partner. Keep them in shell variables for this lab:</li>
 </ol>
-<pre>python make_keys.py chakula-mobile duka-connect &gt; keys.txt
+<pre>python make_keys.py chakula-mobile karamu &gt; keys.txt
 MOBILE=$(awk '/^chakula-mobile/{print $2}' keys.txt)
-PARTNER=$(awk '/^duka-connect/{print $2}' keys.txt)
+PARTNER=$(awk '/^karamu/{print $2}' keys.txt)
 cat keys.json</pre>
 <ol start="2">
 <li>Replace <code>security.py</code> with a version that checks keys:</li>
@@ -385,7 +385,7 @@ KEY=$PARTNER python walk.py</pre>
 <strong>Expected output</strong>
 <pre>{
  "5f0c…": "chakula-mobile",
- "a91e…": "duka-connect"
+ "a91e…": "karamu"
 }
 {"detail":"Missing X-API-Key header"} 401
 {"detail":"Invalid API key"} 401
@@ -396,7 +396,7 @@ KEY=$PARTNER python walk.py</pre>
 <div class="info-card"><p>💡 <code>keys.txt</code> exists only so you can follow this lab: delete it at the end. In real life, each key is shown to its owner once, sent through a secure channel, and stored by them in a secrets manager.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
-<label class="doc-card"><span>✍️ Why store only a hash of each key? What would you do if Duka Connect told you their key had leaked?</span>
+<label class="doc-card"><span>✍️ Why store only a hash of each key? What would you do if Karamu told you their key had leaked?</span>
 <textarea data-doc-title="Block 3 - Storing keys"></textarea></label>
 </div>
 </section>
@@ -527,9 +527,9 @@ python -c "import json, collections; c = collections.Counter((e['client'], e['pa
 <strong>Expected output</strong>
 <pre>x-request-id: 9044e5659fb4
 x-request-id: support-ticket-4471
-{"time": "…", "request_id": "4305ae46dee2", "client": "duka-connect", "method": "GET", "path": "/v1/orders", "status": 200, "ms": 6.3}
+{"time": "…", "request_id": "4305ae46dee2", "client": "karamu", "method": "GET", "path": "/v1/orders", "status": 200, "ms": 6.3}
 {"time": "…", "request_id": "09cd65e91ed1", "client": "-", "method": "GET", "path": "/v2/orders", "status": 401, "ms": 0.5}
-   5  duka-connect     v1  200
+   5  karamu     v1  200
    1  chakula-mobile   v2  200
    1  chakula-mobile   v1  200
    1  -                v2  401</pre>
@@ -547,7 +547,7 @@ x-request-id: support-ticket-4471
 <div class="section-heading"><p class="eyebrow">Block 6</p><h2>Retire Version 1 Gracefully</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Version 1's "send everything" endpoint caused Tuesday's problem, so it must go, but Duka Connect's customers depend on it. Standard headers warn every caller that it's deprecated, give a <code>Sunset</code> date and point to the replacement, and the log tells you exactly who still needs to move.</p>
+<p>Version 1's "send everything" endpoint caused Tuesday's problem, so it must go, but Karamu's customers depend on it. Standard headers warn every caller that it's deprecated, give a <code>Sunset</code> date and point to the replacement, and the log tells you exactly who still needs to move.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -578,13 +578,13 @@ python -c "import json, collections; c = collections.Counter(e['client'] for e i
 sunset: Sun, 31 Jan 2027 23:59:59 GMT
 link: &lt;/v2/orders&gt;; rel="successor-version"
 0
-{'chakula-mobile': 1, 'duka-connect': 6}</pre>
+{'chakula-mobile': 1, 'karamu': 6}</pre>
 </div>
 <div class="success-card">✅ Check: Version 1 responses carry <code>Deprecation</code>, <code>Sunset</code> and <code>Link</code> headers, version 2 responses don't, and the log shows both clients still use version 1.</div>
 <div class="info-card"><p>💡 Headers alone aren't enough: few developers read them. Use the log to email each client still calling version 1, with the date and a link to the version 2 documentation at <code>/docs</code>, and check the log again a week before the sunset.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 7</h3>
-<label class="doc-card"><span>✍️ Write the short email you'd send Duka Connect about version 1's retirement: what changes, why, the date, and how to move to version 2.</span>
+<label class="doc-card"><span>✍️ Write the short email you'd send Karamu about version 1's retirement: what changes, why, the date, and how to move to version 2.</span>
 <textarea data-doc-title="Block 6 - The migration plan"></textarea></label>
 </div>
 </section>
@@ -600,7 +600,7 @@ link: &lt;/v2/orders&gt;; rel="successor-version"
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>Built into the code, these controls cost nothing extra. A managed API gateway charges roughly $1 to $4 per million calls for the same features. Tuesday's 40-minute outage cost every lunchtime order Chakula Express didn't take, and the partner's polling alone moved about 7 GB an hour.</p>
+<p>Built into the code, these controls cost nothing extra. A managed API gateway charges roughly $1 to $4 per million calls for the same features. Tuesday's 40-minute outage cost every lunchtime order Chakula didn't take, and the partner's polling alone moved about 7 GB an hour.</p>
 </div>
 <label class="doc-card"><span>✍️ Estimate the cost of the 40-minute lunchtime outage and compare it with running an API gateway for a month at 1 million calls.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
@@ -654,69 +654,11 @@ link: &lt;/v2/orders&gt;; rel="successor-version"
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Give Partners Different Limits</h2></div>
 <div class="info-card">
-<p>Chakula Express's own app should get 600 requests a minute and partners 60. Add a <code>LIMITS</code> dictionary in <code>security.py</code> (for example <code>{"chakula-mobile": 600}</code>, with 60 as the default) and use it in <code>rate_limited</code>. Prove it with the flood loop: 65 requests with the mobile key should all return 200. Then think about how you'd let a partner buy a higher limit.</p>
+<p>Chakula's own app should get 600 requests a minute and partners 60. Add a <code>LIMITS</code> dictionary in <code>security.py</code> (for example <code>{"chakula-mobile": 600}</code>, with 60 as the default) and use it in <code>rate_limited</code>. Prove it with the flood loop: 65 requests with the mobile key should all return 200. Then think about how you'd let a partner buy a higher limit.</p>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>AWS Certified Developer – Associate / Google Professional Cloud Developer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="apis-lab-2">
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A partner fetches all 1,200 orders every few seconds. Which change reduces load the MOST while still letting it stay up to date?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increase server memory</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Cursor pagination with a capped page size, so the partner fetches only orders after the last one it saw</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Return the orders in random order</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Compress the response</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Cursor pagination caps each response and lets clients ask only for new records instead of re-downloading everything.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A client exceeds its request quota. What should the API return?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>429 Too Many Requests with a Retry-After header</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>403 Forbidden</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>401 with WWW-Authenticate</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>500 Internal Server Error</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> 429 signals throttling, and Retry-After tells a well-behaved client when to try again.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A rate limiter counts requests per minute but one heavy client causes all clients to receive 429. What is the MOST likely cause?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Clients are not sending JSON</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The counter is keyed only by time window, not by client</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The limit is too high</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The server clock is wrong</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Without the client in the key, every caller shares one counter and one client exhausts everyone's allowance.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> How should a server store partner API keys?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>In the API's public documentation</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>As a one-way hash, comparing the hash of each presented key</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>In plain text in a config file</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Base64-encoded in the database</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Storing only hashes means a leaked key store does not reveal usable keys.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> You must replace an endpoint with a new response format that would break existing clients. What is the BEST approach?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete the old endpoint and email clients afterwards</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Keep both versions forever</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Change the existing endpoint immediately</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Publish a new version, mark the old one with Deprecation and Sunset headers, and use logs to contact remaining users</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Versioning plus a communicated sunset lets clients migrate on a schedule without surprise breakage.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

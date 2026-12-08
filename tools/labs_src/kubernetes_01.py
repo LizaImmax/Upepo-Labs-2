@@ -26,9 +26,9 @@ docker info --format '{{.ServerVersion}}'</pre>
  "\"It works on my machine\" is one of the oldest problems in software. A <strong>container</strong> packages an app with exactly the runtime and libraries it needs, so it runs the same on a laptop, a server or any cloud. Docker made containers easy to build; by the late 2010s they had become the standard way to ship services.",
  "Running one container is easy. Running many copies, restarting them when they crash, spreading traffic across them and updating them without downtime is not. <strong>Kubernetes</strong>, originally built at Google and now run by the Cloud Native Computing Foundation, does that work. You describe the state you want, such as \"three copies of this app\", and Kubernetes keeps making reality match it. Every major cloud offers it as a managed service: EKS, AKS and GKE.",
 ]),
-"scenario": ("Haraka Deliveries' Fragile Laptop", [
- "Haraka Deliveries matches motorbike riders with restaurants in Nairobi. Its dispatch API was written by the founder, Brian Mwangi, and it runs in a terminal window on his laptop, exposed through a tunnel. When the laptop sleeps, riders stop receiving orders.",
- "Last Friday, Brian's laptop restarted for an update during the lunch rush. For 40 minutes, 60 riders sat idle and restaurants phoned to complain. A new developer, Zawadi, has joined and can't even get the app running: she has a different Python version.",
+"scenario": ("Haraka' Fragile Laptop", [
+ "Haraka matches motorbike riders with restaurants in Nairobi. Its dispatch API was written by the founder, Brian, and it runs in a terminal window on his laptop, exposed through a tunnel. When the laptop sleeps, riders stop receiving orders.",
+ "Last Friday, Brian's laptop restarted for an update during the lunch rush. For 40 minutes, 60 riders sat idle and restaurants phoned to complain. A new developer, Ivy, has joined and can't even get the app running: she has a different Python version.",
  "Brian's request: <em>\"I want it to run the same everywhere, I want more than one copy so one crash doesn't stop us, and I want to update it without taking it down. Show me on your machine first, then we'll move it to the cloud.\"</em>",
 ]),
 "mission": ("Package, Deploy, Break, Heal", "Build Haraka's API into a container image, create a local Kubernetes cluster with kind, run the API as a Deployment with two replicas (and fix the image pull error the first manifest causes), put a Service in front of it, then delete pods, scale to four and roll out a new version while it keeps answering."),
@@ -109,7 +109,7 @@ docker rm -f haraka-test</pre>
 <pre>kind load docker-image haraka-api:1.0 --name haraka</pre>""",
  "expected": "<pre>{\"service\": \"haraka-api\", \"version\": \"1.0\", \"pod\": \"3f2a9c1d7e44\", \"orders_waiting\": 12}\nImage: \"haraka-api:1.0\" with ID \"sha256:…\" not yet present on node \"haraka-control-plane\", loading...</pre>",
  "check": "The container answers with JSON, and <code>kind load</code> loads <code>haraka-api:1.0</code> onto the node.",
- "evidence": [("doc", "Block 2 - Why containers?", "Zawadi couldn't run the app because of her Python version. Explain in two sentences why the container fixes that.")]},
+ "evidence": [("doc", "Block 2 - Why containers?", "Ivy couldn't run the app because of her Python version. Explain in two sentences why the container fixes that.")]},
 {"title": "Deploy It (and Fix the Image Pull Error)", "short": "Deployment",
  "why": "A Deployment tells Kubernetes \"keep two copies of this running\". The manifest below has a setting copied from a cloud tutorial that doesn't fit a local cluster. This is the deliberate debug moment: read what Kubernetes tells you, then fix it.",
  "do": """<ol>
