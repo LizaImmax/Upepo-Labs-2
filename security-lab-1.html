@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Lab 1 - The Key That Leaked to GitHub | Upepo Labs</title>
+<meta name="description" content="A free scenario-based security lab: find secrets hidden in a repository's history with gitleaks, rotate them, move them out of code, block new leaks with a pre-commit hook, and clean the history.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/security-lab-1">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/security-lab-1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Security Lab 1 - The Key That Leaked to GitHub | Upepo Labs">
+<meta property="og:description" content="A free scenario-based security lab: find secrets hidden in a repository's history with gitleaks, rotate them, move them out of code, block new leaks with a pre-commit hook, and clean the history.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Security Lab 1 - The Key That Leaked to GitHub", "description": "A payments startup pushed a live API key to a public repository. Find every secret in its history, rotate it, and make sure it can't happen again.", "url": "https://upepo-labs-2.immaxliza.workers.dev/security-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Secret scanning", "gitleaks", "Pre-commit hooks"], "about": "Security", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="security">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="security-lab-1">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Free • Security • Secrets Management</p>
+<h1>Security Lab 1: The Key That Leaked to GitHub</h1>
+<p class="hero-text">A payments startup's developer deleted a file full of cloud keys and assumed the problem was gone. It wasn't: Git remembers everything. Scan the whole history, find every secret, rotate them, move them out of the code, and stop the next leak before it's ever committed.</p>
+<p class="hero-text"><em>Maps to CompTIA Security+ (secure coding, secrets management, incident response) and the secrets topics in AZ-500 and AWS Security Specialty</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 60–75 Minutes</span>
+<span>💰 Free: Git and gitleaks on your own computer or a free GitHub Codespace. No cloud account needed</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Nothing: this is the first Security lab. It helps to have used Git before (commit, log), but every command is given.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>A terminal with Git: macOS, Linux, Windows with WSL, or a free <a href="https://github.com/codespaces" target="_blank" rel="noopener">GitHub Codespace</a> (60 free hours a month)</span></label>
+<label><input type="checkbox"><span>Python 3 with pip, for one clean-up tool in Block 6</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. Every tool in this lab is free and open source, and every key in the practice repository is fake</span></label>
+<label><input type="checkbox"><span>About 1 hour 15 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Get the Practice Repository</h2></div>
+<p>The setup script creates a small Git repository for a payments startup, with five commits of history. Read it first if you like: it's plain Bash.</p>
+<pre>mkdir -p ~/upepo-security &amp;&amp; cd ~/upepo-security
+curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/security/lipa-repo/setup.sh
+less setup.sh          # press q to quit
+bash setup.sh
+cd lipa-haraka-api</pre>
+<div class="info-card"><p>💡 <strong>Every key in this repository is fake.</strong> The keys have the same shape as real AWS and GitHub keys so the scanner recognises them, but they don't work anywhere. Never practise with real keys.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Deleted Is Not Gone</h2></div>
+<p class="hero-text">Secrets in source code are one of the most common ways organisations are breached. Automated bots scan public GitHub repositories around the clock, and studies of leaked cloud keys have found them being tried by attackers within minutes of being pushed. Reports from code-security companies count millions of new secrets exposed on public GitHub every year.</p>
+<p class="hero-text">The trap is that Git is designed never to forget. Deleting a file creates a new commit, but every earlier commit, with the file in it, is still in the repository and in every clone of it. If a secret was ever pushed, you must assume it was copied. The fix is always the same order: <strong>revoke and rotate the secret first</strong>, then clean up the code and history, then stop it happening again.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>A Weekend of Free Cloud Servers</h2></div>
+<div class="scenario-card">
+<p>Lipa Haraka is a four-person startup in Nairobi that lets small shops take card and mobile-money payments. Their code is about to go public on GitHub, because they want contributors and to look credible to investors.</p>
+<p>On Monday morning, the founder, Achieng Otieno, gets an AWS bill alert: $1,900 in two days, from crypto-mining servers in three regions nobody uses. A sister company had the same thing happen last month after a key leaked in a public repository.</p>
+<p>"We deleted the .env file weeks ago," says the developer who added it. Achieng isn't convinced. <em>"Before this repo goes public, I want to know every secret that has ever been in it, I want them all changed, and I want it to be impossible to commit a key again. Can you do that today?"</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Find, Rotate, Remove, Prevent</h2></div>
+<div class="success-card">Scan Lipa Haraka's repository, including its full history, for secrets. Record what you find and the rotation each one needs. Move secrets out of the code into environment variables, add a pre-commit hook that blocks new secrets (and fix it when it silently doesn't run), handle a test fixture that is flagged on purpose, and rewrite the history so the scan comes back clean.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>If a key was in a commit that has since been deleted, is it safe?</li>
+<li>What must happen first when a secret leaks: delete it from the code, or revoke it?</li>
+<li>Where should secrets live instead of in code?</li>
+<li>How do you stop the next leak without relying on people remembering?</li>
+<li>What do you do when the scanner flags something that is genuinely harmless?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>The Tools</h2></div>
+<ul class="feature-list">
+<li><strong>Git</strong>: version control. Every commit is a full snapshot that stays in the history.</li>
+<li><strong>gitleaks</strong>: an open-source scanner that looks for secrets (API keys, tokens, passwords) in files and in Git history using hundreds of patterns.</li>
+<li><strong>Pre-commit hook</strong>: a script Git runs before every commit. If it fails, the commit is blocked.</li>
+<li><strong>git filter-repo</strong>: an open-source tool for rewriting Git history, recommended by the Git project over the older <code>filter-branch</code>.</li>
+<li><strong>Environment variables</strong>: settings given to a program when it starts, so secrets live outside the code.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>In the cloud, secrets belong in a managed vault: AWS Secrets Manager, Azure Key Vault or Google Secret Manager. GitHub's own secret scanning and push protection are free for public repositories and do a similar job to gitleaks on GitHub's side.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Secret</strong>: anything that grants access: API keys, tokens, passwords, private keys, connection strings</li>
+<li><strong>Rotate</strong>: replace a secret with a new one and make the old one stop working</li>
+<li><strong>Revoke</strong>: cancel a secret so it can never be used again</li>
+<li><strong>Commit history</strong>: every snapshot ever saved in the repository, not just the latest files</li>
+<li><strong>False positive</strong>: a finding that matches a secret pattern but isn't a real secret</li>
+<li><strong>Fingerprint</strong>: gitleaks' unique ID for one finding, used to mark it as reviewed</li>
+<li><strong>Shift left</strong>: catching problems earlier, on the developer's machine instead of after release</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Developer laptop                                    GitHub (public, soon)
+ ┌──────────────────────────────────────────┐
+ │ git commit ──▶ pre-commit hook            │
+ │                 └─ gitleaks: secret? ─ yes ─▶ commit BLOCKED
+ │                                   no ──▶ commit saved ──▶ git push ──▶ repository
+ │                                                                  └─ GitHub push protection (second net)
+ │ app.js reads process.env.AWS_ACCESS_KEY_ID
+ │ .env (ignored by .gitignore, never committed)
+ └──────────────────────────────────────────┘
+ Real secrets: a vault (AWS Secrets Manager / Key Vault / Secret Manager) or the CI system's secret store
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Delete, or Revoke First?</h2></div>
+<table>
+<thead><tr><th>Action</th><th>Stops an attacker who already copied the key?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Delete the file in a new commit</td><td>No</td><td>The key is still in history and in every clone</td></tr>
+<tr><td>Rewrite history and force-push</td><td>No</td><td>Copies made before the rewrite still have it</td></tr>
+<tr><td>Revoke the key and issue a new one</td><td><strong>Yes</strong></td><td>The copied key stops working everywhere</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> a leaked secret is an incident, not a code clean-up. Rotation protects you; clean-up and prevention stop it happening again.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ The developer says "we deleted the .env file, so we're fine". Explain to Achieng in two or three sentences why that isn't true.</span>
+<textarea data-doc-title="Checkpoint 1 - Delete, or Revoke First?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>History</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Scan files</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Scan history</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Rotate</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Hook</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Clean</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Look at the History Like an Attacker</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before using any tool, see the problem with your own eyes. The current files look clean: there is no <code>.env</code>. But anyone who clones the repository gets every commit too.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>List the commits and the current files:</li>
+</ol>
+<pre>git log --oneline
+ls -a</pre>
+<ol start="2">
+<li>Show every change ever made to <code>.env</code>, including the commit that deleted it:</li>
+</ol>
+<pre>git log -p --all -- .env</pre>
+<ol start="3">
+<li>Search the whole history for anything that looks like an AWS key:</li>
+</ol>
+<pre>git log -p --all | grep -n "AKIA"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>+AWS_ACCESS_KEY_ID=AKIAQ7LM…
+-AWS_ACCESS_KEY_ID=AKIAQ7LM…
++AWS_ACCESS_KEY_ID=AKIAZZTE…</pre><p>Keys are shortened on this page; your terminal shows them in full. The first key appears twice: once when it was added (<code>+</code>) and once when the file was deleted (<code>-</code>). Both are in history forever.</p>
+</div>
+<div class="success-card">✅ Check: You can see the AWS key from the deleted <code>.env</code> file, even though <code>ls -a</code> shows no <code>.env</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ List the commits that contain a secret, and say which ones a person looking only at the current files would miss.</span>
+<textarea data-doc-title="Block 1 - What an attacker sees"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Install gitleaks and Scan the Current Files</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Manual searching only finds what you think to look for. gitleaks knows the shape of hundreds of kinds of secret. Start the way most people do, by scanning only the files as they are today, and notice what that misses.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Install gitleaks. On macOS: <code>brew install gitleaks</code>. On Linux, WSL or a Codespace:</li>
+</ol>
+<pre>V=$(curl -s https://api.github.com/repos/gitleaks/gitleaks/releases/latest | grep -o '"tag_name": *"v[^"]*"' | grep -o 'v[0-9.]*')
+curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/$V/gitleaks_${V#v}_linux_x64.tar.gz" | tar xz gitleaks
+sudo mv gitleaks /usr/local/bin/ &amp;&amp; gitleaks version</pre>
+<ol start="2">
+<li>Scan only the current files (not history):</li>
+</ol>
+<pre>gitleaks dir . -v</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Finding:     githubToken: "ghp_R8kV…",
+RuleID:      github-pat
+File:        config.js
+...
+Finding:     AWS_ACCESS_KEY_ID=AKIAZZTE…
+RuleID:      aws-access-token
+File:        tests/fixtures/sample.env
+...
+WRN leaks found: 2</pre>
+</div>
+<div class="success-card">✅ Check: gitleaks reports two findings in the current files: the GitHub token in <code>config.js</code> and the fixture key. The deleted <code>.env</code> key is <strong>not</strong> reported.</div>
+<div class="info-card"><p>💡 <strong>Older gitleaks?</strong> Versions before 8.19 use <code>gitleaks detect --no-git -v</code> for files and <code>gitleaks detect -v</code> for history. If <code>gitleaks dir</code> says "unknown command", use those instead or install the latest version.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the gitleaks scan of the current files</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Scan the Whole History</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>This is the scan that matters. It reads every commit, so it finds the key from the deleted <code>.env</code> file too. Save the results as a report: it's the start of your incident record.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Scan every commit and save a JSON report:</li>
+</ol>
+<pre>gitleaks git . -v --report-path ../lipa-leaks.json
+echo "exit code: $?"</pre>
+<ol start="2">
+<li>Summarise the report: which rule, which file, which commit:</li>
+</ol>
+<pre>python3 -c "
+import json
+for f in json.load(open('../lipa-leaks.json')):
+    print(f['RuleID'], f['File'], f['Commit'][:7], f['Date'][:10])
+"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>aws-access-token tests/fixtures/sample.env 8853d15 2026-09-10
+github-pat config.js df2c0ea 2026-09-04
+aws-access-token .env 298e888 2026-09-03
+...
+exit code: 1</pre><p>Your commit IDs will differ. The secret access key on the line below the AWS key may also be reported (by the <code>generic-api-key</code> rule).</p>
+</div>
+<div class="success-card">✅ Check: The history scan finds the key in <code>.env</code> (commit "Add AWS settings"), which the file scan missed, and gitleaks exits with code 1.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Achieng asks: "How many secrets, which systems do they unlock, and since when have they been exposed?" Your report answers all three: the rule names tell you the system, the commit dates tell you the exposure window.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ Fill in a short table for Achieng: each secret, the system it unlocks, the date it was first committed, and the action needed (rotate, or mark as a harmless fixture).</span>
+<textarea data-doc-title="Block 3 - Incident record"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Rotate, Then Move Secrets Out of the Code</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>With real keys, you would now revoke them: in AWS, deactivate and delete the access key in IAM and create a new one (better still, switch to a role with no long-lived key); on GitHub, delete the token under Settings → Developer settings. Our keys are fake, so record the rotation and fix the code so secrets never live in it again.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Write the rotation record (in real life, do the rotation first):</li>
+</ol>
+<pre>cat &gt; SECURITY-INCIDENT.md &lt;&lt;'EOF'
+# Secret exposure, September 2026
+| Secret | Where | First committed | Action | Done |
+| AWS access key AKIAQ7LM... | .env | 2026-09-03 | Deactivate + delete in IAM, use a role | yes |
+| GitHub token ghp_R8kV... | config.js | 2026-09-04 | Delete token, create fine-grained token | yes |
+EOF</pre>
+<ol start="2">
+<li>Make the code read the token from the environment, and add a template and a <code>.gitignore</code>:</li>
+</ol>
+<pre>cat &gt; config.js &lt;&lt;'EOF'
+module.exports = {
+  region: process.env.AWS_REGION || "af-south-1",
+  githubToken: process.env.GITHUB_TOKEN, // set in the environment, never in code
+};
+EOF
+printf 'GITHUB_TOKEN=
+AWS_REGION=af-south-1
+' &gt; .env.example
+printf '.env
+.env.*
+!.env.example
+node_modules/
+' &gt; .gitignore
+git add config.js .env.example .gitignore SECURITY-INCIDENT.md
+git commit -m "Read secrets from the environment; record rotation"</pre>
+<ol start="3">
+<li>Prove that a local <code>.env</code> is now ignored:</li>
+</ol>
+<pre>echo "GITHUB_TOKEN=local-only" &gt; .env
+git status --short</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>(no output for .env)</pre><p><code>git status</code> lists nothing for <code>.env</code>, because <code>.gitignore</code> hides it.</p>
+</div>
+<div class="success-card">✅ Check: <code>config.js</code> no longer contains a token, and <code>git status</code> doesn't offer to commit your local <code>.env</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the new config.js and an empty git status</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Block the Next Leak with a Pre-Commit Hook</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>People forget; hooks don't. A pre-commit hook runs gitleaks on the staged changes before every commit and blocks the commit if it finds a secret. This is the deliberate debug moment: the first version of the hook won't run at all, and Git won't tell you.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the hook:</li>
+</ol>
+<pre>cat &gt; .git/hooks/pre-commit &lt;&lt;'EOF'
+#!/bin/sh
+# Block commits that contain secrets.
+gitleaks git --pre-commit --staged --redact -v
+EOF</pre>
+<ol start="2">
+<li>Try to commit a new (fake) key:</li>
+</ol>
+<pre>P=xoxb   # the fake token is typed in two parts so this page doesn't contain one
+echo "const slackToken = "$P-123456789012-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx";" &gt; notify.js
+git add notify.js
+git commit -m "Add Slack notifications"</pre>
+<ol start="3">
+<li>The commit succeeds. The hook didn't run. Find out why:</li>
+</ol>
+<pre>ls -l .git/hooks/pre-commit</pre>
+<ol start="4">
+<li>The file isn't executable (<code>-rw-r--r--</code>), so Git silently skips it. Fix it, undo the bad commit and try again:</li>
+</ol>
+<pre>chmod +x .git/hooks/pre-commit
+git reset --soft HEAD~1          # undo the commit, keep the file staged
+git commit -m "Add Slack notifications"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Finding:     const slackToken = "REDACTED"
+RuleID:      slack-bot-token
+File:        notify.js
+...
+WRN leaks found: 1</pre><p>The commit is blocked and <code>git log</code> doesn't show "Add Slack notifications".</p>
+</div>
+<div class="success-card">✅ Check: With the hook executable, the commit with the Slack token is blocked. Remove the file afterwards: <code>git rm --cached notify.js &amp;&amp; rm notify.js</code>.</div>
+<div class="debug-card"><strong>🔍 Why did Git stay silent?</strong><p>Git only runs hooks that are executable, and it doesn't warn about ones that aren't, so a security control can look installed while doing nothing. Always test a control by trying to break it. Hooks also live in <code>.git/</code>, which isn't committed, so each developer must install them: teams use the <code>pre-commit</code> framework or a setup script for that, and add a scan in CI as the backstop.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ What went wrong the first time, how did you find it, and what does this teach you about testing security controls?</span>
+<textarea data-doc-title="Block 5 - The silent hook"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Rewrite History and Handle the Fixture</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>With the secrets rotated, cleaning the history is hygiene: it stops scanners and future readers finding dead keys and raising false alarms. Then deal with the fixture key: it's fake on purpose, so the right answer is to record that decision, not to delete the test.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Install git filter-repo and make a backup first (rewriting history can't be undone):</li>
+</ol>
+<pre>python3 -m pip install --user git-filter-repo
+cp -r ../lipa-haraka-api ../lipa-haraka-backup</pre>
+<ol start="2">
+<li>Remove <code>.env</code> from every commit, and replace the GitHub token wherever it appears:</li>
+</ol>
+<pre>echo 'regex:ghp_[A-Za-z0-9]{36}==&gt;REMOVED-ROTATED-TOKEN' &gt; ../replacements.txt
+git filter-repo --force --path .env --invert-paths
+git filter-repo --force --replace-text ../replacements.txt
+git log --oneline</pre>
+<ol start="3">
+<li>Scan the history again. Only the fixture should remain. Copy its <strong>Fingerprint</strong> line into <code>.gitleaksignore</code>:</li>
+</ol>
+<pre>gitleaks git . -v 2&gt;&amp;1 | grep Fingerprint
+gitleaks git . -v 2&gt;&amp;1 | grep -o '[0-9a-f]\{40\}:tests/fixtures/sample.env:aws-access-token:[0-9]*' | head -1 &gt; .gitleaksignore
+cat .gitleaksignore
+git add .gitleaksignore &amp;&amp; git commit -m "Mark test fixture key as reviewed (fake)"
+gitleaks git . -v</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>...
+INF no leaks found</pre>
+</div>
+<div class="success-card">✅ Check: The final history scan reports <code>no leaks found</code>, and <code>.gitleaksignore</code> lists exactly one reviewed finding: the fixture.</div>
+<div class="warning-card"><strong>⚠️ In a real team</strong><p>Rewriting history changes every commit ID after the change. Everyone must re-clone, and open pull requests break. If the repository was already public, rewriting doesn't recall the copies that were made, which is why rotation in Block 4 came first. Ask GitHub Support to purge cached views if a secret was exposed in a public repository.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the final gitleaks scan with no leaks found</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Git, gitleaks, git filter-repo</td><td>This lab</td><td>$0.00</td></tr>
+<tr><td>GitHub Codespace (optional)</td><td>About 1 hour</td><td>$0.00 (within the free 60 hours a month)</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Lipa Haraka's leaked key cost $1,900 in two days. A secret scanner and a hook cost nothing and take ten minutes to set up. GitHub secret scanning with push protection is free for public repositories; for private repositories it's part of the paid GitHub Advanced Security.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate what one leaked cloud key could cost a small company like Lipa Haraka in a weekend, and compare it with the cost of the controls you set up today.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why must rotation come before cleaning history?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. The hook only protects developers who install it. What would you add so that a secret is still caught if someone skips the hook?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. When is it right to allowlist a finding, and what should you record when you do?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. Where should Lipa Haraka keep its real production secrets, and who should be able to read them?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write four or five sentences for Achieng about what was exposed, what you changed, and the one remaining risk. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Security Lab 1</h2></div>
+<div class="architecture-card">
+<pre>
+ Lipa Haraka repository
+ ├─ code reads secrets from the environment (no secrets in files)
+ ├─ .env ignored; .env.example documents the settings
+ ├─ pre-commit hook: gitleaks blocks staged secrets
+ ├─ history rewritten: no .env, rotated token replaced
+ ├─ .gitleaksignore: one reviewed fake fixture
+ └─ SECURITY-INCIDENT.md: what leaked, what was rotated
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned that Git history keeps deleted secrets, how to scan files and full history with gitleaks, why rotation is the real fix, how to keep secrets out of code with environment variables and <code>.gitignore</code>, how to block new leaks with a pre-commit hook (and why you test that it actually runs), how to rewrite history with git filter-repo, and how to handle a finding that is harmless on purpose.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Write a short summary for Achieng: what you found, what you rotated and changed, and what Lipa Haraka must do before the repository goes public.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> the hook only runs on machines where it's installed, and history rewrites don't recall copies that were already made.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Add a Second Net in CI</h2></div>
+<div class="info-card">
+<p>Push your cleaned repository to a new <strong>private</strong> GitHub repository and add a GitHub Actions workflow that runs gitleaks on every push and pull request (the gitleaks project publishes an official action). Then turn on secret scanning and push protection in the repository settings if available, and try pushing a fake token from a machine without the hook.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>CompTIA Security+</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="security-lab-1">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A developer deleted a .env file containing a cloud access key in a later commit, and the repository was pushed to a public host last week. What is the FIRST action to take?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Revoke the exposed key and issue a new one</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Make the repository private</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Add .env to .gitignore</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Rewrite the Git history to remove the file</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Anyone may already have copied the key. Revoking it is the only action that stops it working; clean-up and prevention come after.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Which control would MOST effectively stop developers from committing new secrets in the first place?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A password complexity policy</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Encrypting the repository at rest</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A quarterly manual code review</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A pre-commit hook that scans staged changes for secrets</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> A pre-commit hook blocks the secret before it ever enters history, which is cheaper than finding it later.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A secret scanner flags a value in a unit-test fixture. The team confirms it is a made-up key used only by tests. What is the BEST response?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Disable the scanner for the whole repository</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Ignore the warning each time it appears</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Record the reviewed finding in the scanner's allowlist with a note</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Delete the test</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Allowlisting the specific, reviewed finding keeps the scanner useful for everything else and documents the decision.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Where should an application's production API keys be stored?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>In the source code, in a constants file</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>In the README so the team can find them</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>In a managed secrets vault, injected at runtime</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>In a spreadsheet shared with developers</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> A vault (such as AWS Secrets Manager, Azure Key Vault or Google Secret Manager) controls and audits access and supports rotation.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A security engineer installs a pre-commit hook, but a test commit containing a fake token is not blocked and Git shows no error. What is the MOST likely cause?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The repository has no remote</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Git hooks only run on push</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The hook file is not executable</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The token format is not supported by any scanner</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Git silently skips hook files that aren't executable. Always test a control by trying to trigger it.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the practice folders: <code>rm -rf ~/upepo-security</code></li>
+<li>If you used a Codespace, stop it so it doesn't use your free hours</li>
+</ol>
+<div class="success-card">✅ Check: <code>ls ~/upepo-security</code> says the folder doesn't exist.</div>
+<div class="info-card"><p>Nothing in this lab created anything in a cloud account, so there is nothing to delete there.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Security Lab 2: The Sign-In Nobody Recognised</h2></div>
+<p class="hero-text">Someone signs in to a school's AWS account from another country. You'll lock down the root user, enforce MFA, turn on audit trails and threat detection, and cut access to least privilege.</p>
+<a class="button button-primary" href="security-lab-2.html">Continue to Security Lab 2 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

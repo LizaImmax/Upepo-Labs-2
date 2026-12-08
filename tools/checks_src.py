@@ -599,3 +599,6 @@ CHECKS = {
          ]},
     ],
 }
+
+from checks_cats import CATS  # noqa: E402
+CHECKS.update(CATS)

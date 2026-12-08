@@ -51,7 +51,10 @@ LABS = {
     ], cwd=ROOT))
 }
 PATHWAY_NAMES = {"foundational": "Foundational", "intermediate": "Intermediate", "expert": "Expert", "professional": "Professional"}
-PROVIDER_NAMES = {"aws": "AWS", "azure": "Microsoft Azure", "gcp": "Google Cloud"}
+PROVIDER_NAMES = {"aws": "AWS", "azure": "Microsoft Azure", "gcp": "Google Cloud", "security": "Security",
+                  "kubernetes": "Kubernetes", "multicloud": "Multicloud", "ai": "Artificial intelligence and machine learning",
+                  "data": "Data engineering", "devops": "DevOps and automation", "apis": "APIs and integration",
+                  "salesforce": "Salesforce"}
 
 
 def page_path(name: str) -> str:
@@ -110,7 +113,7 @@ def seo_tags(name: str, text: str) -> str:
         ]
     elif lab and not lab.get("comingSoon"):
         pathway = lab.get("pathway", "foundational")
-        free = pathway == "foundational" and lab["num"] <= 5
+        free = lab["free"] if "free" in lab else (pathway == "foundational" and lab["num"] <= 5)
         data = {
             "@context": "https://schema.org",
             "@type": "LearningResource",
@@ -179,15 +182,15 @@ HEADER = f"""
             <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
           </div>
           <div class="mega-col mega-soon">
-            <p class="mega-title">Coming soon</p>
-            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
           </div>
           <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
         </div>

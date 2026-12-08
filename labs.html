@@ -56,15 +56,15 @@
             <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
           </div>
           <div class="mega-col mega-soon">
-            <p class="mega-title">Coming soon</p>
-            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
           </div>
           <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
         </div>
@@ -94,11 +94,11 @@
   <section class="page-hero">
     <div class="container">
       <p class="eyebrow">Lab catalogue</p>
-      <h1>Every lab, every cloud.</h1>
+      <h1>Every lab, every category.</h1>
       <p class="lead">Each lab is a self-contained client engagement with a scenario, guided build blocks, checkpoints, a cost review and clean-up. Labs within a path build on each other, so start at Lab 1 of whichever cloud you choose.</p>
       <div class="meta-row">
         <span class="meta-chip"><b data-lab-count>20</b> labs live · <b data-lab-planned>120</b> planned</span>
-        <span class="meta-chip"><b>3</b> cloud providers</span>
+        <span class="meta-chip"><b>3</b> clouds + <b>8</b> categories</span>
         <span class="meta-chip">🧭 4 pathways</span>
         <span class="meta-chip">💰 Free-tier friendly</span>
       </div>
@@ -112,6 +112,7 @@
         <button type="button" data-value="aws" aria-pressed="false">AWS</button>
         <button type="button" data-value="azure" aria-pressed="false">Microsoft Azure</button>
         <button type="button" data-value="gcp" aria-pressed="false">Google Cloud</button>
+        <button type="button" data-value="categories" aria-pressed="false">More categories</button>
       </div>
       <div class="filter-bar filter-bar-secondary" data-pathway-filter role="group" aria-label="Filter labs by pathway">
         <button type="button" data-value="foundational" aria-pressed="true">Foundational</button>
@@ -155,6 +156,49 @@
           <a class="text-link" href="gcp.html">Path overview</a>
         </div>
         <div class="labs-grid" data-lab-grid data-provider="gcp" data-pathway="foundational"></div>
+      </div>
+
+      <div class="track-block" data-provider-group="categories">
+        <div class="track-block-head">
+          <div>
+            <p class="eyebrow">8 categories · a free lab in each</p>
+            <h2>Beyond the three clouds</h2>
+            <p>Security, Kubernetes, multicloud, AI, data, DevOps, APIs and Salesforce. These labs are shown whichever pathway is selected above.</p>
+          </div>
+          <a class="text-link" href="categories.html">All categories</a>
+        </div>
+        <div class="category-sub" data-provider="security">
+          <h3><a href="categories.html#security">Security</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="security" data-any-pathway></div>
+        </div>
+        <div class="category-sub" data-provider="kubernetes">
+          <h3><a href="categories.html#kubernetes">Kubernetes &amp; cloud native</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="kubernetes" data-any-pathway></div>
+        </div>
+        <div class="category-sub" data-provider="multicloud">
+          <h3><a href="categories.html#multicloud">Multicloud</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="multicloud" data-any-pathway></div>
+        </div>
+        <div class="category-sub" data-provider="ai">
+          <h3><a href="categories.html#ai">AI &amp; machine learning</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="ai" data-any-pathway></div>
+        </div>
+        <div class="category-sub" data-provider="data">
+          <h3><a href="categories.html#data">Data</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="data" data-any-pathway></div>
+        </div>
+        <div class="category-sub" data-provider="devops">
+          <h3><a href="categories.html#devops">Automation &amp; DevOps</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="devops" data-any-pathway></div>
+        </div>
+        <div class="category-sub" data-provider="apis">
+          <h3><a href="categories.html#apis">APIs &amp; integration</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="apis" data-any-pathway></div>
+        </div>
+        <div class="category-sub" data-provider="salesforce">
+          <h3><a href="categories.html#salesforce">Salesforce</a></h3>
+          <div class="labs-grid" data-lab-grid data-provider="salesforce" data-any-pathway></div>
+        </div>
       </div>
     </div>
   </section>

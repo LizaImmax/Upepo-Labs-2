@@ -59,15 +59,15 @@
             <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
           </div>
           <div class="mega-col mega-soon">
-            <p class="mega-title">Coming soon</p>
-            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
           </div>
           <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
         </div>
@@ -131,13 +131,13 @@ az group create --name $RG --location $LOC --tags client=mkopo -o none</pre>
 <div class="success-card">✅ Check: three values print, the last one a GUID (your user's object ID). Write the app and vault names down.</div>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Secrets Don't Belong in Settings</h2></div>
 <p class="hero-text">Every app has secrets: database passwords, API keys, signing certificates. The easy place to put them is wherever configuration goes: a file in the code, an environment variable, an app setting. The trouble is that everyone who can read configuration can then read the secret, every copy of the code carries it, and changing it means touching every place it was pasted.</p>
 <p class="hero-text">A <strong>secrets manager</strong> keeps secrets in one guarded place, logs who reads them, keeps old versions, and lets apps fetch them at run time using an identity of their own rather than a password. In Azure, that's <strong>Key Vault</strong>, and the identity is a <strong>managed identity</strong>: credentials Azure creates, rotates and never shows to anyone.</p>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Auditor's Finding</h2></div>
 <div class="scenario-card">
 <p>Mkopo Credit lends small amounts to market traders through a mobile app. When a repayment is due, an SMS reminder goes out through a bulk SMS provider whose API key is the company's most sensitive credential: anyone holding it can send messages in Mkopo's name.</p>

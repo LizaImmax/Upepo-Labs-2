@@ -153,7 +153,7 @@
     const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
     const section =
       document.body.dataset.navSection ||
-      (/^(aws|azure|gcp|pathways|labs|notify)$/.test(page) || /^(azure-|gcp-)?lab-\d+$/.test(page) ? "labs" : page);
+      (/^(aws|azure|gcp|pathways|labs|notify|categories)$/.test(page) || /^([a-z]+-)?lab-\d+$/.test(page) ? "labs" : page);
     $$("[data-nav]").forEach((a) => {
       if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
     });
@@ -259,8 +259,12 @@
     professional: { name: "Professional", rank: 4 },
   };
   const pathwayOf = (lab) => lab.pathway || "foundational";
+  // A lab with an explicit `free` flag (the category labs) uses it;
+  // otherwise Foundational Labs 1-5 of every cloud are free.
   const requiredRank = (lab) =>
-    pathwayOf(lab) === "foundational" && lab.num <= 5 ? 0 : PATHWAYS[pathwayOf(lab)].rank;
+    lab.free === true ? 0
+    : lab.free === false ? PATHWAYS[pathwayOf(lab)].rank
+    : pathwayOf(lab) === "foundational" && lab.num <= 5 ? 0 : PATHWAYS[pathwayOf(lab)].rank;
   const planNameFor = (lab) => PATHWAYS[pathwayOf(lab)].name;
   const PLAN_KEY = "upepo-plan";
   const cachedRank = () => {
@@ -561,6 +565,31 @@
     });
   };
   renderGrids();
+
+  // Home page and category page: one card per category with its labs.
+  const renderCategories = () => {
+    $$("[data-category-grid]").forEach((grid) => {
+      grid.innerHTML = Object.entries(TRACKS)
+        .filter(([, t]) => t.category)
+        .map(([key, t]) => {
+          const labs = LABS.filter((l) => l.provider === key && !l.comingSoon).sort((a, b) => a.num - b.num);
+          return `<article class="category-card" data-provider="${escapeHTML(key)}">
+            <h3><a href="${escapeHTML(t.page)}">${escapeHTML(t.name)}</a></h3>
+            <p>${escapeHTML(t.blurb)}</p>
+            <ul class="category-labs">${labs
+              .map((l) => `<li><a href="${escapeHTML(l.url)}"><span class="cat-chip ${requiredRank(l) ? "is-paid" : "is-free"}">${requiredRank(l) ? `${escapeHTML(planNameFor(l))} plan` : "Free"}</span><span>${escapeHTML(l.title)}</span></a></li>`)
+              .join("")}</ul>
+            <p class="category-tools">🧰 ${escapeHTML(t.tools)}</p>
+          </article>`;
+        })
+        .join("");
+    });
+    $$("[data-category-meta]").forEach((el) => {
+      const t = TRACKS[el.dataset.categoryMeta] || {};
+      el.innerHTML = `<span>🎓 ${escapeHTML(t.cert || "")}</span><span>🧰 ${escapeHTML(t.tools || "")}</span>`;
+    });
+  };
+  renderCategories();
   // Once the learner's plan is known, redraw so Pro labs unlock (or lock).
   if ($("[data-lab-grid], [data-lab-featured]")) {
     const before = cachedRank();
@@ -730,7 +759,7 @@
   const fromLab = labById(new URLSearchParams(location.search).get("lab") || "");
   if (pricingLab && fromLab) {
     const prov = (TRACKS[fromLab.provider] || {}).short || fromLab.provider.toUpperCase();
-    pricingLab.textContent = `${prov} Lab ${fromLab.num}, "${fromLab.title}", is included in the ${planNameFor(fromLab)} plan and above. Foundational Labs 1 to 5 of every cloud are free.`;
+    pricingLab.textContent = `${prov} Lab ${fromLab.num}, "${fromLab.title}", is included in the ${planNameFor(fromLab)} plan and above. Foundational Labs 1 to 5 of every cloud, and the first lab in every category, are free.`;
     const card = document.getElementById(`plan-${pathwayOf(fromLab)}`);
     if (card) card.classList.add("is-target");
     pricingLab.hidden = false;
@@ -741,7 +770,7 @@
   if (pathwayBar) {
     const applyPathway = (value) => {
       $$("button", pathwayBar).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
-      $$("[data-lab-grid]").forEach((g) => (g.dataset.pathway = value));
+      $$("[data-lab-grid]:not([data-any-pathway])").forEach((g) => (g.dataset.pathway = value));
       renderGrids();
     };
     pathwayBar.addEventListener("click", (e) => {
@@ -767,7 +796,7 @@
       history.replaceState(null, "", btn.dataset.value === "all" ? location.pathname : `#${btn.dataset.value}`);
     });
     const initial = location.hash.replace("#", "");
-    apply(["aws", "azure", "gcp"].includes(initial) ? initial : "all");
+    apply(["aws", "azure", "gcp", "categories"].includes(initial) ? initial : "all");
   }
 
   /* ---- Dashboard ---- */
@@ -2834,7 +2863,7 @@ window.onload = function () {
     if (option) {
       notifyForm.topic.value = topic;
       const label = $("[data-notify-topic]");
-      if (label && topic !== "other") label.textContent = `${option.textContent} labs`;
+      if (label && topic !== "other") label.textContent = `new ${option.textContent} labs`;
     }
     notifyForm.addEventListener("submit", async (e) => {
       e.preventDefault();

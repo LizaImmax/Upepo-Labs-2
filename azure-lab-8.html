@@ -59,15 +59,15 @@
             <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
           </div>
           <div class="mega-col mega-soon">
-            <p class="mega-title">Coming soon</p>
-            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
           </div>
           <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
         </div>
@@ -130,13 +130,13 @@ az group create --name $RG --location $LOC --tags client=dukabora -o none</pre>
 <div class="success-card">✅ Check: the vault name prints with a random number. Write it down: if Cloud Shell times out, you'll set <code>VAULT</code> again by hand.</div>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Redundancy Is Not a Backup</h2></div>
 <p class="hero-text">Labs 6 and 7 made systems survive hardware failure: more servers, more zones. None of that helps when the data itself is damaged. If ransomware encrypts a database, or someone runs the wrong delete, every redundant copy faithfully receives the damage within seconds.</p>
 <p class="hero-text">A backup is a copy taken at a point in time and stored separately, so you can go back to before the damage. Two numbers describe every backup plan: the <strong>recovery point objective (RPO)</strong>, meaning how much recent data you can afford to lose, and the <strong>recovery time objective (RTO)</strong>, meaning how long you can afford to be down while you restore.</p>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Monday Morning at Duka Bora</h2></div>
 <div class="scenario-card">
 <p>Duka Bora runs eleven supermarkets across Nakuru and Naivasha. Every till sends its sales to one server in Azure, which produces the daily takings report that the finance team reconciles with the bank every Monday.</p>

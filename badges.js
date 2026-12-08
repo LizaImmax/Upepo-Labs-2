@@ -7,6 +7,14 @@
     aws: { name: "AWS", color: "#ff9900" },
     azure: { name: "Azure", color: "#0a84ff" },
     gcp: { name: "Google Cloud", short: "GOOGLE", color: "#34a853" },
+    security: { name: "Security", short: "SECURITY", color: "#e5484d" },
+    kubernetes: { name: "Kubernetes", short: "K8S", color: "#4f7ff0" },
+    multicloud: { name: "Multicloud", short: "MULTICLOUD", color: "#8b5cf6" },
+    ai: { name: "AI", short: "AI", color: "#d946ef" },
+    data: { name: "Data", short: "DATA", color: "#06b6d4" },
+    devops: { name: "DevOps", short: "DEVOPS", color: "#f97316" },
+    apis: { name: "APIs", short: "APIS", color: "#10b981" },
+    salesforce: { name: "Salesforce", short: "SALESFORCE", color: "#1798c1" },
   };
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

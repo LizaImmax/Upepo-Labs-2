@@ -64,6 +64,8 @@ def validate(labs):
 def required_rank(lab):
     level = (lab.get("level") or "Foundational").lower()
     rank = {"foundational": 1, "intermediate": 2, "expert": 3, "professional": 4}.get(level, 1)
+    if "free" in lab:
+        return 0 if lab["free"] else rank
     return 0 if level == "foundational" and lab.get("num", 99) <= 5 else rank
 
 

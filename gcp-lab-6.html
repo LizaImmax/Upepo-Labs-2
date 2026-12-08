@@ -59,15 +59,15 @@
             <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
           </div>
           <div class="mega-col mega-soon">
-            <p class="mega-title">Coming soon</p>
-            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
           </div>
           <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
         </div>
@@ -131,13 +131,13 @@ echo "Project $PROJECT ($PNUM) in $REGION"</pre>
 <div class="info-card"><p>💡 Enabling APIs takes 1–2 minutes the first time. Cloud Shell forgets variables when the session restarts: paste this block again if a command later complains about an empty value.</p></div>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Events Instead of Requests</h2></div>
 <p class="hero-text">In the labs so far, something asked a question and waited for an answer: a browser asked for a page. Many systems don't work like that. Sensors, payments, uploads and GPS trackers produce <em>events</em>: facts about something that happened. Nobody waits for a reply; the events just need to be handled reliably, eventually, and in large numbers.</p>
 <p class="hero-text">A <strong>message queue</strong> or <strong>publish/subscribe</strong> service sits in the middle. Producers publish events and move on. Consumers process them at their own pace. If a consumer is slow or down, the events wait instead of being lost. This separation, called <em>decoupling</em>, is one of the most important ideas in modern cloud design.</p>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Ping That Stopped the Fleet</h2></div>
 <div class="scenario-card">
 <p>Safiri Freight runs 140 trucks between Mombasa, Nairobi, Kampala and Kigali. Each truck sends a GPS ping every minute: position and speed. The operations room uses the pings to answer customers' "where's my container?" calls and to catch drivers speeding through towns.</p>
