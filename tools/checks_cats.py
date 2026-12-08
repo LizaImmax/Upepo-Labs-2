@@ -140,7 +140,7 @@ CATS = {
              {"re": r"Removed 78 duplicate messages", "hint": "clean.py should drop the 78 resent duplicates (Block 2)."},
              {"re": r"routine\s+288", "hint": "Expected 288 routine messages after cleaning."},
              {"re": r"urgent\s+120", "hint": "Expected 120 urgent messages after cleaning."},
-             {"not": r"Urgent|URGENT|Routine|Admin", "hint": "Some labels still have capitals: use .str.strip().str.lower()."},
+             {"not": r"Urgent|URGENT|Routine|Admin", "flags": "", "hint": "Some labels still have capitals: use .str.strip().str.lower()."},
          ]},
         {"id": "balanced", "block": 4, "mode": "paste",
          "title": "The balanced model catches more urgent messages",
@@ -179,6 +179,53 @@ CATS = {
          "rules": [
              {"re": r"Score: (9|10|11)/11", "hint": "The score should be at least 9/11. Investigate each FAIL (Block 6)."},
              {"re": r"PASS\s+What is the weather forecast.*refused", "hint": "The weather question must be refused."},
+         ]},
+    ],
+    # ----------------------------------------------------------------- Data
+    "data-lab-1": [
+        {"id": "combined", "block": 3, "mode": "paste",
+         "title": "All three branches are in one table with real dates",
+         "command": "duckdb dawa.duckdb -c \"SELECT branch, count(*) AS rows, min(sale_date) AS first_day, max(sale_date) AS last_day FROM sales GROUP BY branch ORDER BY branch\"",
+         "rules": [
+             {"re": r"Eldoret\s*│\s*160\s*│\s*2026-11-02\s*│\s*2026-11-22", "hint": "Eldoret should have 160 rows from 2026-11-02 to 2026-11-22 (Block 3)."},
+             {"re": r"Nakuru\s*│\s*174", "hint": "Nakuru should have 174 rows (Block 3)."},
+             {"re": r"Thika\s*│\s*164\s*│\s*2026-11-02", "hint": "Thika's dates weren't parsed: use strptime(sale_date, '%d %b %Y') (Block 3)."},
+         ]},
+        {"id": "clean", "block": 4, "mode": "paste",
+         "title": "One row per receipt and 12 products",
+         "command": "duckdb dawa.duckdb -c \"SELECT count(*) AS rows, count(DISTINCT product) AS products FROM sales_clean\"",
+         "rules": [
+             {"re": r"│\s*492\s*│\s*12\s*│", "hint": "sales_clean should have 492 rows and 12 products (Block 4)."},
+         ]},
+        {"id": "checks", "block": 6, "mode": "paste",
+         "title": "The rebuilt database passes every check",
+         "command": "rm -f dawa.duckdb && duckdb dawa.duckdb < build.sql > /dev/null && duckdb dawa.duckdb < checks.sql",
+         "rules": [
+             {"re": r"duplicate receipts\s*│\s*0\s*│", "hint": "Duplicate receipts found after rebuilding: is the sales_clean step in build.sql?"},
+             {"re": r"dates outside 2-22 Nov\s*│\s*0\s*│", "hint": "Some dates are outside the period."},
+             {"not": r"│\s*[1-9]\d*\s*│\s*$", "flags": "m", "hint": "At least one check reports failures."},
+         ]},
+    ],
+    "data-lab-2": [
+        {"id": "tests", "block": 3, "mode": "paste",
+         "title": "All models and tests pass with day two loaded",
+         "command": "dbt build 2>&1 | grep -E 'Done|FAIL'",
+         "rules": [
+             {"re": r"PASS=11\s+WARN=0\s+ERROR=0\s+SKIP=0", "hint": "dbt build should report PASS=11 with no errors or skips (Block 3)."},
+         ]},
+        {"id": "dedupe", "block": 4, "mode": "paste",
+         "title": "One row per delivery and the correction applied",
+         "command": "dbt show --inline \"select count(*) as rows, count(distinct delivery_id) as ids, max(case when delivery_id = 'D00002' then status end) as d00002 from {{ ref('fct_deliveries') }}\"",
+         "rules": [
+             {"re": r"\|\s*250\s*\|\s*250\s*\|\s*delivered\s*\|", "hint": "Expected 250 rows, 250 IDs and D00002 delivered (Block 4)."},
+         ]},
+        {"id": "report", "block": 3, "mode": "paste",
+         "title": "The report has a returned column",
+         "command": "grep -n \"returned\" models/schema.yml models/marts/daily_report.sql; grep -n qualify models/staging/stg_deliveries.sql",
+         "rules": [
+             {"re": r"schema\.yml:\d+:.*'returned'", "hint": "Add 'returned' to the accepted values in models/schema.yml."},
+             {"re": r"daily_report\.sql:\d+:.*status = 'returned'", "hint": "Add the returned column to daily_report.sql."},
+             {"re": r"qualify row_number\(\) over \(partition by delivery_id order by loaded_at desc\) = 1", "hint": "Add the QUALIFY line to stg_deliveries.sql."},
          ]},
     ],
 }

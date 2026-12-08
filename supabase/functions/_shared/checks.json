@@ -1769,6 +1769,7 @@
       },
       {
        "not": "Urgent|URGENT|Routine|Admin",
+       "flags": "",
        "hint": "Some labels still have capitals: use .str.strip().str.lower()."
       }
      ]
@@ -1867,6 +1868,125 @@
       {
        "re": "PASS\\s+What is the weather forecast.*refused",
        "hint": "The weather question must be refused."
+      }
+     ]
+    }
+   ]
+  },
+  "data-lab-1": {
+   "title": "The Sales Numbers Nobody Trusts",
+   "provider": "data",
+   "num": 1,
+   "rank": 0,
+   "checks": [
+    {
+     "id": "combined",
+     "block": 3,
+     "mode": "paste",
+     "title": "All three branches are in one table with real dates",
+     "command": "duckdb dawa.duckdb -c \"SELECT branch, count(*) AS rows, min(sale_date) AS first_day, max(sale_date) AS last_day FROM sales GROUP BY branch ORDER BY branch\"",
+     "rules": [
+      {
+       "re": "Eldoret\\s*│\\s*160\\s*│\\s*2026-11-02\\s*│\\s*2026-11-22",
+       "hint": "Eldoret should have 160 rows from 2026-11-02 to 2026-11-22 (Block 3)."
+      },
+      {
+       "re": "Nakuru\\s*│\\s*174",
+       "hint": "Nakuru should have 174 rows (Block 3)."
+      },
+      {
+       "re": "Thika\\s*│\\s*164\\s*│\\s*2026-11-02",
+       "hint": "Thika's dates weren't parsed: use strptime(sale_date, '%d %b %Y') (Block 3)."
+      }
+     ]
+    },
+    {
+     "id": "clean",
+     "block": 4,
+     "mode": "paste",
+     "title": "One row per receipt and 12 products",
+     "command": "duckdb dawa.duckdb -c \"SELECT count(*) AS rows, count(DISTINCT product) AS products FROM sales_clean\"",
+     "rules": [
+      {
+       "re": "│\\s*492\\s*│\\s*12\\s*│",
+       "hint": "sales_clean should have 492 rows and 12 products (Block 4)."
+      }
+     ]
+    },
+    {
+     "id": "checks",
+     "block": 6,
+     "mode": "paste",
+     "title": "The rebuilt database passes every check",
+     "command": "rm -f dawa.duckdb && duckdb dawa.duckdb < build.sql > /dev/null && duckdb dawa.duckdb < checks.sql",
+     "rules": [
+      {
+       "re": "duplicate receipts\\s*│\\s*0\\s*│",
+       "hint": "Duplicate receipts found after rebuilding: is the sales_clean step in build.sql?"
+      },
+      {
+       "re": "dates outside 2-22 Nov\\s*│\\s*0\\s*│",
+       "hint": "Some dates are outside the period."
+      },
+      {
+       "not": "│\\s*[1-9]\\d*\\s*│\\s*$",
+       "flags": "m",
+       "hint": "At least one check reports failures."
+      }
+     ]
+    }
+   ]
+  },
+  "data-lab-2": {
+   "title": "The Morning Report That Breaks at 6 AM",
+   "provider": "data",
+   "num": 2,
+   "rank": 1,
+   "checks": [
+    {
+     "id": "tests",
+     "block": 3,
+     "mode": "paste",
+     "title": "All models and tests pass with day two loaded",
+     "command": "dbt build 2>&1 | grep -E 'Done|FAIL'",
+     "rules": [
+      {
+       "re": "PASS=11\\s+WARN=0\\s+ERROR=0\\s+SKIP=0",
+       "hint": "dbt build should report PASS=11 with no errors or skips (Block 3)."
+      }
+     ]
+    },
+    {
+     "id": "dedupe",
+     "block": 4,
+     "mode": "paste",
+     "title": "One row per delivery and the correction applied",
+     "command": "dbt show --inline \"select count(*) as rows, count(distinct delivery_id) as ids, max(case when delivery_id = 'D00002' then status end) as d00002 from {{ ref('fct_deliveries') }}\"",
+     "rules": [
+      {
+       "re": "\\|\\s*250\\s*\\|\\s*250\\s*\\|\\s*delivered\\s*\\|",
+       "hint": "Expected 250 rows, 250 IDs and D00002 delivered (Block 4)."
+      }
+     ]
+    },
+    {
+     "id": "report",
+     "block": 3,
+     "mode": "paste",
+     "title": "The report has a returned column",
+     "command": "grep -n \"returned\" models/schema.yml models/marts/daily_report.sql; grep -n qualify models/staging/stg_deliveries.sql",
+     "rules": [
+      {
+       "re": "schema\\.yml:\\d+:.*'returned'",
+       "hint": "Add 'returned' to the accepted values in models/schema.yml."
+      },
+      {
+       "re": "daily_report\\.sql:\\d+:.*status = 'returned'",
+       "hint": "Add the returned column to daily_report.sql."
+      },
+      {
+       "re": "qualify row_number\\(\\) over \\(partition by delivery_id order by loaded_at desc\\) = 1",
+       "hint": "Add the QUALIFY line to stg_deliveries.sql."
       }
      ]
     }

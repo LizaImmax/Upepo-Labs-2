@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/about</loc></url>
+  <url><loc>https://upepo-labs-2.immaxliza.workers.dev/ai-lab-1</loc></url>
+  <url><loc>https://upepo-labs-2.immaxliza.workers.dev/ai-lab-2</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/aws</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/azure-lab-1</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/azure-lab-10</loc></url>
@@ -15,6 +17,8 @@
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/azure-lab-9</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/azure</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/categories</loc></url>
+  <url><loc>https://upepo-labs-2.immaxliza.workers.dev/data-lab-1</loc></url>
+  <url><loc>https://upepo-labs-2.immaxliza.workers.dev/data-lab-2</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-1</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-10</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/gcp-lab-2</loc></url>
@@ -39,6 +43,8 @@
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/lab-8</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/lab-9</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/labs</loc></url>
+  <url><loc>https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-1</loc></url>
+  <url><loc>https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-2</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/notify</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/pathways</loc></url>
   <url><loc>https://upepo-labs-2.immaxliza.workers.dev/pricing</loc></url>

@@ -1,0 +1,7 @@
+boda_express:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: boda.duckdb
+      threads: 4
