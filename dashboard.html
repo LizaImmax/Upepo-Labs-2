@@ -132,6 +132,7 @@
           <div class="pc-handle"><span data-pc-prefix>portfolio.html?u=</span><input id="pc-handle" type="text" name="handle" minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" placeholder="amina-k" autocomplete="off" spellcheck="false" required></div>
           <p class="small muted">3 to 30 lowercase letters, numbers or hyphens.</p>
           <label class="pc-check"><input type="checkbox" name="public"> Make my portfolio public. It shows your name and verified labs only.</label>
+          <label class="pc-check"><input type="checkbox" name="showcase"> Also list me on the <a href="showcase.html">verified showcase</a>, so employers and other learners can find my work.</label>
           <div class="pc-actions">
             <button class="button button-primary button-sm" type="submit">Save</button>
             <button type="button" class="button button-ghost button-sm" data-pc-copy hidden>Copy link</button>
@@ -145,6 +146,27 @@
         <svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         <div><h3>GitHub</h3><p class="small" data-github-card-text>Connect GitHub to send each finished lab to its own repository.</p></div>
         <a class="button button-secondary button-sm" href="github.html" data-github-card-link>Set up GitHub</a>
+      </div>
+
+      <div class="dash-settings" data-dash-settings hidden>
+        <div class="panel" id="cohorts" data-cohort-card>
+          <h3>Cohorts</h3>
+          <p class="small muted" data-cc-intro>In a class or bootcamp? Join your cohort with the code your instructor gave you. They'll see your lab progress.</p>
+          <ul class="cc-list" data-cc-list></ul>
+          <form class="cc-join" data-cc-join>
+            <label class="sr-only" for="cc-code">Join code</label>
+            <input id="cc-code" name="code" type="text" maxlength="8" placeholder="Join code" autocomplete="off" spellcheck="false" required>
+            <button class="button button-secondary button-sm" type="submit">Join</button>
+          </form>
+          <p class="small" data-cc-msg role="status"></p>
+          <a class="text-link small" href="cohort.html" data-cc-run hidden>Manage the cohorts you run →</a>
+        </div>
+        <div class="panel" id="emails" data-email-card>
+          <h3>Emails</h3>
+          <label class="pc-check"><input type="checkbox" name="emails" data-email-toggle> Send me progress emails</label>
+          <p class="small muted">A welcome email, a note when a lab is verified or a certificate is issued, and at most one reminder a week when a lab is left half-done.</p>
+          <p class="small" data-email-msg role="status"></p>
+        </div>
       </div>
 
       <div class="track-block-head"><div><p class="eyebrow">By learning path</p><h2>Path progress</h2></div></div>
@@ -202,6 +224,7 @@
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

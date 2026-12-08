@@ -1740,7 +1740,7 @@
       const sb = await getSupabase();
       const [{ data: rows }, { data: prof }] = await Promise.all([
         sb.from("lab_verifications").select("lab_id, method, verified_at"),
-        sb.from("profiles").select("handle, portfolio_public").eq("id", user.id).maybeSingle(),
+        sb.from("profiles").select("handle, portfolio_public, showcase").eq("id", user.id).maybeSingle(),
       ]);
       const { data: certs } = await sb.from("certificates").select("id, provider, level, issued_at");
       if (certs?.length) {
@@ -1759,12 +1759,17 @@
 
       const handle = form.elements.handle;
       const pub = form.elements.public;
+      const show = form.elements.showcase;
       const msg = $("[data-pc-msg]", pcCard);
       const copy = $("[data-pc-copy]", pcCard);
       $("[data-pc-prefix]", pcCard).textContent = portfolioUrl("").replace(/^https?:\/\//, "");
       const fallback = (user.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
       handle.value = prof?.handle || (fallback.length >= 3 ? fallback : "");
       pub.checked = Boolean(prof?.portfolio_public);
+      show.checked = Boolean(prof?.showcase);
+      // The showcase lists public portfolios only.
+      show.addEventListener("change", () => { if (show.checked) pub.checked = true; });
+      pub.addEventListener("change", () => { if (!pub.checked) show.checked = false; });
       const showLink = (h, isPublic) => {
         copy.hidden = !(h && isPublic);
         $("[data-pc-view]", pcCard).href = h ? `portfolio.html?u=${encodeURIComponent(h)}` : "portfolio.html";
@@ -1779,13 +1784,15 @@
           return;
         }
         msg.textContent = "Saving…";
-        const { error } = await sb.from("profiles").update({ handle: h, portfolio_public: pub.checked }).eq("id", user.id);
+        const { error } = await sb.from("profiles").update({ handle: h, portfolio_public: pub.checked, showcase: pub.checked && show.checked }).eq("id", user.id);
         if (error) {
           msg.textContent = error.code === "23505" ? "That address is taken. Try another." : "Could not save. Try again.";
           return;
         }
         handle.value = h;
-        msg.textContent = pub.checked ? "Saved. Your portfolio is public." : "Saved. Your portfolio is private.";
+        msg.textContent = !pub.checked ? "Saved. Your portfolio is private."
+          : show.checked ? "Saved. Your portfolio is public and listed on the showcase."
+          : "Saved. Your portfolio is public.";
         showLink(h, pub.checked);
       });
     })().catch(() => {});
@@ -2966,6 +2973,459 @@ window.onload = function () {
     beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
     beacon.dataset.cfBeacon = JSON.stringify({ token: CFG.cloudflareAnalyticsToken });
     document.head.appendChild(beacon);
+  }
+
+  /* ---------------------------------------------------------------------
+     Lab ratings, verified showcase, cohorts and email settings
+  --------------------------------------------------------------------- */
+
+  const fmtDay = (iso) =>
+    iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+  const daysAgo = (iso) => (iso ? (Date.now() - Date.parse(iso)) / 864e5 : Infinity);
+
+  // Public averages: only labs with at least three ratings, all from
+  // learners who verified the lab. Cached for ten minutes.
+  const RATINGS_KEY = "upepo-ratings";
+  const loadRatings = async () => {
+    try {
+      const c = JSON.parse(sessionStorage.getItem(RATINGS_KEY) || "null");
+      if (c && Date.now() - c.at < 6e5) return c.map;
+    } catch {}
+    const sb = await getSupabase();
+    if (!sb) return {};
+    const { data, error } = await sb.rpc("get_lab_ratings");
+    if (error) return {};
+    const map = Object.fromEntries((data || []).map((r) => [r.lab_id, r]));
+    try { sessionStorage.setItem(RATINGS_KEY, JSON.stringify({ at: Date.now(), map })); } catch {}
+    return map;
+  };
+  const ratingLabel = (r) => `${Number(r.average).toFixed(1)} out of 5 from ${r.ratings} verified learner${r.ratings === 1 ? "" : "s"}`;
+  const paintRatings = (map) => {
+    $$("[data-lab-card]").forEach((card) => {
+      const r = map[card.dataset.labCard];
+      const meta = $(".lab-meta", card);
+      if (!r || !meta || $(".lab-rating", meta)) return;
+      const s = document.createElement("span");
+      s.className = "lab-rating";
+      s.title = ratingLabel(r);
+      s.innerHTML = `<span aria-hidden="true">★</span> ${Number(r.average).toFixed(1)}<span class="sr-only"> stars, ${escapeHTML(ratingLabel(r))}</span>`;
+      meta.insertBefore(s, meta.lastElementChild);
+    });
+    const r = IS_LAB && map[labId];
+    const heroMeta = r && $(".lab-detail-meta");
+    if (heroMeta && !$(".lab-rating", heroMeta)) {
+      const s = document.createElement("span");
+      s.className = "lab-rating";
+      s.innerHTML = `<span aria-hidden="true">★</span> ${Number(r.average).toFixed(1)} · ${r.ratings} ratings from verified learners`;
+      heroMeta.appendChild(s);
+    }
+  };
+  if (AUTH_ENABLED && ($("[data-lab-grid]") || $("[data-lab-card]") || IS_LAB)) {
+    loadRatings().then((map) => {
+      if (!Object.keys(map).length) return;
+      paintRatings(map);
+      // Lab grids re-render as progress changes; keep the stars on them.
+      const main = $("main") || document.body;
+      let queued = false;
+      new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; paintRatings(map); });
+      }).observe(main, { childList: true, subtree: true });
+    });
+  }
+
+  // "Rate this lab": open to signed-in learners once the lab is verified.
+  if (IS_LAB && AUTH_ENABLED && labMeta && !labMeta.comingSoon) {
+    (async () => {
+      const user = await getUser();
+      if (!user) return;
+      const sb = await getSupabase();
+      const sections = $$(":scope > section", labRoot);
+      const anchor =
+        sections.find((s) => $(".eyebrow", s)?.textContent.trim() === "What You Learned") ||
+        $("#exam-practice", labRoot);
+      const box = document.createElement("section");
+      box.className = "lab-detail-section rate-lab";
+      box.id = "rate-lab";
+      if (anchor) anchor.before(box);
+      else labRoot.appendChild(box);
+      const head = `<div class="section-heading"><p class="eyebrow">Your verdict</p><h2>Rate This Lab</h2></div>`;
+
+      const render = async () => {
+        const [{ data: ver }, { data: mine }] = await Promise.all([
+          sb.from("lab_verifications").select("lab_id").eq("user_id", user.id).eq("lab_id", labId).maybeSingle(),
+          sb.from("lab_ratings").select("stars, comment").eq("user_id", user.id).eq("lab_id", labId).maybeSingle(),
+        ]);
+        if (!ver) {
+          box.innerHTML = `${head}<p class="muted">Once Check My Work verifies this lab, you can rate it. Ratings come only from learners who finished the build, so they mean something.</p>`;
+          return;
+        }
+        const stars = mine?.stars || 0;
+        box.innerHTML = `${head}
+          <form class="rate-form" data-rate-form>
+            <fieldset class="star-input">
+              <legend>How useful was this lab?</legend>
+              ${[1, 2, 3, 4, 5].map((n) => `
+                <label class="${n <= stars ? "on" : ""}"><input type="radio" name="stars" value="${n}" ${n === stars ? "checked" : ""} required><span aria-hidden="true">★</span><span class="sr-only">${n} star${n === 1 ? "" : "s"}</span></label>`).join("")}
+            </fieldset>
+            <label for="rate-comment">What would make it better? <span class="muted">(optional, only the Upepo team sees this)</span></label>
+            <textarea id="rate-comment" name="comment" rows="3" maxlength="1000">${escapeHTML(mine?.comment || "")}</textarea>
+            <div class="pc-actions">
+              <button class="button button-primary button-sm" type="submit">${mine ? "Update rating" : "Send rating"}</button>
+              <span class="small" data-rate-msg role="status">${mine ? "Thanks, your rating is saved." : ""}</span>
+            </div>
+          </form>`;
+        const form = $("[data-rate-form]", box);
+        const paint = (v) => $$(".star-input label", form).forEach((l, i) => l.classList.toggle("on", i < v));
+        form.addEventListener("change", (e) => { if (e.target.name === "stars") paint(Number(e.target.value)); });
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const msg = $("[data-rate-msg]", form);
+          const v = Number(form.elements.stars.value);
+          if (!v) { msg.textContent = "Choose from 1 to 5 stars."; return; }
+          msg.textContent = "Saving…";
+          const { error } = await sb.from("lab_ratings").upsert(
+            { user_id: user.id, lab_id: labId, stars: v, comment: form.elements.comment.value.trim() || null, updated_at: new Date().toISOString() },
+            { onConflict: "user_id,lab_id" }
+          );
+          msg.textContent = error ? "Could not save your rating. Try again." : "Thanks, your rating is saved.";
+          if (!error) { try { sessionStorage.removeItem(RATINGS_KEY); } catch {} }
+        });
+      };
+      await render();
+      // Verification can happen while the page is open (Check My Work).
+      let t;
+      labRoot.addEventListener("upepo:progress", () => {
+        if ($("[data-rate-form]", box)) return;
+        clearTimeout(t);
+        t = setTimeout(render, 1500);
+      });
+    })().catch(() => {});
+  }
+
+  // Verified showcase
+  const scRoot = $("[data-showcase]");
+  if (scRoot) {
+    (async () => {
+      const alertEl = $("[data-sc-alert]");
+      const say = (html) => { alertEl.innerHTML = html; alertEl.hidden = false; };
+      const sb = await getSupabase();
+      if (!sb) { say("The showcase appears once accounts are switched on for this site."); return; }
+      const B = await loadBadges();
+      const { data, error } = await sb.rpc("get_showcase", { p_limit: 200 });
+      if (error || !data) { say("The showcase couldn't load. Refresh to try again."); return; }
+      const stats = $("[data-sc-stats]");
+      if (data.builders) {
+        stats.innerHTML = `<span><b>${data.builders}</b> builder${data.builders === 1 ? "" : "s"}</span><span><b>${data.verified_labs}</b> verified lab${data.verified_labs === 1 ? "" : "s"}</span>`;
+        stats.hidden = false;
+      }
+      const grid = $("[data-sc-grid]");
+      const people = (data.people || []).map((p) => ({ ...p, labs: (p.labs || []).map((l) => ({ ...l, lab: labById(l.lab_id) })).filter((l) => l.lab) }));
+      const card = (p) => {
+        const shown = p.labs.slice(0, 8);
+        const more = p.labs.length - shown.length;
+        return `<a class="sc-card" href="portfolio.html?u=${encodeURIComponent(p.handle)}">
+          <div class="sc-id">
+            <span class="avatar">${escapeHTML(initials(p.name || p.handle))}</span>
+            <div><h3>${escapeHTML(p.name || p.handle)}</h3>
+              <p class="small muted">${p.verified} verified lab${p.verified === 1 ? "" : "s"}${p.live ? ` · ${p.live} verified live` : ""} · latest ${escapeHTML(fmtDay(p.latest))}</p></div>
+          </div>
+          ${(p.certificates || []).length ? `<p class="sc-certs">${p.certificates.map((c) => `<span class="pro-chip">🎓 ${escapeHTML(certTitle(B, c))}</span>`).join(" ")}</p>` : ""}
+          <div class="sc-badges">${shown.map((l) => B.labSVG(l.lab, l.method, 46)).join("")}${more > 0 ? `<span class="sc-more">+${more}</span>` : ""}</div>
+          <span class="text-link small">View portfolio →</span>
+        </a>`;
+      };
+      const draw = () => {
+        const want = $("[data-sc-filter]").value;
+        const list = want ? people.filter((p) => p.labs.some((l) => l.lab.provider === want)) : people;
+        grid.innerHTML = list.map(card).join("");
+        if (!people.length) say('No one is listed yet. <a href="dashboard.html#portfolio">Be the first</a>: verify a lab, then turn on the showcase listing on your dashboard.');
+        else if (!list.length) say("No listed builders have verified labs in that area yet.");
+        else alertEl.hidden = true;
+      };
+      $("[data-sc-filter]").addEventListener("change", draw);
+      draw();
+    })().catch(() => {});
+  }
+
+  // Cohorts: the instructor's view, and the page a join link opens.
+  const coRoot = $("[data-cohort-page]");
+  if (coRoot) {
+    (async () => {
+      const alertEl = $("[data-co-alert]");
+      const say = (html, kind = "info") => { alertEl.className = `alert alert-${kind}`; alertEl.innerHTML = html; alertEl.hidden = false; };
+      const params = new URLSearchParams(location.search);
+      const code = (params.get("join") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      if (!AUTH_ENABLED) { say("Cohorts need accounts, which aren't switched on for this site yet."); return; }
+      const user = await getUser();
+      if (!user) {
+        const next = encodeURIComponent(`cohort.html${code ? `?join=${code}` : ""}`);
+        say(`<a href="signin.html?next=${next}">Sign in</a> or <a href="signup.html?next=${next}">create a free account</a> to ${code ? "join this cohort" : "manage your cohorts"}.`);
+        return;
+      }
+      const sb = await getSupabase();
+
+      if (code) {
+        const { data: peek } = await sb.rpc("peek_cohort", { p_code: code });
+        if (!peek) { say("No cohort has that code. Check the link with your instructor: they may have issued a new one.", "error"); return; }
+        $("[data-co-title]").textContent = `Join ${peek.name}`;
+        $("[data-co-lead]").textContent = `${peek.instructor} invited you to follow the labs together.`;
+        if (peek.member) { say(`You're already in <strong>${escapeHTML(peek.name)}</strong>. <a href="dashboard.html#cohorts">Go to your dashboard</a>.`, "success"); return; }
+        const panel = $("[data-co-join]");
+        $("[data-co-join-name]").textContent = peek.name;
+        $("[data-co-join-instructor]").textContent = peek.instructor;
+        panel.hidden = false;
+        $("[data-co-join-btn]").addEventListener("click", async (e) => {
+          e.target.disabled = true;
+          const { data, error } = await sb.rpc("join_cohort", { p_code: code });
+          if (error) { e.target.disabled = false; say(escapeHTML(error.message || "Could not join. Try again."), "error"); return; }
+          panel.hidden = true;
+          say(`You've joined <strong>${escapeHTML(data.name)}</strong>. <a href="labs.html">Pick a lab</a> or <a href="dashboard.html#cohorts">go to your dashboard</a>.`, "success");
+        });
+        return;
+      }
+
+      const { data: mine, error } = await sb.rpc("my_cohorts");
+      if (error || !mine) { say("Your cohorts couldn't load. Refresh to try again.", "error"); return; }
+      if (!mine.teams && !mine.owned.length) { $("[data-co-teams]").hidden = false; return; }
+      $("[data-co-owner]").hidden = false;
+      const newForm = $("[data-co-new]");
+      if (!mine.teams) {
+        newForm.hidden = true;
+        say('Your Teams plan has ended, so you can\'t create new cohorts. Your existing cohorts stay visible. <a href="teams.html">Renew Teams</a>.');
+      }
+      const listEl = $("[data-co-list]");
+      const reportEl = $("[data-co-report]");
+      const inviteUrl = (c) => new URL(`cohort.html?join=${c.join_code}`, location.href).href;
+      let owned = mine.owned;
+
+      const drawList = () => {
+        listEl.innerHTML = owned.length
+          ? owned.map((c) => `
+            <div class="co-item" data-id="${escapeHTML(c.id)}">
+              <div><h3>${escapeHTML(c.name)}</h3>
+                <p class="small muted">${c.members} learner${c.members === 1 ? "" : "s"} · created ${escapeHTML(fmtDay(c.created_at))} · join code <code>${escapeHTML(c.join_code)}</code></p></div>
+              <div class="pc-actions">
+                <button class="button button-primary button-sm" type="button" data-act="report">View progress</button>
+                <button class="button button-secondary button-sm" type="button" data-act="copy">Copy invite link</button>
+                <button class="button button-ghost button-sm" type="button" data-act="rotate">New code</button>
+                <button class="button button-ghost button-sm" type="button" data-act="delete">Delete</button>
+              </div>
+            </div>`).join("")
+          : '<p class="muted">No cohorts yet. Create one, then share its invite link with your learners.</p>';
+      };
+
+      const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const drawReport = (r) => {
+        const checkIds = window.UPEPO_CHECK_IDS || {};
+        const order = new Map(LABS.map((l, i) => [l.id, i]));
+        const labIds = [...new Set(r.members.flatMap((m) => Object.keys(m.labs || {})))]
+          .filter((id) => labById(id))
+          .sort((a, b) => order.get(a) - order.get(b));
+        const lastActive = (m) => Object.values(m.labs || {}).map((x) => x.at).filter(Boolean).sort().pop();
+        const cellFor = (m, id) => {
+          const x = (m.labs || {})[id];
+          const total = (checkIds[id] || []).length;
+          if (!x) return `<td class="co-cell"><span class="sr-only">Not started</span></td>`;
+          const when = x.at ? `, last active ${fmtDay(x.at)}` : "";
+          if (x.v) return `<td class="co-cell is-verified" title="Verified${escapeHTML(when)}">✓<span class="sr-only"> verified</span></td>`;
+          const stuck = daysAgo(x.at) > 7;
+          const label = `${x.b} block${x.b === 1 ? "" : "s"} done, ${x.c} of ${total} checks passed${when}`;
+          return `<td class="co-cell is-started${stuck ? " is-stuck" : ""}" title="${escapeHTML(label)}">${x.c}/${total}<span class="sr-only"> checks passed${stuck ? ", inactive for over a week" : ""}</span></td>`;
+        };
+        const stuckRows = labIds.map((id) => {
+          const started = r.members.filter((m) => (m.labs || {})[id]);
+          const verified = started.filter((m) => m.labs[id].v);
+          const stuck = started.filter((m) => !m.labs[id].v && daysAgo(m.labs[id].at) > 7);
+          return { id, started: started.length, verified: verified.length, stuck: stuck.length };
+        }).filter((s) => s.stuck).sort((a, b) => b.stuck - a.stuck).slice(0, 5);
+        const verifiedTotal = r.members.reduce((n, m) => n + Object.values(m.labs || {}).filter((x) => x.v).length, 0);
+        const active7 = r.members.filter((m) => daysAgo(lastActive(m)) <= 7).length;
+
+        reportEl.innerHTML = `
+          <div class="co-report-head">
+            <div><p class="eyebrow">Progress</p><h2>${escapeHTML(r.name)}</h2></div>
+            <button class="button button-secondary button-sm" type="button" data-co-csv>Download CSV</button>
+          </div>
+          <div class="dash-grid">
+            <div class="kpi"><span>Learners</span><strong>${r.members.length}</strong><small>in this cohort</small></div>
+            <div class="kpi"><span>Active</span><strong>${active7}</strong><small>in the last 7 days</small></div>
+            <div class="kpi"><span>Labs verified</span><strong>${verifiedTotal}</strong><small>across the cohort</small></div>
+            <div class="kpi"><span>Labs in use</span><strong>${labIds.length}</strong><small>started by someone</small></div>
+          </div>
+          ${stuckRows.length ? `<div class="panel co-stuck"><h3>Where people are stuck</h3><ul>${stuckRows.map((s) =>
+            `<li><a href="${escapeHTML(s.id)}.html">${escapeHTML(labById(s.id).title)}</a>: ${s.stuck} learner${s.stuck === 1 ? "" : "s"} started but inactive for over a week (${s.verified} of ${s.started} verified)</li>`).join("")}</ul></div>` : ""}
+          ${r.members.length ? `
+          <div class="co-table-wrap" tabindex="0" role="region" aria-label="Cohort progress by learner and lab">
+            <table class="co-table">
+              <thead><tr><th scope="col">Learner</th><th scope="col">Verified</th><th scope="col">Last active</th>
+                ${labIds.map((id) => { const l = labById(id); return `<th scope="col" class="co-lab" title="${escapeHTML(l.title)}"><a href="${escapeHTML(id)}.html">${escapeHTML((TRACKS[l.provider]?.short || l.provider).replace("Microsoft ", ""))} ${l.num}</a></th>`; }).join("")}
+                <th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+              <tbody>${r.members.map((m) => `
+                <tr><th scope="row"><span class="co-name">${escapeHTML(m.name)}</span><small>${escapeHTML(m.email || "")}</small></th>
+                  <td>${Object.values(m.labs || {}).filter((x) => x.v).length}</td>
+                  <td>${escapeHTML(fmtDay(lastActive(m)) || "–")}</td>
+                  ${labIds.map((id) => cellFor(m, id)).join("")}
+                  <td><button class="button button-ghost button-sm" type="button" data-remove="${escapeHTML(m.user_id)}" aria-label="Remove ${escapeHTML(m.name)} from the cohort">Remove</button></td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted co-legend"><span class="co-key is-verified">✓</span> verified · <span class="co-key is-started">2/3</span> checks passed so far · <span class="co-key is-started is-stuck">1/3</span> inactive for over a week. Learners appear here once they join with your invite link.</p>`
+          : '<p class="muted">No learners yet. Copy the invite link above and share it with your cohort.</p>'}`;
+        reportEl.hidden = false;
+
+        $("[data-co-csv]", reportEl).addEventListener("click", () => {
+          const rows = [["Learner", "Email", "Joined", "Lab", "Lab title", "Blocks done", "Checks passed", "Checks in lab", "Verified", "Last active"]];
+          r.members.forEach((m) => {
+            const ids = Object.keys(m.labs || {}).filter((id) => labById(id));
+            if (!ids.length) rows.push([m.name, m.email, m.joined_at, "", "", "", "", "", "", ""]);
+            ids.forEach((id) => {
+              const x = m.labs[id];
+              rows.push([m.name, m.email, m.joined_at, id, labById(id).title, x.b, x.c, (checkIds[id] || []).length, x.v ? "yes" : "no", x.at || ""]);
+            });
+          });
+          const blob = new Blob([rows.map((row) => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `${r.name.replace(/[^\w-]+/g, "-").toLowerCase()}-progress.csv`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        });
+        current = r;
+      };
+
+      let current = null;
+      reportEl.addEventListener("click", async (e) => {
+          const r = current;
+          const id = r && e.target.closest("[data-remove]")?.dataset.remove;
+          if (!id) return;
+          const m = r.members.find((x) => x.user_id === id);
+          if (!confirm(`Remove ${m?.name || "this learner"} from ${r.name}? Their own progress isn't deleted.`)) return;
+          const { error: err } = await sb.rpc("leave_cohort", { p_cohort: r.id, p_user: id });
+          if (err) { say("Could not remove the learner. Try again.", "error"); return; }
+          openReport(r.id);
+          const c = owned.find((x) => x.id === r.id);
+          if (c) { c.members = Math.max(0, c.members - 1); drawList(); }
+      });
+
+      const openReport = async (id) => {
+        reportEl.hidden = false;
+        reportEl.innerHTML = '<p class="muted">Loading progress…</p>';
+        const { data: r, error: err } = await sb.rpc("cohort_report", { p_cohort: id });
+        if (err || !r) { reportEl.innerHTML = '<p class="muted">Progress couldn\'t load. Try again.</p>'; return; }
+        drawReport(r);
+      };
+
+      listEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        const c = owned.find((x) => x.id === btn.closest("[data-id]").dataset.id);
+        const act = btn.dataset.act;
+        if (act === "report") { await openReport(c.id); reportEl.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        if (act === "copy") copyText(inviteUrl(c), btn);
+        if (act === "rotate") {
+          if (!confirm(`Issue a new join code for ${c.name}? The old invite link stops working. Learners already in the cohort stay in it.`)) return;
+          const { data: newCode, error: err } = await sb.rpc("rotate_cohort_code", { p_cohort: c.id });
+          if (!err && newCode) { c.join_code = newCode; drawList(); }
+        }
+        if (act === "delete") {
+          if (!confirm(`Delete ${c.name}? Learners keep their own progress, but you'll no longer see it here.`)) return;
+          const { error: err } = await sb.rpc("delete_cohort", { p_cohort: c.id });
+          if (!err) { owned = owned.filter((x) => x.id !== c.id); drawList(); reportEl.hidden = true; }
+        }
+      });
+
+      newForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = newForm.elements.name.value.trim();
+        if (name.length < 3) return;
+        const { data: c, error: err } = await sb.rpc("create_cohort", { p_name: name });
+        if (err || !c) { say(escapeHTML(err?.message || "Could not create the cohort."), "error"); return; }
+        owned = [{ ...c, members: 0 }, ...owned];
+        newForm.reset();
+        drawList();
+        say(`Created <strong>${escapeHTML(c.name)}</strong>. Share its invite link: <code>${escapeHTML(inviteUrl(c))}</code>`, "success");
+      });
+
+      drawList();
+      if (owned.length === 1) openReport(owned[0].id);
+    })().catch(() => {});
+  }
+
+  // Dashboard: cohorts you're in, and email settings.
+  const settings = $("[data-dash-settings]");
+  if (settings && AUTH_ENABLED) {
+    (async () => {
+      const user = await getUser();
+      if (!user) return;
+      const sb = await getSupabase();
+      settings.hidden = false;
+
+      const emailToggle = $("[data-email-toggle]");
+      const emailMsg = $("[data-email-msg]");
+      const { data: prof } = await sb.from("profiles").select("email_opt_out").eq("id", user.id).maybeSingle();
+      emailToggle.checked = !prof?.email_opt_out;
+      emailToggle.addEventListener("change", async () => {
+        emailMsg.textContent = "Saving…";
+        const { error } = await sb.from("profiles").update({ email_opt_out: !emailToggle.checked }).eq("id", user.id);
+        emailMsg.textContent = error ? "Could not save. Try again." : emailToggle.checked ? "Progress emails are on." : "Progress emails are off.";
+      });
+
+      const listEl = $("[data-cc-list]");
+      const msg = $("[data-cc-msg]");
+      const draw = async () => {
+        const { data: mine } = await sb.rpc("my_cohorts");
+        if (!mine) return;
+        $("[data-cc-run]").hidden = !(mine.teams || mine.owned.length);
+        listEl.innerHTML = mine.joined.map((c) => `
+          <li><span><strong>${escapeHTML(c.name)}</strong><small>Run by ${escapeHTML(c.instructor)}, who can see your lab progress</small></span>
+            <button class="button button-ghost button-sm" type="button" data-leave="${escapeHTML(c.id)}" data-name="${escapeHTML(c.name)}">Leave</button></li>`).join("");
+      };
+      listEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-leave]");
+        if (!btn) return;
+        if (!confirm(`Leave ${btn.dataset.name}? Your instructor will no longer see your progress.`)) return;
+        const { error } = await sb.rpc("leave_cohort", { p_cohort: btn.dataset.leave });
+        msg.textContent = error ? "Could not leave. Try again." : `You've left ${btn.dataset.name}.`;
+        draw();
+      });
+      $("[data-cc-join]").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = e.target.elements.code.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (code.length !== 8) { msg.textContent = "Join codes are 8 letters and numbers."; return; }
+        // The join page shows what the instructor will see before joining.
+        location.href = `cohort.html?join=${code}`;
+      });
+      draw();
+    })().catch(() => {});
+  }
+
+  // Unsubscribe link from an email
+  const unsubRoot = $("[data-unsubscribe]");
+  if (unsubRoot) {
+    const params = new URLSearchParams(location.search);
+    const u = params.get("u") || "";
+    const t = params.get("t") || "";
+    const alertEl = $("[data-unsub-alert]");
+    const say = (text, kind) => { alertEl.className = `alert alert-${kind}`; alertEl.textContent = text; alertEl.hidden = false; };
+    if (!u || !t || !CFG.supabaseUrl) {
+      $("[data-unsub-actions]").hidden = true;
+      say("This page needs the link from one of our emails. You can also turn emails off on your dashboard.", "info");
+    }
+    $("[data-unsub-btn]").addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try {
+        const res = await fetch(`${CFG.supabaseUrl}/functions/v1/learner-emails?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`, { method: "POST" });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || "failed");
+        $("[data-unsub-actions]").hidden = true;
+        say("Done. We won't send you progress emails any more.", "success");
+      } catch (err) {
+        e.target.disabled = false;
+        say(err.message && err.message !== "failed" ? err.message : "That didn't work. Try again, or turn emails off on your dashboard.", "error");
+      }
+    });
   }
 
   // Footer year

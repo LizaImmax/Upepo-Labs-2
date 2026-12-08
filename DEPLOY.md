@@ -96,7 +96,78 @@ verified all ten Foundational labs of a cloud (re-run `schema.sql` for the
 a print-ready A4 landscape PDF. The name printed is the learner's profile
 name, so remind learners to set their full name.
 
-## 6. Cloudflare
+## 6. Learner emails, ratings, showcase and cohorts
+
+Re-run `supabase/schema.sql` first. It adds `lab_ratings`, `cohorts`,
+`cohort_members`, `email_log`, the `showcase` and `email_opt_out` profile
+columns, and the functions behind them.
+
+**Lab ratings** need nothing else. Only learners whose lab is verified can
+rate it, and a lab shows its average (on its page and on lab cards) once it
+has three ratings. Comments are private: read them in Table editor →
+`lab_ratings`.
+
+**Verified showcase** (`showcase.html`) needs nothing else. It lists learners
+who turned on both a public portfolio and the showcase listing on their
+dashboard, and who have at least one verified lab.
+
+**Cohorts** (`cohort.html`) are for the Teams plan: a profile with
+`tier = 'premium'` can create cohorts. To give a training partner access by
+hand, set their `tier` to `premium` (and `tier_expires_at` if it should end).
+Learners join from an invite link (`cohort.html?join=CODE`) with a free
+account, and see exactly what the instructor will see before they join.
+
+**Learner emails** are sent by the `learner-emails` Edge Function through
+[Resend](https://resend.com) (free for up to 3,000 emails a month, 100 a day).
+In Resend, verify the domain you'll send from and create an API key. Then:
+
+```bash
+supabase functions deploy learner-emails --no-verify-jwt
+supabase secrets set RESEND_API_KEY=re_...
+supabase secrets set EMAIL_SECRET=$(openssl rand -hex 32)
+supabase secrets set EMAIL_FROM="Upepo Labs <labs@your-domain>"
+# Optional
+supabase secrets set EMAIL_REPLY_TO=labs@your-domain SITE_URL=https://<your-domain>
+```
+
+`--no-verify-jwt` is needed because the callers are pg_cron and mail
+clients, not signed-in learners: sending needs `EMAIL_SECRET`, and each
+unsubscribe link carries a token signed with it.
+
+Preview what is due without sending anything:
+
+```bash
+curl -s -X POST https://<project-ref>.supabase.co/functions/v1/learner-emails \
+  -H "x-cron-secret: <EMAIL_SECRET>" -H "content-type: application/json" \
+  -d '{"dry_run": true}'
+```
+
+Then run it every hour. In the Supabase dashboard, enable the `pg_cron` and
+`pg_net` extensions (Database → Extensions) and run this in the SQL editor:
+
+```sql
+select cron.schedule('learner-emails', '17 * * * *', $$
+  select net.http_post(
+    url := 'https://<project-ref>.supabase.co/functions/v1/learner-emails',
+    headers := jsonb_build_object('x-cron-secret', '<EMAIL_SECRET>', 'content-type', 'application/json'),
+    body := '{}'::jsonb)
+$$);
+```
+
+What goes out (each person gets at most one email per run):
+
+| Email | When |
+|---|---|
+| Welcome | Within 7 days of signing up, once the email address is confirmed |
+| Certificate | When a certificate is issued |
+| Lab verified | Labs verified since the last one; at most one a day |
+| Reminder | A lab started 3 to 14 days ago, untouched for 3 days and not verified; once per lab, at most one a week |
+
+Learners turn emails off on their dashboard, or with the link at the foot of
+every email (`unsubscribe.html`). Emails carry one-click unsubscribe headers,
+so Gmail and Outlook show their own unsubscribe button too.
+
+## 7. Cloudflare
 
 1. In `wrangler.jsonc`, set `vars.SUPABASE_URL` and `vars.SUPABASE_ANON_KEY`
    (the same public values as `config.js`).

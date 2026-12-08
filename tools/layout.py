@@ -40,7 +40,7 @@ SKIP = {"donation-portal.html", "donation-portal-lb.html", "donation-portal-late
 SITE = re.search(r'siteUrl:\s*"([^"]+)"', (ROOT / "config.js").read_text(encoding="utf-8")).group(1).rstrip("/")
 
 # Pages that should not appear in search results.
-NOINDEX = {"404.html", "signin.html", "signup.html", "dashboard.html", "portfolio.html", "certificate.html", "github.html"}
+NOINDEX = {"404.html", "signin.html", "signup.html", "dashboard.html", "portfolio.html", "certificate.html", "github.html", "cohort.html", "unsubscribe.html"}
 
 LABS = {
     lab["id"]: lab
@@ -232,6 +232,7 @@ FOOTER = """
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

@@ -78,11 +78,12 @@ python3 tools/labbuild.py && python3 tools/exam.py && python3 tools/checks.py &&
 ## Deploying
 
 See [DEPLOY.md](DEPLOY.md) for Supabase, Flutterwave, GitHub sign-in,
-certificates and Cloudflare, step by step.
+certificates, learner emails, cohorts and Cloudflare, step by step.
 
 Keep secrets out of the repository: the Supabase URL and anon key in
 `config.js` are public by design, but service keys, the Flutterwave secret
-and the Anthropic API key belong only in Supabase function secrets.
+the Anthropic API key, the Resend API key and the email secret belong only in
+Supabase function secrets.
 
 ## Trademarks
 
