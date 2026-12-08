@@ -14,6 +14,13 @@ PROVIDER = {
     "azure": {"name": "Microsoft Azure", "short": "Azure", "prefix": "azure-lab-", "label": "Azure Lab", "page": "azure.html"},
     "gcp": {"name": "Google Cloud", "short": "GCP", "prefix": "gcp-lab-", "label": "GCP Lab", "page": "gcp.html"},
 }
+CATEGORIES = {
+    "security": "Security", "kubernetes": "Kubernetes", "multicloud": "Multicloud", "ai": "AI",
+    "data": "Data", "devops": "DevOps", "apis": "APIs", "salesforce": "Salesforce",
+}
+for _key, _label in CATEGORIES.items():
+    PROVIDER[_key] = {"name": _label, "short": _label, "prefix": f"{_key}-lab-", "label": f"{_label} Lab",
+                      "page": f"categories.html#{_key}"}
 
 
 def evidence(items, n):

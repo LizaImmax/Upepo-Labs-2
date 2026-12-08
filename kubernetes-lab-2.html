@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kubernetes Lab 2 - The Database That Forgot Everything | Upepo Labs</title>
+<meta name="description" content="A scenario-based Kubernetes lab: see an ephemeral database lose its data, then run PostgreSQL as a StatefulSet with a persistent volume, Secrets and ConfigMaps, a namespace with a ResourceQuota and LimitRange, and a NodePort web console.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/kubernetes-lab-2">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/kubernetes-lab-2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Lab 2 - The Database That Forgot Everything | Upepo Labs">
+<meta property="og:description" content="A scenario-based Kubernetes lab: see an ephemeral database lose its data, then run PostgreSQL as a StatefulSet with a persistent volume, Secrets and ConfigMaps, a namespace with a ResourceQuota and LimitRange, and a NodePort web console.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Kubernetes Lab 2 - The Database That Forgot Everything", "description": "A school portal loses every record when its database pod restarts. Give it persistent storage, move its password into a Secret and settings into a ConfigMap, and fence the team into a namespace with quotas.", "url": "https://upepo-labs-2.immaxliza.workers.dev/kubernetes-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["StatefulSets", "Persistent volumes", "Secrets"], "about": "Kubernetes", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="kubernetes">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="kubernetes-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational plan • Kubernetes • State, Config &amp; Namespaces</p>
+<h1>Kubernetes Lab 2: The Database That Forgot Everything</h1>
+<p class="hero-text">An online tutoring platform runs its database in a Kubernetes pod, and every time the pod restarts, every student's record disappears. Prove why, then give the database storage that outlives its pod, move its password out of the manifest, and give the team a namespace with limits so one mistake can't starve everyone else.</p>
+<p class="hero-text"><em>Maps to Certified Kubernetes Application Developer (CKAD) and Certified Kubernetes Administrator (CKA): StatefulSets, PersistentVolumeClaims, ConfigMaps, Secrets, namespaces, ResourceQuotas and LimitRanges</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 100–120 Minutes</span>
+<span>💰 Free: Docker, kind and kubectl on your own computer or a free GitHub Codespace</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Kubernetes Lab 1 (Deployments and Services). Lab 1's API kept no data, so any pod could be thrown away. Today's database must keep its data no matter which pod is running.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Docker, kind and kubectl installed (see Kubernetes Lab 1, <em>Before You Start</em>), or a free GitHub Codespace</span></label>
+<label><input type="checkbox"><span>About 4 GB of free memory</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. Everything runs in a kind cluster on your machine</span></label>
+<label><input type="checkbox"><span>About 2 hours</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>A Cluster With a Door Open</h2></div>
+<p>This cluster maps port 8080 on your machine to port 30080 inside the cluster, so you can open the web console in Block 6 in your browser.</p>
+<pre>mkdir -p ~/elimu &amp;&amp; cd ~/elimu
+cat &gt; kind.yaml &lt;&lt;'EOF'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+EOF
+kind create cluster --name elimu --config kind.yaml
+kubectl get storageclass</pre>
+<div class="info-card"><p>💡 kind comes with a storage class called <code>standard</code> that creates volumes as folders on the node. Cloud clusters have their own (for example gp3 disks on EKS, managed disks on AKS, persistent disks on GKE); the manifests stay the same.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Cattle, Pets and Data</h2></div>
+<p class="hero-text">Kubernetes was designed first for <em>stateless</em> apps: any copy can be thrown away and replaced, like the API in Lab 1. Databases are different. Their whole job is to remember. A pod's own filesystem disappears with the pod, so a database that writes there loses everything on every restart, reschedule or upgrade.</p>
+<p class="hero-text">Kubernetes solves this with <strong>persistent volumes</strong> that live independently of pods, and <strong>StatefulSets</strong> that give each database pod a stable name and its own volume. Many teams still choose a managed database service (RDS, Azure Database, Cloud SQL) for production; but whether you run the database or connect to one, the same building blocks, Secrets for passwords, ConfigMaps for settings and namespaces with quotas, apply to every app.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Elimu Online's Monday Mornings</h2></div>
+<div class="scenario-card">
+<p>Elimu Online runs evening revision classes for KCSE candidates in Kisumu and Nakuru. Its developer, Otieno, moved the app to Kubernetes last month, including a PostgreSQL database in a simple Deployment, copied from a blog post.</p>
+<p>Twice now, after a node update over the weekend, tutors have arrived on Monday to find every student's progress gone. The database password is also written in plain text in the YAML, which is in a shared folder the whole team can read. And last week a tutor's experimental job used all the cluster's memory and took the database down with it.</p>
+<p>The co-founder, Grace Achieng, wants three things: <em>"Data that survives restarts, a password that isn't sitting in a file, and a fence around our project so nobody else's mistake can take us down."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Lose It, Keep It, Lock It, Fence It</h2></div>
+<div class="success-card">Create an <code>elimu</code> namespace with a ResourceQuota, show the current Deployment losing data on restart, move the password into a Secret and settings into a ConfigMap, run PostgreSQL as a StatefulSet with a persistent volume (and fix the quota error it hits), prove the data survives deleting the pod and even the StatefulSet, then publish a web console on a NodePort.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Why does a database need different treatment from a stateless API?</li>
+<li>What's the difference between a Secret and a ConfigMap, and is a Secret actually secret?</li>
+<li>What happens to a volume when the pod using it is deleted? When the StatefulSet is deleted?</li>
+<li>How do you stop one team's workload from using the whole cluster?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Kubernetes for Stateful Apps</h2></div>
+<ul class="feature-list">
+<li><strong>Namespace</strong>: a named section of a cluster; names, quotas and permissions are scoped to it.</li>
+<li><strong>ResourceQuota</strong>: limits the total CPU, memory, storage and object counts a namespace can use.</li>
+<li><strong>LimitRange</strong>: default and maximum resources for each container in a namespace.</li>
+<li><strong>ConfigMap / Secret</strong>: key-value settings injected into pods as environment variables or files; Secrets are meant for sensitive values.</li>
+<li><strong>PersistentVolumeClaim (PVC)</strong>: a request for storage that a storage class fulfils with a PersistentVolume.</li>
+<li><strong>StatefulSet</strong>: like a Deployment, but each pod has a fixed name (<code>elimu-db-0</code>) and its own PVC that it gets back after any restart.</li>
+<li><strong>NodePort Service</strong>: exposes a Service on a fixed port on every node.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>On the managed services: EKS uses EBS volumes through the EBS CSI driver, AKS uses Azure Disks, GKE uses Persistent Disks. For secrets, all three can sync from a cloud vault (Secrets Manager, Key Vault, Secret Manager) into Kubernetes.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Stateless / stateful</strong>: an app that keeps no data of its own, versus one whose data must survive</li>
+<li><strong>Ephemeral storage</strong>: a container's own filesystem, deleted with the pod</li>
+<li><strong>Storage class</strong>: the kind of storage to create for a claim, and how</li>
+<li><strong>Bound</strong>: a PVC that has been matched to a real volume</li>
+<li><strong>Headless Service</strong>: a Service with no virtual IP (<code>clusterIP: None</code>) that gives each StatefulSet pod its own DNS name</li>
+<li><strong>Base64</strong>: an encoding, not encryption: anyone can decode it</li>
+<li><strong>Requests and limits</strong>: the resources a container is guaranteed, and the most it may use</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ kind cluster "elimu"            your browser ── localhost:8080 ──┐
+ └─ namespace elimu  (ResourceQuota elimu-quota, LimitRange elimu-defaults)
+     ├─ ConfigMap elimu-config  (POSTGRES_DB, PGDATA)
+     ├─ Secret    elimu-db      (POSTGRES_PASSWORD)
+     ├─ StatefulSet elimu-db ── Pod elimu-db-0 ── PVC data-elimu-db-0 ── volume (survives pods)
+     │      └─ headless Service elimu-db (DNS: elimu-db-0.elimu-db)
+     └─ Deployment console (Adminer) ── Service console (NodePort 30080) ◀───┘
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Where Does the Data Live?</h2></div>
+<table>
+<thead><tr><th>Setup</th><th>Pod restarted</th><th>Pod moved to another node</th><th>Workload deleted</th></tr></thead>
+<tbody>
+<tr><td>Deployment, no volume (today)</td><td>Data lost</td><td>Data lost</td><td>Data lost</td></tr>
+<tr><td>StatefulSet + PVC</td><td>Kept</td><td>Kept (if the volume can move)</td><td>Kept: PVCs aren't deleted with the StatefulSet</td></tr>
+<tr><td>Managed database outside the cluster</td><td>Kept</td><td>Kept</td><td>Kept</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> in Kubernetes, pods are temporary by design. Anything that must survive has to live somewhere a pod doesn't own: a volume, or a service outside the cluster.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Otieno says "the database runs in a container, so it's in Kubernetes, so it's safe". Explain to Grace why that isn't enough.</span>
+<textarea data-doc-title="Checkpoint 1 - Where Does the Data Live?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Namespace</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Lose data</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Secret</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>StatefulSet</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Persist</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Console</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>A Namespace With a Fence</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Grace's third wish first: a namespace for Elimu with a quota, so the team's workloads can't use more than their share. Setting the fence first also means every later step must respect it, which is how real clusters work.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the namespace and quota, and make it your default namespace:</li>
+</ol>
+<pre>kubectl create namespace elimu
+cat &gt; quota.yaml &lt;&lt;'EOF'
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: elimu-quota, namespace: elimu }
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.cpu: "2"
+    limits.memory: 2Gi
+    requests.storage: 5Gi
+    persistentvolumeclaims: "3"
+    pods: "10"
+EOF
+kubectl apply -f quota.yaml
+kubectl config set-context --current --namespace elimu
+kubectl describe quota elimu-quota</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Name:                   elimu-quota
+Namespace:              elimu
+Resource                Used  Hard
+--------                ----  ----
+limits.cpu              0     2
+limits.memory           0     2Gi
+pods                    0     10
+…</pre>
+</div>
+<div class="success-card">✅ Check: The quota exists in the <code>elimu</code> namespace with everything at 0 used.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ Explain how this quota would have stopped last week's runaway job from taking down the database.</span>
+<textarea data-doc-title="Block 1 - Why a quota?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Watch the Data Disappear</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Before fixing anything, prove the problem. Run the database the way Otieno did, as a Deployment with no volume and the password written in the manifest, add some students, restart the pod, and look again.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Deploy the database as it is today:</li>
+</ol>
+<pre>cat &gt; db-deployment.yaml &lt;&lt;'EOF'
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: old-db }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: old-db } }
+  template:
+    metadata: { labels: { app: old-db } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_PASSWORD, value: "elimu2026" }   # the problem
+            - { name: POSTGRES_DB, value: elimu }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+EOF
+kubectl apply -f db-deployment.yaml
+kubectl rollout status deployment/old-db</pre>
+<ol start="2">
+<li>Add three students, then restart the pod and count again:</li>
+</ol>
+<pre>POD=$(kubectl get pod -l app=old-db -o name)
+sleep 5
+kubectl exec $POD -- psql -U postgres -d elimu -c "CREATE TABLE students(id serial PRIMARY KEY, name text, form int);
+  INSERT INTO students(name, form) VALUES ('Akinyi',4),('Kamau',4),('Wekesa',3);"
+kubectl exec $POD -- psql -U postgres -d elimu -c "SELECT count(*) FROM students;"
+kubectl delete $POD
+kubectl rollout status deployment/old-db; sleep 5
+kubectl exec $(kubectl get pod -l app=old-db -o name) -- psql -U postgres -d elimu -c "SELECT count(*) FROM students;"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre> count
+-------
+     3
+…
+ERROR:  relation "students" does not exist</pre>
+</div>
+<div class="success-card">✅ Check: After the restart, the <code>students</code> table doesn't exist at all: every record is gone. (If <code>psql</code> says <em>the database system is starting up</em>, wait a few seconds and run the command again.)</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the count of 3, then the error after the restart</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Move the Password Into a Secret</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The password is in a YAML file that anyone with the folder can read, and that will end up in Git. Put it in a Secret and the settings in a ConfigMap, then look closely at what a Secret actually protects.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the Secret from a random password, and the ConfigMap:</li>
+</ol>
+<pre>kubectl create secret generic elimu-db --from-literal=POSTGRES_PASSWORD="$(openssl rand -base64 18)"
+kubectl create configmap elimu-config --from-literal=POSTGRES_DB=elimu --from-literal=PGDATA=/var/lib/postgresql/data/pgdata
+kubectl get secret elimu-db -o yaml | grep POSTGRES_PASSWORD</pre>
+<ol start="2">
+<li>Now decode it:</li>
+</ol>
+<pre>kubectl get secret elimu-db -o jsonpath='{.data.POSTGRES_PASSWORD}' | base64 -d; echo</pre>
+<ol start="3">
+<li>Remove the old Deployment:</li>
+</ol>
+<pre>kubectl delete -f db-deployment.yaml</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>  POSTGRES_PASSWORD: SDd4Zk1xUjJ0…
+H7xfMqR2t…</pre>
+</div>
+<div class="success-card">✅ Check: The Secret exists, and you were able to decode its value with one command.</div>
+<div class="warning-card"><strong>⚠️ A Secret is not encrypted by default</strong><p>Kubernetes stores Secrets base64-encoded, which anyone can decode. What makes them safer than a value in YAML is that they're kept out of your manifests and Git, and that access to them can be restricted with RBAC (for example, tutors can see pods but not Secrets). In production, also turn on encryption at rest for Secrets, or sync them from a cloud vault.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ Explain to Grace what moving the password into a Secret does and doesn't protect against.</span>
+<textarea data-doc-title="Block 3 - What a Secret protects"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Run PostgreSQL as a StatefulSet (and Fix the Quota Error)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A StatefulSet gives the database pod a stable name, <code>elimu-db-0</code>, and a PersistentVolumeClaim from its <code>volumeClaimTemplates</code> that follows it through every restart. The manifest below came from a teammate and is missing something the namespace's quota requires. This is the debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Apply the StatefulSet and its headless Service:</li>
+</ol>
+<pre>cat &gt; db.yaml &lt;&lt;'EOF'
+apiVersion: v1
+kind: Service
+metadata: { name: elimu-db }
+spec:
+  clusterIP: None
+  selector: { app: elimu-db }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: elimu-db }
+spec:
+  serviceName: elimu-db
+  replicas: 1
+  selector: { matchLabels: { app: elimu-db } }
+  template:
+    metadata: { labels: { app: elimu-db } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom:
+            - secretRef: { name: elimu-db }
+            - configMapRef: { name: elimu-config }
+          ports: [{ containerPort: 5432 }]
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }
+EOF
+kubectl apply -f db.yaml
+sleep 15; kubectl get statefulset,pods</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>NAME                        READY   AGE
+statefulset.apps/elimu-db   0/1     15s</pre><p>No pod appears at all.</p>
+</div>
+<div class="success-card">✅ Check: The StatefulSet is stuck at <code>0/1</code> with no pod. Find out why below.</div>
+<div class="debug-card"><strong>🔍 Debug: where is the pod?</strong>
+<pre>kubectl describe statefulset elimu-db | tail -5</pre>
+<p>The events say something like <code>create Pod elimu-db-0 in StatefulSet elimu-db failed error: pods "elimu-db-0" is forbidden: failed quota: elimu-quota: must specify limits.cpu for: postgres; limits.memory…</code>. When a namespace has a CPU or memory quota, every container must declare requests and limits, or Kubernetes refuses to create it. You could add them to this one manifest, but the next teammate will hit the same wall. Give the namespace sensible defaults instead:</p>
+<pre>cat &gt; limits.yaml &lt;&lt;'EOF'
+apiVersion: v1
+kind: LimitRange
+metadata: { name: elimu-defaults }
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 100m, memory: 256Mi }
+      default: { cpu: 500m, memory: 512Mi }
+      max: { cpu: "1", memory: 1Gi }
+EOF
+kubectl apply -f limits.yaml
+kubectl delete pod elimu-db-0 --ignore-not-found
+kubectl rollout restart statefulset elimu-db
+sleep 30; kubectl get statefulset,pods,pvc</pre>
+<p>Now <code>elimu-db-0</code> is <code>Running</code> and the claim <code>data-elimu-db-0</code> is <code>Bound</code>. A LimitRange only applies to pods created after it, which is why the pod had to be created again.</p></div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Grace asks: "Did the fence just get in our way?" Yes, on purpose: it stopped a container with no limits, exactly the kind that took the database down last week. The LimitRange makes doing the right thing the default.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the StatefulSet 1/1, pod Running and PVC Bound</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Prove the Data Survives</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Repeat the test that failed in Block 2. Then go further: delete the whole StatefulSet and create it again. The claim isn't deleted with the StatefulSet, so the new pod gets the same volume and the same data.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Add the students, delete the pod, and count:</li>
+</ol>
+<pre>kubectl exec elimu-db-0 -- psql -U postgres -d elimu -c "CREATE TABLE students(id serial PRIMARY KEY, name text, form int);
+  INSERT INTO students(name, form) VALUES ('Akinyi',4),('Kamau',4),('Wekesa',3);"
+kubectl delete pod elimu-db-0
+kubectl wait --for=condition=Ready pod/elimu-db-0 --timeout=120s
+kubectl exec elimu-db-0 -- psql -U postgres -d elimu -c "SELECT count(*) FROM students;"</pre>
+<ol start="2">
+<li>Now delete the StatefulSet itself, and recreate it:</li>
+</ol>
+<pre>kubectl delete statefulset elimu-db
+kubectl get pvc
+kubectl apply -f db.yaml
+kubectl wait --for=condition=Ready pod/elimu-db-0 --timeout=120s
+kubectl exec elimu-db-0 -- psql -U postgres -d elimu -c "SELECT name, form FROM students;"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre> count
+-------
+     3
+…
+NAME              STATUS   VOLUME     CAPACITY   ACCESS MODES   STORAGECLASS
+data-elimu-db-0   Bound    pvc-7f3a…  1Gi        RWO            standard
+…
+  name  | form
+--------+------
+ Akinyi |    4
+ Kamau  |    4
+ Wekesa |    3</pre>
+</div>
+<div class="success-card">✅ Check: The three students are still there after deleting the pod and after deleting and recreating the StatefulSet.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ The data survived two kinds of deletion. Name one action that would still destroy it, and how Elimu should protect against that (hint: backups).</span>
+<textarea data-doc-title="Block 5 - What would delete the data?"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Give Tutors a Web Console</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Tutors need to look at student records without kubectl. Run Adminer, a small open-source database web console, and publish it on a NodePort. It reaches the database by its Service name, and it gets its CPU and memory from the LimitRange without declaring any.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Deploy the console and a NodePort Service on port 30080 (mapped to 8080 on your machine):</li>
+</ol>
+<pre>kubectl create deployment console --image=adminer:latest --port 8080
+cat &gt; console-svc.yaml &lt;&lt;'EOF'
+apiVersion: v1
+kind: Service
+metadata: { name: console }
+spec:
+  type: NodePort
+  selector: { app: console }
+  ports: [{ port: 8080, targetPort: 8080, nodePort: 30080 }]
+EOF
+kubectl apply -f console-svc.yaml
+kubectl rollout status deployment/console
+kubectl get service console
+kubectl describe quota elimu-quota | sed -n '1,14p'</pre>
+<ol start="2">
+<li>Open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> (in a Codespace, use the forwarded port 8080). Sign in with System <strong>PostgreSQL</strong>, Server <strong>elimu-db</strong>, Username <strong>postgres</strong>, the password from Block 3, Database <strong>elimu</strong>, and open the <code>students</code> table.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>NAME      TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+console   NodePort   10.96.141.7    &lt;none&gt;        8080:30080/TCP   20s</pre>
+</div>
+<div class="success-card">✅ Check: The console opens in your browser, connects to <code>elimu-db</code>, and shows the three students; <code>describe quota</code> shows the namespace's usage counting both pods.</div>
+<div class="warning-card"><strong>⚠️ Not for the internet</strong><p>A NodePort on a laptop is fine for learning. A real database console should sit behind sign-in on a private network, never on a public port.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the students table in the web console</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Docker, kind, kubectl, PostgreSQL, Adminer</td><td>This lab</td><td>$0.00</td></tr>
+<tr><td>GitHub Codespace (optional)</td><td>About 2 hours</td><td>$0.00 (within the free monthly hours)</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>On a managed cluster, a 1 GB persistent disk costs a few cents a month. A managed PostgreSQL service starts at roughly $10 to $30 a month and adds automatic backups and failover. Twice losing every student's progress cost Elimu tutors' time and parents' trust.</p>
+</div>
+<label class="doc-card"><span>✍️ Should Elimu keep running PostgreSQL in its cluster, or move to a managed database? Estimate both and argue your choice.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. What exactly makes the StatefulSet's data survive where the Deployment's didn't?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Why was it better to add a LimitRange than to add resources to the one manifest that failed?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. If base64 isn't encryption, what does a Secret buy you over a plain value in YAML?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. Would you run a production database for paying customers in this cluster? What would you need first?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write a short note to Grace on her three wishes: whether each is now met, and what's still missing (for example, backups). Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Kubernetes Lab 2</h2></div>
+<div class="architecture-card">
+<pre>
+ namespace elimu
+ ├─ ResourceQuota elimu-quota + LimitRange elimu-defaults
+ ├─ ConfigMap elimu-config, Secret elimu-db
+ ├─ StatefulSet elimu-db (1 replica) ── PVC data-elimu-db-0 (1Gi, Bound)
+ ├─ headless Service elimu-db
+ └─ Deployment console (Adminer) ── NodePort 30080 → localhost:8080
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned why pods lose data, how StatefulSets and PersistentVolumeClaims keep it, how to inject Secrets and ConfigMaps with envFrom (and what Secrets really protect), how ResourceQuotas and LimitRanges fence a namespace, how to read StatefulSet events to fix a quota rejection, and how to expose a Service on a NodePort.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Grace what you changed, what you proved, and the next steps before trusting it with real student data.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> nothing here backs the data up: a deleted claim, a corrupted volume or a bad DELETE statement would still lose it.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Back It Up With a CronJob</h2></div>
+<div class="info-card">
+<p>Write a Kubernetes <code>CronJob</code> in the <code>elimu</code> namespace that runs every hour with the <code>postgres:16-alpine</code> image and runs <code>pg_dump -h elimu-db -U postgres elimu</code> into a file on a second PVC called <code>backups</code> (password from the same Secret). Trigger it once with <code>kubectl create job --from=cronjob/…</code>, drop the table, and restore from the dump.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Certified Kubernetes Application Developer (CKAD) / CKA</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="kubernetes-lab-2">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A PostgreSQL pod managed by a Deployment loses its data whenever it restarts. What is the BEST fix in Kubernetes?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increase replicas to 3</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Store the data in a ConfigMap</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Run it as a StatefulSet with a volumeClaimTemplate so each pod has its own persistent volume</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use a NodePort Service</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> StatefulSets give pods stable identities and their own PersistentVolumeClaims, so data outlives the pod.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A namespace has a ResourceQuota on limits.cpu. A StatefulSet whose container declares no resources creates no pods. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>With a CPU or memory quota, containers must declare limits (or get defaults from a LimitRange)</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The headless Service is missing</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The storage class is missing</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>StatefulSets are not allowed in namespaces with quotas</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Quota admission rejects pods without the constrained resources; a LimitRange can supply defaults.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which statement about Kubernetes Secrets is TRUE by default?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Values are base64-encoded, so access should be restricted with RBAC and encryption at rest enabled</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Secrets are stored only on the node running the pod</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Secrets cannot be read with kubectl</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Values are encrypted with a key only the pod knows</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Base64 is an encoding, not encryption; protection comes from RBAC, encryption at rest and external secret stores.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> You delete a StatefulSet that used volumeClaimTemplates. What happens to its PersistentVolumeClaims by default?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>They move to the default namespace</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>They are deleted immediately</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>They are converted to ConfigMaps</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>They remain, and a recreated StatefulSet's pods reuse them</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> PVCs created from volumeClaimTemplates are retained by default, protecting data from accidental workload deletion.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> How can a pod receive every key in a ConfigMap and a Secret as environment variables without listing each key?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>envFrom with configMapRef and secretRef</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>initContainers</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>volumeMounts</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A NodePort Service</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> envFrom imports all key-value pairs from the referenced ConfigMap or Secret as environment variables.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the cluster, which removes everything in it including the volumes: <code>kind delete cluster --name elimu</code></li>
+<li>Delete the folder: <code>rm -rf ~/elimu</code></li>
+<li>If you used a Codespace, stop it</li>
+</ol>
+<div class="success-card">✅ Check: <code>kind get clusters</code> doesn't list <code>elimu</code>.</div>
+<div class="info-card"><p>Nothing was created in a cloud account.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Explore Another Category</h2></div>
+<p class="hero-text">Try Multicloud next: host the same site with two providers and decide where to send visitors.</p>
+<a class="button button-primary" href="multicloud-lab-1.html">Start Multicloud Lab 1 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

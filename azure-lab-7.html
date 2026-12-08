@@ -59,15 +59,15 @@
             <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
           </div>
           <div class="mega-col mega-soon">
-            <p class="mega-title">Coming soon</p>
-            <a href="notify.html?topic=security">Security <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=ai">AI &amp; machine learning <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=data">Data <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=devops">Automation &amp; DevOps <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=apis">APIs &amp; integration <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=multicloud">Multicloud <span class="soon-tag">Notify me</span></a>
-            <a href="notify.html?topic=salesforce">Salesforce <span class="soon-tag">Notify me</span></a>
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
           </div>
           <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
         </div>
@@ -129,13 +129,13 @@ az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones"
 <div class="success-card">✅ Check: the last command prints zone numbers such as <code>1 2 3</code>. If it prints nothing, your region has no availability zones for this size: pick another region (for example <code>westeurope</code> or <code>eastus</code>) and run the block again.</div>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>One Server Is a Single Point of Failure</h2></div>
 <p class="hero-text">Every server restarts eventually: for patches, for host maintenance, or because something crashed. When a business runs on one server, every restart is an outage. That's acceptable for a hobby site and unacceptable for a dispatch system that drivers wait on.</p>
 <p class="hero-text">The cloud answer is to stop caring about any one server. Run several identical copies built from the same recipe, spread them across separate datacentres, put a load balancer in front that only sends traffic to healthy copies, and replace broken ones instead of nursing them back to health. Engineers summarise this as treating servers as cattle, not pets.</p>
 </section>
 
-<section class="lab-detail-section" data-teaser>
+<section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Twelve Drivers at the Gate</h2></div>
 <div class="scenario-card">
 <p>Haba Haba Couriers delivers parcels across Mombasa and the coast. Each night at midnight, the dispatch system assigns the next morning's routes, and drivers collect their manifests from 5am.</p>

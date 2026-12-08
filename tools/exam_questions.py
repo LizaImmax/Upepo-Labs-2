@@ -350,3 +350,6 @@ EXAMS = {
 
 from exam_questions_more import MORE  # noqa: E402
 EXAMS.update(MORE)
+
+from exam_questions_cats import CAT_EXAMS  # noqa: E402
+EXAMS.update(CAT_EXAMS)

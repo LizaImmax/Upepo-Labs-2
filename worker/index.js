@@ -16,7 +16,7 @@
 import { LAB_RANKS } from "./lab-ranks.js";
 
 const PLAN_RANK = { free: 0, foundational: 1, intermediate: 2, expert: 3, professional: 4, premium: 4 };
-const LAB_PATH = /^\/((?:azure-|gcp-)?lab-\d+)(?:\.html)?$/;
+const LAB_PATH = /^\/((?:[a-z]+-)?lab-\d+)(?:\.html)?$/;
 const CACHE_MS = 60_000;
 const tierCache = new Map(); // token -> { rank, until }
 

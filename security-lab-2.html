@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Lab 2 - The Sign-In Nobody Recognised | Upepo Labs</title>
+<meta name="description" content="A scenario-based AWS security lab: investigate with the IAM credential report, secure the root user, enforce MFA, fix an over-privileged user with least privilege, and turn on CloudTrail and GuardDuty.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/security-lab-2">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/security-lab-2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Security Lab 2 - The Sign-In Nobody Recognised | Upepo Labs">
+<meta property="og:description" content="A scenario-based AWS security lab: investigate with the IAM credential report, secure the root user, enforce MFA, fix an over-privileged user with least privilege, and turn on CloudTrail and GuardDuty.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Security Lab 2 - The Sign-In Nobody Recognised", "description": "Someone signed in to a school's AWS account from another country. Lock down the root user, enforce MFA, turn on audit trails and threat detection, and cut access to least privilege.", "url": "https://upepo-labs-2.immaxliza.workers.dev/security-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["IAM", "CloudTrail", "GuardDuty"], "about": "Security", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="security">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="security-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational plan • Security • Identity &amp; Detection</p>
+<h1>Security Lab 2: The Sign-In Nobody Recognised</h1>
+<p class="hero-text">A school's AWS account shows a sign-in from a country no one has visited, using an account everyone shares. Find out who can do what, lock down the root user, force MFA, cut a teacher's admin rights to exactly what the job needs, and make sure the next suspicious sign-in is recorded and flagged.</p>
+<p class="hero-text"><em>Maps to CompTIA Security+ (identity and access management, monitoring) and AWS Certified Security Specialty / Cloud Practitioner (IAM, CloudTrail, GuardDuty)</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 90–110 Minutes</span>
+<span>💰 AWS free tier: ~$0.00–0.05 if cleaned up the same day. GuardDuty has a 30-day free trial; delete it at the end</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Security Lab 1 (secrets in code). Lab 1 stopped keys leaking from code; today you protect the account itself: who can sign in, what they can do, and whether anyone would notice.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>An AWS account you own (a personal or practice account, not your employer's), signed in as the root user or an administrator</span></label>
+<label><input type="checkbox"><span>AWS CloudShell (in the console's top bar) for the commands</span></label>
+<label><input type="checkbox"><span>An authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy or similar) for root MFA</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free tier</strong>. IAM, the credential report, IAM Access Analyzer and one CloudTrail trail of management events are free; S3 storage for the logs is pennies. <strong>GuardDuty is free for 30 days in each Region, then charged</strong>, so Clean-Up deletes it</span></label>
+<label><input type="checkbox"><span>About 1 hour 45 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>CloudShell Variables</h2></div>
+<p>Open CloudShell in the Region you normally use and set these once:</p>
+<pre>ACCT=$(aws sts get-caller-identity --query Account --output text)
+REGION=$(aws configure get region); REGION=${REGION:-us-east-1}
+BUCKET=shule-trail-$ACCT
+echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
+<div class="info-card"><p>💡 CloudShell forgets variables when the session restarts. If a command later complains about an empty value, paste this block again.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Most Breaches Start With Identity</h2></div>
+<p class="hero-text">Year after year, breach reports find that stolen or weak credentials are the most common way in. In cloud accounts the pattern repeats: a shared password, no MFA, an old access key, and broad permissions that let one compromised login do everything.</p>
+<p class="hero-text">The defences are not exotic. Protect the root user, require multi-factor authentication, give each person only the permissions their job needs, and record every action so an unusual one is noticed. AWS turns several of these on or recommends them by default, but in older or hastily built accounts they are often missing.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Shule Bora's Shared Login</h2></div>
+<div class="scenario-card">
+<p>Shule Bora Academy is a private secondary school in Eldoret with 900 students. Its IT teacher, Mr. Kiprono, set up an AWS account two years ago to store exam results and host the parents' portal. To keep things simple, he gave every staff member who needed access the same administrator permissions, and the root password is on a sticky note in the bursar's office.</p>
+<p>This morning, an email from AWS mentioned a sign-in from an unfamiliar location. Nobody knows whether it was real, because nothing records what happens in the account. The exam results for 300 Form 4 students are in there.</p>
+<p>The principal, Mrs. Jepkosgei, has two questions: <em>"Did someone get in? And if they try again, will we know, and will they be able to do anything?"</em> You can't answer the first question from the past, but you can make sure the second one gets a confident yes.</p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Investigate, Lock Down, Least Privilege, Detect</h2></div>
+<div class="success-card">Use the IAM credential report to see every identity and its MFA status, secure the root user with MFA and no access keys, enforce MFA for staff with a policy, replace an exams officer's administrator rights with a least-privilege policy (and debug why it denies the very thing it should allow), then record every action with a multi-Region CloudTrail trail and let GuardDuty flag suspicious ones.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What should the root user be used for day to day?</li>
+<li>How can you require MFA without locking people out before they've set it up?</li>
+<li>How do you know a policy allows exactly what a job needs, without trying it on the live data?</li>
+<li>If something happens in the account tonight, how will you know who did it?</li>
+<li>Which detections should run automatically rather than relying on someone reading logs?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Identity and Detection on AWS</h2></div>
+<ul class="feature-list">
+<li><strong>Root user</strong>: the email address that created the account. It can do anything, including closing the account, and can't be limited by IAM policies.</li>
+<li><strong>IAM users, groups and policies</strong>: identities, collections of identities, and JSON documents that allow or deny actions on resources.</li>
+<li><strong>Credential report</strong>: a CSV of every IAM user with password, MFA and access-key status and age.</li>
+<li><strong>IAM policy simulator</strong>: tests what a policy would allow or deny without touching real resources.</li>
+<li><strong>AWS CloudTrail</strong>: records API calls and console sign-ins. A trail keeps them in S3 for as long as you like, beyond the 90-day event history.</li>
+<li><strong>Amazon GuardDuty</strong>: threat detection that analyses CloudTrail, network and DNS activity for suspicious behaviour such as sign-ins from unusual places or crypto-mining.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>Azure: Entra ID with Conditional Access for MFA, Azure RBAC, the Activity Log and Microsoft Defender for Cloud. Google Cloud: Cloud IAM, 2-Step Verification, Cloud Audit Logs and Security Command Center.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>MFA</strong>: multi-factor authentication, a second proof of identity such as a code from your phone</li>
+<li><strong>Least privilege</strong>: giving an identity only the permissions its job needs, nothing more</li>
+<li><strong>Explicit deny / implicit deny</strong>: a policy statement that denies an action, versus an action denied simply because nothing allows it</li>
+<li><strong>ARN</strong>: Amazon Resource Name, the unique ID of a resource, such as <code>arn:aws:s3:::bucket/key</code></li>
+<li><strong>Condition key</strong>: a fact about a request a policy can check, such as <code>aws:MultiFactorAuthPresent</code></li>
+<li><strong>Log file validation</strong>: CloudTrail digest files that prove logs haven't been altered</li>
+<li><strong>Finding</strong>: a GuardDuty alert describing suspicious activity and its severity</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ Root user: MFA on, no access keys, used only for account-level tasks
+        │
+ IAM ─┬─ group "staff" ── policy ForceMFA (deny almost everything without MFA)
+      └─ user exams-officer ── policy ExamsResults (results bucket only, objects in results/)
+        │
+ Every API call and sign-in ──▶ CloudTrail trail "shule-trail" (all Regions, validated)
+                                      └──▶ S3 bucket shule-trail-<account>
+                                      └──▶ GuardDuty analyses ──▶ findings (unusual sign-ins, mining …)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Prevent, Limit, Detect</h2></div>
+<table>
+<thead><tr><th>Control</th><th>Type</th><th>What it stops or reveals</th></tr></thead>
+<tbody>
+<tr><td>Root MFA, no root keys</td><td>Prevent</td><td>A stolen root password alone is useless</td></tr>
+<tr><td>Force MFA for staff</td><td>Prevent</td><td>Same for every staff account</td></tr>
+<tr><td>Least-privilege policy</td><td>Limit</td><td>A compromised account can only touch what it needs</td></tr>
+<tr><td>CloudTrail</td><td>Detect / investigate</td><td>Who did what, when, from where</td></tr>
+<tr><td>GuardDuty</td><td>Detect</td><td>Flags suspicious activity without anyone reading logs</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> no single control is enough. Prevention fails eventually; limiting damage and detecting quickly is what turns a breach into an incident you can handle.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Mrs. Jepkosgei asks why she can't just change the shared password and be done. Explain in two or three sentences why that leaves the school exposed.</span>
+<textarea data-doc-title="Checkpoint 1 - Prevent, Limit, Detect"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Investigate</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Root</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Least privilege</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Force MFA</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>CloudTrail</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>GuardDuty</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Investigate: Who Can Get In?</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Start with facts. The account summary shows whether root has MFA and access keys; the credential report lists every IAM user, whether they have a password and MFA, and how old their access keys are.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Check the account-level summary:</li>
+</ol>
+<pre>aws iam get-account-summary --query "SummaryMap.{RootMFA:AccountMFAEnabled,RootKeys:AccountAccessKeysPresent,Users:Users}"</pre>
+<ol start="2">
+<li>Generate and read the credential report:</li>
+</ol>
+<pre>aws iam generate-credential-report &gt; /dev/null; sleep 5
+aws iam get-credential-report --query Content --output text | base64 -d | cut -d, -f1,4,8,9,10 | column -t -s,</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{
+    "RootMFA": 0,
+    "RootKeys": 0,
+    "Users": 1
+}
+user                password_enabled  mfa_active  access_key_1_active  access_key_1_last_rotated
+&lt;root_account&gt;      not_supported     false       false                N/A</pre><p>Your values depend on your account. <code>RootMFA: 0</code> means the root user has no MFA.</p>
+</div>
+<div class="success-card">✅ Check: You know whether your root user has MFA and access keys, and which IAM users have no MFA.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ List what you found: root MFA status, root access keys, and any users without MFA or with old access keys. Which one worries you most?</span>
+<textarea data-doc-title="Block 1 - Findings"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Lock Down the Root User</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The root user can't be restricted by any policy, so its password is the most valuable secret the school has. Give it MFA and make sure it has no access keys, then stop using it for daily work.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Sign in as root. Open your account name (top right) → <strong>Security credentials</strong>.</li>
+<li>Under <strong>Multi-factor authentication (MFA)</strong>, choose <strong>Assign MFA device</strong> → name it <code>root-phone</code> → <strong>Authenticator app</strong>, scan the QR code and enter two consecutive codes.</li>
+<li>Under <strong>Access keys</strong>, if any root access key exists, deactivate and delete it.</li>
+<li>Back in CloudShell, confirm:</li>
+</ol>
+<pre>aws iam get-account-summary --query "SummaryMap.{RootMFA:AccountMFAEnabled,RootKeys:AccountAccessKeysPresent}"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{
+    "RootMFA": 1,
+    "RootKeys": 0
+}</pre>
+</div>
+<div class="success-card">✅ Check: <code>RootMFA</code> is 1 and <code>RootKeys</code> is 0.</div>
+<div class="warning-card"><strong>⚠️ Don't lock yourself out</strong><p>Save the MFA device on a phone you'll keep, and consider registering a second MFA device (AWS allows several on root). Store the root password in a password manager, not on a sticky note.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the root user's security credentials page showing the MFA device</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Least Privilege for the Exams Officer (and a Deliberate Bug)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The exams officer only needs to read and upload result files in one bucket. Today they have <code>AdministratorAccess</code>. Create the user with that broad access first (as the school did), then replace it with a narrow policy and test it with the policy simulator. The first version of the policy has a bug that real administrators make every week.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the results bucket and the over-privileged user:</li>
+</ol>
+<pre>RESULTS=shule-results-$ACCT
+aws s3api create-bucket --bucket $RESULTS $( [ "$REGION" != us-east-1 ] &amp;&amp; echo --create-bucket-configuration LocationConstraint=$REGION )
+aws iam create-user --user-name exams-officer
+aws iam attach-user-policy --user-name exams-officer --policy-arn arn:aws:iam::aws:policy/AdministratorAccess</pre>
+<ol start="2">
+<li>Write the narrow policy, swap it in, and remove admin:</li>
+</ol>
+<pre>cat &gt; exams.json &lt;&lt;EOF
+{"Version":"2012-10-17","Statement":[
+ {"Effect":"Allow","Action":"s3:ListBucket","Resource":"arn:aws:s3:::$RESULTS"},
+ {"Effect":"Allow","Action":["s3:GetObject","s3:PutObject"],"Resource":"arn:aws:s3:::$RESULTS"}
+]}
+EOF
+aws iam put-user-policy --user-name exams-officer --policy-name ExamsResults --policy-document file://exams.json
+aws iam detach-user-policy --user-name exams-officer --policy-arn arn:aws:iam::aws:policy/AdministratorAccess</pre>
+<ol start="3">
+<li>Simulate the officer uploading a results file, and deleting the bucket:</li>
+</ol>
+<pre>simulate() { aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::$ACCT:user/exams-officer \
+  --action-names "$1" --resource-arns "$2" --query "EvaluationResults[].[EvalActionName,EvalDecision]" --output text; }
+simulate s3:PutObject arn:aws:s3:::$RESULTS/results/form4-2026.csv
+simulate s3:DeleteBucket arn:aws:s3:::$RESULTS</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>s3:PutObject    implicitDeny
+s3:DeleteBucket implicitDeny</pre>
+</div>
+<div class="success-card">✅ Check: Deleting the bucket is denied, as it should be. But uploading a result is <strong>also</strong> denied. Fix it before moving on.</div>
+<div class="debug-card"><strong>🔍 Debug: why is PutObject denied?</strong><p>Bucket actions (like <code>s3:ListBucket</code>) apply to the bucket ARN, <code>arn:aws:s3:::bucket</code>. Object actions (<code>GetObject</code>, <code>PutObject</code>) apply to object ARNs, <code>arn:aws:s3:::bucket/key</code>. The second statement names only the bucket, so it matches no object. Narrow it to the <code>results/</code> folder:</p>
+<pre>sed -i "/PutObject/s|$RESULTS\"|$RESULTS/results/*\"|" exams.json
+cat exams.json
+aws iam put-user-policy --user-name exams-officer --policy-name ExamsResults --policy-document file://exams.json
+simulate s3:PutObject arn:aws:s3:::$RESULTS/results/form4-2026.csv
+simulate s3:PutObject arn:aws:s3:::$RESULTS/finance/salaries.csv</pre>
+<p>Now uploads to <code>results/</code> are <code>allowed</code> and uploads to <code>finance/</code> stay <code>implicitDeny</code>.</p></div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Mrs. Jepkosgei asks: "If the exams officer's password is stolen, what can the thief do now?" Answer with what the simulator showed: read and upload files in results/, nothing else.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ Explain the bug in one sentence, and say why it's better to find it in the simulator than when the officer is uploading results on deadline day.</span>
+<textarea data-doc-title="Block 3 - The ARN bug"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Force MFA for Staff</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Telling people to turn on MFA doesn't work; a policy does. This policy, based on AWS's published example, denies almost every action unless the request was made with MFA, while still letting a user sign in and set up their own MFA device.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the policy and a <code>staff</code> group that uses it, and add the officer:</li>
+</ol>
+<pre>cat &gt; force-mfa.json &lt;&lt;'EOF'
+{"Version":"2012-10-17","Statement":[{
+ "Sid":"DenyAllExceptMFASetupWithoutMFA","Effect":"Deny",
+ "NotAction":["iam:CreateVirtualMFADevice","iam:EnableMFADevice","iam:GetUser","iam:ListMFADevices",
+              "iam:ListVirtualMFADevices","iam:ResyncMFADevice","iam:ChangePassword","sts:GetSessionToken"],
+ "Resource":"*",
+ "Condition":{"BoolIfExists":{"aws:MultiFactorAuthPresent":"false"}}}]}
+EOF
+aws iam create-group --group-name staff
+aws iam put-group-policy --group-name staff --policy-name ForceMFA --policy-document file://force-mfa.json
+aws iam add-user-to-group --group-name staff --user-name exams-officer</pre>
+<ol start="2">
+<li>Simulate an upload without MFA and with MFA:</li>
+</ol>
+<pre>for mfa in false true; do
+  aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::$ACCT:user/exams-officer \
+    --action-names s3:PutObject --resource-arns arn:aws:s3:::$RESULTS/results/form4-2026.csv \
+    --context-entries "ContextKeyName=aws:MultiFactorAuthPresent,ContextKeyValues=$mfa,ContextKeyType=boolean" \
+    --query "EvaluationResults[0].EvalDecision" --output text
+done</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>explicitDeny
+allowed</pre>
+</div>
+<div class="success-card">✅ Check: Without MFA the upload is <code>explicitDeny</code>; with MFA it is <code>allowed</code>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the two simulator results</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Record Everything with CloudTrail</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>CloudTrail's event history only shows the last 90 days in one Region, and nobody can be sure it's untouched. A trail that covers all Regions and writes to S3 with log file validation is the school's tamper-evident record of who did what.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the log bucket and let CloudTrail (and only this trail) write to it:</li>
+</ol>
+<pre>aws s3api create-bucket --bucket $BUCKET $( [ "$REGION" != us-east-1 ] &amp;&amp; echo --create-bucket-configuration LocationConstraint=$REGION )
+TRAIL_ARN=arn:aws:cloudtrail:$REGION:$ACCT:trail/shule-trail
+cat &gt; trail-bucket.json &lt;&lt;EOF
+{"Version":"2012-10-17","Statement":[
+ {"Sid":"AclCheck","Effect":"Allow","Principal":{"Service":"cloudtrail.amazonaws.com"},"Action":"s3:GetBucketAcl",
+  "Resource":"arn:aws:s3:::$BUCKET","Condition":{"StringEquals":{"aws:SourceArn":"$TRAIL_ARN"}}},
+ {"Sid":"Write","Effect":"Allow","Principal":{"Service":"cloudtrail.amazonaws.com"},"Action":"s3:PutObject",
+  "Resource":"arn:aws:s3:::$BUCKET/AWSLogs/$ACCT/*",
+  "Condition":{"StringEquals":{"s3:x-amz-acl":"bucket-owner-full-control","aws:SourceArn":"$TRAIL_ARN"}}}]}
+EOF
+aws s3api put-bucket-policy --bucket $BUCKET --policy file://trail-bucket.json</pre>
+<ol start="2">
+<li>Create the trail and start it:</li>
+</ol>
+<pre>aws cloudtrail create-trail --name shule-trail --s3-bucket-name $BUCKET --is-multi-region-trail --enable-log-file-validation
+aws cloudtrail start-logging --name shule-trail
+aws cloudtrail get-trail-status --name shule-trail --query "{Logging:IsLogging}"</pre>
+<ol start="3">
+<li>Look up recent sign-ins in the event history (this works even before the trail's first files arrive):</li>
+</ol>
+<pre>aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=ConsoleLogin \
+  --max-results 5 --query "Events[].{Time:EventTime,User:Username}" --output table</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{
+    "Logging": true
+}</pre><p>The sign-in table shows your own console sign-ins. Within about 15 minutes, files start appearing under <code>s3://$BUCKET/AWSLogs/</code>.</p>
+</div>
+<div class="success-card">✅ Check: <code>shule-trail</code> is logging, covers all Regions and has log file validation on.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the trail status and the ConsoleLogin event table</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Let GuardDuty Watch</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Nobody at Shule Bora will read CloudTrail logs every morning. GuardDuty analyses them automatically and raises findings for things like sign-ins from unusual locations or instances talking to crypto-mining pools. Sample findings let you see what an alert looks like without a real attack.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Turn on GuardDuty in this Region (the 30-day trial starts now):</li>
+</ol>
+<pre>DET=$(aws guardduty create-detector --enable --query DetectorId --output text 2&gt;/dev/null || aws guardduty list-detectors --query "DetectorIds[0]" --output text)
+echo "Detector $DET"</pre>
+<ol start="2">
+<li>Create sample findings for a suspicious console sign-in and for crypto-mining, then list them:</li>
+</ol>
+<pre>aws guardduty create-sample-findings --detector-id $DET \
+  --finding-types "UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B" "CryptoCurrency:EC2/BitcoinTool.B!DNS"
+sleep 10
+aws guardduty list-findings --detector-id $DET --query FindingIds --output text | xargs \
+  aws guardduty get-findings --detector-id $DET --query "Findings[].[Severity,Type,Title]" --output table --finding-ids</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>|  5.0 |  UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B | ... |
+|  8.0 |  CryptoCurrency:EC2/BitcoinTool.B!DNS               | ... |</pre><p>Sample findings are marked as samples in the console, so they're never mistaken for real ones.</p>
+</div>
+<div class="success-card">✅ Check: GuardDuty is enabled and shows the two sample findings with their severity.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ GuardDuty findings sit in the console unless someone is told. Who at Shule Bora should be notified, how (email or SMS), and for which severity?</span>
+<textarea data-doc-title="Block 6 - Who gets the alert?"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>IAM, credential report, policy simulator</td><td>This lab</td><td>$0.00</td></tr>
+<tr><td>CloudTrail: one trail of management events</td><td>This lab</td><td>$0.00 (first copy is free)</td></tr>
+<tr><td>S3: a few MB of logs</td><td>One day</td><td>&lt; $0.01</td></tr>
+<tr><td>GuardDuty</td><td>30-day free trial</td><td>$0.00 if deleted at Clean-Up; afterwards charged by volume of events</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>For a small account like Shule Bora's, CloudTrail costs nothing beyond pennies of storage, and GuardDuty after its trial is typically a few dollars a month. Compare that with the cost of 300 students' exam results being altered or leaked, and of not being able to say what happened.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate what these controls would cost Shule Bora per month after the GuardDuty trial, and argue whether it's worth it.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why can't an IAM policy restrict the root user, and what does that mean for how root should be used?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Your first exams policy denied uploads. What would have happened if you'd tested it on deadline day instead of in the simulator?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. The ForceMFA policy uses BoolIfExists. What could go wrong if it used Bool instead, for requests that don't carry the MFA key at all?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. CloudTrail records events; GuardDuty interprets them. Why do you need both?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write a short note to Mrs. Jepkosgei answering her two questions: could someone get in now, and if they tried, would the school know? Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Security Lab 2</h2></div>
+<div class="architecture-card">
+<pre>
+ Shule Bora AWS account
+ ├─ Root: MFA, no access keys
+ ├─ staff group: ForceMFA
+ ├─ exams-officer: ExamsResults (results/ only), no admin
+ ├─ CloudTrail shule-trail: all Regions, validated, S3 bucket
+ └─ GuardDuty: enabled (sample findings reviewed)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how to audit an account with the credential report, secure the root user, write and test least-privilege IAM policies with the policy simulator (including the bucket-ARN versus object-ARN mistake), enforce MFA with a condition key, create a multi-Region CloudTrail trail with a correctly scoped bucket policy, and read GuardDuty findings.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for the school what was wrong, what you changed, and the two or three things they must keep doing (for example: never share logins, review GuardDuty findings weekly).</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> you can't prove from the past whether this morning's sign-in was an attacker, because nothing was being recorded before today.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Get Alerted on Root Sign-Ins</h2></div>
+<div class="info-card">
+<p>Create an SNS topic with your email address subscribed, then an EventBridge rule that matches CloudTrail <code>ConsoleLogin</code> events where <code>userIdentity.type</code> is <code>Root</code>, targeting the topic. Sign in as root and confirm the email arrives. Then turn on IAM Access Analyzer (free for external access) and see whether anything in the account is shared outside it.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>CompTIA Security+ / AWS Certified Security Specialty</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="security-lab-2">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A small organisation shares its AWS root user password among several staff. Which action BEST reduces the risk?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Attach AdministratorAccess to the root user</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Create IAM identities for each person, enable MFA on root and stop using root for daily work</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Change the root password monthly</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Delete the root user</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Root can't be restricted by policies, so it should be protected with MFA and kept for account-level tasks; people get individual identities.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> An IAM policy allows s3:PutObject with Resource arn:aws:s3:::results-bucket, yet uploads are denied. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Object actions need an object ARN such as arn:aws:s3:::results-bucket/*</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>S3 does not support IAM policies</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The bucket must be public</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>PutObject also needs s3:DeleteBucket</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Bucket-level actions use the bucket ARN; object-level actions apply to object ARNs, so the resource must include /* or a prefix.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which AWS feature lets an administrator test what a user's policies allow, without performing real actions?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Trusted Advisor</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The IAM policy simulator</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>AWS Config rules</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Amazon Inspector</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> The policy simulator evaluates identity policies (and context such as MFA) and returns allowed, implicitDeny or explicitDeny.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A school must be able to investigate who changed a resource up to a year ago, in any Region. What should it configure?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>CloudTrail event history only</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>VPC Flow Logs</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon GuardDuty only</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A multi-Region CloudTrail trail delivering to an S3 bucket</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Event history covers 90 days; a multi-Region trail stores records in S3 for as long as required, with optional log file validation.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which service analyses CloudTrail, network and DNS activity to flag suspicious behaviour such as crypto-mining, without managing any software?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS WAF</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Amazon Macie</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon GuardDuty</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>AWS Shield Standard</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> GuardDuty is managed threat detection that produces findings from AWS log sources.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete GuardDuty in this Region: <code>aws guardduty delete-detector --detector-id $DET</code></li>
+<li>Stop and delete the trail: <code>aws cloudtrail delete-trail --name shule-trail</code></li>
+<li>Empty and delete both buckets: <code>aws s3 rb s3://$BUCKET --force</code> and <code>aws s3 rb s3://$RESULTS --force</code></li>
+<li>Remove the officer from the group, delete their inline policy, then delete the user and group: <code>aws iam remove-user-from-group --group-name staff --user-name exams-officer; aws iam delete-user-policy --user-name exams-officer --policy-name ExamsResults; aws iam delete-user --user-name exams-officer; aws iam delete-group-policy --group-name staff --policy-name ForceMFA; aws iam delete-group --group-name staff</code></li>
+<li><strong>Keep root MFA on.</strong> That one stays for good.</li>
+</ol>
+<div class="success-card">✅ Check: <code>aws guardduty list-detectors</code> returns an empty list and <code>aws cloudtrail describe-trails</code> doesn't show shule-trail.</div>
+<div class="info-card"><p>GuardDuty is per Region: if you turned it on in more than one Region, delete the detector in each.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Explore Another Category</h2></div>
+<p class="hero-text">You've secured code and an account. Try Kubernetes next: run an app on a cluster and watch it heal itself.</p>
+<a class="button button-primary" href="kubernetes-lab-1.html">Start Kubernetes Lab 1 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

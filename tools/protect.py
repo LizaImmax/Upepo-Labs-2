@@ -22,12 +22,15 @@ RANK = {"foundational": 1, "intermediate": 2, "expert": 3, "professional": 4}
 labs = json.loads(subprocess.check_output([
     "node", "-e",
     "global.window={};require('./labs-data.js');require('./labs-roadmap.js');"
-    "console.log(JSON.stringify(window.UPEPO_LABS.map(l=>({id:l.id,num:l.num,pathway:l.pathway||'foundational',comingSoon:!!l.comingSoon}))))",
+    "console.log(JSON.stringify(window.UPEPO_LABS.map(l=>({id:l.id,num:l.num,free:l.free,pathway:l.pathway||'foundational',comingSoon:!!l.comingSoon}))))",
 ], cwd=ROOT))
 
 ranks = {}
 for lab in labs:
-    rank = 0 if lab["pathway"] == "foundational" and lab["num"] <= 5 else RANK[lab["pathway"]]
+    if lab.get("free") is not None:
+        rank = 0 if lab["free"] else RANK[lab["pathway"]]
+    else:
+        rank = 0 if lab["pathway"] == "foundational" and lab["num"] <= 5 else RANK[lab["pathway"]]
     ranks[lab["id"]] = rank
 
 SECTION = re.compile(r'<section class="lab-detail-section"(?P<attrs>[^>]*)>\s*<div class="section-heading"><p class="eyebrow">(?P<eyebrow>[^<]+)</p>')
