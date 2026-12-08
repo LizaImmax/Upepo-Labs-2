@@ -1434,3 +1434,21 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
   .kiota-path { grid-template-columns: 1fr; }
   .kiota-node:not(:last-child)::after { content: "↓"; right: auto; left: 1.6rem; top: auto; bottom: -1.05rem; transform: none; }
 }
+
+/* ── About: the two arms of Upepo Labs ───────────────────────────────── */
+.eco-intro { max-width: 760px; color: var(--muted); margin: 0 0 1.4rem; }
+.eco-arms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; margin-bottom: 1.6rem; }
+.eco-arm { padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); scroll-margin-top: 90px; }
+.eco-arm h3 { margin: .2rem 0 .6rem; font-size: 1.35rem; }
+.eco-arm .check-list { margin-bottom: 1.2rem; }
+.eco-arm .button { margin: 0 .4rem .4rem 0; }
+.eco-arm-role { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+.eco-flow { list-style: none; padding: 0; margin: 0 0 1.6rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.eco-flow li { position: relative; padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--primary-soft); }
+.eco-flow b { display: block; color: var(--text-strong); }
+.eco-flow span { font-size: .9rem; color: var(--muted); }
+.eco-flow li:not(:last-child)::after { content: "→"; position: absolute; right: -.85rem; top: 50%; transform: translateY(-50%); color: var(--subtle); }
+@media (max-width: 760px) {
+  .eco-arms, .eco-flow { grid-template-columns: 1fr; }
+  .eco-flow li:not(:last-child)::after { content: "↓"; right: auto; left: 1.1rem; top: auto; bottom: -1.1rem; transform: none; }
+}
