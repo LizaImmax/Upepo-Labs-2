@@ -137,10 +137,10 @@ ls -l</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Dawa Plus and the Monday Argument</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Dawa and the Monday Argument</h2></div>
 <div class="scenario-card">
-<p>Dawa Plus runs three pharmacies, in Nakuru, Eldoret and Thika. Every Monday each branch manager emails a CSV export of the last week's sales, plus a total they report themselves.</p>
-<p>The owner, Peter Kariuki, adds them up in a spreadsheet, and every Monday his totals differ from the branches'. Last month he nearly accused the Eldoret manager of hiding money; it turned out to be a copy-and-paste mistake. Nobody trusts the numbers, and decisions about restocking insulin and masks are made on gut feeling.</p>
+<p>Dawa runs three pharmacies, in Nakuru, Eldoret and Thika. Every Monday each branch manager emails a CSV export of the last week's sales, plus a total they report themselves.</p>
+<p>The owner, Peter, adds them up in a spreadsheet, and every Monday his totals differ from the branches'. Last month he nearly accused the Eldoret manager of hiding money; it turned out to be a copy-and-paste mistake. Nobody trusts the numbers, and decisions about restocking insulin and masks are made on gut feeling.</p>
 <p>Peter's request: <em>"Give me one set of numbers for all three branches that I can trust. If a branch's total doesn't match, I want to know exactly why, not just that it's wrong."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
@@ -461,7 +461,7 @@ duckdb dawa.duckdb -c "DELETE FROM sales_clean WHERE sale_date = DATE '2026-12-2
 <div class="success-card">✅ Check: The first run shows all zeros; with the bad row, three checks report 1 failure each.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
-<label class="doc-card"><span>✍️ Which check would have caught Eldoret's duplicated day? Suggest one more check Dawa Plus should add, and write its SQL.</span>
+<label class="doc-card"><span>✍️ Which check would have caught Eldoret's duplicated day? Suggest one more check Dawa should add, and write its SQL.</span>
 <textarea data-doc-title="Block 5 - Your checks"></textarea></label>
 </div>
 </section>
@@ -521,9 +521,9 @@ Eldoret,2026-11-16,51,35560.00
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>DuckDB handles Dawa Plus's data, and far more, on any laptop at no cost. A cloud warehouse becomes worth paying for when many people need shared, always-on access or the data reaches hundreds of gigabytes. Peter's real saving is the hours every Monday spent arguing about whose number is right.</p>
+<p>DuckDB handles Dawa's data, and far more, on any laptop at no cost. A cloud warehouse becomes worth paying for when many people need shared, always-on access or the data reaches hundreds of gigabytes. Peter's real saving is the hours every Monday spent arguing about whose number is right.</p>
 </div>
-<label class="doc-card"><span>✍️ Estimate how many hours a month Dawa Plus spends reconciling sales by hand, and what restocking decisions improve when the numbers are trusted.</span>
+<label class="doc-card"><span>✍️ Estimate how many hours a month Dawa spends reconciling sales by hand, and what restocking decisions improve when the numbers are trusted.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -578,65 +578,7 @@ Eldoret,2026-11-16,51,35560.00
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Data Fundamentals (DP-900) / Google Associate Data Practitioner</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="data-lab-1">
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A query to total a column of sales amounts fails because the column contains values such as 'KES 1,200'. What is the BEST fix?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Remove non-numeric characters and cast the result to a DECIMAL type</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Store the values as floating-point text</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use COUNT instead of SUM</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Sort the column first</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> The values are text. Strip the currency text and separators, then convert to an exact numeric type for money.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Which data type is MOST appropriate for monetary amounts?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>DECIMAL</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>FLOAT</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>BOOLEAN</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>VARCHAR</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> DECIMAL stores exact values, avoiding the rounding errors floating-point numbers can introduce.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Two branches' totals differ from the totals they report. What is the BEST first step?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Ask the branches to resend everything</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Average the two figures</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Replace the reported totals with your own</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Reconcile the totals and find the specific rows responsible for each difference</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Reconciliation explains each difference precisely, which is what builds trust in the numbers.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A sales export contains the same day twice. Which column BEST identifies duplicate sales rather than two genuine identical purchases?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Sale date</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Receipt number</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Sale amount</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Product name</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> A unique business key such as a receipt number identifies each real sale.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> A team writes data quality checks that return the number of rows breaking each rule. How can they BEST confirm the checks work?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Insert a row that breaks the rules and confirm the checks report it</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Check that the queries run quickly</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Ask a colleague to read them</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Run them only on clean data</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> A check that has never failed may not work. Deliberately bad test data proves it does.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -682,6 +624,7 @@ Eldoret,2026-11-16,51,35560.00
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

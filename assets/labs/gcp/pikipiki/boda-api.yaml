@@ -1,0 +1,50 @@
+# Pikipiki ride-matching API, version 1 (Upepo Labs GCP Lab 9).
+# A Deployment runs the pods; a Service gives them one stable address.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boda-api
+  labels:
+    app: boda-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: boda-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # never take a working pod away before its replacement is ready
+      maxSurge: 1         # add one new pod at a time
+  template:
+    metadata:
+      labels:
+        app: boda-api
+    spec:
+      containers:
+        - name: hello-app
+          image: us-docker.pkg.dev/google-samples/containers/gke/hello-app:1.0
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: boda-api
+spec:
+  type: LoadBalancer
+  selector:
+    app: boda-api
+  ports:
+    - port: 80
+      targetPort: 8080

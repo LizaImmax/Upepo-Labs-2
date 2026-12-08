@@ -1,0 +1,7 @@
+mwendo:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: mwendo.duckdb
+      threads: 4

@@ -30,9 +30,9 @@ ls -l</pre>
  "Most small and medium businesses run on spreadsheets exported from different systems. Each branch or department has its own column names, date formats and habits, so totals that should match rarely do, and everyone loses trust in the numbers. Turning those files into one reliable table is a core job of <strong>data engineering</strong>.",
  "<strong>DuckDB</strong> is a free database that runs inside a single program, with no server to set up. It reads CSV, Excel and Parquet files directly with SQL and handles millions of rows on a laptop, which makes it ideal for this work. The habits you'll practise, checking types, reconciling totals and writing repeatable checks, apply to any database or cloud warehouse.",
 ]),
-"scenario": ("Dawa Plus and the Monday Argument", [
- "Dawa Plus runs three pharmacies, in Nakuru, Eldoret and Thika. Every Monday each branch manager emails a CSV export of the last week's sales, plus a total they report themselves.",
- "The owner, Peter Kariuki, adds them up in a spreadsheet, and every Monday his totals differ from the branches'. Last month he nearly accused the Eldoret manager of hiding money; it turned out to be a copy-and-paste mistake. Nobody trusts the numbers, and decisions about restocking insulin and masks are made on gut feeling.",
+"scenario": ("Dawa and the Monday Argument", [
+ "Dawa runs three pharmacies, in Nakuru, Eldoret and Thika. Every Monday each branch manager emails a CSV export of the last week's sales, plus a total they report themselves.",
+ "The owner, Peter, adds them up in a spreadsheet, and every Monday his totals differ from the branches'. Last month he nearly accused the Eldoret manager of hiding money; it turned out to be a copy-and-paste mistake. Nobody trusts the numbers, and decisions about restocking insulin and masks are made on gut feeling.",
  "Peter's request: <em>\"Give me one set of numbers for all three branches that I can trust. If a branch's total doesn't match, I want to know exactly why, not just that it's wrong.\"</em>",
 ]),
 "mission": ("One Table, Explained Differences, Repeatable Checks", "Inspect the three exports, fix the amount column that stops DuckDB adding Eldoret's sales, combine all branches into one table with proper dates and numbers, reconcile your totals against what each branch reported and explain both differences, write quality checks and prove they catch bad data, and produce a weekly report from one repeatable script."),
@@ -187,7 +187,7 @@ duckdb dawa.duckdb &lt; checks.sql
 duckdb dawa.duckdb -c "DELETE FROM sales_clean WHERE sale_date = DATE '2026-12-25'"</pre>""",
  "expected": "<pre>┌──────────────────────────────────┬──────────┐\n│            check_name            │ failures │\n├──────────────────────────────────┼──────────┤\n│ duplicate receipts               │        1 │\n│ missing dates                    │        0 │\n│ dates outside 2-22 Nov           │        1 │\n│ quantity and amount signs differ │        1 │\n│ zero quantity                    │        0 │\n└──────────────────────────────────┴──────────┘</pre>",
  "check": "The first run shows all zeros; with the bad row, three checks report 1 failure each.",
- "evidence": [("doc", "Block 5 - Your checks", "Which check would have caught Eldoret's duplicated day? Suggest one more check Dawa Plus should add, and write its SQL.")]},
+ "evidence": [("doc", "Block 5 - Your checks", "Which check would have caught Eldoret's duplicated day? Suggest one more check Dawa should add, and write its SQL.")]},
 {"title": "Produce Peter's Weekly Report", "short": "Report",
  "why": "The final output is what Peter reads: net sales per branch per week and the best-selling products, exported to a file he can open. Putting every step in one script means next Monday is a single command.",
  "do": """<ol>
@@ -210,8 +210,8 @@ duckdb dawa.duckdb &lt; build.sql &amp;&amp; duckdb dawa.duckdb &lt; checks.sql<
 ],
 "cost": {
  "rows": [("DuckDB", "Open source, runs locally", "$0.00"), ("GitHub Codespace (optional)", "About 1 hour", "$0.00 within the free allowance")],
- "note": "DuckDB handles Dawa Plus's data, and far more, on any laptop at no cost. A cloud warehouse becomes worth paying for when many people need shared, always-on access or the data reaches hundreds of gigabytes. Peter's real saving is the hours every Monday spent arguing about whose number is right.",
- "prompt": "Estimate how many hours a month Dawa Plus spends reconciling sales by hand, and what restocking decisions improve when the numbers are trusted."},
+ "note": "DuckDB handles Dawa's data, and far more, on any laptop at no cost. A cloud warehouse becomes worth paying for when many people need shared, always-on access or the data reaches hundreds of gigabytes. Peter's real saving is the hours every Monday spent arguing about whose number is right.",
+ "prompt": "Estimate how many hours a month Dawa spends reconciling sales by hand, and what restocking decisions improve when the numbers are trusted."},
 "debrief": [
  "Why did you read every column as text first and convert it yourself?",
  "How did the receipt number let you tell duplicates from two customers buying the same thing?",

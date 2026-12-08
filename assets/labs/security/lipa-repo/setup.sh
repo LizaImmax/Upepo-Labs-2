@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Upepo Labs, Security Lab 1: builds the Lipa Haraka practice repository.
+# Upepo Labs, Security Lab 1: builds the Lipa practice repository.
 # Every key in this repository is FAKE. It looks real on purpose, so the
 # scanner has something to find. Nothing here works against any service.
 set -euo pipefail
 
-DIR="${1:-lipa-haraka-api}"
+DIR="${1:-lipa-api}"
 if [ -e "$DIR" ]; then
   echo "$DIR already exists. Delete it or pass another folder name." >&2
   exit 1
 fi
 mkdir "$DIR" && cd "$DIR"
 git init -q -b main
-git config user.name "Lipa Haraka Dev"
-git config user.email "dev@lipa-haraka.example"
+git config user.name "Lipa Dev"
+git config user.email "dev@lipa.example"
 
 commit() { GIT_AUTHOR_DATE="$1" GIT_COMMITTER_DATE="$1" git commit -q -m "$2"; }
 
@@ -27,7 +27,7 @@ FAKE_FIXTURE_ID="AKIA""ZZTESTFIXTUREZZ2"
 # 1. The first version of the API.
 cat > package.json <<'EOF'
 {
-  "name": "lipa-haraka-api",
+  "name": "lipa-api",
   "version": "0.1.0",
   "private": true,
   "main": "app.js",
@@ -35,14 +35,14 @@ cat > package.json <<'EOF'
 }
 EOF
 cat > app.js <<'EOF'
-// Lipa Haraka: a tiny payments API used by small shops.
+// Lipa: a tiny payments API used by small shops.
 const http = require("http");
 const config = require("./config");
 
 http.createServer((req, res) => {
   res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify({ service: "lipa-haraka", region: config.region }));
-}).listen(3000, () => console.log("Lipa Haraka API on http://localhost:3000"));
+  res.end(JSON.stringify({ service: "lipa", region: config.region }));
+}).listen(3000, () => console.log("Lipa API on http://localhost:3000"));
 EOF
 cat > config.js <<'EOF'
 module.exports = {
@@ -50,7 +50,7 @@ module.exports = {
 };
 EOF
 cat > README.md <<'EOF'
-# Lipa Haraka API
+# Lipa API
 
 Payments for small shops. Run `npm start`.
 EOF

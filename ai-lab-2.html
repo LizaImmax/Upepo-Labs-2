@@ -128,7 +128,7 @@ ollama serve &gt; /tmp/ollama.log 2&gt;&amp;1 &amp;     # only if it isn't alrea
 ollama pull llama3.2:3b          # the chat model, about 2 GB
 ollama pull nomic-embed-text     # the embedding model, about 270 MB
 ollama list</pre>
-<p>Then download the assistant and Mtandao Fibre's policies:</p>
+<p>Then download the assistant and Mtandao's policies:</p>
 <pre>mkdir -p ~/mtandao/policies &amp;&amp; cd ~/mtandao
 for f in rag.py eval.py eval.json; do curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/ai/mtandao-support/$f; done
 for f in refunds installation outages packages moving payments; do
@@ -145,10 +145,10 @@ ls policies</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mtandao Fibre's Embarrassing Demo</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mtandao's Embarrassing Demo</h2></div>
 <div class="scenario-card">
-<p>Mtandao Fibre sells home fibre internet in Nairobi and Mombasa. Its contact centre answers 2,000 WhatsApp questions a week, and most are about the same six policies.</p>
-<p>A vendor demonstrated a chatbot to the board. Asked about refunds, it said customers could cancel within 30 days for a full refund. The real policy says 14 days. The head of customer experience, Grace Mutua, stopped the project that afternoon.</p>
+<p>Mtandao sells home fibre internet in Nairobi and Mombasa. Its contact centre answers 2,000 WhatsApp questions a week, and most are about the same six policies.</p>
+<p>A vendor demonstrated a chatbot to the board. Asked about refunds, it said customers could cancel within 30 days for a full refund. The real policy says 14 days. The head of customer experience, Grace, stopped the project that afternoon.</p>
 <p>Grace's request: <em>"I'll only consider this again if every answer comes from our policies, shows which policy it came from, and says 'I don't know' instead of guessing. And I want a test I can rerun every time we change a policy."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
@@ -263,14 +263,14 @@ ls policies</pre>
 <ol>
 <li>Ask the model directly, with no documents:</li>
 </ol>
-<pre>ollama run llama3.2:3b "What is Mtandao Fibre's refund policy for the router deposit? Answer in two sentences."</pre>
+<pre>ollama run llama3.2:3b "What is Mtandao's refund policy for the router deposit? Answer in two sentences."</pre>
 <ol start="2">
 <li>Ask the same question twice more and compare the answers.</li>
 </ol>
 </div>
 <div class="info-card">
 <strong>Expected output</strong>
-<pre>Mtandao Fibre offers a full refund of the router deposit if the router is returned in good condition within 30 days of cancellation. Refunds are typically processed within 14 business days.</pre>
+<pre>Mtandao offers a full refund of the router deposit if the router is returned in good condition within 30 days of cancellation. Refunds are typically processed within 14 business days.</pre>
 </div>
 <div class="success-card">✅ Check: The model gives a confident answer with details (days, amounts) that it couldn't possibly know. Some runs may admit it doesn't know; note how the answers vary.</div>
 <div class="evidence-section">
@@ -526,65 +526,7 @@ Score: 10/11</pre>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>AWS Certified AI Practitioner / Azure AI Engineer Associate (AI-102)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="ai-lab-2">
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A chatbot gives confident but incorrect answers about a company's refund policy. Which technique MOST directly addresses this?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Retrieval-augmented generation that supplies the policy text and requires answers from it</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Shorten the user's question</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use a larger context window with no documents</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Increase the model's temperature</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> RAG grounds the answer in retrieved company documents, reducing hallucinations.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Documents are split every 200 characters before embedding, and answers often miss conditions attached to rules. What is the BEST fix?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Remove the embedding step</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Increase the temperature</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use a larger chat model</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Split on natural boundaries such as paragraphs or sections</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Chunks that follow the document's structure keep each rule and its conditions together.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> What do embeddings allow a RAG system to do?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Find passages with similar meaning even when the words differ</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Translate documents</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Compress the model</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Encrypt documents</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Embeddings place text with similar meaning close together, enabling semantic search.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> An assistant should say it doesn't know rather than answer off-topic questions. Which approach works even before the model is called?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Adding more documents</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Setting temperature to 1</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Asking the user to rephrase</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A minimum similarity score for the best retrieved passage</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> If no passage is similar enough, the system can refuse without generating any text.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> A team changes the prompt of its support assistant. What should they do BEFORE releasing the change?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete the vector index</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Run their evaluation set and compare the score with the previous version</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Increase TOP_K to the maximum</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Nothing, prompts don't affect quality</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> An evaluation set run after every change catches regressions in facts, citations and refusals.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -632,6 +574,7 @@ Score: 10/11</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

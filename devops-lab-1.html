@@ -122,10 +122,10 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Create the Repository</h2></div>
 <ol>
-<li>On GitHub, create a new <strong>public</strong> repository called <code>mama-ntilie-site</code>. Tick <em>Add a README file</em>.</li>
+<li>On GitHub, create a new <strong>public</strong> repository called <code>ladha-site</code>. Tick <em>Add a README file</em>.</li>
 <li>On the repository page, click <strong>Code → Codespaces → Create codespace on main</strong>. A browser editor with a terminal opens in about a minute.</li>
 </ol>
-<div class="info-card"><p>💡 Working locally? Run <code>gh repo clone YOUR-USERNAME/mama-ntilie-site &amp;&amp; cd mama-ntilie-site</code> instead. The site is a fictional restaurant.</p></div>
+<div class="info-card"><p>💡 Working locally? Run <code>gh repo clone YOUR-USERNAME/ladha-site &amp;&amp; cd ladha-site</code> instead. The site is a fictional restaurant.</p></div>
 </section>
 
 <section class="lab-detail-section" data-teaser>
@@ -135,11 +135,11 @@
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Kijiji Digital's Single Point of Failure</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Kijiji's Single Point of Failure</h2></div>
 <div class="scenario-card">
-<p>Kijiji Digital is a three-person web agency in Dar es Salaam. It builds small websites for restaurants, shops and schools. One of them is Mama Ntilie Kitchen in Sinza, whose lunchtime menu changes most weeks.</p>
-<p>Only Juma, the senior developer, knows how to publish: he edits files on his laptop and uploads them by FTP. Last month he uploaded an old copy of the menu, and for two days customers were charged new prices against a website showing old ones. Now Juma is going on leave for three weeks.</p>
-<p>The agency's director, Neema Swai, asks: <em>"Anyone on the team should be able to publish a change safely, nothing broken should ever reach a client's site, and if something does, we must be able to undo it in minutes."</em></p>
+<p>Kijiji is a three-person web agency in Dar es Salaam. It builds small websites for restaurants, shops and schools. One of them is Ladha in Sinza, whose lunchtime menu changes most weeks.</p>
+<p>Only Felix, the senior developer, knows how to publish: he edits files on his laptop and uploads them by FTP. Last month he uploaded an old copy of the menu, and for two days customers were charged new prices against a website showing old ones. Now Felix is going on leave for three weeks.</p>
+<p>The agency's director, Linda, asks: <em>"Anyone on the team should be able to publish a change safely, nothing broken should ever reach a client's site, and if something does, we must be able to undo it in minutes."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -195,13 +195,13 @@
  Developer (Codespace or laptop)
    │ git push to a branch → pull request
    ▼
- GitHub repository mama-ntilie-site
+ GitHub repository ladha-site
    ├─ .github/workflows/ci.yml      on pull_request: node tests/check-site.js → ✔ or ✘
    ├─ ruleset on main: PR required, status check "test" must pass, no force pushes
    └─ .github/workflows/deploy.yml  on push to main:
           test ──► deploy: stamp version (commit SHA) → upload site/ → deploy-pages
                                    ▼
-                https://YOUR-USERNAME.github.io/mama-ntilie-site/
+                https://YOUR-USERNAME.github.io/ladha-site/
 </pre>
 </div>
 </section>
@@ -209,10 +209,10 @@
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Build</p><h2>FTP from a Laptop, or a Pipeline?</h2></div>
 <table>
-<thead><tr><th></th><th>Juma uploads by FTP</th><th>GitHub Actions pipeline</th></tr></thead>
+<thead><tr><th></th><th>Felix uploads by FTP</th><th>GitHub Actions pipeline</th></tr></thead>
 <tbody>
-<tr><td>Who can publish</td><td>Juma</td><td>Anyone whose pull request passes</td></tr>
-<tr><td>Checked before publishing</td><td>Whatever Juma remembers</td><td>The same tests, every time</td></tr>
+<tr><td>Who can publish</td><td>Felix</td><td>Anyone whose pull request passes</td></tr>
+<tr><td>Checked before publishing</td><td>Whatever Felix remembers</td><td>The same tests, every time</td></tr>
 <tr><td>Which version is live</td><td>Whatever was on his laptop</td><td>The latest commit on main, shown in the footer</td></tr>
 <tr><td>Undoing a mistake</td><td>Find the old files somewhere</td><td>Revert the commit; the pipeline redeploys</td></tr>
 </tbody>
@@ -220,7 +220,7 @@
 <div class="info-card"><p><strong>The key insight:</strong> the goal isn't speed, it's making the safe way the only way.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Explain to Neema, without jargon, why the old menu was published and how a pipeline would have prevented it.</span>
+<label class="doc-card"><span>✍️ Explain to Linda, without jargon, why the old menu was published and how a pipeline would have prevented it.</span>
 <textarea data-doc-title="Checkpoint 1 - FTP from a Laptop, or a Pipeline?"></textarea></label>
 </div>
 </section>
@@ -252,22 +252,22 @@
 <li>In the Codespace terminal, download the site and its check script:</li>
 </ol>
 <pre>mkdir -p site tests
-for f in index.html menu.html contact.html style.css; do curl -fsSL -o site/$f https://upepo-labs-2.immaxliza.workers.dev/assets/labs/devops/ntilie-site/site/$f; done
-curl -fsSL -o tests/check-site.js https://upepo-labs-2.immaxliza.workers.dev/assets/labs/devops/ntilie-site/tests/check-site.js
+for f in index.html menu.html contact.html style.css; do curl -fsSL -o site/$f https://upepo-labs-2.immaxliza.workers.dev/assets/labs/devops/ladha-site/site/$f; done
+curl -fsSL -o tests/check-site.js https://upepo-labs-2.immaxliza.workers.dev/assets/labs/devops/ladha-site/tests/check-site.js
 node tests/check-site.js</pre>
 <ol start="2">
 <li>Read <code>tests/check-site.js</code>, then commit and push:</li>
 </ol>
 <pre>git add site tests
-git commit -m "Add Mama Ntilie site and page checks"
+git commit -m "Add Ladha site and page checks"
 git push</pre>
 </div>
 <div class="info-card">
 <strong>Expected output</strong>
 <pre>Checked 3 pages: all checks passed
-[main 4f2c1d9] Add Mama Ntilie site and page checks
+[main 4f2c1d9] Add Ladha site and page checks
  5 files changed, 112 insertions(+)
-To https://github.com/YOUR-USERNAME/mama-ntilie-site
+To https://github.com/YOUR-USERNAME/ladha-site
    a1b2c3d..4f2c1d9  main -&gt; main</pre>
 </div>
 <div class="success-card">✅ Check: The checks pass locally and the <code>site/</code> and <code>tests/</code> folders appear on GitHub.</div>
@@ -317,7 +317,7 @@ git switch main &amp;&amp; git pull</pre>
 </div>
 <div class="info-card">
 <strong>Expected output</strong>
-<pre>https://github.com/YOUR-USERNAME/mama-ntilie-site/pull/1
+<pre>https://github.com/YOUR-USERNAME/ladha-site/pull/1
 All checks were successful
 NAME       DESCRIPTION  ELAPSED  URL
 ✓  CI/test               8s       https://github.com/…/actions/runs/…
@@ -399,7 +399,7 @@ X Get Pages site failed. Please verify that the repository has Pages enabled and
 <div class="debug-card"><strong>🔍 Debug: Pages doesn't know about your workflow yet</strong>
 <p>GitHub Pages is switched off in a new repository, and by default it expects to publish from a branch, not from a workflow. In the repository on GitHub, go to <strong>Settings → Pages → Build and deployment → Source</strong> and choose <strong>GitHub Actions</strong>. Then rerun only the failed job and check the live site:</p>
 <pre>gh run rerun --failed &amp;&amp; sleep 5 &amp;&amp; gh run watch --exit-status
-URL="https://$(gh api user --jq .login).github.io/mama-ntilie-site/"
+URL="https://$(gh api user --jq .login).github.io/ladha-site/"
 curl -s "$URL" | grep 'Site version'
 git rev-parse --short=7 HEAD</pre>
 <p>The footer's version should match your latest commit ID. The first deploy can take a minute to appear.</p></div>
@@ -417,7 +417,7 @@ git rev-parse --short=7 HEAD</pre>
 <div class="section-heading"><p class="eyebrow">Block 4</p><h2>Protect the Main Branch</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Right now anyone could still push straight to main and skip the checks, which is exactly what Juma's FTP habit was. A ruleset makes the pipeline compulsory: changes to main must come through a pull request whose <code>test</code> check has passed.</p>
+<p>Right now anyone could still push straight to main and skip the checks, which is exactly what Felix's FTP habit was. A ruleset makes the pipeline compulsory: changes to main must come through a pull request whose <code>test</code> check has passed.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -440,7 +440,7 @@ remote: - Required status check "test" is expected.
 <div class="success-card">✅ Check: GitHub rejects the direct push with <code>GH013: Repository rule violations</code>.</div>
 <div class="info-card"><p>💡 Undo the local commit so main matches GitHub again: <code>git reset --hard origin/main</code>. In a real team you'd also require one approval from a teammate, so no one can merge their own change unreviewed.</p></div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Neema asks whether this slows the team down. A small change now takes a pull request and a one-minute check instead of an FTP upload, and in exchange, broken pages and old files can't reach a client's site at all.</p></div>
+<p>Linda asks whether this slows the team down. A small change now takes a pull request and a one-minute check instead of an FTP upload, and in exchange, broken pages and old files can't reach a client's site at all.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
 <label class="doc-card"><span>✍️ List the rules you turned on and the risk each one removes.</span>
@@ -488,7 +488,7 @@ Checked 4 pages: all checks passed
 <h3>📍 Checkpoint 6</h3>
 <label class="upload-card"><span>📸 Screenshot: the pull request blocked by the failed check</span>
 <input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
-<label class="doc-card"><span>✍️ What would have happened to Mama Ntilie's customers without the check?</span>
+<label class="doc-card"><span>✍️ What would have happened to Ladha's customers without the check?</span>
 <textarea data-doc-title="Block 5 - What CI caught"></textarea></label>
 </div>
 </section>
@@ -511,7 +511,7 @@ git commit -am "Update pilau price" &amp;&amp; git push -u origin price-update
 gh pr create --fill &amp;&amp; gh pr checks --watch &amp;&amp; gh pr merge --squash --delete-branch
 git switch main &amp;&amp; git pull</pre>
 <ol start="2">
-<li>Mama Ntilie phones: pilau is TSh 6,000. Revert the commit through a pull request:</li>
+<li>Ladha phones: pilau is TSh 6,000. Revert the commit through a pull request:</li>
 </ol>
 <pre>git switch -c revert-price
 git revert --no-edit HEAD
@@ -519,7 +519,7 @@ git push -u origin revert-price
 gh pr create --fill &amp;&amp; gh pr checks --watch &amp;&amp; gh pr merge --squash --delete-branch
 git switch main &amp;&amp; git pull
 gh run list --workflow deploy.yml --limit 3
-sleep 60; curl -s "https://$(gh api user --jq .login).github.io/mama-ntilie-site/menu.html" | grep -o 'TSh 6[0,]*000'</pre>
+sleep 60; curl -s "https://$(gh api user --jq .login).github.io/ladha-site/menu.html" | grep -o 'TSh 6[0,]*000'</pre>
 </div>
 <div class="info-card">
 <strong>Expected output</strong>
@@ -555,7 +555,7 @@ TSh 6,000</pre>
 <strong>The real-world comparison</strong>
 <p>For private client repositories, GitHub Free includes 2,000 Actions minutes a month, and Pages needs a paid plan from about $4 per user per month. Two days of wrong prices on a restaurant's website cost the agency a client's trust, which is worth far more.</p>
 </div>
-<label class="doc-card"><span>✍️ Estimate how many hours a month Kijiji Digital spends on manual uploads and fixing upload mistakes, and what an automated pipeline is worth across 20 client sites.</span>
+<label class="doc-card"><span>✍️ Estimate how many hours a month Kijiji spends on manual uploads and fixing upload mistakes, and what an automated pipeline is worth across 20 client sites.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -565,7 +565,7 @@ TSh 6,000</pre>
 <textarea data-doc-title="Debrief 1"></textarea></label>
 <label class="doc-card"><span>2. What made the first deploy fail, and how would you find a similar problem in another repository?</span>
 <textarea data-doc-title="Debrief 2"></textarea></label>
-<label class="doc-card"><span>3. Which rule in the ruleset would have stopped Juma's old-menu mistake?</span>
+<label class="doc-card"><span>3. Which rule in the ruleset would have stopped Felix's old-menu mistake?</span>
 <textarea data-doc-title="Debrief 3"></textarea></label>
 <label class="doc-card"><span>4. The bad price passed every check. What's the right response to that?</span>
 <textarea data-doc-title="Debrief 4"></textarea></label>
@@ -573,7 +573,7 @@ TSh 6,000</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Explain to Neema, in four or five sentences, how a change now reaches a client's site, what's checked on the way, what stops someone skipping the process, and how a mistake is undone. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Explain to Linda, in four or five sentences, how a change now reaches a client's site, what's checked on the way, what stops someone skipping the process, and how a mistake is undone. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -582,12 +582,12 @@ TSh 6,000</pre>
 <div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>DevOps Lab 1</h2></div>
 <div class="architecture-card">
 <pre>
- mama-ntilie-site (public GitHub repository)
+ ladha-site (public GitHub repository)
  ├─ site/ (4 pages) + tests/check-site.js (title, viewport, placeholders, links, price format)
  ├─ ci.yml: pull_request → test
  ├─ deploy.yml: push to main → test → stamp SHA → upload-pages-artifact → deploy-pages
  └─ ruleset protect-main: PR required, check "test" required, no force push or deletion
- Live: https://YOUR-USERNAME.github.io/mama-ntilie-site/
+ Live: https://YOUR-USERNAME.github.io/ladha-site/
 </pre>
 </div>
 </section>
@@ -599,7 +599,7 @@ TSh 6,000</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
-<p class="hero-text">Summarise for Neema what you built, what the pipeline caught, how publishing and rollback work now, and what to add next.</p>
+<p class="hero-text">Summarise for Linda what you built, what the pipeline caught, how publishing and rollback work now, and what to add next.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the checks only test structure, not meaning; a correctly formatted wrong price still goes live, so a human review of content changes is still needed.</p></div>
 <label class="doc-card"><span>Your Consultant Summary</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -612,65 +612,7 @@ TSh 6,000</pre>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>GitHub Actions / Microsoft DevOps Engineer Expert (AZ-400)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="devops-lab-1">
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A team wants every proposed change to be tested before it can join the main branch. Which combination achieves this?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A workflow triggered on push to main only</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A nightly scheduled workflow</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Asking developers to run tests locally</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A workflow triggered on pull requests, plus a branch rule requiring its status check to pass</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Running checks on pull requests and requiring them via branch protection makes passing tests a condition of merging.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A GitHub Pages deployment workflow fails with 'Get Pages site failed'. What is the MOST likely fix?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete the workflow and push the files manually</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Rename the main branch</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Set the Pages source to GitHub Actions in the repository settings</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Make the repository private</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Pages must be enabled and configured to deploy from GitHub Actions before deploy-pages can publish.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A developer pushes directly to main and receives 'GH013: Repository rule violations found'. Why?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Git LFS is not installed</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The repository is archived</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A ruleset requires changes to main to go through a pull request</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The developer's token has expired</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Repository rulesets can block direct pushes and require pull requests and passing checks.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A bad change is live. What is the safest way to undo it while keeping a clear history?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Force-push an older commit to main</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Use git revert to create a commit that undoes it, and deploy through the pipeline</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Delete the repository and recreate it</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Edit the live server by hand</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Reverting creates an auditable undo commit and goes through the same tested pipeline.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Why stamp the commit ID into the deployed site?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>So anyone can see exactly which version is live</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It encrypts the site</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It improves performance</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It is required by GitHub Pages</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Knowing which commit is deployed makes troubleshooting and rollback straightforward.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -716,6 +658,7 @@ TSh 6,000</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

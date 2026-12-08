@@ -11,7 +11,7 @@ LAB = {
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell",
  "An email address you can check during the lab",
- f'The Bima Bora claims API (you\'ll download it in Block 1). For reference: <a class="download-link" href="assets/labs/gcp/bima-claims/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/gcp/bima-claims/package.json" download>package.json</a>',
+ f'The Bima claims API (you\'ll download it in Block 1). For reference: <a class="download-link" href="assets/labs/gcp/bima-claims/server.js" download>server.js</a>, <a class="download-link" href="assets/labs/gcp/bima-claims/package.json" download>package.json</a>',
  "About 2 hours. Uptime checks and alerts take a few minutes to react; the page tells you what to do while you wait",
 ],
 "before_start": ("Cloud Shell Variables and APIs", """<pre>PROJECT=$(gcloud config get-value project)
@@ -24,12 +24,12 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
  "Most monitoring starts from the inside: is the server running, is CPU normal, is memory fine? All of that can be perfect while customers fail, because of a permission, a bad release or a broken dependency. Site reliability engineering (SRE), the approach Google uses for its own services, starts from the outside instead: <em>what do users actually experience?</em>",
  "SRE gives that a vocabulary. A <strong>service level indicator (SLI)</strong> measures user experience, such as the share of requests that succeed. A <strong>service level objective (SLO)</strong> sets a target, such as 99.5% over 7 days. What's left, 0.5%, is the <strong>error budget</strong>: the amount of failure you can afford. Alerts fire when you're spending that budget too fast, not every time one request fails.",
 ]),
-"scenario": ("\"Your App Is Broken\" on Radio Citizen", [
- "Bima Bora sells low-cost motorbike and health cover in Kenya and Tanzania. Customers file claims through a mobile app that calls a claims API. Fast claims are the company's promise: the radio adverts say \"Claim in five minutes\".",
+"scenario": ("\"Your App Is Broken\" on Morning Radio", [
+ "Bima sells low-cost motorbike and health cover in Kenya and Tanzania. Customers file claims through a mobile app that calls a claims API. Fast claims are the company's promise: the radio adverts say \"Claim in five minutes\".",
  "On Monday a caller to a morning radio show said she had tried to file a claim for her damaged bodaboda for two days and the app kept saying \"Please try again later\". The host asked listeners whether they'd had the same experience. The phones didn't stop. Meanwhile, the operations dashboard showed the claims service as healthy: CPU fine, memory fine, no crashes.",
- "The head of operations, Neema Mushi, wants answers: <em>\"How can the dashboard say green while customers say red? I want to know before a radio presenter does, I want a number we can promise customers, and when a release breaks things, I want it undone in minutes.\"</em>",
+ "The head of operations, Linda, wants answers: <em>\"How can the dashboard say green while customers say red? I want to know before a radio presenter does, I want a number we can promise customers, and when a release breaks things, I want it undone in minutes.\"</em>",
 ]),
-"mission": ("Measure What Customers Feel", "Deploy Bima Bora's claims API to Cloud Run, add an uptime check that tests it the way the app does, turn failed requests into a log-based metric and an email alert, define an availability SLO with an error budget, then ship a bad release, watch it get caught, and roll traffic back to the last good revision."),
+"mission": ("Measure What Customers Feel", "Deploy Bima's claims API to Cloud Run, add an uptime check that tests it the way the app does, turn failed requests into a log-based metric and an email alert, define an availability SLO with an error budget, then ship a bad release, watch it get caught, and roll traffic back to the last good revision."),
 "decide": [
  "Why can servers look healthy while users fail?",
  "What should you measure to know what users experience?",
@@ -70,10 +70,10 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> the best signal is the outcome customers care about, measured from their side. Everything else is supporting evidence.</p></div>""",
- "Neema asks why the dashboard was green. Answer her in two sentences without technical words."),
+ "Linda asks why the dashboard was green. Answer her in two sentences without technical words."),
 "blocks": [
 {"title": "Deploy the Claims API", "short": "Deploy",
- "why": "You'll deploy from source: Cloud Build packages the app into a container and Cloud Run runs it. You'll deploy it the way Bima Bora's engineer did, requiring authentication, which is Cloud Run's safe default. Then test it the way the engineer did: with their own credentials.",
+ "why": "You'll deploy from source: Cloud Build packages the app into a container and Cloud Run runs it. You'll deploy it the way Bima's engineer did, requiring authentication, which is Cloud Run's safe default. Then test it the way the engineer did: with their own credentials.",
  "do": f"""<ol>
 <li>Download the app and deploy it (3–5 minutes; answer <code>y</code> if asked to create an Artifact Registry repository):</li>
 </ol>
@@ -112,11 +112,11 @@ curl -s -o /dev/null -w "%{http_code}\\n" -X POST $URL/claims</pre>
 </ol>""",
  "expected": "<pre>403\n403</pre><p>The uptime check shows failed checks from every region with the response code 403 (Forbidden).</p>",
  "check": "Requests without a token get 403, and the uptime check shows failures.",
- "extra": """<div class="info-card"><p>💡 <strong>This is Monday's story.</strong> The engineer always tested with their own credentials, and the dashboard only looked at the container, so both said \"fine\". The customers' app calls the API without a Google identity token, because its users sign in to Bima Bora, not to Google Cloud. Only a check from the outside, like a customer, saw the truth.</p></div>""",
+ "extra": """<div class="info-card"><p>💡 <strong>This is Monday's story.</strong> The engineer always tested with their own credentials, and the dashboard only looked at the container, so both said \"fine\". The customers' app calls the API without a Google identity token, because its users sign in to Bima, not to Google Cloud. Only a check from the outside, like a customer, saw the truth.</p></div>""",
  "evidence": [("shot", "block-2", "the uptime check failures with response code 403"),
-              ("doc", "Block 2 - Inside vs Outside", "Why did the engineer's test pass while customers failed? Write one rule for how Bima Bora should test after every release.")]},
+              ("doc", "Block 2 - Inside vs Outside", "Why did the engineer's test pass while customers failed? Write one rule for how Bima should test after every release.")]},
 {"title": "Open the API to Its Real Users", "short": "Fix Access",
- "why": "The claims API is meant to be called by the public mobile app; Bima Bora's own sign-in protects the claims inside it. So the service should allow unauthenticated invocation. You'll grant the Cloud Run Invoker role to <code>allUsers</code>, and watch the uptime check turn green.",
+ "why": "The claims API is meant to be called by the public mobile app; Bima's own sign-in protects the claims inside it. So the service should allow unauthenticated invocation. You'll grant the Cloud Run Invoker role to <code>allUsers</code>, and watch the uptime check turn green.",
  "do": """<ol>
 <li>Allow public calls:</li>
 </ol>
@@ -142,7 +142,7 @@ traffic running as job %1</pre>""",
 <li>Create a counter of server errors for this service:</li>
 </ol>
 <pre>gcloud logging metrics create claims_5xx \\
-  --description "Bima Bora claims API requests that failed with a 5xx status" \\
+  --description "Bima claims API requests that failed with a 5xx status" \\
   --log-filter 'resource.type="cloud_run_revision" AND resource.labels.service_name="bima-claims" AND httpRequest.status&gt;=500'
 gcloud logging metrics list --format="table(name, description)"</pre>
 <ol start="2">
@@ -151,7 +151,7 @@ gcloud logging metrics list --format="table(name, description)"</pre>
 <pre>gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="bima-claims" AND httpRequest.requestUrl:"/claims"' \\
   --limit 5 --format="table(timestamp, httpRequest.status, httpRequest.latency)"</pre>""",
  "expected": """<pre>NAME        DESCRIPTION
-claims_5xx  Bima Bora claims API requests that failed with a 5xx status
+claims_5xx  Bima claims API requests that failed with a 5xx status
 
 TIMESTAMP                    STATUS  LATENCY
 2026-12-07T10:21:44.512Z     201     0.004121s
@@ -170,7 +170,7 @@ TIMESTAMP                    STATUS  LATENCY
  "check": "You have an email channel, a policy named <em>Claims failing</em>, and an SLO of 99.5% with a burn-rate alert, showing 100% of its error budget remaining.",
  "extra": """<div class="info-card"><p>💡 <strong>Why burn rate 10 over an hour?</strong> A 7-day budget of 0.5% spent at 10× speed would be gone in about 17 hours. That's serious enough to wake someone. A burn rate of 1.5 would also use up the budget before the week ends, but slowly enough to handle in office hours with a ticket. Tying alert urgency to the budget is how SRE teams avoid alert fatigue.</p></div>""",
  "evidence": [("shot", "block-5", "the SLO with its error budget and the alerting policy"),
-              ("doc", "Block 5 - The Error Budget", "At 99.5% over 7 days, roughly how many of Bima Bora's 300,000 weekly claim requests may fail? Explain to Neema why the target isn't 100%.")]},
+              ("doc", "Block 5 - The Error Budget", "At 99.5% over 7 days, roughly how many of Bima's 300,000 weekly claim requests may fail? Explain to Linda why the target isn't 100%.")]},
 {"title": "Ship the Bad Release", "short": "Bad Release",
  "why": "Now Monday's release. Setting <code>FAIL_EVERY=4</code> simulates a bug that breaks one claim in four. Changing an environment variable creates a new Cloud Run revision and moves all traffic to it, just like a code deploy.",
  "do": """<ol>
@@ -212,7 +212,7 @@ real    0m9.8s
  "check": "Traffic is back on the good revision in seconds, every claim succeeds, and the alert resolves.",
  "extra": """<div class="info-card"><p>💡 <strong>Gradual rollouts:</strong> next time, deploy with <code>--no-traffic</code> and send 10% of traffic to the new revision with <code>update-traffic --to-revisions NEW=10</code>. If the alert stays quiet, move to 100%. A bad release then affects one customer in ten for a few minutes, not everyone.</p></div>""",
  "evidence": [("shot", "block-7", "20 successful claims after the rollback"),
-              ("doc", "Block 7 - Neema's Release Rule", "Write a three-step rule for future Bima Bora releases using what you learned: gradual rollout, what to watch, and when to roll back.")]},
+              ("doc", "Block 7 - Linda's Release Rule", "Write a three-step rule for future Bima releases using what you learned: gradual rollout, what to watch, and when to roll back.")]},
 ],
 "cost": {"rows": [
  ("Cloud Run", "A few thousand requests", "$0.00 (free tier)"),
@@ -220,21 +220,21 @@ real    0m9.8s
  ("Uptime check, log-based metric, alerts and SLO", "A few hours", "$0.00 (within free allotments)"),
  ("Cloud Logging", "A few thousand log lines", "$0.00 (first 50 GB free)"),
  ("<strong>Total</strong>", "", "<strong>≈ $0.00–0.10</strong>")],
- "note": "Uptime checks, alerting and SLO monitoring cost little or nothing at this scale; check the Cloud Monitoring pricing page for current allotments. Two days of failed claims cost Bima Bora a live radio segment of complaints, in a market where trust is the whole product.",
- "prompt": "Bima Bora's API serves 300,000 requests a week. Estimate Cloud Run's monthly cost at 200 ms and 512 MiB per request, then add monitoring. Compare it with the cost of the marketing campaign needed to win back trust after Monday."},
+ "note": "Uptime checks, alerting and SLO monitoring cost little or nothing at this scale; check the Cloud Monitoring pricing page for current allotments. Two days of failed claims cost Bima a live radio segment of complaints, in a market where trust is the whole product.",
+ "prompt": "Bima's API serves 300,000 requests a week. Estimate Cloud Run's monthly cost at 200 ms and 512 MiB per request, then add monitoring. Compare it with the cost of the marketing campaign needed to win back trust after Monday."},
 "debrief": [
- "The uptime check only tested <code>/health</code>. Design a better synthetic check for Bima Bora that tests what customers actually do, without filing fake claims into the real system.",
- "Neema wants to publish \"99.9% availability\" in the radio adverts. Your SLO is 99.5%. What would you advise, and what's the difference between an SLO and an SLA?",
- "When the error budget runs out, SRE practice says: freeze feature releases and spend the time on reliability. How would you sell that rule to Bima Bora's product team?",
+ "The uptime check only tested <code>/health</code>. Design a better synthetic check for Bima that tests what customers actually do, without filing fake claims into the real system.",
+ "Linda wants to publish \"99.9% availability\" in the radio adverts. Your SLO is 99.5%. What would you advise, and what's the difference between an SLO and an SLA?",
+ "When the error budget runs out, SRE practice says: freeze feature releases and spend the time on reliability. How would you sell that rule to Bima's product team?",
  "Which of Azure Lab 9's ideas (metrics vs logs, aggregation, alert fatigue) appeared again today, under different names?",
 ],
-"brief": "Write 3–4 sentences for Neema to share with the board: what went wrong on Monday, how Bima Bora will now find out before customers do, what it promises customers, and how fast a bad release can be undone.",
+"brief": "Write 3–4 sentences for Linda to share with the board: what went wrong on Monday, how Bima will now find out before customers do, what it promises customers, and how fast a bad release can be undone.",
 "arch_so_far": """GCP Lab 6: Pub/Sub events   GCP Lab 7: Cloud SQL HA + PITR   GCP Lab 8: global LB + CDN
 GCP Lab 9: GKE rollouts and rollbacks
 GCP Lab 10: Cloud Run revisions ◀─ traffic rollback
             uptime check · log-based metric → alert · SLO 99.5% / 7 days → burn-rate alert""",
 "learned": "Black-box vs white-box monitoring · Cloud Run authentication and identity tokens · allUsers and the Cloud Run Invoker role · uptime checks · Cloud Logging request logs and structured JSON logs · log-based metrics · notification channels and alerting policies · SLIs, SLOs, SLAs and error budgets · burn-rate alerts · Cloud Run revisions and immutable releases · traffic rollback and gradual rollouts",
-"write_before": ("Neema's Monday Post-Incident Review", "In under 150 words, write the post-incident review: what customers experienced, why monitoring missed it, what's now in place, and the remaining gaps.", "the SLO and alerts cover the claims API only. The mobile app, the policy database and the SMS confirmations aren't measured yet, and a failure there would still reach customers before the dashboard. The uptime check also only proves /health works, not that a claim can be filed."),
+"write_before": ("Linda's Monday Post-Incident Review", "In under 150 words, write the post-incident review: what customers experienced, why monitoring missed it, what's now in place, and the remaining gaps.", "the SLO and alerts cover the claims API only. The mobile app, the policy database and the SMS confirmations aren't measured yet, and a failure there would still reach customers before the dashboard. The uptime check also only proves /health works, not that a claim can be filed."),
 "stretch": ("A Canary Release", """<p>Fix the \"bug\" with a gradual rollout: <code>gcloud run deploy bima-claims --source . --region $REGION --no-traffic --tag canary --update-env-vars FAIL_EVERY=0</code>. The tag gives the new revision its own URL (shown in the output) to test directly. Then send it 10% of traffic with <code>gcloud run services update-traffic bima-claims --region $REGION --to-tags canary=10</code>, watch the SLO and alert for 10 minutes, and finish with <code>--to-latest</code>.</p>"""),
 "cleanup": ([
  "Stop the background traffic if it's still running: <code>kill %1</code>",

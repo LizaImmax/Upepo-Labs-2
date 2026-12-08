@@ -150,15 +150,15 @@ Billing account ── pays for ──▶ one or more projects
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Friday at Midnight</h2></div>
 <div class="scenario-card">
-<p>Nyokabi is a Nairobi singer-songwriter with a growing following on social media. Her debut album, <em>PEPO</em>, drops this Friday at midnight. Her manager, Kevo, built an album page on a cheap shared hosting plan. When they posted the cover art as a teaser last week, the page took 40 seconds to load and then showed "Resource Limit Is Reached".</p>
-<p>Kevo has the finished page as four files. He has no budget for a developer, and he needs to change tour dates himself as venues get confirmed.</p>
+<p>Nyota is a Nairobi singer-songwriter with a growing following on social media. Her debut album, <em>PEPO</em>, drops this Friday at midnight. Her manager, Leo, built an album page on a cheap shared hosting plan. When they posted the cover art as a teaser last week, the page took 40 seconds to load and then showed "Resource Limit Is Reached".</p>
+<p>Leo has the finished page as four files. He has no budget for a developer, and he needs to change tour dates himself as venues get confirmed.</p>
 <p><em>"Two things. When she posts at midnight, the page has to load for everyone, including fans in London and Atlanta. And when I update a tour date, I need to see it, and if I break something, I need to be able to undo it."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Host It, Open It Safely, Keep It Editable</h2></div>
-<div class="success-card">Host Nyokabi's album page on Google Cloud Storage, make exactly the right files public, make sure Kevo's edits appear quickly, give him a way to undo a bad edit, and explain the cost.</div>
+<div class="success-card">Host Nyota's album page on Google Cloud Storage, make exactly the right files public, make sure Leo's edits appear quickly, give him a way to undo a bad edit, and explain the cost.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -166,7 +166,7 @@ Billing account ── pays for ──▶ one or more projects
 <ul class="feature-list">
 <li>Why can a folder of files serve more traffic than a server can?</li>
 <li>Google blocks public buckets by default. When is it right to turn that off, and how do you limit the risk?</li>
-<li>Why might fans see the old tour dates after Kevo changes them?</li>
+<li>Why might fans see the old tour dates after Leo changes them?</li>
 <li>Where should the bucket live to stay inside the free tier?</li>
 </ul>
 </section>
@@ -201,16 +201,16 @@ Billing account ── pays for ──▶ one or more projects
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
-[Fans worldwide] ── HTTPS ──▶ https://storage.googleapis.com/nyokabi-pepo-&lt;initials&gt;/index.html
+[Fans worldwide] ── HTTPS ──▶ https://storage.googleapis.com/nyota-pepo-&lt;initials&gt;/index.html
                                      │  (Google's global network + edge caching)
 Project: upepo-labs                  ▼
-  └── Bucket: nyokabi-pepo-&lt;initials&gt;   (us-central1, Standard, uniform access)
+  └── Bucket: nyota-pepo-&lt;initials&gt;   (us-central1, Standard, uniform access)
         ├── IAM: allUsers → Storage Object Viewer   (read-only, deliberate)
         ├── Object versioning: on (undo bad edits)
         ├── index.html  (Cache-Control: max-age=60)
         ├── style.css · cover.svg  (Cache-Control: max-age=3600)
         └── 404.html
-[Kevo] ── Cloud Shell: gcloud storage cp ──▶ bucket
+[Leo] ── Cloud Shell: gcloud storage cp ──▶ bucket
 </pre>
 </div>
 </section>
@@ -225,7 +225,7 @@ Cloud Storage:    [5,000 fans] → [Google front ends] → [bucket]  ✓  pay pe
 <div class="info-card"><p><strong>What object storage can't do:</strong> run code. No contact forms that send email, no logins, no database. For an album page that's fine. You'll add compute in GCP Labs 2 and 3.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: explain to Kevo why "Resource Limit Is Reached" happened, and why it won't happen with Cloud Storage. Two or three sentences, no jargon.</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Leo why "Resource Limit Is Reached" happened, and why it won't happen with Cloud Storage. Two or three sentences, no jargon.</span>
 <textarea data-doc-title="Checkpoint 1 - Why the Page Fell Over"></textarea></label>
 </div>
 </section>
@@ -251,7 +251,7 @@ Cloud Storage:    [5,000 fans] → [Google front ends] → [bucket]  ✓  pay pe
 <div class="section-heading"><p class="eyebrow">Block 1</p><h2>Open Cloud Shell and Get the Files</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Kevo won't install anything on his laptop. Cloud Shell gives him (and you) a ready-made Linux terminal in the browser.</p>
+<p>Leo won't install anything on his laptop. Cloud Shell gives him (and you) a ready-made Linux terminal in the browser.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -288,7 +288,7 @@ ls -l</pre>
 <strong>Do</strong>
 <ol>
 <li>Navigation menu → <strong>Cloud Storage → Buckets</strong> → <strong>+ Create</strong></li>
-<li>Name: <code>nyokabi-pepo-</code> + your initials + a number (globally unique, lowercase)</li>
+<li>Name: <code>nyota-pepo-</code> + your initials + a number (globally unique, lowercase)</li>
 <li><strong>Choose where to store your data</strong>: Location type <strong>Region</strong>, location <strong>us-central1</strong> (or us-east1 / us-west1). These three regions are included in the Cloud Storage Free Tier.</li>
 <li><strong>Choose a storage class</strong>: <strong>Standard</strong> (frequently read; perfect for a website)</li>
 <li><strong>Choose how to control access</strong>: leave <strong>Enforce public access prevention on this bucket</strong> <em>ticked</em> for now, and Access control <strong>Uniform</strong>. You'll see why in Block 4.</li>
@@ -301,7 +301,7 @@ ls -l</pre>
 <h3>📍 Checkpoint 3</h3>
 <label class="upload-card"><span>📸 Screenshot: the bucket's Configuration tab</span>
 <input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Bucket configuration"></label>
-<label class="doc-card"><span>✍️ In your own words: most of Nyokabi's fans are in Kenya, but you chose a US region. Why, and what is the trade-off? (Think about free tier, latency, and Google's global network.)</span>
+<label class="doc-card"><span>✍️ In your own words: most of Nyota's fans are in Kenya, but you chose a US region. Why, and what is the trade-off? (Think about free tier, latency, and Google's global network.)</span>
 <textarea data-doc-title="Block 2 - Choosing a Location"></textarea></label>
 </div>
 </section>
@@ -314,7 +314,7 @@ ls -l</pre>
 <ol>
 <li>In Cloud Shell, save your bucket name and upload all four files:</li>
 </ol>
-<pre>BUCKET=gs://nyokabi-pepo-jm01      # change to your bucket name
+<pre>BUCKET=gs://nyota-pepo-jm01      # change to your bucket name
 cd ~/pepo
 gcloud storage cp index.html style.css cover.svg 404.html $BUCKET/
 gcloud storage ls -l $BUCKET</pre>
@@ -384,7 +384,7 @@ gcloud storage ls -l $BUCKET</pre>
 <div class="section-heading"><p class="eyebrow">Block 5</p><h2>Website Settings and Their Limits</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Kevo wants a nicer address than a long storage URL, and a friendly page for broken links. Cloud Storage has website settings for exactly that, but it's important to understand when they apply.</p>
+<p>Leo wants a nicer address than a long storage URL, and a friendly page for broken links. Cloud Storage has website settings for exactly that, but it's important to understand when they apply.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -400,13 +400,13 @@ gcloud storage buckets describe $BUCKET --format="yaml(website_config)"</pre>
 </ol>
 </div>
 <div class="info-card">
-<strong>💡 Honest explanation for Kevo</strong>
-<p>The main page and error page settings only apply when the bucket is served through a <strong>custom domain</strong>, such as <code>pepo.nyokabi.co.ke</code>. The professional way is a <strong>global external Application Load Balancer</strong> with a backend bucket, a Google-managed SSL certificate and optionally <strong>Cloud CDN</strong>. That costs roughly the price of a few streaming subscriptions a month, so it's worth it for a launch, but outside the free tier. For Friday, the direct <code>storage.googleapis.com/…/index.html</code> link works perfectly in a social media post.</p>
+<strong>💡 Honest explanation for Leo</strong>
+<p>The main page and error page settings only apply when the bucket is served through a <strong>custom domain</strong>, such as <code>pepo.nyota.co.ke</code>. The professional way is a <strong>global external Application Load Balancer</strong> with a backend bucket, a Google-managed SSL certificate and optionally <strong>Cloud CDN</strong>. That costs roughly the price of a few streaming subscriptions a month, so it's worth it for a launch, but outside the free tier. For Friday, the direct <code>storage.googleapis.com/…/index.html</code> link works perfectly in a social media post.</p>
 </div>
 <div class="success-card">✅ Check: <code>website_config</code> shows <code>main_page_suffix: index.html</code> and <code>not_found_page: 404.html</code>.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
-<label class="doc-card"><span>✍️ In your own words: give Kevo two options for launch day (the free direct link vs a custom domain with a load balancer), with one advantage and one cost of each.</span>
+<label class="doc-card"><span>✍️ In your own words: give Leo two options for launch day (the free direct link vs a custom domain with a load balancer), with one advantage and one cost of each.</span>
 <textarea data-doc-title="Block 5 - Launch URL Options"></textarea></label>
 </div>
 </section>
@@ -415,7 +415,7 @@ gcloud storage buckets describe $BUCKET --format="yaml(website_config)"</pre>
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Debug Moment: "I Changed the Date but Fans See the Old One"</h2></div>
 <div class="info-card">
-<strong>Do: reproduce Kevo's complaint</strong>
+<strong>Do: reproduce Leo's complaint</strong>
 <ol>
 <li>Load the album page in your private window so it's cached</li>
 <li>The Mombasa show moved. In Cloud Shell, change the date and the version label, then upload:</li>
@@ -431,7 +431,7 @@ gcloud storage cp index.html $BUCKET/</pre>
 </div>
 <div class="info-card">
 <strong>🔍 Diagnosis</strong>
-<p>Publicly readable objects are served with a default <code>Cache-Control: public, max-age=3600</code>. That gives browsers, and Google's own caches, permission to reuse a copy for up to an hour. Great for the cover image, which never changes. Bad for the page Kevo edits. The file in the bucket <em>is</em> updated; the copies in caches are not.</p>
+<p>Publicly readable objects are served with a default <code>Cache-Control: public, max-age=3600</code>. That gives browsers, and Google's own caches, permission to reuse a copy for up to an hour. Great for the cover image, which never changes. Bad for the page Leo edits. The file in the bucket <em>is</em> updated; the copies in caches are not.</p>
 </div>
 <div class="info-card">
 <strong>Do: set the right cache rule per file</strong>
@@ -451,7 +451,7 @@ gcloud storage objects describe $BUCKET/index.html --format="value(cache_control
 <h3>📍 Checkpoint 7</h3>
 <label class="upload-card"><span>📸 Screenshot: the curl -I headers before or after the fix</span>
 <input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Cache headers"></label>
-<label class="doc-card"><span>✍️ In your own words: explain caching to Kevo with an analogy, and explain why you gave the page and the cover image different cache times.</span>
+<label class="doc-card"><span>✍️ In your own words: explain caching to Leo with an analogy, and explain why you gave the page and the cover image different cache times.</span>
 <textarea data-doc-title="Block 6 - Debug: Caching"></textarea></label>
 </div>
 </section>
@@ -461,7 +461,7 @@ gcloud storage objects describe $BUCKET/index.html --format="value(cache_control
 <div class="section-heading"><p class="eyebrow">Block 7</p><h2>Undo a Bad Edit With Object Versioning</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Kevo will edit the page at 11:50pm on Friday, under pressure. If he uploads a broken file, he needs the last good version back in one command.</p>
+<p>Leo will edit the page at 11:50pm on Friday, under pressure. If he uploads a broken file, he needs the last good version back in one command.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -476,7 +476,7 @@ cat > lifecycle.json &lt;&lt;'EOF'
 EOF
 gcloud storage buckets update $BUCKET --lifecycle-file=lifecycle.json</pre>
 <ol start="2">
-<li>Simulate Kevo's mistake: upload a broken page</li>
+<li>Simulate Leo's mistake: upload a broken page</li>
 </ol>
 <pre>echo "&lt;h1&gt;oops&lt;/h1&gt;" &gt; broken.html
 gcloud storage cp --cache-control="public, max-age=60" broken.html $BUCKET/index.html</pre>
@@ -499,7 +499,7 @@ gcloud storage cp --cache-control="public, max-age=60" "$GOOD" $BUCKET/index.htm
 <h3>📍 Checkpoint 8</h3>
 <label class="upload-card"><span>📸 Screenshot: gcloud storage ls -a showing multiple generations</span>
 <input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Object generations"></label>
-<label class="doc-card"><span>✍️ Write Kevo a 3-line "undo" cheat sheet he can keep on his phone.</span>
+<label class="doc-card"><span>✍️ Write Leo a 3-line "undo" cheat sheet he can keep on his phone.</span>
 <textarea data-doc-title="Block 7 - Undo Cheat Sheet"></textarea></label>
 </div>
 </section>
@@ -539,16 +539,16 @@ gcloud storage cp --cache-control="public, max-age=60" "$GOOD" $BUCKET/index.htm
 <tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>Compare:</strong> Kevo's shared hosting plan cost a monthly fee and still fell over. Cloud Storage for a page this size is effectively free, and it costs more only if the album goes viral. That's a good problem to have.</p></div>
+<div class="info-card"><p><strong>Compare:</strong> Leo's shared hosting plan cost a monthly fee and still fell over. Cloud Storage for a page this size is effectively free, and it costs more only if the album goes viral. That's a good problem to have.</p></div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
 <label class="doc-card"><span>1. Fans in Mombasa are fetching files from a US region. Research Cloud CDN. How would it change load times in Kenya, and what would you need to set up?</span>
 <textarea data-doc-title="Debrief 1 - Global Performance"></textarea></label>
-<label class="doc-card"><span>2. Kevo uses your Cloud Shell commands, which means he needs access to the project. What IAM role would you give him on this bucket only, so he can upload but can't delete the project or touch billing?</span>
-<textarea data-doc-title="Debrief 2 - Kevo's Access"></textarea></label>
-<label class="doc-card"><span>3. Nyokabi wants to give 100 superfans an early, private download of the album audio. Should those files go in this public bucket? What would you do instead? (Hint: signed URLs, like SAS in Azure and pre-signed URLs in AWS.)</span>
+<label class="doc-card"><span>2. Leo uses your Cloud Shell commands, which means he needs access to the project. What IAM role would you give him on this bucket only, so he can upload but can't delete the project or touch billing?</span>
+<textarea data-doc-title="Debrief 2 - Leo's Access"></textarea></label>
+<label class="doc-card"><span>3. Nyota wants to give 100 superfans an early, private download of the album audio. Should those files go in this public bucket? What would you do instead? (Hint: signed URLs, like SAS in Azure and pre-signed URLs in AWS.)</span>
 <textarea data-doc-title="Debrief 3 - Private Downloads"></textarea></label>
 <label class="doc-card"><span>4. Compare this lab to AWS Lab 1 (or Azure Lab 1 if you've done it). Name one thing Google Cloud made easier and one thing that was harder or less obvious.</span>
 <textarea data-doc-title="Debrief 4 - Cloud Comparison"></textarea></label>
@@ -556,7 +556,7 @@ gcloud storage cp --cache-control="public, max-age=60" "$GOOD" $BUCKET/index.htm
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Nyokabi to share with her business partner: why the page won't crash at midnight, and what it costs on a normal day versus a launch day. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Nyota to share with her business partner: why the page won't crash at midnight, and what it costs on a normal day versus a launch day. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -568,7 +568,7 @@ gcloud storage cp --cache-control="public, max-age=60" "$GOOD" $BUCKET/index.htm
 GCP Lab 1: [Fans] ─HTTPS─▶ storage.googleapis.com ─▶ [Bucket: public by design]
                                                      ├── versioning + lifecycle (keep 3)
                                                      └── per-file Cache-Control
-           [Kevo] ─ Cloud Shell / gcloud ─▶ upload · rollback
+           [Leo] ─ Cloud Shell / gcloud ─▶ upload · rollback
 </pre>
 </div>
 </section>
@@ -579,10 +579,10 @@ GCP Lab 1: [Fans] ─HTTPS─▶ storage.googleapis.com ─▶ [Bucket: public b
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Kevo's Launch-Night Brief</h2></div>
-<p class="hero-text">Write a short brief for Kevo: the link to post at midnight, how to update a tour date, how to undo a mistake, and what it will cost.</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Leo's Launch-Night Brief</h2></div>
+<p class="hero-text">Write a short brief for Leo: the link to post at midnight, how to update a tour date, how to undo a mistake, and what it will cost.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the link is long and has no custom domain yet, and the files are served from the US. Say what you'd add after launch (custom domain via load balancer, Cloud CDN) and roughly what it costs.</p></div>
-<label class="doc-card"><span>Kevo's launch-night brief</span>
+<label class="doc-card"><span>Leo's launch-night brief</span>
 <textarea data-doc-title="Consultant Summary - Launch-Night Brief"></textarea></label>
 </section>
 
@@ -603,7 +603,7 @@ gcloud storage rsync . $BUCKET --exclude="lifecycle.json|broken.html"</pre>
 <p class="hero-text">Five questions in the style of <strong>Google Cloud Digital Leader / Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="gcp-lab-1">
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Kevo needs Nyokabi's album page, which is four static files, to stay up when fans everywhere arrive at midnight, with no servers to manage. Which approach fits best?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Leo needs Nyota's album page, which is four static files, to stay up when fans everywhere arrive at midnight, with no servers to manage. Which approach fits best?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud SQL</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A Cloud Storage bucket serving the files publicly</span></button>
@@ -613,7 +613,7 @@ gcloud storage rsync . $BUCKET --exclude="lifecycle.json|broken.html"</pre>
 <div class="quiz-explain" hidden><strong>Answer: B.</strong> Cloud Storage serves static objects from Google's infrastructure without any server to size or patch.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Kevo uploaded the files, but fans get an access error. The bucket uses uniform bucket-level access. What makes the objects readable by anyone?</p>
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Leo uploaded the files, but fans get an access error. The bucket uses uniform bucket-level access. What makes the objects readable by anyone?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Change the storage class to Nearline</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Enable Object Versioning</span></button>
@@ -623,7 +623,7 @@ gcloud storage rsync . $BUCKET --exclude="lifecycle.json|broken.html"</pre>
 <div class="quiz-explain" hidden><strong>Answer: C.</strong> Public reading needs both: public access prevention off, and an IAM binding giving allUsers roles/storage.objectViewer.</div>
 </div>
 <div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Kevo changed a tour date, but some fans still see the old one for up to an hour. What is the cause?</p>
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Leo changed a tour date, but some fans still see the old one for up to an hour. What is the cause?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Public objects are cached by default; the Cache-Control metadata should be shortened for files that change often</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Versioning is turned off</span></button>
@@ -633,7 +633,7 @@ gcloud storage rsync . $BUCKET --exclude="lifecycle.json|broken.html"</pre>
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> Publicly readable objects default to <code>Cache-Control: public, max-age=3600</code>, so browsers and caches may keep the old copy for an hour.</div>
 </div>
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Kevo overwrote index.html with a broken version. Which feature, enabled beforehand, lets him restore the previous one?</p>
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Leo overwrote index.html with a broken version. Which feature, enabled beforehand, lets him restore the previous one?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Signed URLs</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Object Versioning</span></button>
@@ -643,7 +643,7 @@ gcloud storage rsync . $BUCKET --exclude="lifecycle.json|broken.html"</pre>
 <div class="quiz-explain" hidden><strong>Answer: B.</strong> Versioning keeps noncurrent versions of overwritten or deleted objects, so they can be restored.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Fans are worldwide, and Kevo wants the highest availability for the bucket. Which location type should he choose?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Fans are worldwide, and Leo wants the highest availability for the bucket. Which location type should he choose?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A single region</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A single zone</span></button>
@@ -673,7 +673,7 @@ gcloud storage rsync . $BUCKET --exclude="lifecycle.json|broken.html"</pre>
 <li>Confirm: <code>gcloud storage ls</code> no longer lists it</li>
 <li><strong>Keep the <code>upepo-labs</code> project</strong>: GCP Labs 2–5 use it. You'll delete the whole project at the end of the path.</li>
 </ol>
-<div class="success-card">✅ Check: No <code>nyokabi-pepo-*</code> bucket remains, and the public link returns <code>NoSuchBucket</code>.</div>
+<div class="success-card">✅ Check: No <code>nyota-pepo-*</code> bucket remains, and the public link returns <code>NoSuchBucket</code>.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -701,6 +701,7 @@ gcloud storage rsync . $BUCKET --exclude="lifecycle.json|broken.html"</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

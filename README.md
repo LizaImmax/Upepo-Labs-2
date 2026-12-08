@@ -8,6 +8,10 @@ Upepo Labs is the research, innovation, and experimentation hub of the
 into prototypes, projects, and solutions that push the boundaries of cloud
 technology, AI, and open-source collaboration.
 
+This repository is the hub's scenario-based labs platform, one of its
+experiments: hands-on projects where builders practise the cloud, AI and
+open-source skills the hub works with, and prove their work.
+
 Each lab is a small consulting engagement: a real client with a real problem,
 a guided build in a live account, a deliberate debug moment, and evidence of
 what you did and why.
@@ -74,11 +78,12 @@ python3 tools/labbuild.py && python3 tools/exam.py && python3 tools/checks.py &&
 ## Deploying
 
 See [DEPLOY.md](DEPLOY.md) for Supabase, Flutterwave, GitHub sign-in,
-certificates and Cloudflare, step by step.
+certificates, learner emails, cohorts and Cloudflare, step by step.
 
 Keep secrets out of the repository: the Supabase URL and anon key in
 `config.js` are public by design, but service keys, the Flutterwave secret
-and the Anthropic API key belong only in Supabase function secrets.
+the Anthropic API key, the Resend API key and the email secret belong only in
+Supabase function secrets.
 
 ## Trademarks
 

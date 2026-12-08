@@ -121,10 +121,10 @@
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Set Your Variables</h2></div>
-<pre>RG=rg-habahaba-dispatch
+<pre>RG=rg-tuma-dispatch
 LOC=southafricanorth          # choose a region with availability zones
 SIZE=Standard_B1s
-az group create --name $RG --location $LOC --tags client=habahaba
+az group create --name $RG --location $LOC --tags client=tuma
 az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones" -o tsv</pre>
 <div class="success-card">✅ Check: the last command prints zone numbers such as <code>1 2 3</code>. If it prints nothing, your region has no availability zones for this size: pick another region (for example <code>westeurope</code> or <code>eastus</code>) and run the block again.</div>
 </section>
@@ -138,16 +138,16 @@ az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones"
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Twelve Drivers at the Gate</h2></div>
 <div class="scenario-card">
-<p>Haba Haba Couriers delivers parcels across Mombasa and the coast. Each night at midnight, the dispatch system assigns the next morning's routes, and drivers collect their manifests from 5am.</p>
-<p>The system runs on one Azure virtual machine that a former developer built by hand. Two weeks ago it rebooted for updates at 4:50am and didn't come back cleanly. Twelve drivers waited at the depot gate for an hour and a half while the operations lead, Salim Bakari, phoned anyone who knew the password.</p>
-<p>Salim isn't technical, but he's clear: <em>"I want it to keep running if one machine dies. I want it to cope at midnight when every route is calculated at once. And I never want to hear 'only Juma knew how it was set up' again."</em></p>
+<p>Tuma delivers parcels across Mombasa and the coast. Each night at midnight, the dispatch system assigns the next morning's routes, and drivers collect their manifests from 5am.</p>
+<p>The system runs on one Azure virtual machine that a former developer built by hand. Two weeks ago it rebooted for updates at 4:50am and didn't come back cleanly. Twelve drivers waited at the depot gate for an hour and a half while the operations lead, Oscar, phoned anyone who knew the password.</p>
+<p>Oscar isn't technical, but he's clear: <em>"I want it to keep running if one machine dies. I want it to cope at midnight when every route is calculated at once. And I never want to hear 'only Felix knew how it was set up' again."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Spread, Balance, Heal, Grow</h2></div>
-<div class="success-card">Rebuild Haba Haba's dispatch front end as a virtual machine scale set across three availability zones, built automatically from a recipe, behind a Standard load balancer with a health probe, with autoscale rules for the midnight rush, and prove each property by breaking it on purpose.</div>
+<div class="success-card">Rebuild Tuma's dispatch front end as a virtual machine scale set across three availability zones, built automatically from a recipe, behind a Standard load balancer with a health probe, with autoscale rules for the midnight rush, and prove each property by breaking it on purpose.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -217,10 +217,10 @@ az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones"
 <tr><td>Across regions</td><td>Loss of a region</td><td>Mistakes copied everywhere</td><td>Depends on your design</td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>The key insight:</strong> 99.9% allows about 43 minutes of downtime a month; 99.99% allows about 4. Haba Haba's 90-minute outage would have broken either promise, but only the single-VM design makes it likely.</p></div>
+<div class="info-card"><p><strong>The key insight:</strong> 99.9% allows about 43 minutes of downtime a month; 99.99% allows about 4. Tuma's 90-minute outage would have broken either promise, but only the single-VM design makes it likely.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words, explain to Salim what an availability zone is and why two servers in two zones are safer than one bigger server.</span>
+<label class="doc-card"><span>✍️ In your own words, explain to Oscar what an availability zone is and why two servers in two zones are safer than one bigger server.</span>
 <textarea data-doc-title="Checkpoint 1 - Zones, Sets and Regions"></textarea></label>
 </div>
 </section>
@@ -246,7 +246,7 @@ az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones"
 <div class="section-heading"><p class="eyebrow">Block 1</p><h2>The Recipe: Firewall Rules and a First-Boot Script</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>"Only Juma knew how it was set up" is the real outage cause. Every instance will build itself from a written recipe, so no knowledge lives in anyone's head. You'll also create the firewall rules first, allowing web traffic and nothing else: no SSH.</p>
+<p>"Only Felix knew how it was set up" is the real outage cause. Every instance will build itself from a written recipe, so no knowledge lives in anyone's head. You'll also create the firewall rules first, allowing web traffic and nothing else: no SSH.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -268,7 +268,7 @@ packages:
 runcmd:
   - |
     ZONE=$(curl -s -H Metadata:true "http://169.254.169.254/metadata/instance/compute/zone?api-version=2021-02-01&amp;format=text")
-    echo "&lt;h1&gt;Haba Haba Dispatch&lt;/h1&gt;&lt;p&gt;Served by $(hostname) in zone ${ZONE:-none}&lt;/p&gt;" &gt; /var/www/html/index.html
+    echo "&lt;h1&gt;Tuma Dispatch&lt;/h1&gt;&lt;p&gt;Served by $(hostname) in zone ${ZONE:-none}&lt;/p&gt;" &gt; /var/www/html/index.html
 EOF
 cat cloud-init.txt</pre>
 </div>
@@ -326,7 +326,7 @@ cat cloud-init.txt</pre>
 <div class="section-heading"><p class="eyebrow">Block 3</p><h2>The Debug Moment: The Load Balancer Serves Nothing</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Your instances are running nginx, but a load balancer only sends traffic to instances its health probe says are healthy. Haba Haba's old template probed port 8080, where nothing listens. You'll reproduce that mistake, see the symptom, and find the cause with metrics instead of guessing.</p>
+<p>Your instances are running nginx, but a load balancer only sends traffic to instances its health probe says are healthy. Tuma's old template probed port 8080, where nothing listens. You'll reproduce that mistake, see the symptom, and find the cause with metrics instead of guessing.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -455,7 +455,7 @@ az vmss run-command invoke -g $RG -n vmss-dispatch --instance-id $FIRST \
 <div class="info-card"><p>💡 Scale sets can do this for you: <strong>automatic instance repairs</strong> replace instances that fail their health check for a set grace period. It's off by default because a bad probe (like Block 3's) would make Azure endlessly replace healthy servers.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 7</h3>
-<label class="doc-card"><span>✍️ Salim asks: "Why not just log in and restart nginx? It's quicker." Give him a two-sentence answer.</span>
+<label class="doc-card"><span>✍️ Oscar asks: "Why not just log in and restart nginx? It's quicker." Give him a two-sentence answer.</span>
 <textarea data-doc-title="Block 6 - Cattle Not Pets"></textarea></label>
 </div>
 </section>
@@ -550,19 +550,19 @@ done</pre>
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>A Standard load balancer costs roughly $18 a month before data. Two small instances across zones cost about the same as one bigger VM, and Haba Haba's 90-minute outage cost twelve drivers' morning, late deliveries and customer refunds. Use the Azure pricing calculator for your region.</p>
+<p>A Standard load balancer costs roughly $18 a month before data. Two small instances across zones cost about the same as one bigger VM, and Tuma's 90-minute outage cost twelve drivers' morning, late deliveries and customer refunds. Use the Azure pricing calculator for your region.</p>
 </div>
-<label class="doc-card"><span>✍️ Price two B2s instances across zones plus a Standard load balancer for a month in your region. Compare it with one D2s v5 VM. Which would you recommend to Salim, and why?</span>
+<label class="doc-card"><span>✍️ Price two B2s instances across zones plus a Standard load balancer for a month in your region. Compare it with one D2s v5 VM. Which would you recommend to Oscar, and why?</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
-<label class="doc-card"><span>1. Autoscale reacts to CPU after the fact. Azure autoscale also supports schedule-based rules. Design a schedule for Haba Haba's midnight rush, and say whether you'd keep the CPU rule as well.</span>
+<label class="doc-card"><span>1. Autoscale reacts to CPU after the fact. Azure autoscale also supports schedule-based rules. Design a schedule for Tuma's midnight rush, and say whether you'd keep the CPU rule as well.</span>
 <textarea data-doc-title="Debrief 1"></textarea></label>
-<label class="doc-card"><span>2. You used a Standard load balancer. When would Haba Haba need Application Gateway instead (think HTTPS, paths such as /api and /admin, and a web application firewall)?</span>
+<label class="doc-card"><span>2. You used a Standard load balancer. When would Tuma need Application Gateway instead (think HTTPS, paths such as /api and /admin, and a web application firewall)?</span>
 <textarea data-doc-title="Debrief 2"></textarea></label>
-<label class="doc-card"><span>3. Both zones are in one region. A regional outage would still take dispatch down. What would a second region cost Haba Haba in money and complexity, and is it worth it for a courier firm?</span>
+<label class="doc-card"><span>3. Both zones are in one region. A regional outage would still take dispatch down. What would a second region cost Tuma in money and complexity, and is it worth it for a courier firm?</span>
 <textarea data-doc-title="Debrief 3"></textarea></label>
 <label class="doc-card"><span>4. The instances still need a database for the routes. Which part of this design is now the single point of failure, and which earlier lab gives you the answer?</span>
 <textarea data-doc-title="Debrief 4"></textarea></label>
@@ -570,7 +570,7 @@ done</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Salim to share with Haba Haba's directors: what happens now when a server fails, how the system copes at midnight, and what it costs compared with the old single server. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Oscar to share with Tuma's directors: what happens now when a server fails, how the system copes at midnight, and what it costs compared with the old single server. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -592,10 +592,10 @@ Azure Lab 7: [Drivers] → Load Balancer (probe :80) → vmss-dispatch across zo
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Salim's Reliability Note</h2></div>
-<p class="hero-text">In under 150 words, tell Salim what changed, what you tested, and the one remaining risk.</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Oscar's Reliability Note</h2></div>
+<p class="hero-text">In under 150 words, tell Oscar what changed, what you tested, and the one remaining risk.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the dispatch front end now survives a server or a datacentre failure, but it still depends on a single database and a single region, and autoscale reacts minutes after load arrives. For production you'd add a scheduled scale-out before midnight, a zone-redundant database, and an alert when healthy instance count drops.</p></div>
-<label class="doc-card"><span>Salim's Reliability Note</span>
+<label class="doc-card"><span>Oscar's Reliability Note</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
 </section>
 
@@ -606,65 +606,7 @@ Azure Lab 7: [Drivers] → Load Balancer (probe :80) → vmss-dispatch across zo
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="azure-lab-7">
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Haba Haba needs its dispatch servers to survive the failure of an entire datacentre within a region. What should they use?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A single VM with premium SSD</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>An availability set</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A larger VM size</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Virtual machines spread across availability zones</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Availability zones are physically separate datacentres in a region. Availability sets only protect against rack and maintenance failures inside one datacentre.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A Standard Load Balancer returns nothing, yet nginx runs on every instance on port 80. The health probe checks port 8080. What's happening?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>All instances fail the probe, so the load balancer has no healthy backend to send traffic to</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The load balancer is in the wrong region</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Standard load balancers need a public IP per VM</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The NSG blocks outbound traffic</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Only instances that pass the health probe receive traffic. Probing a port where nothing listens marks every instance unhealthy.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> An instance in a scale set was misconfigured by hand. What's the scale-set way to fix it?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Resize the instance</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Reimage the instance so it's rebuilt from the scale set's model</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Delete the scale set and start again</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Log in and repair it manually</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Reimaging rebuilds an instance from the scale set model and its custom data, discarding manual changes.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Why should autoscale scale in more slowly than it scales out?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Scaling in requires a reboot of all instances</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>To avoid removing capacity too soon during a busy period and flapping between sizes</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure charges extra for scaling in</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Scale-in can only run once a day</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Asymmetric rules and cooldowns prevent the group from oscillating and dropping requests during spikes.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> What uptime SLA does Microsoft offer for two or more VMs deployed across two or more availability zones?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>99.99%</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>100%</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>99.95%</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>99.9%</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Two or more VMs across availability zones carry a 99.99% SLA; availability sets carry 99.95%.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -682,7 +624,7 @@ Azure Lab 7: [Drivers] → Load Balancer (probe :80) → vmss-dispatch across zo
 <li>If you did the stretch goal, the alert rule and action group are in the same resource group and go with it</li>
 <li>Delete <code>cloud-init.txt</code> from Cloud Shell if you like: <code>rm cloud-init.txt</code></li>
 </ol>
-<div class="success-card">✅ Check: <code>az group exists --name rg-habahaba-dispatch</code> prints <code>false</code>.</div>
+<div class="success-card">✅ Check: <code>az group exists --name rg-tuma-dispatch</code> prints <code>false</code>.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -710,6 +652,7 @@ Azure Lab 7: [Drivers] → Load Balancer (probe :80) → vmss-dispatch across zo
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

@@ -13,10 +13,10 @@ LAB = {
  "About 2 hours. Block 8 involves 10–15 minutes of waiting while autoscale reacts; read the debrief questions while you wait",
  "A way to take screenshots",
 ],
-"before_start": ("Set Your Variables", """<pre>RG=rg-habahaba-dispatch
+"before_start": ("Set Your Variables", """<pre>RG=rg-tuma-dispatch
 LOC=southafricanorth          # choose a region with availability zones
 SIZE=Standard_B1s
-az group create --name $RG --location $LOC --tags client=habahaba
+az group create --name $RG --location $LOC --tags client=tuma
 az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones" -o tsv</pre>
 <div class="success-card">✅ Check: the last command prints zone numbers such as <code>1 2 3</code>. If it prints nothing, your region has no availability zones for this size: pick another region (for example <code>westeurope</code> or <code>eastus</code>) and run the block again.</div>"""),
 "context": ("One Server Is a Single Point of Failure", [
@@ -24,11 +24,11 @@ az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones"
  "The cloud answer is to stop caring about any one server. Run several identical copies built from the same recipe, spread them across separate datacentres, put a load balancer in front that only sends traffic to healthy copies, and replace broken ones instead of nursing them back to health. Engineers summarise this as treating servers as cattle, not pets.",
 ]),
 "scenario": ("Twelve Drivers at the Gate", [
- "Haba Haba Couriers delivers parcels across Mombasa and the coast. Each night at midnight, the dispatch system assigns the next morning's routes, and drivers collect their manifests from 5am.",
- "The system runs on one Azure virtual machine that a former developer built by hand. Two weeks ago it rebooted for updates at 4:50am and didn't come back cleanly. Twelve drivers waited at the depot gate for an hour and a half while the operations lead, Salim Bakari, phoned anyone who knew the password.",
- "Salim isn't technical, but he's clear: <em>\"I want it to keep running if one machine dies. I want it to cope at midnight when every route is calculated at once. And I never want to hear 'only Juma knew how it was set up' again.\"</em>",
+ "Tuma delivers parcels across Mombasa and the coast. Each night at midnight, the dispatch system assigns the next morning's routes, and drivers collect their manifests from 5am.",
+ "The system runs on one Azure virtual machine that a former developer built by hand. Two weeks ago it rebooted for updates at 4:50am and didn't come back cleanly. Twelve drivers waited at the depot gate for an hour and a half while the operations lead, Oscar, phoned anyone who knew the password.",
+ "Oscar isn't technical, but he's clear: <em>\"I want it to keep running if one machine dies. I want it to cope at midnight when every route is calculated at once. And I never want to hear 'only Felix knew how it was set up' again.\"</em>",
 ]),
-"mission": ("Spread, Balance, Heal, Grow", "Rebuild Haba Haba's dispatch front end as a virtual machine scale set across three availability zones, built automatically from a recipe, behind a Standard load balancer with a health probe, with autoscale rules for the midnight rush, and prove each property by breaking it on purpose."),
+"mission": ("Spread, Balance, Heal, Grow", "Rebuild Tuma's dispatch front end as a virtual machine scale set across three availability zones, built automatically from a recipe, behind a Standard load balancer with a health probe, with autoscale rules for the midnight rush, and prove each property by breaking it on purpose."),
 "decide": [
  "What's the difference between an availability zone, an availability set and a region, and what does each protect against?",
  "How does a load balancer decide a server is unhealthy, and what happens to traffic when it does?",
@@ -70,11 +70,11 @@ az vm list-skus --location $LOC --size $SIZE --query "[0].locationInfo[0].zones"
 <tr><td>Across regions</td><td>Loss of a region</td><td>Mistakes copied everywhere</td><td>Depends on your design</td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>The key insight:</strong> 99.9% allows about 43 minutes of downtime a month; 99.99% allows about 4. Haba Haba's 90-minute outage would have broken either promise, but only the single-VM design makes it likely.</p></div>""",
- "In your own words, explain to Salim what an availability zone is and why two servers in two zones are safer than one bigger server."),
+<div class="info-card"><p><strong>The key insight:</strong> 99.9% allows about 43 minutes of downtime a month; 99.99% allows about 4. Tuma's 90-minute outage would have broken either promise, but only the single-VM design makes it likely.</p></div>""",
+ "In your own words, explain to Oscar what an availability zone is and why two servers in two zones are safer than one bigger server."),
 "blocks": [
 {"title": "The Recipe: Firewall Rules and a First-Boot Script", "short": "NSG &amp; cloud-init",
- "why": "\"Only Juma knew how it was set up\" is the real outage cause. Every instance will build itself from a written recipe, so no knowledge lives in anyone's head. You'll also create the firewall rules first, allowing web traffic and nothing else: no SSH.",
+ "why": "\"Only Felix knew how it was set up\" is the real outage cause. Every instance will build itself from a written recipe, so no knowledge lives in anyone's head. You'll also create the firewall rules first, allowing web traffic and nothing else: no SSH.",
  "do": """<ol>
 <li>Create the NSG and allow HTTP from the internet:</li>
 </ol>
@@ -93,7 +93,7 @@ packages:
 runcmd:
   - |
     ZONE=$(curl -s -H Metadata:true "http://169.254.169.254/metadata/instance/compute/zone?api-version=2021-02-01&amp;format=text")
-    echo "&lt;h1&gt;Haba Haba Dispatch&lt;/h1&gt;&lt;p&gt;Served by $(hostname) in zone ${ZONE:-none}&lt;/p&gt;" &gt; /var/www/html/index.html
+    echo "&lt;h1&gt;Tuma Dispatch&lt;/h1&gt;&lt;p&gt;Served by $(hostname) in zone ${ZONE:-none}&lt;/p&gt;" &gt; /var/www/html/index.html
 EOF
 cat cloud-init.txt</pre>""",
  "check": "<code>nsg-dispatch</code> exists with one inbound rule, and <code>cloud-init.txt</code> prints back exactly as above.",
@@ -123,7 +123,7 @@ cat cloud-init.txt</pre>""",
  "check": "Two instances in different zones, and a load balancer with a public IP in the resource group.",
  "evidence": [("shot", "block-2", "the instance list showing two different zones")]},
 {"title": "The Debug Moment: The Load Balancer Serves Nothing", "short": "Debug: Health Probe",
- "why": "Your instances are running nginx, but a load balancer only sends traffic to instances its health probe says are healthy. Haba Haba's old template probed port 8080, where nothing listens. You'll reproduce that mistake, see the symptom, and find the cause with metrics instead of guessing.",
+ "why": "Your instances are running nginx, but a load balancer only sends traffic to instances its health probe says are healthy. Tuma's old template probed port 8080, where nothing listens. You'll reproduce that mistake, see the symptom, and find the cause with metrics instead of guessing.",
  "do": """<ol>
 <li>Add the probe and rule exactly as the old template had them:</li>
 </ol>
@@ -190,7 +190,7 @@ az vmss run-command invoke -g $RG -n vmss-dispatch --instance-id $FIRST \\
  "expected": "<p>Both instances answer again. The reimaged one is back in its original zone, built from the same recipe, with nobody logging in.</p>",
  "check": "Traffic is served by both instances again.",
  "extra": """<div class="info-card"><p>💡 Scale sets can do this for you: <strong>automatic instance repairs</strong> replace instances that fail their health check for a set grace period. It's off by default because a bad probe (like Block 3's) would make Azure endlessly replace healthy servers.</p></div>""",
- "evidence": [("doc", "Block 6 - Cattle Not Pets", "Salim asks: \"Why not just log in and restart nginx? It's quicker.\" Give him a two-sentence answer.")]},
+ "evidence": [("doc", "Block 6 - Cattle Not Pets", "Oscar asks: \"Why not just log in and restart nginx? It's quicker.\" Give him a two-sentence answer.")]},
 {"title": "Autoscale Rules for the Midnight Rush", "short": "Autoscale Rules",
  "why": "Two instances are enough during the day. At midnight, route calculation pegs the CPU. Autoscale adds instances when average CPU stays high and removes them when it falls, within limits you set, so the bill stays predictable.",
  "do": """<ol>
@@ -242,25 +242,25 @@ done</pre>
  ("Standard public IP", "About 2 hours", "≈ $0.01"),
  ("OS disks", "About 2 hours", "&lt; $0.05"),
  ("<strong>Total</strong>", "", "<strong>≈ $0.10–0.50</strong>")],
- "note": "A Standard load balancer costs roughly $18 a month before data. Two small instances across zones cost about the same as one bigger VM, and Haba Haba's 90-minute outage cost twelve drivers' morning, late deliveries and customer refunds. Use the Azure pricing calculator for your region.",
- "prompt": "Price two B2s instances across zones plus a Standard load balancer for a month in your region. Compare it with one D2s v5 VM. Which would you recommend to Salim, and why?"},
+ "note": "A Standard load balancer costs roughly $18 a month before data. Two small instances across zones cost about the same as one bigger VM, and Tuma's 90-minute outage cost twelve drivers' morning, late deliveries and customer refunds. Use the Azure pricing calculator for your region.",
+ "prompt": "Price two B2s instances across zones plus a Standard load balancer for a month in your region. Compare it with one D2s v5 VM. Which would you recommend to Oscar, and why?"},
 "debrief": [
- "Autoscale reacts to CPU after the fact. Azure autoscale also supports schedule-based rules. Design a schedule for Haba Haba's midnight rush, and say whether you'd keep the CPU rule as well.",
- "You used a Standard load balancer. When would Haba Haba need Application Gateway instead (think HTTPS, paths such as /api and /admin, and a web application firewall)?",
- "Both zones are in one region. A regional outage would still take dispatch down. What would a second region cost Haba Haba in money and complexity, and is it worth it for a courier firm?",
+ "Autoscale reacts to CPU after the fact. Azure autoscale also supports schedule-based rules. Design a schedule for Tuma's midnight rush, and say whether you'd keep the CPU rule as well.",
+ "You used a Standard load balancer. When would Tuma need Application Gateway instead (think HTTPS, paths such as /api and /admin, and a web application firewall)?",
+ "Both zones are in one region. A regional outage would still take dispatch down. What would a second region cost Tuma in money and complexity, and is it worth it for a courier firm?",
  "The instances still need a database for the routes. Which part of this design is now the single point of failure, and which earlier lab gives you the answer?",
 ],
-"brief": "Write 3–4 sentences for Salim to share with Haba Haba's directors: what happens now when a server fails, how the system copes at midnight, and what it costs compared with the old single server.",
+"brief": "Write 3–4 sentences for Oscar to share with Tuma's directors: what happens now when a server fails, how the system copes at midnight, and what it costs compared with the old single server.",
 "arch_so_far": """Azure Lab 6: segmented VNets ⇄ peering
 Azure Lab 7: [Drivers] → Load Balancer (probe :80) → vmss-dispatch across zones 1 · 2 · 3
                                                       autoscale 2–4 on CPU""",
 "learned": "Availability zones vs availability sets vs regions · SLAs · VM scale sets (Uniform) · cloud-init custom data · instance metadata service · Standard Load Balancer · frontend, backend pool, rule and probe · Health Probe Status metric · symptom vs cause · reimage instead of repair · automatic instance repairs · autoscale rules, limits and cooldown · asymmetric scale-out and scale-in · burstable VM credits",
-"write_before": ("Salim's Reliability Note", "In under 150 words, tell Salim what changed, what you tested, and the one remaining risk.", "the dispatch front end now survives a server or a datacentre failure, but it still depends on a single database and a single region, and autoscale reacts minutes after load arrives. For production you'd add a scheduled scale-out before midnight, a zone-redundant database, and an alert when healthy instance count drops."),
+"write_before": ("Oscar's Reliability Note", "In under 150 words, tell Oscar what changed, what you tested, and the one remaining risk.", "the dispatch front end now survives a server or a datacentre failure, but it still depends on a single database and a single region, and autoscale reacts minutes after load arrives. For production you'd add a scheduled scale-out before midnight, a zone-redundant database, and an alert when healthy instance count drops."),
 "stretch": ("Get Told When Capacity Drops", """<p>Answer the manager's Block 5 question. In the portal, open <code>vmss-dispatchLB</code> → <strong>Alerts → Create alert rule</strong>. Signal: <strong>Health Probe Status</strong>, aggregation <strong>Average</strong>, threshold <strong>less than 100</strong> over 5 minutes. Create an action group that emails you. Stop nginx on one instance again (Block 5) and wait for the email. Delete the alert rule and action group at clean-up.</p>"""),
 "cleanup": ([
  "Delete the resource group, which removes the scale set, load balancer, public IP, NSG and autoscale setting: <code>az group delete --name $RG --yes --no-wait</code>",
  "If you did the stretch goal, the alert rule and action group are in the same resource group and go with it",
  "Delete <code>cloud-init.txt</code> from Cloud Shell if you like: <code>rm cloud-init.txt</code>",
-], "<code>az group exists --name rg-habahaba-dispatch</code> prints <code>false</code>."),
+], "<code>az group exists --name rg-tuma-dispatch</code> prints <code>false</code>."),
 "next": ("Azure Lab 8: The Retailer's Lost Weekend", "Servers that heal themselves still can't undo a ransomware attack: a bad change replicates to every copy. In Azure Lab 8, a supermarket chain loses a weekend of sales data. You'll protect a VM with Azure Backup, destroy its data on purpose and restore it from the vault.", "azure-lab-8.html", "Continue To Azure Lab 8 →"),
 }

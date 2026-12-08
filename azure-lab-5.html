@@ -137,16 +137,16 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Ten Times the Budget</h2></div>
 <div class="scenario-card">
-<p>Kodi Pay is a seven-person fintech startup in Westlands, Nairobi, building rent-payment tools for landlords. Their investors approved a cloud budget of USD 300 a month.</p>
+<p>Kodi is a seven-person fintech startup in Westlands, Nairobi, building rent-payment tools for landlords. Their investors approved a cloud budget of USD 300 a month.</p>
 <p>The November invoice came in at USD 3,140. Over the long weekend, a developer testing a machine-learning fraud model had created a large GPU virtual machine in a US region "just for an hour", then went home. A second developer had created a premium database "to compare performance". Neither had any tags, both sat in a resource group called <code>test2</code>, and nobody got an alert until the invoice arrived.</p>
-<p>The CFO, Amina Yusuf, has a board meeting in two weeks.</p>
+<p>The CFO, Laura Grant, has a board meeting in two weeks.</p>
 <p><em>"I'm not banning the cloud. I need three things: to know before we overspend, not after; to know which team and product every shilling belongs to; and to make the expensive mistakes impossible, not just discouraged."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Visibility, Accountability, Guardrails</h2></div>
-<div class="success-card">Give Kodi Pay early warning with budgets and alerts, make every resource traceable with a tagging standard, enforce allowed regions and mandatory tags with Azure Policy, fix untagged resources automatically, protect production from accidental deletion, and hand Amina a monthly cost review routine.</div>
+<div class="success-card">Give Kodi early warning with budgets and alerts, make every resource traceable with a tagging standard, enforce allowed regions and mandatory tags with Azure Policy, fix untagged resources automatically, protect production from accidental deletion, and hand Laura a monthly cost review routine.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -190,15 +190,15 @@
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
-Subscription (Kodi Pay)
- ├── Budget: kodipay-monthly  → alerts 50% / 90% actual, 100% forecast → email
+Subscription (Kodi)
+ ├── Budget: kodi-monthly  → alerts 50% / 90% actual, 100% forecast → email
  ├── Policy assignments (subscription scope)
  │     ├── Allowed locations: your region(s) only            [Deny]
  │     └── Require a tag on resource groups: owner           [Deny]
- ├── rg-kodipay-dev   tags: owner, env=dev, product=rentpay
+ ├── rg-kodi-dev   tags: owner, env=dev, product=rentpay
  │     ├── Policy: inherit 'owner' from resource group        [Modify + remediation]
  │     └── storage account (gets owner tag automatically)
- └── rg-kodipay-prod  tags: owner, env=prod, product=rentpay
+ └── rg-kodi-prod  tags: owner, env=prod, product=rentpay
        └── Lock: CanNotDelete
 Advisor ──► cost recommendations     Cost analysis ──► group by tag: owner / product
 </pre>
@@ -206,8 +206,8 @@ Advisor ──► cost recommendations     Cost analysis ──► group by tag:
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Design Kodi Pay's Tagging Standard</h2></div>
-<p class="hero-text">Tags only work if everyone uses the same names and values. Professionals agree a short standard first. Here is a sensible minimum for Kodi Pay:</p>
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Design Kodi's Tagging Standard</h2></div>
+<p class="hero-text">Tags only work if everyone uses the same names and values. Professionals agree a short standard first. Here is a sensible minimum for Kodi:</p>
 <table>
 <thead><tr><th>Tag name</th><th>Example values</th><th>Answers the question</th></tr></thead>
 <tbody>
@@ -219,7 +219,7 @@ Advisor ──► cost recommendations     Cost analysis ──► group by tag:
 <div class="info-card"><p>💡 Keep tag names lowercase and short, and agree the allowed values. <code>Env=Prod</code>, <code>environment=production</code> and <code>env=prd</code> are three different tags to a cost report.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: explain to Amina why the November bill happened, using the three gaps she described: warning, ownership and guardrails. What would each have changed?</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Laura why the November bill happened, using the three gaps she described: warning, ownership and guardrails. What would each have changed?</span>
 <textarea data-doc-title="Checkpoint 1 - Why the Bill Happened"></textarea></label>
 </div>
 </section>
@@ -271,13 +271,13 @@ Advisor ──► cost recommendations     Cost analysis ──► group by tag:
 <div class="section-heading"><p class="eyebrow">Block 2</p><h2>A Budget That Warns Before the Invoice</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Kodi Pay found out from the invoice. A budget with a <em>forecast</em> alert would have emailed them within a day or two of the GPU VM starting, as soon as the predicted month-end cost crossed the line.</p>
+<p>Kodi found out from the invoice. A budget with a <em>forecast</em> alert would have emailed them within a day or two of the GPU VM starting, as soon as the predicted month-end cost crossed the line.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
 <li>Cost Management → <strong>Budgets</strong> → <strong>+ Add</strong> (scope: your subscription)</li>
-<li>Name: <code>kodipay-monthly</code>. Reset period: <strong>Monthly</strong>. Amount: <strong>10</strong> (in your billing currency: small on purpose, so it's realistic for a learner account)</li>
+<li>Name: <code>kodi-monthly</code>. Reset period: <strong>Monthly</strong>. Amount: <strong>10</strong> (in your billing currency: small on purpose, so it's realistic for a learner account)</li>
 <li>Next → <strong>Alert conditions</strong>:
 <ul>
 <li>Type <strong>Actual</strong>, <strong>50</strong>%</li>
@@ -288,16 +288,16 @@ Advisor ──► cost recommendations     Cost analysis ──► group by tag:
 <li><strong>Create</strong></li>
 </ol>
 </div>
-<div class="success-card">✅ Check: <code>kodipay-monthly</code> appears in Budgets with three alert conditions.</div>
+<div class="success-card">✅ Check: <code>kodi-monthly</code> appears in Budgets with three alert conditions.</div>
 <div class="info-card">
 <strong>⚠️ The most misunderstood fact about Azure budgets</strong>
-<p>A budget <strong>does not stop spending</strong>. It sends alerts. To <em>act</em> automatically, for example shutting down dev VMs at 100%, you attach an <strong>action group</strong> that triggers automation. Free trial accounts have a spending limit that disables resources when credit runs out, but pay-as-you-go accounts like Kodi Pay's don't.</p>
+<p>A budget <strong>does not stop spending</strong>. It sends alerts. To <em>act</em> automatically, for example shutting down dev VMs at 100%, you attach an <strong>action group</strong> that triggers automation. Free trial accounts have a spending limit that disables resources when credit runs out, but pay-as-you-go accounts like Kodi's don't.</p>
 </div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 3</h3>
 <label class="upload-card"><span>📸 Screenshot: the budget with its alert conditions</span>
 <input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Budget"></label>
-<label class="doc-card"><span>✍️ In your own words: why is the forecasted 100% alert more useful to Amina than the actual 100% alert?</span>
+<label class="doc-card"><span>✍️ In your own words: why is the forecasted 100% alert more useful to Laura than the actual 100% alert?</span>
 <textarea data-doc-title="Block 2 - Actual vs Forecast Alerts"></textarea></label>
 </div>
 </section>
@@ -311,20 +311,20 @@ Advisor ──► cost recommendations     Cost analysis ──► group by tag:
 <li>Open <strong>Cloud Shell (Bash)</strong> and set your region:</li>
 </ol>
 <pre>LOCATION=southafricanorth   # use your usual region
-az group create --name rg-kodipay-dev  --location $LOCATION \
+az group create --name rg-kodi-dev  --location $LOCATION \
   --tags owner=dev-team env=dev  product=rentpay
-az group create --name rg-kodipay-prod --location $LOCATION \
+az group create --name rg-kodi-prod --location $LOCATION \
   --tags owner=amina    env=prod product=rentpay
-az group list --query "[?starts_with(name,'rg-kodipay')].{name:name, tags:tags}" -o jsonc</pre>
+az group list --query "[?starts_with(name,'rg-kodi')].{name:name, tags:tags}" -o jsonc</pre>
 <ol start="2">
 <li>Create a small storage account in the dev group, <strong>without</strong> any tags (as a busy developer would):</li>
 </ol>
-<pre>SA=kodipaydev$RANDOM
-az storage account create --name $SA --resource-group rg-kodipay-dev \
+<pre>SA=kodidev$RANDOM
+az storage account create --name $SA --resource-group rg-kodi-dev \
   --location $LOCATION --sku Standard_LRS --allow-blob-public-access false
 echo "Storage account: $SA"</pre>
 </div>
-<div class="success-card">✅ Check: Two resource groups exist with three tags each, and <code>rg-kodipay-dev</code> contains a storage account.</div>
+<div class="success-card">✅ Check: Two resource groups exist with three tags each, and <code>rg-kodi-dev</code> contains a storage account.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
 <label class="upload-card"><span>📸 Screenshot: the CLI output showing both resource groups and their tags</span>
@@ -340,7 +340,7 @@ echo "Storage account: $SA"</pre>
 <ol>
 <li>Check the storage account's tags:</li>
 </ol>
-<pre>az resource list --resource-group rg-kodipay-dev \
+<pre>az resource list --resource-group rg-kodi-dev \
   --query "[].{name:name, type:type, tags:tags}" -o jsonc</pre>
 <ol start="2">
 <li>The storage account has <strong>no tags</strong>, even though its resource group has <code>owner=dev-team</code>, <code>env=dev</code> and <code>product=rentpay</code></li>
@@ -349,14 +349,14 @@ echo "Storage account: $SA"</pre>
 </div>
 <div class="info-card">
 <strong>🔍 Why this matters</strong>
-<p>Cost analysis "Group by tag: product" works on <em>resource</em> tags. Every untagged resource lands in a bucket called "untagged", which is exactly where Kodi Pay's GPU VM was hiding. Tagging the resource group alone gives a false sense of order. Many teams discover this only when the CFO asks for a cost breakdown.</p>
+<p>Cost analysis "Group by tag: product" works on <em>resource</em> tags. Every untagged resource lands in a bucket called "untagged", which is exactly where Kodi's GPU VM was hiding. Tagging the resource group alone gives a false sense of order. Many teams discover this only when the CFO asks for a cost breakdown.</p>
 </div>
 <div class="success-card">✅ Check: You have proof that the storage account has no tags while its resource group does.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
 <label class="upload-card"><span>📸 Screenshot: the storage account with empty tags</span>
 <input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Untagged resource"></label>
-<label class="doc-card"><span>✍️ In your own words: why can't Kodi Pay rely on developers remembering to tag resources? List two ways to make tagging automatic.</span>
+<label class="doc-card"><span>✍️ In your own words: why can't Kodi rely on developers remembering to tag resources? List two ways to make tagging automatic.</span>
 <textarea data-doc-title="Block 4 - Tags Don't Inherit"></textarea></label>
 </div>
 </section>
@@ -366,7 +366,7 @@ echo "Storage account: $SA"</pre>
 <div class="section-heading"><p class="eyebrow">Block 5</p><h2>Azure Policy Guardrails</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Amina asked for expensive mistakes to be "impossible, not just discouraged". Two built-in policies would have blocked half of November's bill: the GPU VM was in a US region Kodi Pay doesn't use, and its resource group had no owner.</p>
+<p>Laura asked for expensive mistakes to be "impossible, not just discouraged". Two built-in policies would have blocked half of November's bill: the GPU VM was in a US region Kodi doesn't use, and its resource group had no owner.</p>
 </div>
 <div class="info-card">
 <strong>Do: Allowed locations</strong>
@@ -374,7 +374,7 @@ echo "Storage account: $SA"</pre>
 <li>Search <strong>Policy</strong> → <strong>Authoring → Definitions</strong>. Search <code>Allowed locations</code> and open the built-in definition. Read the JSON <code>policyRule</code>: if location is not in the list, the effect is <code>deny</code>.</li>
 <li>Click <strong>Assign policy</strong>. Scope: your <strong>subscription</strong>.</li>
 <li><strong>Parameters</strong> tab: untick "Only show parameters that need input" if needed, then in <strong>Allowed locations</strong> select your usual region (and one backup region if you like)</li>
-<li><strong>Non-compliance messages</strong> tab: <code>Kodi Pay only deploys to approved regions. Ask Amina's team for an exception.</code></li>
+<li><strong>Non-compliance messages</strong> tab: <code>Kodi only deploys to approved regions. Ask Laura's team for an exception.</code></li>
 <li><strong>Review + create</strong> → <strong>Create</strong></li>
 </ol>
 <strong>Do: Require an owner tag on resource groups</strong>
@@ -408,7 +408,7 @@ echo "Storage account: $SA"</pre>
 <ol start="2">
 <li>Try to create a storage account in a region you did <em>not</em> allow (pick any other, such as <code>japaneast</code>):</li>
 </ol>
-<pre>az storage account create --name kodigpu$RANDOM --resource-group rg-kodipay-dev \
+<pre>az storage account create --name kodigpu$RANDOM --resource-group rg-kodi-dev \
   --location japaneast --sku Standard_LRS</pre>
 <ol start="3">
 <li>Read each error carefully. Find the error code <code>RequestDisallowedByPolicy</code>, the <strong>policy assignment name</strong>, and your custom non-compliance message.</li>
@@ -440,14 +440,14 @@ echo "Storage account: $SA"</pre>
 <strong>Do</strong>
 <ol>
 <li>Policy → <strong>Definitions</strong> → search <code>Inherit a tag from the resource group if missing</code> → <strong>Assign policy</strong></li>
-<li>Scope: your subscription, narrowed to the resource group <code>rg-kodipay-dev</code></li>
+<li>Scope: your subscription, narrowed to the resource group <code>rg-kodi-dev</code></li>
 <li>Parameters: Tag Name <code>owner</code></li>
 <li><strong>Remediation</strong> tab: tick <strong>Create a remediation task</strong>. Leave <strong>Create a Managed Identity</strong> ticked (system assigned), in your region. The identity is how Policy gets permission to write tags.</li>
 <li><strong>Review + create</strong> → <strong>Create</strong></li>
 <li>Go to <strong>Policy → Remediation</strong> → <strong>Remediation tasks</strong> tab and watch the task. It can take 10–30 minutes to evaluate and complete.</li>
 <li>When it shows <strong>Complete</strong>, rerun:</li>
 </ol>
-<pre>az resource list --resource-group rg-kodipay-dev \
+<pre>az resource list --resource-group rg-kodi-dev \
   --query "[].{name:name, tags:tags}" -o jsonc</pre>
 <ol start="8">
 <li>Optional: repeat steps 1–5 for the tags <code>env</code> and <code>product</code></li>
@@ -469,9 +469,9 @@ echo "Storage account: $SA"</pre>
 <div class="info-card">
 <strong>Do: a delete lock on production</strong>
 <ol>
-<li>Open <code>rg-kodipay-prod</code> → <strong>Settings → Locks</strong> → <strong>+ Add</strong></li>
-<li>Lock name: <code>no-delete-prod</code>. Lock type: <strong>Delete</strong>. Notes: <code>Production. Remove only with Amina's approval.</code> → <strong>OK</strong></li>
-<li>Try it: <code>az group delete --name rg-kodipay-prod --yes</code>. Read the <code>ScopeLocked</code> error. Even you, the Owner, cannot delete it until the lock is removed.</li>
+<li>Open <code>rg-kodi-prod</code> → <strong>Settings → Locks</strong> → <strong>+ Add</strong></li>
+<li>Lock name: <code>no-delete-prod</code>. Lock type: <strong>Delete</strong>. Notes: <code>Production. Remove only with Laura's approval.</code> → <strong>OK</strong></li>
+<li>Try it: <code>az group delete --name rg-kodi-prod --yes</code>. Read the <code>ScopeLocked</code> error. Even you, the Owner, cannot delete it until the lock is removed.</li>
 </ol>
 <strong>Do: Advisor</strong>
 <ol>
@@ -480,10 +480,10 @@ echo "Storage account: $SA"</pre>
 <strong>Do: anomaly alerts</strong>
 <ol>
 <li>Cost Management → <strong>Cost alerts</strong> (or <strong>Alert rules</strong>) → <strong>+ Add</strong> → <strong>Anomaly</strong> (if available for your subscription type)</li>
-<li>Name <code>kodipay-anomalies</code>, recipient: your email → <strong>Create</strong>. Azure will now email you when daily spend breaks its usual pattern, such as a GPU VM on a Saturday.</li>
+<li>Name <code>kodi-anomalies</code>, recipient: your email → <strong>Create</strong>. Azure will now email you when daily spend breaks its usual pattern, such as a GPU VM on a Saturday.</li>
 </ol>
 </div>
-<div class="success-card">✅ Check: Deleting <code>rg-kodipay-prod</code> fails with <code>ScopeLocked</code>, and you've looked at Advisor's cost tab.</div>
+<div class="success-card">✅ Check: Deleting <code>rg-kodi-prod</code> fails with <code>ScopeLocked</code>, and you've looked at Advisor's cost tab.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 9</h3>
 <label class="upload-card"><span>📸 Screenshot: the ScopeLocked error</span>
@@ -505,14 +505,14 @@ echo "Storage account: $SA"</pre>
 <tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>The comparison for Amina's board:</strong> November's overspend was about USD 2,840. Every control you configured today is free. The allowed-locations policy alone would have blocked the GPU VM in a US region, and the forecast alert would have flagged it within a day or so.</p></div>
+<div class="info-card"><p><strong>The comparison for Laura's board:</strong> November's overspend was about USD 2,840. Every control you configured today is free. The allowed-locations policy alone would have blocked the GPU VM in a US region, and the forecast alert would have flagged it within a day or so.</p></div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
 <label class="doc-card"><span>1. The fraud-ML team genuinely needs a GPU VM in a US region for a week. How do you allow that without removing the policy for everyone? (Research policy exemptions and assignment scopes.)</span>
 <textarea data-doc-title="Debrief 1 - Exceptions"></textarea></label>
-<label class="doc-card"><span>2. Kodi Pay will grow to several subscriptions (dev, prod, data). Research management groups: where would you assign these policies then, and why?</span>
+<label class="doc-card"><span>2. Kodi will grow to several subscriptions (dev, prod, data). Research management groups: where would you assign these policies then, and why?</span>
 <textarea data-doc-title="Debrief 2 - Management Groups"></textarea></label>
 <label class="doc-card"><span>3. Too many Deny policies can slow developers down and push them to work around the rules. How would you balance guardrails with developer speed?</span>
 <textarea data-doc-title="Debrief 3 - Guardrails vs Speed"></textarea></label>
@@ -522,7 +522,7 @@ echo "Storage account: $SA"</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Kodi Pay's investors explaining why a USD 3,140 surprise bill can't happen again: what is watched, who is alerted, and what limits are in place. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Kodi's investors explaining why a USD 3,140 surprise bill can't happen again: what is watched, who is alerted, and what limits are in place. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -549,10 +549,10 @@ Apps (Lab 3): App Service ──▶ Data (Lab 4): Azure SQL (least-privilege, PI
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Amina's Board Slide</h2></div>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Laura's Board Slide</h2></div>
 <p class="hero-text">Write the text for one board slide: what went wrong in November, the three controls now in place, and the monthly cost review routine (who looks at what, and when).</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> budgets alert but don't stop spending; cost data lags by up to a day; and policies only cover the rules you've written. Name the next two policies you'd add.</p></div>
-<label class="doc-card"><span>Amina's board slide</span>
+<label class="doc-card"><span>Laura's board slide</span>
 <textarea data-doc-title="Consultant Summary - Board Slide"></textarea></label>
 </section>
 
@@ -565,7 +565,7 @@ az policy state summarize --query "results.{nonCompliantResources:nonCompliantRe
 # Which resources break which policy?
 az policy state list --filter "complianceState eq 'NonCompliant'" \
   --query "[].{resource:resourceId, policy:policyDefinitionName}" -o table</pre>
-<p>Older resources from earlier labs may show as non-compliant with "Require a tag on resource groups". That is the conversation Amina's team would have in its first monthly review.</p>
+<p>Older resources from earlier labs may show as non-compliant with "Require a tag on resource groups". That is the conversation Laura's team would have in its first monthly review.</p>
 </div>
 </section>
 
@@ -575,7 +575,7 @@ az policy state list --filter "complianceState eq 'NonCompliant'" \
 <p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="azure-lab-5">
 <div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Kodi Pay's CFO wants an email when spending reaches 80% of the USD 300 monthly budget. What should she set up?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Kodi's CFO wants an email when spending reaches 80% of the USD 300 monthly budget. What should she set up?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An Azure Policy assignment</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A resource lock</span></button>
@@ -585,7 +585,7 @@ az policy state list --filter "complianceState eq 'NonCompliant'" \
 <div class="quiz-explain" hidden><strong>Answer: D.</strong> Budgets in Cost Management send alerts at thresholds you choose. Budgets alert; they don't stop resources.</div>
 </div>
 <div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Kodi Pay wants new resources denied unless they have a CostCenter tag, and only in approved regions. Which service enforces this?</p>
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Kodi wants new resources denied unless they have a CostCenter tag, and only in approved regions. Which service enforces this?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Policy</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Microsoft Entra ID</span></button>
@@ -615,7 +615,7 @@ az policy state list --filter "complianceState eq 'NonCompliant'" \
 <div class="quiz-explain" hidden><strong>Answer: C.</strong> Tags are not inherited by default. Built-in policies such as "Inherit a tag from the resource group" can add and remediate them.</div>
 </div>
 <div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Which service gives Kodi Pay personalised recommendations such as resizing or shutting down underused virtual machines?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which service gives Kodi personalised recommendations such as resizing or shutting down underused virtual machines?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Advisor</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Microsoft Purview</span></button>
@@ -641,12 +641,12 @@ az policy state list --filter "complianceState eq 'NonCompliant'" \
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Remove Guardrails You Don't Want to Keep</h2></div>
 <ol>
-<li>Remove the lock: <code>rg-kodipay-prod</code> → <strong>Locks</strong> → delete <code>no-delete-prod</code></li>
-<li>Delete both resource groups: <code>az group delete -n rg-kodipay-dev --yes --no-wait</code> and <code>az group delete -n rg-kodipay-prod --yes --no-wait</code></li>
-<li><strong>Policy → Assignments</strong>: delete the three Kodi Pay assignments. <em>Or keep "Allowed locations"</em>, which is a genuinely useful guardrail for your learning account.</li>
-<li>Keep the <code>kodipay-monthly</code> budget and anomaly alert if you like. They're free and protect you in every future lab. Otherwise delete them from Cost Management.</li>
+<li>Remove the lock: <code>rg-kodi-prod</code> → <strong>Locks</strong> → delete <code>no-delete-prod</code></li>
+<li>Delete both resource groups: <code>az group delete -n rg-kodi-dev --yes --no-wait</code> and <code>az group delete -n rg-kodi-prod --yes --no-wait</code></li>
+<li><strong>Policy → Assignments</strong>: delete the three Kodi assignments. <em>Or keep "Allowed locations"</em>, which is a genuinely useful guardrail for your learning account.</li>
+<li>Keep the <code>kodi-monthly</code> budget and anomaly alert if you like. They're free and protect you in every future lab. Otherwise delete them from Cost Management.</li>
 </ol>
-<div class="success-card">✅ Check: No <code>rg-kodipay-*</code> groups remain, and any policies you kept are ones you chose to keep.</div>
+<div class="success-card">✅ Check: No <code>rg-kodi-*</code> groups remain, and any policies you kept are ones you chose to keep.</div>
 <div class="info-card"><p>⚠️ If you keep "Require a tag on resource groups", remember to add an <code>owner</code> tag in future labs, or your resource group creation will be denied. That is the policy working, not a bug.</p></div>
 </section>
 
@@ -676,6 +676,7 @@ az policy state list --filter "complianceState eq 'NonCompliant'" \
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

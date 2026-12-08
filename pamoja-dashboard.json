@@ -7,7 +7,7 @@
       "width": 24,
       "height": 2,
       "properties": {
-        "markdown": "# Pamoja Foundation — AWS Operations Dashboard\n**Environment:** Production | **Region:** us-east-1 (change every `\"region\"` value in this JSON if you built Labs 6–7 elsewhere) | *Upepo Labs — Lab 7: The Compliance Audit*"
+        "markdown": "# Pamoja — AWS Operations Dashboard\n**Environment:** Production | **Region:** us-east-1 (change every `\"region\"` value in this JSON if you built Labs 6–7 elsewhere) | *Upepo Labs — Lab 7: The Compliance Audit*"
       }
     },
     {
@@ -202,7 +202,7 @@
       "width": 24,
       "height": 4,
       "properties": {
-        "title": "Active Alarms — Pamoja Foundation Production",
+        "title": "Active Alarms — Pamoja Production",
         "alarms": [],
         "region": "us-east-1"
       }

@@ -127,10 +127,10 @@ cat app.py security.py</pre>
  "An API used only by your own app can trust its caller. Once partners use it, you need to know <strong>who</strong> is calling (authentication with API keys), stop any one caller from overwhelming it (<strong>rate limiting</strong>), return large results in pieces (<strong>pagination</strong>), and change it without breaking apps you don't control (<strong>versioning</strong>).",
  "These controls are standard in every serious API, from M-Pesa's Daraja to Stripe and the cloud providers' own. API gateways such as Amazon API Gateway, Azure API Management and Google Apigee provide them as configuration, but building them yourself once is the best way to understand what those settings do.",
 ]),
-"scenario": ("Chakula Express's Lost Lunch Hour", [
- "Chakula Express (from APIs Lab 1) now lets partner apps, such as office-catering platform Duka Connect, read order data through a partner API.",
- "Duka Connect's app asked for <em>every</em> order, all 1,200 of them, every few seconds, from every installed copy. During Tuesday's lunch rush that reached 50,000 requests an hour. The server slowed to a crawl, and Chakula Express's own customers couldn't place orders for 40 minutes. Nobody could even say who was calling: the API had no keys and no logs.",
- "Aline Uwase, the CTO, asks: <em>\"Every caller needs its own key. No partner should ever be able to slow down our own app. Big lists must come in pages. And when we change the API, partners need time to move, with a clear warning.\"</em>",
+"scenario": ("Chakula's Lost Lunch Hour", [
+ "Chakula (from APIs Lab 1) now lets partner apps, such as office-catering platform Karamu, read order data through a partner API.",
+ "Karamu's app asked for <em>every</em> order, all 1,200 of them, every few seconds, from every installed copy. During Tuesday's lunch rush that reached 50,000 requests an hour. The server slowed to a crawl, and Chakula's own customers couldn't place orders for 40 minutes. Nobody could even say who was calling: the API had no keys and no logs.",
+ "Aline, the CTO, asks: <em>\"Every caller needs its own key. No partner should ever be able to slow down our own app. Big lists must come in pages. And when we change the API, partners need time to move, with a clear warning.\"</em>",
 ]),
 "mission": ("Identify, Limit, Page, Version, Log", "Measure the cost of the full order list, add a version 2 endpoint with cursor pagination, require hashed API keys, add a per-client rate limit with proper 429 responses (and fix the shared counter that lets one partner block everyone), log every request with an ID, and mark version 1 as deprecated with a retirement date."),
 "decide": [
@@ -156,7 +156,7 @@ cat app.py security.py</pre>
  "<strong>Middleware</strong>: code that runs around every request, such as logging",
  "<strong>Polling</strong>: asking repeatedly whether something has changed",
 ],
-"architecture": """ Partner app (duka-connect) ─┐                     ┌─ X-API-Key → sha256 → keys.json → client name
+"architecture": """ Partner app (karamu) ─┐                     ┌─ X-API-Key → sha256 → keys.json → client name
  Own app (chakula-mobile) ───┼─► FastAPI ──────────┤  rate_limited: 60 per client per minute → 429 + Retry-After
  Support / curl ─────────────┘   middleware:       └─ endpoints
                                   log_requests → api.log (JSON, X-Request-ID)
@@ -174,10 +174,10 @@ cat app.py security.py</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> the concepts are the same either way. Once you've built them, a gateway's settings will make sense immediately.</p></div>""",
- "Explain to Aline, without jargon, how one partner's app could stop Chakula Express's own customers from ordering."),
+ "Explain to Aline, without jargon, how one partner's app could stop Chakula's own customers from ordering."),
 "blocks": [
 {"title": "Measure the Problem", "short": "Measure",
- "why": "Start with numbers. How big is the response Duka Connect asked for every few seconds, and what does that add up to at 50,000 requests an hour?",
+ "why": "Start with numbers. How big is the response Karamu asked for every few seconds, and what does that add up to at 50,000 requests an hour?",
  "do": """<ol>
 <li>Request the full list once and measure it:</li>
 </ol>
@@ -208,15 +208,15 @@ EOF
 python walk.py</pre>""",
  "expected": "<pre>{\"data\":[{\"id\":1,\"restaurant\":\"Nyamirambo Bites\",…},{\"id\":2,…},{\"id\":3,…}],\"next_after\":3}\n422\n13 pages, 1200 orders, 135 KB in total</pre>",
  "check": "A page of 3 ends with <code>\"next_after\":3</code>, a limit of 500 is refused with <code>422</code>, and walking all pages returns exactly 1,200 orders.",
- "evidence": [("doc", "Block 2 - Why a cursor?", "After the first full walk, how would Duka Connect fetch only new orders? Why is next_after safer than page numbers when new orders keep arriving?")]},
+ "evidence": [("doc", "Block 2 - Why a cursor?", "After the first full walk, how would Karamu fetch only new orders? Why is next_after safer than page numbers when new orders keep arriving?")]},
 {"title": "Require API Keys", "short": "Keys",
  "why": "Every caller now needs its own key, so you know who is calling and can switch off one partner without affecting others. The server stores only a SHA-256 hash of each key: if <code>keys.json</code> leaks, the keys themselves don't.",
  "do": """<ol>
 <li>Create a key for the company's own app and one for the partner. Keep them in shell variables for this lab:</li>
 </ol>
-<pre>python make_keys.py chakula-mobile duka-connect &gt; keys.txt
+<pre>python make_keys.py chakula-mobile karamu &gt; keys.txt
 MOBILE=$(awk '/^chakula-mobile/{print $2}' keys.txt)
-PARTNER=$(awk '/^duka-connect/{print $2}' keys.txt)
+PARTNER=$(awk '/^karamu/{print $2}' keys.txt)
 cat keys.json</pre>
 <ol start="2">
 <li>Replace <code>security.py</code> with a version that checks keys:</li>
@@ -231,10 +231,10 @@ EOF</pre>
 curl -s -w " %{http_code}\\n" -H "X-API-Key: ck_wrong" "localhost:8000/v2/orders?limit=1"
 curl -s -o /dev/null -w "%{http_code}\\n" -H "X-API-Key: $PARTNER" "localhost:8000/v2/orders?limit=1"
 KEY=$PARTNER python walk.py</pre>""",
- "expected": "<pre>{\n \"5f0c…\": \"chakula-mobile\",\n \"a91e…\": \"duka-connect\"\n}\n{\"detail\":\"Missing X-API-Key header\"} 401\n{\"detail\":\"Invalid API key\"} 401\n200\n13 pages, 1200 orders, 135 KB in total</pre>",
+ "expected": "<pre>{\n \"5f0c…\": \"chakula-mobile\",\n \"a91e…\": \"karamu\"\n}\n{\"detail\":\"Missing X-API-Key header\"} 401\n{\"detail\":\"Invalid API key\"} 401\n200\n13 pages, 1200 orders, 135 KB in total</pre>",
  "check": "No key and a wrong key both get <code>401</code>; the partner's key gets <code>200</code>; <code>keys.json</code> contains hashes, not keys.",
  "extra": """<div class="info-card"><p>💡 <code>keys.txt</code> exists only so you can follow this lab: delete it at the end. In real life, each key is shown to its owner once, sent through a secure channel, and stored by them in a secrets manager.</p></div>""",
- "evidence": [("doc", "Block 3 - Storing keys", "Why store only a hash of each key? What would you do if Duka Connect told you their key had leaked?")]},
+ "evidence": [("doc", "Block 3 - Storing keys", "Why store only a hash of each key? What would you do if Karamu told you their key had leaked?")]},
 {"title": "Rate Limit Each Client (and Fix the Shared Counter)", "short": "Rate limit",
  "why": "This is Aline's main requirement: no partner can slow down the company's own app. The limiter below allows 60 requests per minute and answers <code>429</code> with <code>Retry-After</code> beyond that. It was adapted from a tutorial for a single-user API, and it has a flaw. This is the deliberate debug moment.",
  "do": """<ol>
@@ -278,11 +278,11 @@ for i in 1 2 3 4 5; do curl -s -o /dev/null -H "X-API-Key: $PARTNER" localhost:8
 curl -s -o /dev/null localhost:8000/v2/orders
 tail -2 api.log
 python -c "import json, collections; c = collections.Counter((e['client'], e['path'].split('/')[1], e['status']) for e in map(json.loads, open('api.log'))); [print(f'{n:&gt;4}  {k[0]:&lt;16} {k[1]}  {k[2]}') for k, n in c.most_common()]"</pre>""",
- "expected": "<pre>x-request-id: 9044e5659fb4\nx-request-id: support-ticket-4471\n{\"time\": \"…\", \"request_id\": \"4305ae46dee2\", \"client\": \"duka-connect\", \"method\": \"GET\", \"path\": \"/v1/orders\", \"status\": 200, \"ms\": 6.3}\n{\"time\": \"…\", \"request_id\": \"09cd65e91ed1\", \"client\": \"-\", \"method\": \"GET\", \"path\": \"/v2/orders\", \"status\": 401, \"ms\": 0.5}\n   5  duka-connect     v1  200\n   1  chakula-mobile   v2  200\n   1  chakula-mobile   v1  200\n   1  -                v2  401</pre>",
+ "expected": "<pre>x-request-id: 9044e5659fb4\nx-request-id: support-ticket-4471\n{\"time\": \"…\", \"request_id\": \"4305ae46dee2\", \"client\": \"karamu\", \"method\": \"GET\", \"path\": \"/v1/orders\", \"status\": 200, \"ms\": 6.3}\n{\"time\": \"…\", \"request_id\": \"09cd65e91ed1\", \"client\": \"-\", \"method\": \"GET\", \"path\": \"/v2/orders\", \"status\": 401, \"ms\": 0.5}\n   5  karamu     v1  200\n   1  chakula-mobile   v2  200\n   1  chakula-mobile   v1  200\n   1  -                v2  401</pre>",
  "check": "Every response has an <code>x-request-id</code> (yours is echoed back), and <code>api.log</code> shows each request's client, path, status and time.",
  "evidence": [("doc", "Block 5 - Tracing a request", "A partner reports an error with request ID support-ticket-4471. Write the command that finds it in api.log, and say what you'd learn from the line.")]},
 {"title": "Retire Version 1 Gracefully", "short": "Deprecate",
- "why": "Version 1's \"send everything\" endpoint caused Tuesday's problem, so it must go, but Duka Connect's customers depend on it. Standard headers warn every caller that it's deprecated, give a <code>Sunset</code> date and point to the replacement, and the log tells you exactly who still needs to move.",
+ "why": "Version 1's \"send everything\" endpoint caused Tuesday's problem, so it must go, but Karamu's customers depend on it. Standard headers warn every caller that it's deprecated, give a <code>Sunset</code> date and point to the replacement, and the log tells you exactly who still needs to move.",
  "do": """<ol>
 <li>Add the deprecation middleware:</li>
 </ol>
@@ -295,14 +295,14 @@ EOF</pre>
 <pre>curl -s -o /dev/null -D - -H "X-API-Key: $PARTNER" localhost:8000/v1/orders/42 | grep -iE "^deprecation|^sunset|^link"
 curl -s -o /dev/null -D - -H "X-API-Key: $PARTNER" "localhost:8000/v2/orders?limit=1" | grep -ciE "^deprecation"
 python -c "import json, collections; c = collections.Counter(e['client'] for e in map(json.loads, open('api.log')) if e['path'].startswith('/v1/') and e['status'] == 200); print(dict(c))"</pre>""",
- "expected": "<pre>deprecation: true\nsunset: Sun, 31 Jan 2027 23:59:59 GMT\nlink: &lt;/v2/orders&gt;; rel=\"successor-version\"\n0\n{'chakula-mobile': 1, 'duka-connect': 6}</pre>",
+ "expected": "<pre>deprecation: true\nsunset: Sun, 31 Jan 2027 23:59:59 GMT\nlink: &lt;/v2/orders&gt;; rel=\"successor-version\"\n0\n{'chakula-mobile': 1, 'karamu': 6}</pre>",
  "check": "Version 1 responses carry <code>Deprecation</code>, <code>Sunset</code> and <code>Link</code> headers, version 2 responses don't, and the log shows both clients still use version 1.",
  "extra": """<div class="info-card"><p>💡 Headers alone aren't enough: few developers read them. Use the log to email each client still calling version 1, with the date and a link to the version 2 documentation at <code>/docs</code>, and check the log again a week before the sunset.</p></div>""",
- "evidence": [("doc", "Block 6 - The migration plan", "Write the short email you'd send Duka Connect about version 1's retirement: what changes, why, the date, and how to move to version 2.")]},
+ "evidence": [("doc", "Block 6 - The migration plan", "Write the short email you'd send Karamu about version 1's retirement: what changes, why, the date, and how to move to version 2.")]},
 ],
 "cost": {
  "rows": [("Python and FastAPI", "Open source, runs locally", "$0.00"), ("GitHub Codespace (optional)", "About 1.5 hours", "$0.00 within the free allowance")],
- "note": "Built into the code, these controls cost nothing extra. A managed API gateway charges roughly $1 to $4 per million calls for the same features. Tuesday's 40-minute outage cost every lunchtime order Chakula Express didn't take, and the partner's polling alone moved about 7 GB an hour.",
+ "note": "Built into the code, these controls cost nothing extra. A managed API gateway charges roughly $1 to $4 per million calls for the same features. Tuesday's 40-minute outage cost every lunchtime order Chakula didn't take, and the partner's polling alone moved about 7 GB an hour.",
  "prompt": "Estimate the cost of the 40-minute lunchtime outage and compare it with running an API gateway for a month at 1 million calls."},
 "debrief": [
  "Why does cursor pagination scale better than returning everything, for both sides?",
@@ -318,7 +318,7 @@ python -c "import json, collections; c = collections.Counter(e['client'] for e i
  Still in memory: counters reset on restart and aren't shared between servers""",
 "learned": "You learned how to design cursor pagination, version an API without breaking callers, authenticate clients with hashed API keys, rate-limit per client with correct 429 responses and headers, trace requests with IDs and structured logs, and retire an old version using deprecation headers and usage data.",
 "write_before": ("Your Consultant Summary", "Summarise for Aline what you added, what each control prevents, what the fixed rate limiter proved, and the plan for version 1.", "the counters and logs live in one server's memory and disk; with more than one server, the rate limits need a shared store such as Redis and the logs need a central log service."),
-"stretch": ("Give Partners Different Limits", "<p>Chakula Express's own app should get 600 requests a minute and partners 60. Add a <code>LIMITS</code> dictionary in <code>security.py</code> (for example <code>{\"chakula-mobile\": 600}</code>, with 60 as the default) and use it in <code>rate_limited</code>. Prove it with the flood loop: 65 requests with the mobile key should all return 200. Then think about how you'd let a partner buy a higher limit.</p>"),
+"stretch": ("Give Partners Different Limits", "<p>Chakula's own app should get 600 requests a minute and partners 60. Add a <code>LIMITS</code> dictionary in <code>security.py</code> (for example <code>{\"chakula-mobile\": 600}</code>, with 60 as the default) and use it in <code>rate_limited</code>. Prove it with the flood loop: 65 requests with the mobile key should all return 200. Then think about how you'd let a partner buy a higher limit.</p>"),
 "cleanup": (["Stop the server with Ctrl+C", "Delete the lab keys file: <code>rm keys.txt</code>", "Leave the virtual environment: <code>deactivate</code>", "Delete the folder if you're finished: <code>rm -rf ~/partner-api</code>", "If you used a Codespace, stop it"], "Nothing to check: nothing was deployed, and the keys only ever worked on your machine.", "Keep <code>app.py</code> and <code>security.py</code> as a portfolio example of a hardened API."),
 "next": ("Salesforce Lab 1: The Sacco Running on Spreadsheets", "A savings co-operative tracks members and loans in shared spreadsheets. You'll model its data in a free Salesforce Developer Edition org with custom objects, validation rules, list views and a report.", "salesforce-lab-1.html", "Continue to Salesforce Lab 1 →"),
 }

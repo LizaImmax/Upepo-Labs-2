@@ -1,4 +1,4 @@
-// Safiri Freight truck-ping processor — training function for Upepo Labs (GCP Lab 6).
+// Safiri truck-ping processor — training function for Upepo Labs (GCP Lab 6).
 // Triggered by messages on the Pub/Sub topic "truck-pings". All data is fictional.
 //
 // A ping looks like: {"truck":"KDA 412M","lat":-1.2921,"lng":36.8219,"speed":62}

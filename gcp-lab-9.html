@@ -113,7 +113,7 @@
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
 <label><input type="checkbox"><span>Your Google Cloud project with billing enabled, and Cloud Shell (it has <code>kubectl</code> installed)</span></label>
-<label><input type="checkbox"><span>The Boda Go manifests (you'll download them in Block 2). For reference: <a class="download-link" href="assets/labs/gcp/boda-go/boda-api.yaml" download>boda-api.yaml</a>, <a class="download-link" href="assets/labs/gcp/boda-go/boda-api-v2.yaml" download>boda-api-v2.yaml</a></span></label>
+<label><input type="checkbox"><span>The Pikipiki manifests (you'll download them in Block 2). For reference: <a class="download-link" href="assets/labs/gcp/pikipiki/boda-api.yaml" download>boda-api.yaml</a>, <a class="download-link" href="assets/labs/gcp/pikipiki/boda-api-v2.yaml" download>boda-api-v2.yaml</a></span></label>
 <label><input type="checkbox"><span>About 2 hours. Creating the cluster takes 5–10 minutes</span></label>
 <label><input type="checkbox"><span>A way to take screenshots</span></label>
 </div>
@@ -137,16 +137,16 @@ gcloud config set compute/region $REGION</pre>
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Rush Hour in Kampala</h2></div>
 <div class="scenario-card">
-<p>Boda Go matches passengers with motorbike taxis (bodabodas) in Kampala and Entebbe. At 6pm, thousands of people leaving work request rides at once, and the matching API has to answer within a second, or riders go to a competitor.</p>
+<p>Pikipiki matches passengers with motorbike taxis (bodabodas) in Kampala and Entebbe. At 6pm, thousands of people leaving work request rides at once, and the matching API has to answer within a second, or riders go to a competitor.</p>
 <p>Last Friday at 5:45pm, a developer deployed a new version straight over the old one on their single server. The new version had a configuration mistake and never started properly. Matching was down for 40 minutes, the busiest 40 minutes of the week, while the team worked out how to reinstall the old version.</p>
-<p>The head of engineering, Ronald Ssempala, wants three guarantees: <em>"A bad release must never take the app down. Rolling back must take seconds, not 40 minutes. And when rush hour comes, we must grow without anyone being awake to do it."</em></p>
+<p>The head of engineering, Ronald, wants three guarantees: <em>"A bad release must never take the app down. Rolling back must take seconds, not 40 minutes. And when rush hour comes, we must grow without anyone being awake to do it."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Declare, Roll Out, Catch, Roll Back, Scale</h2></div>
-<div class="success-card">Run Boda Go's matching API on a GKE Autopilot cluster from declarative manifests, update it with a zero-downtime rolling update, let a readiness probe stop a broken release before users see it, roll back with one command, and add a Horizontal Pod Autoscaler for rush hour.</div>
+<div class="success-card">Run Pikipiki's matching API on a GKE Autopilot cluster from declarative manifests, update it with a zero-downtime rolling update, let a readiness probe stop a broken release before users see it, roll back with one command, and add a Horizontal Pod Autoscaler for rush hour.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -221,7 +221,7 @@ gcloud config set compute/region $REGION</pre>
 <div class="info-card"><p><strong>The key insight:</strong> Kubernetes is a loop that keeps comparing "what you asked for" with "what's running" and fixing the difference. Almost everything in this lab is that loop at work.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Ronald asks why he can't just keep deploying the way they did on Friday, but more carefully. In two or three sentences, explain what the declarative approach gives Boda Go that "more careful" doesn't.</span>
+<label class="doc-card"><span>✍️ Ronald asks why he can't just keep deploying the way they did on Friday, but more carefully. In two or three sentences, explain what the declarative approach gives Pikipiki that "more careful" doesn't.</span>
 <textarea data-doc-title="Checkpoint 1 - Imperative vs Declarative"></textarea></label>
 </div>
 </section>
@@ -291,7 +291,7 @@ kube-system       Active   4m
 <li>Download and read the manifests:</li>
 </ol>
 <pre>mkdir -p ~/boda &amp;&amp; cd ~/boda
-BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/boda-go
+BASE=https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/pikipiki
 curl -fsSO $BASE/boda-api.yaml
 curl -fsSO $BASE/boda-api-v2.yaml
 cat boda-api.yaml</pre>
@@ -445,7 +445,7 @@ Version: 1.0.0
 <h3>📍 Checkpoint 6</h3>
 <label class="upload-card"><span>📸 Screenshot: the stuck 0/1 pod next to three healthy version 1 pods</span>
 <input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
-<label class="doc-card"><span>✍️ Explain to Ronald, in plain words, why this broken release didn't take Boda Go down.</span>
+<label class="doc-card"><span>✍️ Explain to Ronald, in plain words, why this broken release didn't take Pikipiki down.</span>
 <textarea data-doc-title="Block 5 - Why Users Didn't Notice"></textarea></label>
 </div>
 </section>
@@ -547,9 +547,9 @@ boda-api   Deployment/boda-api   cpu: 41%/30%   3         8         6          4
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>Autopilot bills for the CPU, memory and storage your pods request, plus a cluster management fee (around $0.10 an hour, with a monthly credit that covers one cluster). Boda Go's 40-minute rush-hour outage meant thousands of unmatched rides and riders trying a competitor's app, some for good.</p>
+<p>Autopilot bills for the CPU, memory and storage your pods request, plus a cluster management fee (around $0.10 an hour, with a monthly credit that covers one cluster). Pikipiki's 40-minute rush-hour outage meant thousands of unmatched rides and riders trying a competitor's app, some for good.</p>
 </div>
-<label class="doc-card"><span>✍️ Estimate a month for Boda Go: on average 6 pods of 0.5 vCPU and 1 GiB, rising to 15 at rush hour for 3 hours a day, plus one load balancer. Use the GKE pricing page or the pricing calculator.</span>
+<label class="doc-card"><span>✍️ Estimate a month for Pikipiki: on average 6 pods of 0.5 vCPU and 1 GiB, rising to 15 at rush hour for 3 hours a day, plus one load balancer. Use the GKE pricing page or the pricing calculator.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -559,15 +559,15 @@ boda-api   Deployment/boda-api   cpu: 41%/30%   3         8         6          4
 <textarea data-doc-title="Debrief 1"></textarea></label>
 <label class="doc-card"><span>2. Ronald wants the manifests in Git and every release to go through review. Which Google Cloud service (or tool) would apply the files automatically after a merge?</span>
 <textarea data-doc-title="Debrief 2"></textarea></label>
-<label class="doc-card"><span>3. The HPA scales on CPU. Boda Go's real bottleneck at rush hour is the number of open ride requests. How could you scale on that instead?</span>
+<label class="doc-card"><span>3. The HPA scales on CPU. Pikipiki's real bottleneck at rush hour is the number of open ride requests. How could you scale on that instead?</span>
 <textarea data-doc-title="Debrief 3"></textarea></label>
-<label class="doc-card"><span>4. When would Boda Go be better served by Cloud Run (GCP Lab 3) than by GKE? When is GKE worth the extra complexity?</span>
+<label class="doc-card"><span>4. When would Pikipiki be better served by Cloud Run (GCP Lab 3) than by GKE? When is GKE worth the extra complexity?</span>
 <textarea data-doc-title="Debrief 4"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Ronald to share with Boda Go's founders: what happens now when a bad release is pushed, how fast a rollback is, how the app copes at rush hour, and roughly what it costs. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Ronald to share with Pikipiki's founders: what happens now when a bad release is pushed, how fast a rollback is, how the app copes at rush hour, and roughly what it costs. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -591,7 +591,7 @@ GCP Lab 9: Service (LB) → Deployment boda-api on GKE Autopilot
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Ronald's Release Safety Note</h2></div>
-<p class="hero-text">In under 150 words, explain what protects Boda Go from a bad release now, what you tested, and what still depends on people.</p>
+<p class="hero-text">In under 150 words, explain what protects Pikipiki from a bad release now, what you tested, and what still depends on people.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> readiness probes only catch failures they test for: a version that starts correctly but matches riders to the wrong bikes would still roll out. Releases also still happen by hand from a laptop. Automated tests and a deployment pipeline are the next safeguards.</p></div>
 <label class="doc-card"><span>Ronald's Release Safety Note</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -604,65 +604,7 @@ GCP Lab 9: Service (LB) → Deployment boda-api on GKE Autopilot
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="gcp-lab-9">
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Boda Go wants managed Kubernetes without sizing or managing nodes, paying for what pods request. Which option fits?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Compute Engine with Docker installed</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>GKE Autopilot</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>GKE Standard with manually sized node pools</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>App Engine standard</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Autopilot manages nodes for you and bills per pod resource request.</div>
-</div>
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A new version's pods never become ready because the readiness probe checks the wrong port. With maxUnavailable: 0, what happens to users?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The cluster is recreated</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>All traffic moves to the broken pods</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Nothing visible: old pods keep serving and the broken pods receive no traffic</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The Service is deleted</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> Readiness probes gate traffic, and maxUnavailable: 0 keeps existing pods until replacements are ready.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Which command returns a Deployment to its previous revision?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>kubectl scale --replicas=0</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>kubectl delete deployment boda-api</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>gcloud container clusters resize</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>kubectl rollout undo deployment/boda-api</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> rollout undo reverts the Deployment's pod template to the prior revision.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A pod in a Deployment with 3 replicas is deleted. What happens?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Nothing until someone redeploys</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The Deployment scales to 2 permanently</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The Service fails</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The Deployment creates a replacement to restore 3 replicas</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Kubernetes reconciles actual state with desired state, recreating missing pods.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Which object adds pods automatically when average CPU use rises above a target?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Namespace</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>PodDisruptionBudget</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>ConfigMap</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>HorizontalPodAutoscaler</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> The HPA scales the number of pod replicas based on metrics such as CPU utilisation relative to requests.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -687,7 +629,7 @@ GCP Lab 9: Service (LB) → Deployment boda-api on GKE Autopilot
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What's Next?</p><h2>GCP Lab 10: The Insurer's Observability Overhaul</h2></div>
-<p class="hero-text">Boda Go can release safely, but how does anyone know the app is actually healthy for riders? In GCP Lab 10, an insurer's claims API is "up" on every dashboard while customers can't submit claims. You'll build uptime checks, log-based metrics, an SLO and an alert that reflects what customers actually experience.</p>
+<p class="hero-text">Pikipiki can release safely, but how does anyone know the app is actually healthy for riders? In GCP Lab 10, an insurer's claims API is "up" on every dashboard while customers can't submit claims. You'll build uptime checks, log-based metrics, an SLO and an alert that reflects what customers actually experience.</p>
 <a class="button button-primary" href="gcp-lab-10.html">Continue To GCP Lab 10 →</a>
 </section>
 
@@ -710,6 +652,7 @@ GCP Lab 9: Service (LB) → Deployment boda-api on GKE Autopilot
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

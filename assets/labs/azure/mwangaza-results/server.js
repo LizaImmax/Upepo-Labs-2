@@ -1,4 +1,4 @@
-// Mwangaza Academy results portal — training app for Upepo Labs (Azure Lab 3).
+// Mwangaza results portal — training app for Upepo Labs (Azure Lab 3).
 // Deliberately simple: no frameworks, no dependencies.
 // All student data is fictional.
 
@@ -10,7 +10,7 @@ const { URL } = require("url");
 const results = JSON.parse(fs.readFileSync(path.join(__dirname, "results.json"), "utf8"));
 
 // Configuration comes from environment variables (App Service "App settings").
-const SCHOOL_NAME = process.env.SCHOOL_NAME || "Mwangaza Academy";
+const SCHOOL_NAME = process.env.SCHOOL_NAME || "Mwangaza";
 const RESULTS_RELEASED = (process.env.RESULTS_RELEASED || "false").toLowerCase() === "true";
 
 // This is how it ran on the staff-room PC.

@@ -113,7 +113,7 @@
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
 <label><input type="checkbox"><span>Your Azure free account</span></label>
-<label><input type="checkbox"><span>The Sacco's database script: <a class="download-link" href="assets/labs/azure/safari-line-bookings.sql" download>safari-line-bookings.sql</a> (creates 3 tables and 39 fictional bookings)</span></label>
+<label><input type="checkbox"><span>The Sacco's database script: <a class="download-link" href="assets/labs/azure/njia-bookings.sql" download>njia-bookings.sql</a> (creates 3 tables and 39 fictional bookings)</span></label>
 <label><input type="checkbox"><span>A strong password you will use for the SQL admin login (write it down; you'll delete everything at the end)</span></label>
 <label><input type="checkbox"><span>A way to take screenshots and a clock: Block 6 asks you to record an exact time</span></label>
 </div>
@@ -137,16 +137,16 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>The Morning of 20 December</h2></div>
 <div class="scenario-card">
-<p>Safari Line Sacco runs 14-seater and 33-seater matatus between Nairobi, Nakuru and Eldoret. Holiday bookings start weeks in advance and are paid by M-Pesa. Bookings live in a database on the booking office PC in Nairobi.</p>
+<p>Njia runs 14-seater and 33-seater matatus between Nairobi, Nakuru and Eldoret. Holiday bookings start weeks in advance and are paid by M-Pesa. Bookings live in a database on the booking office PC in Nairobi.</p>
 <p>On the morning of 20 December, peak travel day, a clerk wanted to remove one cancelled booking. She typed a <code>DELETE</code> but pressed Enter before adding the booking number. Every one of that day's bookings disappeared. Passengers arrived with M-Pesa messages and no seats. The last backup was a USB copy from the previous Friday.</p>
-<p>The Sacco chairman, Mr. Waweru, has agreed to move bookings to Azure.</p>
+<p>The Sacco chairman, Mr. Reed, has agreed to move bookings to Azure.</p>
 <p><em>"I'm not blaming the clerk. I want a system where one mistake can't wipe a day, and if it somehow does, we can get it back before the first matatu leaves. And I don't want our database open to the whole internet."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Managed, Locked Down, Restorable</h2></div>
-<div class="success-card">Move Safari Line's bookings into Azure SQL Database, restrict which networks and which users can connect, give the booking app permissions that make the clerk's mistake impossible, then replay the disaster and restore the data to the minute before it happened.</div>
+<div class="success-card">Move Njia's bookings into Azure SQL Database, restrict which networks and which users can connect, give the booking app permissions that make the clerk's mistake impossible, then replay the disaster and restore the data to the minute before it happened.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -190,15 +190,15 @@
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
-Resource group: rg-safariline
-  └── Logical SQL server: safariline-sql-&lt;initials&gt;.database.windows.net
+Resource group: rg-njia
+  └── Logical SQL server: njia-sql-&lt;initials&gt;.database.windows.net
         ├── Firewall: only your IP (+ Cloud Shell's IP, added on purpose)
         ├── Entra admin: you  ·  SQL admin: sqladmin
-        ├── Database: safariline-bookings   (serverless, free offer)
+        ├── Database: njia-bookings   (serverless, free offer)
         │     ├── tables: routes, vehicles, bookings
         │     ├── user booking_app: SELECT, INSERT, UPDATE   (no DELETE)
         │     └── automated backups → point-in-time restore (7 days)
-        └── Database: safariline-bookings-restored  ← created in Block 7
+        └── Database: njia-bookings-restored  ← created in Block 7
 </pre>
 </div>
 </section>
@@ -217,7 +217,7 @@ Resource group: rg-safariline
 </table>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: what were Safari Line's RPO and RTO on 20 December with the USB backup? What should they be for a booking system on peak travel day?</span>
+<label class="doc-card"><span>✍️ In your own words: what were Njia's RPO and RTO on 20 December with the USB backup? What should they be for a booking system on peak travel day?</span>
 <textarea data-doc-title="Checkpoint 1 - RPO and RTO"></textarea></label>
 </div>
 </section>
@@ -249,11 +249,11 @@ Resource group: rg-safariline
 <strong>Do</strong>
 <ol>
 <li><strong>SQL databases</strong> → <strong>+ Create</strong>. If you see <strong>"Want to try Azure SQL Database for free?"</strong> click <strong>Apply offer</strong>.</li>
-<li>Resource group: create new <code>rg-safariline</code></li>
-<li>Database name: <code>safariline-bookings</code></li>
+<li>Resource group: create new <code>rg-njia</code></li>
+<li>Database name: <code>njia-bookings</code></li>
 <li>Server: <strong>Create new</strong>
 <ul>
-<li>Server name: <code>safariline-sql-</code> + your initials + a number (globally unique)</li>
+<li>Server name: <code>njia-sql-</code> + your initials + a number (globally unique)</li>
 <li>Location: your usual region</li>
 <li>Authentication method: <strong>Use both SQL and Microsoft Entra authentication</strong></li>
 <li>Set Microsoft Entra admin: <strong>yourself</strong></li>
@@ -278,13 +278,13 @@ Resource group: rg-safariline
 
 <!-- BLOCK 2 -->
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Load Safari Line's Bookings</h2></div>
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Load Njia's Bookings</h2></div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
 <li>Open the database → <strong>Query editor (preview)</strong></li>
 <li>Sign in with <strong>Microsoft Entra authentication</strong> (Continue as yourself). If you get an IP error, read it: the portal is offering to add your current IP. Click the link to allow it, because this is your own machine.</li>
-<li>Open <code>safari-line-bookings.sql</code> in a text editor, copy everything, paste it into the query window, and click <strong>Run</strong></li>
+<li>Open <code>njia-bookings.sql</code> in a text editor, copy everything, paste it into the query window, and click <strong>Run</strong></li>
 <li>The last result shows <code>total_bookings: 39</code></li>
 <li>Expand <strong>Tables</strong> in the left panel and refresh. You see <code>dbo.bookings</code>, <code>dbo.routes</code> and <code>dbo.vehicles</code>.</li>
 </ol>
@@ -303,7 +303,7 @@ Resource group: rg-safariline
 
 <!-- BLOCK 3 -->
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Answer Mr. Waweru's Questions With SQL</h2></div>
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Answer Mr. Reed's Questions With SQL</h2></div>
 <div class="info-card">
 <strong>Why</strong>
 <p>A database earns its keep by answering business questions in seconds. Run each query in the query editor and read the explanation.</p>
@@ -329,12 +329,12 @@ FROM dbo.bookings
 WHERE status = 'CANCELLED'
 ORDER BY travel_date, booking_id;</pre>
 </div>
-<div class="success-card">✅ Check: You have three result tables, and you can find booking <code>1020</code> (Tabitha Nyambura, 20 Dec, CANCELLED). That is the booking the clerk meant to delete.</div>
+<div class="success-card">✅ Check: You have three result tables, and you can find booking <code>1020</code> (Tabitha Moss, 20 Dec, CANCELLED). That is the booking the clerk meant to delete.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
 <label class="upload-card"><span>📸 Screenshot: the confirmed-seats-per-route result</span>
 <input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Query results"></label>
-<label class="doc-card"><span>✍️ Write the results of query 1 and query 2 as two sentences Mr. Waweru could read in a WhatsApp message.</span>
+<label class="doc-card"><span>✍️ Write the results of query 1 and query 2 as two sentences Mr. Reed could read in a WhatsApp message.</span>
 <textarea data-doc-title="Block 3 - Business Answers"></textarea></label>
 </div>
 </section>
@@ -347,8 +347,8 @@ ORDER BY travel_date, booking_id;</pre>
 <ol>
 <li>Open <strong>Cloud Shell (Bash)</strong> and set variables (use your server name):</li>
 </ol>
-<pre>SERVER=safariline-sql-jm01.database.windows.net   # change to yours
-DB=safariline-bookings
+<pre>SERVER=njia-sql-jm01.database.windows.net   # change to yours
+DB=njia-bookings
 sqlcmd -S $SERVER -d $DB -U sqladmin -P 'YOUR-PASSWORD' \
   -Q "SELECT COUNT(*) AS bookings FROM dbo.bookings"</pre>
 <ol start="2">
@@ -359,7 +359,7 @@ sqlcmd -S $SERVER -d $DB -U sqladmin -P 'YOUR-PASSWORD' \
 <div class="info-card">
 <strong>🔍 Why this happens</strong>
 <p>The username and password were correct. The connection was refused before they were even checked, because Cloud Shell runs in a Microsoft datacentre with a public IP address that isn't in your server's firewall rules. Azure SQL checks <strong>network first, identity second</strong>.</p>
-<p>The tempting fix is to add a rule for <code>0.0.0.0 – 255.255.255.255</code>, which opens the database to the entire internet, protected only by a password. That's exactly what Mr. Waweru asked you not to do.</p>
+<p>The tempting fix is to add a rule for <code>0.0.0.0 – 255.255.255.255</code>, which opens the database to the entire internet, protected only by a password. That's exactly what Mr. Reed asked you not to do.</p>
 </div>
 <div class="info-card">
 <strong>Do: fix it narrowly</strong>
@@ -368,7 +368,7 @@ sqlcmd -S $SERVER -d $DB -U sqladmin -P 'YOUR-PASSWORD' \
 <li>Add a rule for that single address:</li>
 </ol>
 <pre>MYIP=$(curl -s https://api.ipify.org)
-az sql server firewall-rule create --resource-group rg-safariline \
+az sql server firewall-rule create --resource-group rg-njia \
   --server ${SERVER%%.*} --name cloudshell-temp \
   --start-ip-address $MYIP --end-ip-address $MYIP</pre>
 <ol start="3">
@@ -425,7 +425,7 @@ GRANT INSERT, UPDATE ON dbo.bookings TO booking_app;</pre>
 <h3>📍 Checkpoint 6</h3>
 <label class="upload-card"><span>📸 Screenshot: the DELETE permission denied error</span>
 <input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Permission denied"></label>
-<label class="doc-card"><span>✍️ In your own words: explain to Mr. Waweru why the app now "cancels" instead of "deletes", and why that is better for the business as well as for safety.</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Mr. Reed why the app now "cancels" instead of "deletes", and why that is better for the business as well as for safety.</span>
 <textarea data-doc-title="Block 5 - Least Privilege for Apps"></textarea></label>
 </div>
 </section>
@@ -475,13 +475,13 @@ SELECT COUNT(*) AS bookings_on_20th FROM dbo.bookings WHERE travel_date = '2026-
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Open the <code>safariline-bookings</code> database → <strong>Overview</strong> → <strong>Restore</strong></li>
+<li>Open the <code>njia-bookings</code> database → <strong>Overview</strong> → <strong>Restore</strong></li>
 <li>Source: <strong>Point-in-time</strong>. Note the <strong>earliest restore point</strong> shown.</li>
 <li>Restore point (UTC): enter your <em>before-the-mistake</em> time from Block 6, plus about 30 seconds (still before the DELETE)</li>
-<li>Database name: <code>safariline-bookings-restored</code></li>
+<li>Database name: <code>njia-bookings-restored</code></li>
 <li>Compute + storage: keep it the smallest <strong>General Purpose serverless</strong> option with a short auto-pause delay. The restored copy may not be covered by the free offer, so you will delete it within the hour.</li>
 <li><strong>Review + create</strong> → <strong>Create</strong>. Restores usually take 5–15 minutes.</li>
-<li>When it's online, open <code>safariline-bookings-restored</code> → Query editor and run:</li>
+<li>When it's online, open <code>njia-bookings-restored</code> → Query editor and run:</li>
 </ol>
 <pre>SELECT COUNT(*) AS bookings_on_20th
 FROM dbo.bookings WHERE travel_date = '2026-12-20';
@@ -503,7 +503,7 @@ ORDER BY route_id, seat_no;</pre>
 <h3>📍 Checkpoint 8</h3>
 <label class="upload-card"><span>📸 Screenshot: the restored database showing 21 bookings for the 20th</span>
 <input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Restored database"></label>
-<label class="doc-card"><span>✍️ It's 6:10am on 20 December; the first matatu leaves at 6:30am. Two new bookings were made at 6:05am, after the mistake. Would you swap or repair? Explain your reasoning to Mr. Waweru, including how long your restore took.</span>
+<label class="doc-card"><span>✍️ It's 6:10am on 20 December; the first matatu leaves at 6:30am. Two new bookings were made at 6:05am, after the mistake. Would you swap or repair? Explain your reasoning to Mr. Reed, including how long your restore took.</span>
 <textarea data-doc-title="Block 7 - Swap or Repair"></textarea></label>
 </div>
 </section>
@@ -515,7 +515,7 @@ ORDER BY route_id, seat_no;</pre>
 <strong>Do</strong>
 <ol>
 <li>Open the SQL <strong>server</strong> → <strong>Data management → Backups</strong> → <strong>Retention policies</strong>. Find your database's point-in-time restore retention (often 7 days) and the long-term retention (LTR) setting. Do not change them.</li>
-<li>Open the <code>safariline-bookings</code> database → <strong>Overview</strong>. Find the free offer usage: vCore seconds and storage used this month.</li>
+<li>Open the <code>njia-bookings</code> database → <strong>Overview</strong>. Find the free offer usage: vCore seconds and storage used this month.</li>
 <li>Open <strong>Monitoring → Metrics</strong> → add <strong>CPU percentage</strong> and <strong>App CPU billed</strong> for the last hour. You'll see your activity, then drops to zero when the database auto-pauses.</li>
 <li>Open <strong>Security → Microsoft Defender for Cloud</strong> on the server and read (don't enable) what it offers: vulnerability assessment and threat detection, such as alerts for SQL injection.</li>
 </ol>
@@ -525,7 +525,7 @@ ORDER BY route_id, seat_no;</pre>
 <h3>📍 Checkpoint 9</h3>
 <label class="upload-card"><span>📸 Screenshot: the free offer usage on the database Overview</span>
 <input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Free offer usage"></label>
-<label class="doc-card"><span>✍️ Auto-pause saves money, but the first booking after a pause waits several seconds while the database resumes. Is that acceptable for Safari Line at 5am on peak day? What would you configure?</span>
+<label class="doc-card"><span>✍️ Auto-pause saves money, but the first booking after a pause waits several seconds while the database resumes. Is that acceptable for Njia at 5am on peak day? What would you configure?</span>
 <textarea data-doc-title="Block 8 - Auto-Pause Trade-off"></textarea></label>
 </div>
 </section>
@@ -535,9 +535,9 @@ ORDER BY route_id, seat_no;</pre>
 <table>
 <thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
 <tbody>
-<tr><td>safariline-bookings (free offer)</td><td>A few hundred vCore-seconds, &lt; 1 GB</td><td>$0.00</td></tr>
+<tr><td>njia-bookings (free offer)</td><td>A few hundred vCore-seconds, &lt; 1 GB</td><td>$0.00</td></tr>
 <tr><td>Automated backups (LRS)</td><td>Small</td><td>$0.00</td></tr>
-<tr><td>safariline-bookings-restored</td><td>Up to an hour online, then paused</td><td>A few cents</td></tr>
+<tr><td>njia-bookings-restored</td><td>Up to an hour online, then paused</td><td>A few cents</td></tr>
 <tr><td><strong>Total</strong></td><td></td><td><strong>&lt; $0.10</strong></td></tr>
 </tbody>
 </table>
@@ -546,11 +546,11 @@ ORDER BY route_id, seat_no;</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
-<label class="doc-card"><span>1. PITR protects against mistakes inside the database. What protects Safari Line if the whole region has an outage? Research geo-restore and active geo-replication.</span>
+<label class="doc-card"><span>1. PITR protects against mistakes inside the database. What protects Njia if the whole region has an outage? Research geo-restore and active geo-replication.</span>
 <textarea data-doc-title="Debrief 1 - Regional Disasters"></textarea></label>
-<label class="doc-card"><span>2. The clerk's mistake was possible because she had admin rights in the old system. Who at Safari Line should have the <code>sqladmin</code> password, and how should it be stored?</span>
+<label class="doc-card"><span>2. The clerk's mistake was possible because she had admin rights in the old system. Who at Njia should have the <code>sqladmin</code> password, and how should it be stored?</span>
 <textarea data-doc-title="Debrief 2 - Admin Access"></textarea></label>
-<label class="doc-card"><span>3. Tax law may require Safari Line to keep booking records for years, but PITR keeps 7–35 days. What Azure feature fills the gap?</span>
+<label class="doc-card"><span>3. Tax law may require Njia to keep booking records for years, but PITR keeps 7–35 days. What Azure feature fills the gap?</span>
 <textarea data-doc-title="Debrief 3 - Long-Term Retention"></textarea></label>
 <label class="doc-card"><span>4. Passenger names and phone numbers are personal data. Research Transparent Data Encryption and auditing in Azure SQL. Which are on by default?</span>
 <textarea data-doc-title="Debrief 4 - Protecting Passenger Data"></textarea></label>
@@ -583,10 +583,10 @@ Azure Lab 4: [Booking app] ──(booking_app: no DELETE)──▶ [Azure SQL Da
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Mr. Waweru's Incident Report</h2></div>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Mr. Reed's Incident Report</h2></div>
 <p class="hero-text">Write a short post-incident note: what happened on 20 December, what changed, and how long recovery would take now. Use your actual restore time from Block 7.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> admins can still run a bad DELETE; the restore is fast but not instant; and the database is protected by IP rules, not a private network. Say what you would add next.</p></div>
-<label class="doc-card"><span>Incident report for Mr. Waweru</span>
+<label class="doc-card"><span>Incident report for Mr. Reed</span>
 <textarea data-doc-title="Consultant Summary - Incident Report"></textarea></label>
 </section>
 
@@ -610,7 +610,7 @@ SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
 <p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="azure-lab-4">
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A clerk ran a DELETE without a WHERE clause at 09:14. How does Safari Line recover the bookings in Azure SQL Database?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A clerk ran a DELETE without a WHERE clause at 09:14. How does Njia recover the bookings in Azure SQL Database?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Enable geo-replication</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Point-in-time restore to 09:13, which creates a new database</span></button>
@@ -650,7 +650,7 @@ SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
 <div class="quiz-explain" hidden><strong>Answer: D.</strong> Microsoft manages the database engine, patching, backups and high availability. You manage the schema, data and access.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> By default, how far back can Safari Line restore its Azure SQL database to a point in time?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> By default, how far back can Njia restore its Azure SQL database to a point in time?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>24 hours</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>1 year</span></button>
@@ -676,8 +676,8 @@ SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up — Do This Today</p><h2>Avoid Unexpected Charges</h2></div>
 <ol>
-<li>Delete the restored database first if you want to keep exploring: open <code>safariline-bookings-restored</code> → <strong>Delete</strong></li>
-<li>Otherwise delete everything at once: <code>az group delete --name rg-safariline --yes --no-wait</code></li>
+<li>Delete the restored database first if you want to keep exploring: open <code>njia-bookings-restored</code> → <strong>Delete</strong></li>
+<li>Otherwise delete everything at once: <code>az group delete --name rg-njia --yes --no-wait</code></li>
 <li>Remember that deleting the server deletes its firewall rules and logins too</li>
 </ol>
 <div class="success-card">✅ Check: <code>az sql server list --output table</code> returns nothing from this lab.</div>
@@ -709,6 +709,7 @@ SELECT @@ROWCOUNT AS rows_deleted;                  -- expect exactly 1
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

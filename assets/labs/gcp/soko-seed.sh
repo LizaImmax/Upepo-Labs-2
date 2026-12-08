@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Upepo Labs - GCP Lab 5: The Security Review Before the Funding Round
 #
-# Recreates the state of Soko Hub's Google Cloud project "as inherited":
+# Recreates the state of Soko's Google Cloud project "as inherited":
 # three over-privileged service accounts, a downloaded service account key,
 # and a bucket of customer exports that is readable by anyone on the internet.
 #
@@ -12,7 +12,7 @@ set -uo pipefail
 
 PROJECT=$(gcloud config get-value project 2>/dev/null)
 if [ -z "$PROJECT" ]; then echo "No project set. Run: gcloud config set project YOUR_PROJECT_ID"; exit 1; fi
-echo "Seeding Soko Hub's inherited mess into project: $PROJECT"
+echo "Seeding Soko's inherited mess into project: $PROJECT"
 
 CI_SA="soko-ci-deployer@$PROJECT.iam.gserviceaccount.com"
 AN_SA="soko-analytics@$PROJECT.iam.gserviceaccount.com"
@@ -26,7 +26,7 @@ gcloud services enable iam.googleapis.com cloudresourcemanager.googleapis.com \
 echo "== Service accounts"
 gcloud iam service-accounts create soko-ci-deployer --display-name="CI deployer (set up 2024, 'temporary' Owner)" --quiet 2>/dev/null || echo "   soko-ci-deployer already exists"
 gcloud iam service-accounts create soko-analytics --display-name="Sales dashboard" --quiet 2>/dev/null || echo "   soko-analytics already exists"
-gcloud iam service-accounts create tunde-contractor --display-name="Tunde - freelance developer (contract ended March)" --quiet 2>/dev/null || echo "   tunde-contractor already exists"
+gcloud iam service-accounts create tunde-contractor --display-name="Sam - freelance developer (contract ended March)" --quiet 2>/dev/null || echo "   tunde-contractor already exists"
 sleep 10  # new service accounts take a few seconds to be usable in IAM policies
 
 echo "== Project roles (far too broad)"
@@ -77,5 +77,5 @@ else
 fi
 
 echo
-echo "Done. Soko Hub's project now looks like it did when you were hired."
+echo "Done. Soko's project now looks like it did when you were hired."
 echo "Start the review with Block 1."

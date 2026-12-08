@@ -144,8 +144,8 @@ echo "Project: $PROJECT  Zone: $ZONE"</pre>
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"The Price on WhatsApp Was Wrong Again"</h2></div>
 <div class="scenario-card">
-<p>Mavuno Dairy Co-operative collects milk from about 2,000 smallholder farmers around Nakuru. Every morning the office sets the price per litre and the members' prices for dairy meal. Today that information goes onto a chalkboard at each collection centre and into a WhatsApp group.</p>
-<p>Last month an old screenshot showing KES 58 a litre (the price during the drought) was forwarded around as "today's price". Farmers diverted milk to a broker, and the co-op lost half a day's collection. The chairperson, Grace Wangari, wants a single official web page.</p>
+<p>Mavuno collects milk from about 2,000 smallholder farmers around Nakuru. Every morning the office sets the price per litre and the members' prices for dairy meal. Today that information goes onto a chalkboard at each collection centre and into a WhatsApp group.</p>
+<p>Last month an old screenshot showing KES 58 a litre (the price during the drought) was forwarded around as "today's price". Farmers diverted milk to a broker, and the co-op lost half a day's collection. The chairperson, Grace, wants a single official web page.</p>
 <p><em>"The office clerk updates one file in the morning, the page changes by itself, and nobody else can change it. It should run without anyone in the office knowing what a server is. And our treasurer says it must cost almost nothing."</em></p>
 </div>
 </section>
@@ -219,7 +219,7 @@ Bucket: mavuno-prices-&lt;id&gt; (private) ── prices.csv ◀── [Office c
 <div class="info-card"><p>💡 <strong>Honest architect's note:</strong> a VM is not the <em>only</em> answer. GCP Lab 3 shows Cloud Run, which can do this without a server to patch. Starting with a VM teaches the fundamentals (networks, firewalls, identities, boot processes) that every other compute service builds on.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: explain to Grace why the price board needs a small computer running all the time, when Nyokabi's album page in GCP Lab 1 didn't.</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Grace why the price board needs a small computer running all the time, when Nyota's album page in GCP Lab 1 didn't.</span>
 <textarea data-doc-title="Checkpoint 1 - Why a VM"></textarea></label>
 </div>
 </section>
@@ -358,7 +358,7 @@ gcloud projects get-iam-policy $PROJECT \
 
 gcloud compute instances add-tags mavuno-board --zone=$ZONE --tags=price-board
 
-sleep 10; curl -sS http://$IP | grep -o "Mavuno Dairy Co-operative" | head -1</pre>
+sleep 10; curl -sS http://$IP | grep -o "Mavuno" | head -1</pre>
 </div>
 <div class="success-card">✅ Check: The browser shows the Mavuno page header (the table may say "Prices unavailable". That's Part 2).</div>
 <div class="evidence-section">
@@ -673,6 +673,7 @@ gcloud iam service-accounts delete $SA --quiet</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

@@ -28,10 +28,10 @@ az group create --name $RG --location $LOC --tags client=uzima-hospital</pre>
  "The defence is old and simple: divide the network into zones, decide which zone may talk to which on which port, and deny everything else. In Azure, that means virtual networks, subnets and network security groups. It costs almost nothing, and it is one of the first things auditors check.",
 ]),
 "scenario": ("Two Sites, One Problem", [
- "Uzima Hospital Group runs a 200-bed hospital in Eldoret and a new outpatient clinic in Kitale, about 70 km away. The patient-records system runs on Azure: a small web portal and a records server behind it.",
+ "Uzima runs a 200-bed hospital in Eldoret and a new outpatient clinic in Kitale, about 70 km away. The patient-records system runs on Azure: a small web portal and a records server behind it.",
  "A security consultant hired by their insurer ran a scan last month. The records server answered from places it should never be reachable. Everything had been built in one big network with \"allow all\" rules, because \"it was easier to get working\".",
  "Meanwhile the Kitale clinic, set up later by a different contractor in its own Azure network, can't reach the hospital's portal at all, so staff photograph paper forms and send them on WhatsApp.",
- "The ICT manager, Faith Chebet, puts it plainly: <em>\"Kitale staff need the portal. Nobody outside the hospital's own servers should ever touch the records server directly. And next time the insurer asks, I want proof, not a promise.\"</em>",
+ "The ICT manager, Faith, puts it plainly: <em>\"Kitale staff need the portal. Nobody outside the hospital's own servers should ever touch the records server directly. And next time the insurer asks, I want proof, not a promise.\"</em>",
 ]),
 "mission": ("Segmented, Connected, Proven", "Build Uzima two private virtual networks with separate web and data subnets, connect the Kitale clinic by peering, lock the records server so that only the web tier can reach it, and produce Network Watcher evidence that shows exactly which traffic is allowed and which is denied."),
 "decide": [

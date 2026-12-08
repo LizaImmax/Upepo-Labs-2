@@ -114,7 +114,7 @@
 <div class="checklist">
 <label><input type="checkbox"><span>Your AWS Free Tier account</span></label>
 <label><input type="checkbox"><span>A modern browser</span></label>
-<label><input type="checkbox"><span>The donation-portal.html file — <a class="download-link" href="donation-portal.html" download>download it here</a> — Pamoja Foundation's donation page. You'll deploy this to your EC2 instance.</span></label>
+<label><input type="checkbox"><span>The donation-portal.html file — <a class="download-link" href="donation-portal.html" download>download it here</a> — Pamoja's donation page. You'll deploy this to your EC2 instance.</span></label>
 <label><input type="checkbox"><span>A way to take screenshots (Windows: Win + Shift + S, Mac: Cmd + Shift + 4)</span></label>
 <label><input type="checkbox"><span>A notebook or doc open on the side for your Checkpoint writing</span></label>
 </div>
@@ -132,15 +132,15 @@
 
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>One Failure Point, Total Outage</h2></div>
-<p class="hero-text">In 2021, a single Facebook outage lasting 6 hours cost them an estimated $60 million in lost revenue — caused by one misconfigured server taking down everything connected to it. Pamoja Foundation's situation is the same problem at a smaller scale. And the architectural solution is identical: stop relying on one thing.</p>
+<p class="hero-text">In 2021, a single Facebook outage lasting 6 hours cost them an estimated $60 million in lost revenue — caused by one misconfigured server taking down everything connected to it. Pamoja's situation is the same problem at a smaller scale. And the architectural solution is identical: stop relying on one thing.</p>
 </section>
 
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Three Outages, Three Lost Campaigns</h2></div>
 <div class="scenario-card">
-<p>Pamoja Foundation is a Nairobi-based NGO connecting East African communities with clean water, education, and economic opportunity. Their donation portal runs on a single shared server hosted by a local web company — KES 2,000/month, no SLA, no support line.</p>
+<p>Pamoja is a Nairobi-based NGO connecting East African communities with clean water, education, and economic opportunity. Their donation portal runs on a single shared server hosted by a local web company — KES 2,000/month, no SLA, no support line.</p>
 <p>Three times in the past year, their site went down during their biggest fundraising moments: once when a national newspaper featured them, once when a government minister tweeted about their water project, and once during their year-end giving campaign. Each outage lasted between 2 and 6 hours. Each one cost them donations they'll never recover.</p>
-<p>Their tech-savvy board member Kamau has been pushing for a move to the cloud. The executive director finally agreed after the third outage. Kamau referred you.</p>
+<p>Their tech-savvy board member Victor has been pushing for a move to the cloud. The executive director finally agreed after the third outage. Victor referred you.</p>
 <p><em>"We need a site that doesn't go down when people actually want to donate. And I need to explain to the board in plain language why it kept failing and why this is different."</em></p>
 <p>You're the cloud consultant. You have their donation portal HTML file. Let's get to work.</p>
 </div>
@@ -148,7 +148,7 @@
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Diagnose, Deploy, Explain</h2></div>
-<div class="success-card">Diagnose why the portal kept crashing, deploy it onto AWS using EC2, store its assets on S3 with an IAM role connecting the two — and give Kamau the plain-language brief he needs for the board meeting tomorrow.</div>
+<div class="success-card">Diagnose why the portal kept crashing, deploy it onto AWS using EC2, store its assets on S3 with an IAM role connecting the two — and give Victor the plain-language brief he needs for the board meeting tomorrow.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -170,7 +170,7 @@
 </ul>
 <div class="info-card">
 <strong>💡 Why EC2 and not S3 like Lab 1?</strong>
-<p>Lab 1's startup needed a static landing page — no logic, no backend. S3 handled that perfectly. Pamoja Foundation's donation portal will eventually need server-side logic: processing payments, storing donor records, sending receipts. That requires real compute. EC2 is the right tool here — and this is the moment it earns its place in the series.</p>
+<p>Lab 1's startup needed a static landing page — no logic, no backend. S3 handled that perfectly. Pamoja's donation portal will eventually need server-side logic: processing payments, storing donor records, sending receipts. That requires real compute. EC2 is the right tool here — and this is the moment it earns its place in the series.</p>
 </div>
 </section>
 
@@ -214,7 +214,7 @@
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Diagnosing the Real Problem</h2></div>
-<p class="hero-text">Before touching the console, understand what actually happened — because your job isn't just to redeploy the site, it's to explain to Kamau why it failed and why this solution is different.</p>
+<p class="hero-text">Before touching the console, understand what actually happened — because your job isn't just to redeploy the site, it's to explain to Victor why it failed and why this solution is different.</p>
 <div class="info-card">
 <strong>What happened</strong>
 <p>The local web host ran Pamoja's site on one physical server. When the newspaper article went live, hundreds of donors hit the site simultaneously. The server ran out of memory and CPU — and went down. One server, one failure point, total outage.</p>
@@ -223,11 +223,11 @@
 Old setup:                        What happened under traffic:
 [Donors] → [1 server] ✓          [1,000 donors] → [1 server] 💥 → site down
 </pre>
-<p>What you're building today fixes the reliability problem — proper cloud infrastructure with an AWS SLA underneath it. It doesn't yet solve the scaling problem (one EC2 instance can still be overwhelmed under extreme traffic) — that's Lab 6 (load balancing + auto-scaling). You'll be honest about that gap with Kamau at the end of this lab.</p>
+<p>What you're building today fixes the reliability problem — proper cloud infrastructure with an AWS SLA underneath it. It doesn't yet solve the scaling problem (one EC2 instance can still be overwhelmed under extreme traffic) — that's Lab 6 (load balancing + auto-scaling). You'll be honest about that gap with Victor at the end of this lab.</p>
 </div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1 — Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: Write 3-4 sentences explaining to Kamau what a "single point of failure" is and why Pamoja Foundation's old setup had one. No jargon — this is the explanation you'll read out at the board meeting.</span>
+<label class="doc-card"><span>✍️ In your own words: Write 3-4 sentences explaining to Victor what a "single point of failure" is and why Pamoja's old setup had one. No jargon — this is the explanation you'll read out at the board meeting.</span>
 <textarea data-doc-title="Checkpoint 1 - Single Point of Failure"></textarea></label>
 </div>
 </section>
@@ -420,7 +420,7 @@ aws s3 cp s3://pamoja-assets-yourname/donation-portal.html /var/www/html/index.h
 <h3>📍 Checkpoint 4</h3>
 <label class="upload-card"><span>📸 Screenshot: your EC2 instance showing Running status with the Public IPv4 address visible</span>
 <input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="EC2 Instance Screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: Explain the user data script to Kamau — what happened inside the server in the first 60 seconds after it launched? Write it as a step-by-step story, not a list of commands.</span>
+<label class="doc-card"><span>✍️ In your own words: Explain the user data script to Victor — what happened inside the server in the first 60 seconds after it launched? Write it as a step-by-step story, not a list of commands.</span>
 <textarea data-doc-title="Block 4 - User Data Story"></textarea></label>
 </div>
 </section>
@@ -489,7 +489,7 @@ aws s3 cp s3://pamoja-assets-yourname/donation-portal.html /var/www/html/index.h
 <ul><li>Type: HTTP, Port: 80, Source: Anywhere-IPv4 (0.0.0.0/0)</li></ul></li>
 <li>Save rules</li>
 <li>Reload <code>http://YOUR-PUBLIC-IP</code></li>
-<li>Pamoja Foundation's donation portal loads</li>
+<li>Pamoja's donation portal loads</li>
 </ol>
 </div>
 <div class="success-card">✅ Check: The donation portal is live and visible at the EC2 public IP address.</div>
@@ -594,7 +594,7 @@ cat /tmp/test.txt</pre>
 <div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
 <div class="info-card">
 <strong>Business framing first</strong>
-<p>Pamoja Foundation was paying KES 2,000/month (~$15) for unreliable shared hosting with no SLA. Here's what today's AWS setup costs:</p>
+<p>Pamoja was paying KES 2,000/month (~$15) for unreliable shared hosting with no SLA. Here's what today's AWS setup costs:</p>
 <table>
 <thead><tr><th>Service</th><th>Free Tier</th><th>Cost after free tier</th></tr></thead>
 <tbody>
@@ -683,12 +683,12 @@ Lab 4: [Donor's Browser]
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Kamau's Board Brief</h2></div>
-<p class="hero-text">Kamau has a board meeting tomorrow. Write him a 3-sentence brief he can read out loud — explaining what changed technically and why donors won't see a broken page next time Pamoja is on the news. Language a board member with no tech background would immediately understand.</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Victor's Board Brief</h2></div>
+<p class="hero-text">Victor has a board meeting tomorrow. Write him a 3-sentence brief he can read out loud — explaining what changed technically and why donors won't see a broken page next time Pamoja is on the news. Language a board member with no tech background would immediately understand.</p>
 <p class="hero-text">This is the most important thing you'll write in this lab. A cloud architect who can explain technical decisions in business language is worth twice one who can't.</p>
-<div class="info-card"><p><strong>Honest note to include:</strong> The scaling problem (5,000 simultaneous donors) is not fully solved yet. Tell Kamau that today's work fixes the reliability problem — the site now runs on infrastructure with a 99.99% uptime guarantee. The traffic spike problem gets a dedicated solution in the next phase of work.</p></div>
-<label class="doc-card"><span>Kamau's 3-sentence board brief</span>
-<textarea data-doc-title="Consultant Summary - Kamau's Board Brief"></textarea></label>
+<div class="info-card"><p><strong>Honest note to include:</strong> The scaling problem (5,000 simultaneous donors) is not fully solved yet. Tell Victor that today's work fixes the reliability problem — the site now runs on infrastructure with a 99.99% uptime guarantee. The traffic spike problem gets a dedicated solution in the next phase of work.</p></div>
+<label class="doc-card"><span>Victor's 3-sentence board brief</span>
+<textarea data-doc-title="Consultant Summary - Victor's Board Brief"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -825,6 +825,7 @@ ssh -i pamoja-key.pem ec2-user@YOUR-PUBLIC-IP</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

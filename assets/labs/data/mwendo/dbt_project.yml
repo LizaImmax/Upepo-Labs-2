@@ -1,0 +1,12 @@
+name: mwendo
+version: "1.0.0"
+profile: mwendo
+
+model-paths: ["models"]
+
+models:
+  mwendo:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

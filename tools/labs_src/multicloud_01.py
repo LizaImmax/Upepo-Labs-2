@@ -23,12 +23,12 @@ az account show --query "{name:name, id:id}" -o table</pre>
  "Every cloud provider has outages. They're rare, but when a region or a service fails, every customer who depends only on it goes down together. Running the same workload on two providers is called <strong>multicloud</strong>; it protects against a provider-wide problem, a billing or account lock-out, and being stuck with one vendor's prices.",
  "Multicloud also has costs: two sets of tools, two security models and twice the things to keep in sync. The best place to start is with something simple and static, like a brochure site, where keeping two copies identical is easy and the benefit is obvious.",
 ]),
-"scenario": ("Twiga Trails' Lost Week", [
- "Twiga Trails Safaris runs small-group safaris from Arusha. Almost all its bookings start on its brochure site, a few pages listing trips and a WhatsApp number.",
- "Last August, the small hosting company the site lived on had a storage failure. The site was down for six days in the middle of migration season. The owner, Neema Lyimo, estimates the company lost at least 20 bookings.",
- "Neema's request: <em>\"I never want one company's bad week to be my bad week again. Put the site in two places, make sure both are always the same, and tell me how we'd know if one of them broke.\"</em>",
+"scenario": ("Twiga' Lost Week", [
+ "Twiga runs small-group safaris from Arusha. Almost all its bookings start on its brochure site, a few pages listing trips and a WhatsApp number.",
+ "Last August, the small hosting company the site lived on had a storage failure. The site was down for six days in the middle of migration season. The owner, Linda, estimates the company lost at least 20 bookings.",
+ "Linda's request: <em>\"I never want one company's bad week to be my bad week again. Put the site in two places, make sure both are always the same, and tell me how we'd know if one of them broke.\"</em>",
 ]),
-"mission": ("Two Copies, One Truth", "Host Twiga Trails' site as an Amazon S3 static website (and fix the public access block that stops it), host the same files as an Azure Storage static website, prove the two copies are identical, run an outage drill that exposes a bug in the health check, and release version 1.1 to both clouds with one script."),
+"mission": ("Two Copies, One Truth", "Host Twiga' site as an Amazon S3 static website (and fix the public access block that stops it), host the same files as an Azure Storage static website, prove the two copies are identical, run an outage drill that exposes a bug in the health check, and release version 1.1 to both clouds with one script."),
 "decide": [
  "What does each cloud call the same idea (a bucket of files served as a website)?",
  "Why does a new S3 bucket refuse to be public, and when is it right to allow it?",
@@ -64,7 +64,7 @@ az account show --query "{name:name, id:id}" -o table</pre>
    │         └─ storage account twigaNNNN ── $web container ── https://…web.core.windows.net
    │
    └─ healthcheck.sh ── checks the primary, then the secondary ── prints where visitors should go""",
-"before_build": ("Where Should Neema's Site Live?", """<table>
+"before_build": ("Where Should Linda's Site Live?", """<table>
 <thead><tr><th></th><th>One small host</th><th>One cloud</th><th>Two clouds</th></tr></thead>
 <tbody>
 <tr><td>Survives that host failing</td><td>No</td><td>Usually (it's spread over several data centres)</td><td>Yes</td></tr>
@@ -74,7 +74,7 @@ az account show --query "{name:name, id:id}" -o table</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> for a static site, a second cloud costs almost nothing. The real work is keeping the copies identical and knowing when one breaks.</p></div>""",
- "Explain to Neema which of her risks one cloud fixes, which only a second cloud fixes, and what new work two clouds create."),
+ "Explain to Linda which of her risks one cloud fixes, which only a second cloud fixes, and what new work two clouds create."),
 "blocks": [
 {"title": "Download the Site and Build Two Copies", "short": "Build",
  "why": "Both clouds must serve the same files. A tiny build step makes one copy per cloud from the same source, changing only the footer line that says where it's served from, so later you can see which cloud answered.",
@@ -164,7 +164,7 @@ curl -s $AZ_URL | grep 'Site version'</pre>
 <div class="info-card"><p>💡 The CLI may warn that no credentials were given and that it will use the account key. That's expected for this lab. In a team you'd grant yourself the <em>Storage Blob Data Contributor</em> role and add <code>--auth-mode login</code>. If the account name is taken, edit <code>SA</code> in <code>vars.sh</code>, run <code>source vars.sh</code> and try again.</p></div>""",
  "expected": "<pre>200\n&lt;footer&gt;Site version &lt;span id=\"version\"&gt;1.0&lt;/span&gt; · served from &lt;span id=\"served\"&gt;azure&lt;/span&gt;&lt;/footer&gt;</pre>",
  "check": "The Azure URL answers <code>200</code> and its footer says <code>azure</code>.",
- "manager": "Neema asks why Azure \"just worked\" when AWS needed a fix. Both are safe by default: Azure keeps the account private and makes only the <code>$web</code> container readable as a website, while S3 makes you open the bucket deliberately.",
+ "manager": "Linda asks why Azure \"just worked\" when AWS needed a fix. Both are safe by default: Azure keeps the account private and makes only the <code>$web</code> container readable as a website, while S3 makes you open the bucket deliberately.",
  "evidence": [("shot", "block-3", "the Azure site in a browser, showing the https address")]},
 {"title": "Prove the Two Copies Match", "short": "Compare",
  "why": "\"I uploaded the same files\" isn't proof. Download both copies and compare them; the only difference should be the line that names the cloud. Then check the parts visitors notice but nobody tests: error pages and content types.",
@@ -204,7 +204,7 @@ curl -s -o /dev/null -w "%{http_code}\\n" $AWS_URL/
 <pre>curl -s -o /dev/null $AWS_URL/; echo "exit code: $?"
 curl -fs -o /dev/null $AWS_URL/; echo "exit code: $?"</pre>
 <p><code>curl</code> succeeds whenever the server replies, even if the reply is 403 or 500. <code>-f</code> makes it fail on HTTP errors. A good check also confirms the page is really Twiga's (a misconfigured host can return 200 with someone else's page). Replace the <code>check</code> function:</p>
-<pre>sed -i 's|curl -s -o /dev/null --max-time 5 "$1"|curl -fs --max-time 5 "$1" \\| grep -q "Twiga Trails"|' healthcheck.sh
+<pre>sed -i 's|curl -s -o /dev/null --max-time 5 "$1"|curl -fs --max-time 5 "$1" \\| grep -q "Twiga"|' healthcheck.sh
 grep -A2 '^check()' healthcheck.sh
 ./healthcheck.sh $AWS_URL/ $AZ_URL
 aws s3api put-bucket-policy --bucket $BUCKET --policy file://policy.json
@@ -245,21 +245,21 @@ chmod +x release.sh</pre>
  "rows": [("Amazon S3 storage and requests", "2 files, under 10 KB, a few hundred requests", "$0.00 (free tier) or under $0.01"),
           ("Azure Storage (LRS) and requests", "2 files, under 10 KB, a few hundred requests", "$0.00 (free account) or under $0.01"),
           ("Data out to the internet", "A few hundred KB", "$0.00 (both include free monthly data out)")],
- "note": "Hosting a brochure site on two clouds costs cents a month. Adding DNS failover adds roughly $1 to $5 a month. Twiga Trails' six-day outage cost at least 20 bookings, each worth hundreds of dollars.",
- "prompt": "Work out what one day of downtime in migration season costs Twiga Trails, and compare it with a year of running two copies plus DNS failover."},
+ "note": "Hosting a brochure site on two clouds costs cents a month. Adding DNS failover adds roughly $1 to $5 a month. Twiga' six-day outage cost at least 20 bookings, each worth hundreds of dollars.",
+ "prompt": "Work out what one day of downtime in migration season costs Twiga, and compare it with a year of running two copies plus DNS failover."},
 "debrief": [
  "S3 refused your public policy and Azure didn't need one. What does each design protect against?",
  "Your first health check passed while visitors saw 403. What did that teach you about testing monitoring?",
  "What could make the two copies drift apart, and which part of your setup prevents it?",
  "Which risks does two clouds not protect against (for example, a mistake in the site itself)?",
 ],
-"brief": "Explain to Neema, in four or five sentences, where her site now lives, how you know both copies match, how an outage would be detected, and what she'd need to buy for visitors to be switched automatically.",
+"brief": "Explain to Linda, in four or five sentences, where her site now lives, how you know both copies match, how an outage would be detected, and what she'd need to buy for visitors to be switched automatically.",
 "arch_so_far": """ site/ ── build.sh ──┬─ dist-aws/   ── S3 bucket twiga-site-NNNN (website, public read of objects only)
                     └─ dist-azure/ ── storage account twigaNNNN, $web container (HTTPS)
  release.sh: build → upload to both → verify the version on both
  healthcheck.sh: curl -f + content check, primary AWS, secondary Azure""",
 "learned": "You learned how to host a static website on Amazon S3 and Azure Storage, why S3 Block Public Access exists and how to relax it safely for one bucket, how to prove two deployments match, why a health check must test the status and content of a reply, and how to release to two clouds with one script.",
-"write_before": ("Your Consultant Summary", "Summarise for Neema what you built, how you proved both copies match, what the outage drill showed, and the next step towards automatic failover.", "both copies come from the same source, so a mistake in the site itself would be published to both clouds at once; two clouds protect against provider failures, not human ones."),
+"write_before": ("Your Consultant Summary", "Summarise for Linda what you built, how you proved both copies match, what the outage drill showed, and the next step towards automatic failover.", "both copies come from the same source, so a mistake in the site itself would be published to both clouds at once; two clouds protect against provider failures, not human ones."),
 "stretch": ("Give Visitors HTTPS on AWS Too", "<p>The S3 website address is HTTP only. Put an Amazon CloudFront distribution in front of the bucket (it's in the AWS free tier), using an Origin Access Control so the bucket can go back to fully private with Block Public Access switched on again. Update <code>AWS_URL</code> and confirm <code>healthcheck.sh</code> and <code>release.sh</code> still pass. What extra step does a release now need? (Hint: CloudFront caches pages.)</p>"),
 "cleanup": (["Delete the S3 bucket and everything in it: <code>aws s3 rb s3://$BUCKET --force</code>", "Delete the Azure resource group: <code>az group delete -n $RG --yes --no-wait</code>", "If you turned off account-level Block Public Access in AWS, turn it back on"],
  "<code>aws s3 ls | grep twiga</code> prints nothing and <code>az group exists -n twiga-rg</code> prints <code>false</code> (after a few minutes).", "Keep <code>build.sh</code>, <code>release.sh</code> and <code>healthcheck.sh</code>: they work for any static site."),

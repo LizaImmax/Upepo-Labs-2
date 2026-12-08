@@ -140,15 +140,15 @@ echo "Reviewing $PROJECT as $ME"</pre>
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"The Term Sheet Depends on This"</h2></div>
 <div class="scenario-card">
-<p>Soko Hub is a Lagos e-commerce startup connecting 900 small fashion and homeware sellers with buyers across Nigeria. It's raising its first institutional round, and the lead investor's technical due diligence includes a cloud security review in three weeks.</p>
-<p>The founder, Adaeze Okafor, built the first version with two freelancers. One of them, Tunde, finished his contract in March. Adaeze admits: <em>"I gave things whatever permission made the error go away. There's a key file for our deploy pipeline that I've definitely pasted into a chat at some point. And a partner needed customer exports last year, so I think I made that bucket public."</em></p>
+<p>Soko is a Lagos e-commerce startup connecting 900 small fashion and homeware sellers with buyers across Nigeria. It's raising its first institutional round, and the lead investor's technical due diligence includes a cloud security review in three weeks.</p>
+<p>The founder, Clara, built the first version with two freelancers. One of them, Sam, finished his contract in March. Clara admits: <em>"I gave things whatever permission made the error go away. There's a key file for our deploy pipeline that I've definitely pasted into a chat at some point. And a partner needed customer exports last year, so I think I made that bucket public."</em></p>
 <p><em>"I need you to find everything before the reviewer does, fix it without taking the shop offline, and give me evidence I can put in the data room."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Find It, Fix It, Prove It</h2></div>
-<div class="success-card">Inventory every identity and permission in Soko Hub's project, close the public customer data, revoke the leaked key, replace Owner and Editor with narrow roles without breaking the sales dashboard, offboard the departed contractor, use audit logs to answer "who did this?", and set budget alerts, all documented as before-and-after evidence.</div>
+<div class="success-card">Inventory every identity and permission in Soko's project, close the public customer data, revoke the leaked key, replace Owner and Editor with narrow roles without breaking the sales dashboard, offboard the departed contractor, use audit logs to answer "who did this?", and set budget alerts, all documented as before-and-after evidence.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -195,7 +195,7 @@ echo "Reviewing $PROJECT as $ME"</pre>
 BEFORE (as inherited)                         AFTER (your review)
 ──────────────────────────────────────        ──────────────────────────────────────────
 soko-ci-deployer  → Owner (project)           soko-ci-deployer → run.developer,
-   + JSON key in Adaeze's chat history                             artifactregistry.writer (project)
+   + JSON key in Clara's chat history                             artifactregistry.writer (project)
                                                  key disabled → deleted
 soko-analytics    → Editor (project)          soko-analytics   → objectViewer on soko-analytics bucket ONLY
 tunde-contractor  → Editor (project)          tunde-contractor → disabled, no roles
@@ -211,7 +211,7 @@ Admin Activity logs (always on)               + evidence: who, what, when
 <p class="hero-text">A good security review fixes the worst thing first. Ask two questions for each finding: <strong>how likely</strong> is it to be exploited, and <strong>how bad</strong> would it be? Customer data readable by anyone right now is both likely and bad. An unused role on a disabled account is neither.</p>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ From Adaeze's description alone, rank the three problems she mentioned (Owner everywhere, a pasted key, a public bucket) from most to least urgent, and say why.</span>
+<label class="doc-card"><span>✍️ From Clara's description alone, rank the three problems she mentioned (Owner everywhere, a pasted key, a public bucket) from most to least urgent, and say why.</span>
 <textarea data-doc-title="Checkpoint 1 - Initial Risk Ranking"></textarea></label>
 </div>
 </section>
@@ -225,7 +225,7 @@ Admin Activity logs (always on)               + evidence: who, what, when
 <label><input type="checkbox" data-progress="block4"> Block 4<small>Leaked Key</small></label>
 <label><input type="checkbox" data-progress="block5"> Block 5<small>Owner → Narrow Roles</small></label>
 <label><input type="checkbox" data-progress="block6"> Block 6<small>Debug: Dashboard Breaks</small></label>
-<label><input type="checkbox" data-progress="block7"> Block 7<small>Offboard Tunde</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>Offboard Sam</small></label>
 <label><input type="checkbox" data-progress="block8"> Block 8<small>Budgets &amp; Evidence</small></label>
 </div>
 <div class="progress-bar"><div class="progress-fill"></div></div>
@@ -294,7 +294,7 @@ gcloud storage buckets add-iam-policy-binding $EXPORTS --member=allUsers --role=
 <h3>📍 Checkpoint 3</h3>
 <label class="upload-card"><span>📸 Screenshot: the anonymous curl working, then the AccessDenied</span>
 <input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Public bucket closed"></label>
-<label class="doc-card"><span>✍️ In your own words: the bucket was public for about a year. Closing it doesn't tell you whether anyone downloaded the file. What would Adaeze need to have turned on to know, and what should she do now?</span>
+<label class="doc-card"><span>✍️ In your own words: the bucket was public for about a year. Closing it doesn't tell you whether anyone downloaded the file. What would Clara need to have turned on to know, and what should she do now?</span>
 <textarea data-doc-title="Block 2 - Public Data"></textarea></label>
 </div>
 </section>
@@ -371,7 +371,7 @@ rm -f $HOME/soko-ci-key.json</pre>
 <h3>📍 Checkpoint 5</h3>
 <label class="upload-card"><span>📸 Screenshot: the key working, then failing after disable</span>
 <input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Key disabled"></label>
-<label class="doc-card"><span>✍️ In your own words: explain to Adaeze why "I'll just delete the chat message" doesn't fix a leaked key.</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Clara why "I'll just delete the chat message" doesn't fix a leaked key.</span>
 <textarea data-doc-title="Block 4 - Leaked Key"></textarea></label>
 </div>
 </section>
@@ -397,7 +397,7 @@ gcloud projects get-iam-policy $PROJECT --flatten="bindings[].members" \
   --filter="bindings.members:$CI_SA" --format="table(bindings.role)"</pre>
 </div>
 <div class="success-card">✅ Check: <code>soko-ci-deployer</code> now has exactly <code>roles/artifactregistry.writer</code> and <code>roles/run.developer</code>, and no Owner.</div>
-<div class="info-card"><p>💡 In a real pipeline, deploying a Cloud Run service that runs as another service account (like <code>haraka-run-sa</code> in GCP Lab 3) also needs <code>roles/iam.serviceAccountUser</code> <em>on that one service account</em>, not on the project. Look up the role list in the Cloud Run docs rather than guessing, then test.</p></div>
+<div class="info-card"><p>💡 In a real pipeline, deploying a Cloud Run service that runs as another service account (like <code>mlo-run-sa</code> in GCP Lab 3) also needs <code>roles/iam.serviceAccountUser</code> <em>on that one service account</em>, not on the project. Look up the role list in the Cloud Run docs rather than guessing, then test.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
 <label class="doc-card"><span>✍️ In your own words: why add the narrow roles <em>before</em> removing Owner, rather than the other way round?</span>
@@ -424,7 +424,7 @@ gcloud storage cat $EXPORTS/customers-2026-11.csv --impersonate-service-account=
   --member=serviceAccount:$AN_SA --role=roles/editor --quiet &gt;/dev/null
 sleep 60   # IAM changes can take a minute or more to apply everywhere
 gcloud storage cat $ANALYTICS/daily-sales-2026-11.csv --impersonate-service-account=$AN_SA</pre>
-<p>Adaeze messages you: <em>"The sales dashboard is showing an error!"</em> The command fails with <code>403 … does not have storage.objects.get access</code>.</p>
+<p>Clara messages you: <em>"The sales dashboard is showing an error!"</em> The command fails with <code>403 … does not have storage.objects.get access</code>.</p>
 </div>
 <div class="info-card">
 <strong>🔍 Diagnosis and fix</strong>
@@ -467,12 +467,12 @@ gcloud projects remove-iam-policy-binding $PROJECT \
 gcloud iam service-accounts list --format="table(email, disabled)"</pre>
 </div>
 <div class="success-card">✅ Check: <code>tunde-contractor</code> shows <code>disabled: True</code> and has no project roles.</div>
-<div class="info-card"><p>💡 In real life, Tunde would also have had a <em>user</em> account (his own Google account) with access. Remove that too, and check for access granted directly on buckets, secrets and datasets, not just the project. Granting access to <strong>groups</strong> (for example <code>soko-developers@</code>) instead of individuals makes offboarding a single step: remove the person from the group.</p></div>
+<div class="info-card"><p>💡 In real life, Sam would also have had a <em>user</em> account (his own Google account) with access. Remove that too, and check for access granted directly on buckets, secrets and datasets, not just the project. Granting access to <strong>groups</strong> (for example <code>soko-developers@</code>) instead of individuals makes offboarding a single step: remove the person from the group.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 8</h3>
 <label class="upload-card"><span>📸 Screenshot: the service accounts list showing tunde-contractor disabled</span>
 <input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Contractor disabled"></label>
-<label class="doc-card"><span>✍️ Write Soko Hub's offboarding checklist for anyone leaving the company, with at least five steps.</span>
+<label class="doc-card"><span>✍️ Write Soko's offboarding checklist for anyone leaving the company, with at least five steps.</span>
 <textarea data-doc-title="Block 7 - Offboarding Checklist"></textarea></label>
 </div>
 </section>
@@ -505,7 +505,7 @@ gcloud storage buckets describe $EXPORTS --format="value(public_access_preventio
 <p>Lines starting with <code>&lt;</code> were removed; lines starting with <code>&gt;</code> were added.</p>
 </div>
 <div class="success-card">✅ Check: The diff shows Owner and two Editor bindings removed and the two narrow CI roles added; the exports bucket reports <code>enforced</code>; the budget appears in the Budgets list.</div>
-<div class="info-card"><p>⚠️ A budget <strong>alerts</strong>; it does not stop spending. Automatically disabling billing is possible with Pub/Sub and a function, but it shuts everything down, including the shop. For Soko Hub, an alert to a person who will act is the right first step.</p></div>
+<div class="info-card"><p>⚠️ A budget <strong>alerts</strong>; it does not stop spending. Automatically disabling billing is possible with Pub/Sub and a function, but it shuts everything down, including the shop. For Soko, an alert to a person who will act is the right first step.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 9</h3>
 <label class="upload-card"><span>📸 Screenshot: the before/after diff</span>
@@ -529,24 +529,24 @@ gcloud storage buckets describe $EXPORTS --format="value(public_access_preventio
 <tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>For Adaeze:</strong> every fix in this review was free. The cost of <em>not</em> doing it: a reportable breach, a compromised project, or a lost funding round.</p></div>
+<div class="info-card"><p><strong>For Clara:</strong> every fix in this review was free. The cost of <em>not</em> doing it: a reportable breach, a compromised project, or a lost funding round.</p></div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
-<label class="doc-card"><span>1. Soko Hub has one project for everything. Research using separate projects for production and development (and folders in an organization). How does that shrink the blast radius of a mistake?</span>
+<label class="doc-card"><span>1. Soko has one project for everything. Research using separate projects for production and development (and folders in an organization). How does that shrink the blast radius of a mistake?</span>
 <textarea data-doc-title="Debrief 1 - Project Boundaries"></textarea></label>
 <label class="doc-card"><span>2. Organization policies can block service account key creation and public buckets for every project at once. Why are preventive controls better than reviews like this one? What do they cost in flexibility?</span>
 <textarea data-doc-title="Debrief 2 - Preventive Controls"></textarea></label>
-<label class="doc-card"><span>3. Adaeze is still Owner, and her account is the most powerful identity in the company. How would you protect it? (Consider 2-step verification, security keys, and a separate admin account.)</span>
+<label class="doc-card"><span>3. Clara is still Owner, and her account is the most powerful identity in the company. How would you protect it? (Consider 2-step verification, security keys, and a separate admin account.)</span>
 <textarea data-doc-title="Debrief 3 - Protecting the Owner"></textarea></label>
-<label class="doc-card"><span>4. You fixed everything by hand. Next month a new developer creates a public bucket "just for a minute". How would Soko Hub notice? Research log-based alerts and Security Command Center.</span>
+<label class="doc-card"><span>4. You fixed everything by hand. Next month a new developer creates a public bucket "just for a minute". How would Soko notice? Research log-based alerts and Security Command Center.</span>
 <textarea data-doc-title="Debrief 4 - Staying Secure"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Adaeze's investors explaining least privilege with a business analogy (keys to a shop, a hotel, an office building) and what risk it removes. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Clara's investors explaining least privilege with a business analogy (keys to a shop, a hotel, an office building) and what risk it removes. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -571,7 +571,7 @@ GCP Lab 5: [IAM review + audit logs + budgets]     → governance across everyth
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>The Data-Room Security Summary</h2></div>
-<p class="hero-text">Write the one-page summary Adaeze will upload to the investors' data room: what was found, what was fixed and when, the evidence for each fix, and what remains on the roadmap.</p>
+<p class="hero-text">Write the one-page summary Clara will upload to the investors' data room: what was found, what was fixed and when, the evidence for each fix, and what remains on the roadmap.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> the customer bucket was public for months, and without Data Access logs nobody can prove it wasn't downloaded. Reviewers trust a company that says this plainly far more than one that hides it. Recommend whether customers should be notified, and suggest getting legal advice.</p></div>
 <label class="doc-card"><span>Data-room security summary</span>
 <textarea data-doc-title="Consultant Summary - Security Review"></textarea></label>
@@ -594,7 +594,7 @@ protoPayload.serviceData.policyDelta.bindingDeltas.action="ADD"</pre>
 <p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="gcp-lab-5">
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Soko Hub's deploy pipeline service account has the basic Owner role. What should replace it?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Soko's deploy pipeline service account has the basic Owner role. What should replace it?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A second Owner binding for backup</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The Editor role</span></button>
@@ -604,7 +604,7 @@ protoPayload.serviceData.policyDelta.bindingDeltas.action="ADD"</pre>
 <div class="quiz-explain" hidden><strong>Answer: C.</strong> Basic roles (Owner, Editor, Viewer) are very broad. Least privilege uses predefined or custom roles that match the task.</div>
 </div>
 <div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Adaeze needs to know who made the customer-exports bucket public. Where is that recorded?</p>
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Clara needs to know who made the customer-exports bucket public. Where is that recorded?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud Trace</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The bucket's lifecycle rules</span></button>
@@ -634,7 +634,7 @@ protoPayload.serviceData.policyDelta.bindingDeltas.action="ADD"</pre>
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> Removing the binding closes the exposure. Public access prevention blocks any future public grant on the bucket or across the organisation.</div>
 </div>
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> Tunde, a former contractor, still has Storage Admin granted at the project level. What does that let him access?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Sam, a former contractor, still has Storage Admin granted at the project level. What does that let him access?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Only buckets he created</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>All buckets in the project, because IAM policies are inherited down the resource hierarchy</span></button>
@@ -700,6 +700,7 @@ rm -f $HOME/soko-ci-key.json</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

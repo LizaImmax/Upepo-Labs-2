@@ -135,18 +135,18 @@ az account show --query "{name:name, id:id}" -o table</pre>
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Twiga Trails' Lost Week</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Twiga' Lost Week</h2></div>
 <div class="scenario-card">
-<p>Twiga Trails Safaris runs small-group safaris from Arusha. Almost all its bookings start on its brochure site, a few pages listing trips and a WhatsApp number.</p>
-<p>Last August, the small hosting company the site lived on had a storage failure. The site was down for six days in the middle of migration season. The owner, Neema Lyimo, estimates the company lost at least 20 bookings.</p>
-<p>Neema's request: <em>"I never want one company's bad week to be my bad week again. Put the site in two places, make sure both are always the same, and tell me how we'd know if one of them broke."</em></p>
+<p>Twiga runs small-group safaris from Arusha. Almost all its bookings start on its brochure site, a few pages listing trips and a WhatsApp number.</p>
+<p>Last August, the small hosting company the site lived on had a storage failure. The site was down for six days in the middle of migration season. The owner, Linda, estimates the company lost at least 20 bookings.</p>
+<p>Linda's request: <em>"I never want one company's bad week to be my bad week again. Put the site in two places, make sure both are always the same, and tell me how we'd know if one of them broke."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Two Copies, One Truth</h2></div>
-<div class="success-card">Host Twiga Trails' site as an Amazon S3 static website (and fix the public access block that stops it), host the same files as an Azure Storage static website, prove the two copies are identical, run an outage drill that exposes a bug in the health check, and release version 1.1 to both clouds with one script.</div>
+<div class="success-card">Host Twiga' site as an Amazon S3 static website (and fix the public access block that stops it), host the same files as an Azure Storage static website, prove the two copies are identical, run an outage drill that exposes a bug in the health check, and release version 1.1 to both clouds with one script.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -209,7 +209,7 @@ az account show --query "{name:name, id:id}" -o table</pre>
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Where Should Neema's Site Live?</h2></div>
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Where Should Linda's Site Live?</h2></div>
 <table>
 <thead><tr><th></th><th>One small host</th><th>One cloud</th><th>Two clouds</th></tr></thead>
 <tbody>
@@ -222,8 +222,8 @@ az account show --query "{name:name, id:id}" -o table</pre>
 <div class="info-card"><p><strong>The key insight:</strong> for a static site, a second cloud costs almost nothing. The real work is keeping the copies identical and knowing when one breaks.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ Explain to Neema which of her risks one cloud fixes, which only a second cloud fixes, and what new work two clouds create.</span>
-<textarea data-doc-title="Checkpoint 1 - Where Should Neema's Site Live?"></textarea></label>
+<label class="doc-card"><span>✍️ Explain to Linda which of her risks one cloud fixes, which only a second cloud fixes, and what new work two clouds create.</span>
+<textarea data-doc-title="Checkpoint 1 - Where Should Linda's Site Live?"></textarea></label>
 </div>
 </section>
 
@@ -383,7 +383,7 @@ curl -s $AZ_URL | grep 'Site version'</pre>
 </div>
 <div class="success-card">✅ Check: The Azure URL answers <code>200</code> and its footer says <code>azure</code>.</div>
 <div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
-<p>Neema asks why Azure "just worked" when AWS needed a fix. Both are safe by default: Azure keeps the account private and makes only the <code>$web</code> container readable as a website, while S3 makes you open the bucket deliberately.</p></div>
+<p>Linda asks why Azure "just worked" when AWS needed a fix. Both are safe by default: Azure keeps the account private and makes only the <code>$web</code> container readable as a website, while S3 makes you open the bucket deliberately.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
 <label class="upload-card"><span>📸 Screenshot: the Azure site in a browser, showing the https address</span>
@@ -468,7 +468,7 @@ curl -s -o /dev/null -w "%{http_code}\n" $AWS_URL/
 <pre>curl -s -o /dev/null $AWS_URL/; echo "exit code: $?"
 curl -fs -o /dev/null $AWS_URL/; echo "exit code: $?"</pre>
 <p><code>curl</code> succeeds whenever the server replies, even if the reply is 403 or 500. <code>-f</code> makes it fail on HTTP errors. A good check also confirms the page is really Twiga's (a misconfigured host can return 200 with someone else's page). Replace the <code>check</code> function:</p>
-<pre>sed -i 's|curl -s -o /dev/null --max-time 5 "$1"|curl -fs --max-time 5 "$1" \| grep -q "Twiga Trails"|' healthcheck.sh
+<pre>sed -i 's|curl -s -o /dev/null --max-time 5 "$1"|curl -fs --max-time 5 "$1" \| grep -q "Twiga"|' healthcheck.sh
 grep -A2 '^check()' healthcheck.sh
 ./healthcheck.sh $AWS_URL/ $AZ_URL
 aws s3api put-bucket-policy --bucket $BUCKET --policy file://policy.json
@@ -544,9 +544,9 @@ OK   https://twiga….z1.web.core.windows.net/ is on 1.1</pre>
 </table>
 <div class="info-card">
 <strong>The real-world comparison</strong>
-<p>Hosting a brochure site on two clouds costs cents a month. Adding DNS failover adds roughly $1 to $5 a month. Twiga Trails' six-day outage cost at least 20 bookings, each worth hundreds of dollars.</p>
+<p>Hosting a brochure site on two clouds costs cents a month. Adding DNS failover adds roughly $1 to $5 a month. Twiga' six-day outage cost at least 20 bookings, each worth hundreds of dollars.</p>
 </div>
-<label class="doc-card"><span>✍️ Work out what one day of downtime in migration season costs Twiga Trails, and compare it with a year of running two copies plus DNS failover.</span>
+<label class="doc-card"><span>✍️ Work out what one day of downtime in migration season costs Twiga, and compare it with a year of running two copies plus DNS failover.</span>
 <textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
 </section>
 
@@ -564,7 +564,7 @@ OK   https://twiga….z1.web.core.windows.net/ is on 1.1</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Explain to Neema, in four or five sentences, where her site now lives, how you know both copies match, how an outage would be detected, and what she'd need to buy for visitors to be switched automatically. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Explain to Linda, in four or five sentences, where her site now lives, how you know both copies match, how an outage would be detected, and what she'd need to buy for visitors to be switched automatically. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -588,7 +588,7 @@ OK   https://twiga….z1.web.core.windows.net/ is on 1.1</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
-<p class="hero-text">Summarise for Neema what you built, how you proved both copies match, what the outage drill showed, and the next step towards automatic failover.</p>
+<p class="hero-text">Summarise for Linda what you built, how you proved both copies match, what the outage drill showed, and the next step towards automatic failover.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> both copies come from the same source, so a mistake in the site itself would be published to both clouds at once; two clouds protect against provider failures, not human ones.</p></div>
 <label class="doc-card"><span>Your Consultant Summary</span>
 <textarea data-doc-title="Consultant Summary"></textarea></label>
@@ -601,65 +601,7 @@ OK   https://twiga….z1.web.core.windows.net/ is on 1.1</pre>
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner / Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="multicloud-lab-1">
-<div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> A company enables static website hosting on a new Amazon S3 bucket and uploads its files, but visitors get 403 Forbidden. Adding a public-read bucket policy fails with AccessDenied. What is the MOST likely cause?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Static website hosting requires CloudFront</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The bucket is in the wrong region</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>S3 Block Public Access is enabled on the bucket</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The index document name is wrong</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: C.</strong> New buckets have Block Public Access on, which rejects public bucket policies. Relax it only for buckets meant to be public.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> In Azure Storage, which container serves the files of a static website?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>static</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>$root</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>public</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>$web</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> Turning on the static website feature creates the special $web container, served at the account's web endpoint.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> A health check uses a command that succeeds whenever the server replies. The site starts returning 403 to every visitor. What happens?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The check fails and traffic fails over</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The check still reports healthy, so no failover happens</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The site is automatically fixed</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The DNS record is deleted</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> A reply isn't a healthy reply. Checks must test the status code and, ideally, the content.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Which risk does hosting the same static site on two cloud providers protect against that a single provider with multiple data centres does not?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A provider-wide outage or account suspension</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A slow visitor connection</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A mistake in the site's HTML</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A spelling error in the domain name</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Two providers remove the single provider as a point of failure. A bad release would still reach both copies.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> A team uploads releases to two clouds by hand, and after a few months the two sites show different prices. What is the BEST fix?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use one script that builds from one source, uploads to both and verifies both</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Stop using the second cloud</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Check both sites once a year</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Ask staff to be more careful</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> Automating the release from a single source, with verification, prevents drift between copies.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -706,6 +648,7 @@ OK   https://twiga….z1.web.core.windows.net/ is on 1.1</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

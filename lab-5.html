@@ -137,11 +137,11 @@
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Baraka's Third Day</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Tom's Third Day</h2></div>
 <div class="scenario-card">
-<p>Pamoja Foundation's AWS environment has grown. After Lab 4, their donation portal is live on EC2. Last week, their executive director Wanjiru approved giving a new intern, Baraka, access to the AWS account so he could help upload images for the website.</p>
-<p>Baraka was given full administrator access — nobody thought to restrict it. It was his third day.</p>
-<p>While trying to delete a test file, Baraka accidentally ran a delete command on the wrong resource and wiped the entire pamoja-assets S3 bucket — including the donation portal's HTML file, three months of campaign images, and a folder of donor acknowledgement letters.</p>
+<p>Pamoja's AWS environment has grown. After Lab 4, their donation portal is live on EC2. Last week, their executive director Irene approved giving a new intern, Tom, access to the AWS account so he could help upload images for the website.</p>
+<p>Tom was given full administrator access — nobody thought to restrict it. It was his third day.</p>
+<p>While trying to delete a test file, Tom accidentally ran a delete command on the wrong resource and wiped the entire pamoja-assets S3 bucket — including the donation portal's HTML file, three months of campaign images, and a folder of donor acknowledgement letters.</p>
 <p>The donation portal went down. The images are gone. Leadership is furious.</p>
 <p>They've called you in for two things: <em>"Tell us exactly what happened and who did it — and then make sure it can never happen again."</em></p>
 <p>You have two jobs today: <strong>investigator</strong> and <strong>security architect</strong>.</p>
@@ -150,7 +150,7 @@
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Investigate, Then Harden</h2></div>
-<div class="success-card">Simulate the incident from Baraka's perspective, investigate it using CloudTrail, identify exactly what happened and when, then redesign Pamoja's AWS access controls with least privilege, MFA enforcement, S3 versioning, and deletion protection — so the next intern can't cause a disaster even if they try.</div>
+<div class="success-card">Simulate the incident from Tom's perspective, investigate it using CloudTrail, identify exactly what happened and when, then redesign Pamoja's AWS access controls with least privilege, MFA enforcement, S3 versioning, and deletion protection — so the next intern can't cause a disaster even if they try.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -195,11 +195,11 @@
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
-BEFORE (what Baraka had):
-[Baraka] → [AdministratorAccess] → can do ANYTHING ❌
+BEFORE (what Tom had):
+[Tom] → [AdministratorAccess] → can do ANYTHING ❌
 
 AFTER (what you'll build):
-[Baraka] → [InternGroup] → [ReadOnly: specific resources only]
+[Tom] → [InternGroup] → [ReadOnly: specific resources only]
                     ↑
 [CloudTrail] → records every action, stored in S3
                     ↑
@@ -233,7 +233,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Build</p><h2>The Blast Radius Exercise</h2></div>
 <p class="hero-text">Before touching the console, sit with this question for 3 minutes and write your answers:</p>
-<p class="hero-text"><em>"If Baraka's AdministratorAccess credentials were stolen by an attacker — not just misused accidentally — what is the worst thing that attacker could do?"</em></p>
+<p class="hero-text"><em>"If Tom's AdministratorAccess credentials were stolen by an attacker — not just misused accidentally — what is the worst thing that attacker could do?"</em></p>
 <p class="hero-text">Write as many things as you can think of. Common answers include:</p>
 <ul class="feature-list">
 <li>Spin up 100 EC2 instances for crypto mining</li>
@@ -256,7 +256,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <h3>Lab Progress</h3>
 <div class="progress-steps">
 <label><input type="checkbox" data-progress="block1"> Block 1<small>Before CloudTrail</small></label>
-<label><input type="checkbox" data-progress="block2"> Block 2<small>Simulate Baraka</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Simulate Tom</small></label>
 <label><input type="checkbox" data-progress="block3"> Block 3<small>Investigation</small></label>
 <label><input type="checkbox" data-progress="block4"> Block 4<small>IAM Groups</small></label>
 <label><input type="checkbox" data-progress="block5"> Block 5<small>Password + MFA</small></label>
@@ -300,20 +300,20 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 </ul>
 <p><strong>Spend 3 minutes genuinely trying to find this information in the S3 dashboard, the IAM dashboard, anywhere you can think of.</strong></p>
 <p>The S3 and IAM dashboards can't tell you. Now open <strong>CloudTrail → Event history</strong> (it's on in every account by default, keeping 90 days of <em>management</em> events) and search <strong>Event name</strong> = <code>DeleteBucket</code>. The bucket deletion <em>is</em> there, with who, when and from which IP.</p>
-<p>Now search <code>DeleteObject</code> and <code>DeleteObjects</code>: <strong>nothing</strong>. Reading, writing and deleting files are <em>data events</em>, which aren't recorded anywhere unless you create a trail that logs them. You know the bucket was deleted; you can't prove which files were in it or who deleted them. That's the real gap, and it's exactly the evidence Wanjiru's board will ask for.</p>
+<p>Now search <code>DeleteObject</code> and <code>DeleteObjects</code>: <strong>nothing</strong>. Reading, writing and deleting files are <em>data events</em>, which aren't recorded anywhere unless you create a trail that logs them. You know the bucket was deleted; you can't prove which files were in it or who deleted them. That's the real gap, and it's exactly the evidence Irene's board will ask for.</p>
 <p><strong>Fill in Section 6 of your incident-report.md now</strong> — what would a real investigation look like without CloudTrail? Write it before enabling CloudTrail, while the absence of evidence is fresh.</p>
 </div>
 <div class="success-card">✅ Check: Event history shows the <code>DeleteBucket</code> event, but no event for the file deletions.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 2</h3>
-<label class="doc-card"><span>✍️ In your own words: What specific questions can you NOT answer right now — and why does this matter for Wanjiru when she has to brief the board about what happened? What does "no evidence" mean for accountability?</span>
+<label class="doc-card"><span>✍️ In your own words: What specific questions can you NOT answer right now — and why does this matter for Irene when she has to brief the board about what happened? What does "no evidence" mean for accountability?</span>
 <textarea data-doc-title="Block 1 - No Evidence"></textarea></label>
 </div>
 </section>
 
 <!-- BLOCK 2 -->
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Simulating Baraka's Exact Mistake</h2></div>
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Simulating Tom's Exact Mistake</h2></div>
 <div class="info-card">
 <strong>Why</strong>
 <p>Investigating your own actions in CloudTrail teaches you the tool, but it doesn't teach forensics. When you investigate your own actions, you already know the answer. This block creates a real investigation — a different user identity, a different session, a real trail to follow.</p>
@@ -331,7 +331,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <li>Event type: tick <strong>Management events</strong> and <strong>Data events</strong></li>
 <li>Data events → Resource type: <strong>S3</strong> → Log selector template: <strong>Log all events</strong> (this is what records file reads, writes and deletes) → <strong>Next</strong> → <strong>Create trail</strong></li>
 </ol>
-<p>Now create Baraka's account with the wrong permissions:</p>
+<p>Now create Tom's account with the wrong permissions:</p>
 <ol start="6">
 <li>Go to IAM → Users → Create user</li>
 <li>Username: <code>baraka-intern-sim</code></li>
@@ -383,7 +383,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 <div class="section-heading"><p class="eyebrow">Block 3</p><h2>The CloudTrail Investigation</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>Now CloudTrail has had time to log Baraka's actions. You're going to investigate the incident the way a real security analyst would — first using the Event History UI, then by reading the raw log file directly.</p>
+<p>Now CloudTrail has had time to log Tom's actions. You're going to investigate the incident the way a real security analyst would — first using the Event History UI, then by reading the raw log file directly.</p>
 </div>
 <div class="info-card">
 <strong>Do — Investigation Part 1: Event History UI</strong>
@@ -422,7 +422,7 @@ Example: baraka-intern             Example: PamojaEC2S3Role (Lab 4)
 "errorCode": "..."          ← if the action failed, why
 </pre>
 <ol start="11">
-<li>Answer: <strong>Which field tells you whether Baraka used the AWS console or the command line?</strong></li>
+<li>Answer: <strong>Which field tells you whether Tom used the AWS console or the command line?</strong></li>
 </ol>
 <p>(Answer: userAgent — console events show signin.amazonaws.com or AWS Console, CLI events show aws-cli/version)</p>
 </div>
@@ -485,7 +485,7 @@ Root Account (email + password)
 <li>Attach: <code>AdministratorAccess</code></li>
 <li>Create group</li>
 </ol>
-<p>Move Baraka to the correct group:</p>
+<p>Move Tom to the correct group:</p>
 <ol start="11">
 <li>IAM → Users → click baraka-intern-sim</li>
 <li>Permissions tab → remove the directly attached AdministratorAccess policy</li>
@@ -512,7 +512,7 @@ Root Account (email + password)
 <h3>📍 Checkpoint 5</h3>
 <label class="upload-card"><span>📸 Screenshot: your three IAM user groups in the User Groups list</span>
 <input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="IAM Groups Screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: What is an IAM user group and why is it better to attach permissions to groups rather than individuals? What happens when the real Baraka finishes his internship and a new intern joins — how does the group structure make that easier?</span>
+<label class="doc-card"><span>✍️ In your own words: What is an IAM user group and why is it better to attach permissions to groups rather than individuals? What happens when the real Tom finishes his internship and a new intern joins — how does the group structure make that easier?</span>
 <textarea data-doc-title="Block 4 - IAM Groups"></textarea></label>
 </div>
 </section>
@@ -522,7 +522,7 @@ Root Account (email + password)
 <div class="section-heading"><p class="eyebrow">Block 5</p><h2>Password Policy and MFA: The Second Lock</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>A strong password means credentials are hard to guess. MFA means even a stolen password isn't enough. Together they close the gap between "someone got Baraka's password" and "someone got into Pamoja's AWS account."</p>
+<p>A strong password means credentials are hard to guess. MFA means even a stolen password isn't enough. Together they close the gap between "someone got Tom's password" and "someone got into Pamoja's AWS account."</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -590,7 +590,7 @@ Root Account (email + password)
 <div class="success-card">✅ Check: RequireMFAForDeletion exists and is attached to pamoja-developers.</div>
 <div class="info-card">
 <strong>💡 SCP: The Permission Ceiling (concept only — no implementation needed)</strong>
-<p>There's one more layer above everything you've built: a Service Control Policy (SCP). An SCP is set at the AWS Organisation level — above all accounts, above all IAM policies. Even AdministratorAccess cannot exceed an SCP. An SCP saying "nobody in this account can delete S3 buckets" would have prevented Baraka's incident regardless of what IAM policy he had. You don't need to implement this today — it requires AWS Organizations. But know it exists, because it's the ultimate guardrail for enterprise environments.</p>
+<p>There's one more layer above everything you've built: a Service Control Policy (SCP). An SCP is set at the AWS Organisation level — above all accounts, above all IAM policies. Even AdministratorAccess cannot exceed an SCP. An SCP saying "nobody in this account can delete S3 buckets" would have prevented Tom's incident regardless of what IAM policy he had. You don't need to implement this today — it requires AWS Organizations. But know it exists, because it's the ultimate guardrail for enterprise environments.</p>
 </div>
 <div class="info-card">
 <strong>👔 What Would Your Manager Ask?</strong>
@@ -715,7 +715,7 @@ Root Account (email + password)
 <div class="section-heading"><p class="eyebrow">Block 8</p><h2>You Are Now the Attacker</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>You spent the last four blocks building defences from the defender's perspective. Now switch sides. Log in as Baraka under the new permissions and try to cause the same damage. Experiencing the guardrails from the attacker's perspective is completely different from building them — and the moment they block you is when the hardening truly lands.</p>
+<p>You spent the last four blocks building defences from the defender's perspective. Now switch sides. Log in as Tom under the new permissions and try to cause the same damage. Experiencing the guardrails from the attacker's perspective is completely different from building them — and the moment they block you is when the hardening truly lands.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
@@ -745,7 +745,7 @@ Root Account (email + password)
 <div class="success-card">✅ Check: Every destructive action was blocked. Read-only actions succeeded.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 9</h3>
-<label class="upload-card"><span>📸 Screenshot: one of the "Access Denied" errors Baraka's account received when trying a blocked action</span>
+<label class="upload-card"><span>📸 Screenshot: one of the "Access Denied" errors Tom's account received when trying a blocked action</span>
 <input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Access Denied Screenshot"></label>
 <label class="doc-card"><span>Your "Actual result" column from the table above</span>
 <textarea data-doc-title="Block 8 - Actual Results"></textarea></label>
@@ -763,7 +763,7 @@ Root Account (email + password)
 </div>
 <div class="info-card">
 <strong>A note on blame before you write</strong>
-<p>Baraka didn't cause this incident. The person who gave him AdministratorAccess did. Good security culture fixes systems and processes, not people. Your incident report should reflect this clearly — not to protect Baraka from consequences, but because blaming individuals for structural failures is how organisations stay vulnerable.</p>
+<p>Tom didn't cause this incident. The person who gave him AdministratorAccess did. Good security culture fixes systems and processes, not people. Your incident report should reflect this clearly — not to protect Tom from consequences, but because blaming individuals for structural failures is how organisations stay vulnerable.</p>
 <p>The structural failure was: no policy requiring least privilege before a new user was created. Fix the policy. The individual made a human error inside a system that allowed catastrophic human errors. Fix the system.</p>
 </div>
 <div class="info-card">
@@ -782,16 +782,16 @@ Root Account (email + password)
 <ul>
 <li>What to implement immediately in every new AWS account before the first user logs in (your security checklist)</li>
 <li>What the new onboarding process for any new user should look like going forward</li>
-<li>How to communicate what happened to Baraka in a way that is fair and constructive</li>
+<li>How to communicate what happened to Tom in a way that is fair and constructive</li>
 </ul>
-<p><strong>Fill in Wanjiru's board brief</strong> — 4 bullets in plain language covering what happened, what was found, what changed, and what the board should approve as standing policy.</p>
+<p><strong>Fill in Irene's board brief</strong> — 4 bullets in plain language covering what happened, what was found, what changed, and what the board should approve as standing policy.</p>
 </div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 10</h3>
 <label class="upload-card"><span>📸 Screenshot: your completed incident-report.md with at least Sections 3 and 5 visible</span>
 <input type="file" accept="image/*" data-screenshot="block-9"><img class="screenshot-preview" data-preview="block-9" alt="Incident Report Screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: How would you explain to Wanjiru that Baraka is not the root cause — without minimising what happened or removing accountability from the person who assigned his permissions?</span>
-<textarea data-doc-title="Block 9 - Root Cause Not Baraka"></textarea></label>
+<label class="doc-card"><span>✍️ In your own words: How would you explain to Irene that Tom is not the root cause — without minimising what happened or removing accountability from the person who assigned his permissions?</span>
+<textarea data-doc-title="Block 9 - Root Cause Not Tom"></textarea></label>
 </div>
 </section>
 
@@ -828,7 +828,7 @@ Root Account (email + password)
 <label><input type="checkbox"><span>IAM Access Analyzer enabled</span></label>
 <label><input type="checkbox"><span>Billing alerts configured (SNS from Lab 3)</span></label>
 </div>
-<p class="hero-text">How many did Pamoja Foundation have before the incident? Zero.</p>
+<p class="hero-text">How many did Pamoja have before the incident? Zero.</p>
 <p class="hero-text">How many do they have now? All of them.</p>
 </section>
 
@@ -848,7 +848,7 @@ Root Account (email + password)
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Pamoja's board explaining the access guardrails you added after the deleted bucket. Frame it around process, not blame: Baraka will read this too. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Pamoja's board explaining the access guardrails you added after the deleted bucket. Frame it around process, not blame: Tom will read this too. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -885,10 +885,10 @@ Lab 5: [Every AWS action]
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Wanjiru's Board Brief</p><h2>Write It In Plain Language</h2></div>
-<p class="hero-text">Write Wanjiru's 4-bullet brief in plain language — what happened, what the investigation found, what changed, and what the board should approve as standing policy. Include the honest note: CloudTrail wasn't enabled before the incident, so the exact timestamp of Baraka's actions was reconstructed from the simulation, not from a live audit trail. Going forward, CloudTrail is permanently enabled and will capture every action from this point on.</p>
-<label class="doc-card"><span>Wanjiru's 4-bullet board brief</span>
-<textarea data-doc-title="Consultant Summary - Wanjiru's Board Brief"></textarea></label>
+<div class="section-heading"><p class="eyebrow">Irene's Board Brief</p><h2>Write It In Plain Language</h2></div>
+<p class="hero-text">Write Irene's 4-bullet brief in plain language — what happened, what the investigation found, what changed, and what the board should approve as standing policy. Include the honest note: CloudTrail wasn't enabled before the incident, so the exact timestamp of Tom's actions was reconstructed from the simulation, not from a live audit trail. Going forward, CloudTrail is permanently enabled and will capture every action from this point on.</p>
+<label class="doc-card"><span>Irene's 4-bullet board brief</span>
+<textarea data-doc-title="Consultant Summary - Irene's Board Brief"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
@@ -904,7 +904,7 @@ Lab 5: [Every AWS action]
 <li>Enable API call rate and API error rate insights</li>
 <li>Save</li>
 </ol>
-<p class="hero-text">Insights uses machine learning to baseline normal activity and alert you when something unusual happens — like a sudden spike in DeleteObject calls (exactly what Baraka's incident looked like). It costs $0.35 per 100,000 events analysed after free tier, but for a lab with minimal activity it costs nothing.</p>
+<p class="hero-text">Insights uses machine learning to baseline normal activity and alert you when something unusual happens — like a sudden spike in DeleteObject calls (exactly what Tom's incident looked like). It costs $0.35 per 100,000 events analysed after free tier, but for a lab with minimal activity it costs nothing.</p>
 </section>
 
 <!-- exam:start -->
@@ -923,7 +923,7 @@ Lab 5: [Every AWS action]
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> CloudTrail records API calls, including who made them, from where and when. DeleteBucket is a management event, visible in Event history for 90 days.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Baraka the intern only needs to view objects in one bucket. Which principle should guide his permissions?</p>
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Tom the intern only needs to view objects in one bucket. Which principle should guide his permissions?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Elasticity</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Defence in depth</span></button>
@@ -997,7 +997,7 @@ then Empty → Delete in the console</li>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Lab 6: The App That Got Too Popular</h2></div>
-<p class="hero-text">Lab 6 returns to Pamoja Foundation's donation portal — but with a different problem. Kamau just confirmed a national radio interview next week. Last time traffic spikes took them down. This time you'll build the real solution: a load balancer distributing traffic across multiple EC2 instances, with auto-scaling that adds more capacity automatically when donations surge.</p>
+<p class="hero-text">Lab 6 returns to Pamoja's donation portal — but with a different problem. Victor just confirmed a national radio interview next week. Last time traffic spikes took them down. This time you'll build the real solution: a load balancer distributing traffic across multiple EC2 instances, with auto-scaling that adds more capacity automatically when donations surge.</p>
 <a class="button button-primary" href="lab-6.html">Continue To Lab 6 →</a>
 </section>
 
@@ -1020,6 +1020,7 @@ then Empty → Delete in the console</li>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

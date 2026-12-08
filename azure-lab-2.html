@@ -139,16 +139,16 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"Somebody Changed It. We Don't Know Who."</h2></div>
 <div class="scenario-card">
-<p>Afya Bora Medical Centre is a busy outpatient clinic in Kisumu. Last year a donor-funded project moved their appointment system and patient scan archive into Azure. The volunteer who set it up created one account, <code>admin@afyabora…</code>, and gave the password to everyone who "might need it": the clinic manager, the IT officer, the accountant, a doctor and a receptionist.</p>
+<p>Afya is a busy outpatient clinic in Kisumu. Last year a donor-funded project moved their appointment system and patient scan archive into Azure. The volunteer who set it up created one account, <code>admin@afya…</code>, and gave the password to everyone who "might need it": the clinic manager, the IT officer, the accountant, a doctor and a receptionist.</p>
 <p>Last week the scan archive's settings were changed and some uploads started failing. Every entry in the logs says <code>admin</code>. Nobody remembers doing it. The accountant who left in August still knows the password, and the IT officer suspects it is written on a sticky note at reception.</p>
-<p>The clinic manager, Dr. Akinyi Odhiambo, has asked you to fix it before their data-protection review next month.</p>
+<p>The clinic manager, Dr. Anna Price, has asked you to fix it before their data-protection review next month.</p>
 <p><em>"I need every person to have their own login, to be able to do their job and nothing more, and when someone leaves I need to switch them off in one minute. And next time something changes, I want to know who did it."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Named, Least-Privilege, Auditable Access</h2></div>
-<div class="success-card">Give each Afya Bora staff member their own Entra ID account, organise them into groups, grant each group only the Azure permissions its job needs, prove the permissions work (and fail) as intended, offboard a leaver, and show Dr. Akinyi the audit trail.</div>
+<div class="success-card">Give each Afya staff member their own Entra ID account, organise them into groups, grant each group only the Azure permissions its job needs, prove the permissions work (and fail) as intended, offboard a leaver, and show Dr. Price the audit trail.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -179,7 +179,7 @@
 <div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
 <div class="info-card"><ul class="feature-list">
 <li><strong>Tenant</strong>: one dedicated instance of Entra ID for an organisation</li>
-<li><strong>User principal name (UPN)</strong>: a user's sign-in name, like <code>akinyi@yourtenant.onmicrosoft.com</code></li>
+<li><strong>User principal name (UPN)</strong>: a user's sign-in name, like <code>anna@yourtenant.onmicrosoft.com</code></li>
 <li><strong>Security group</strong>: a set of users you can grant access to as one unit</li>
 <li><strong>Security principal</strong>: anything that can be granted access, such as a user, group, service principal or managed identity</li>
 <li><strong>Role definition</strong>: a named list of allowed actions, such as <em>Reader</em>, <em>Contributor</em> or <em>Owner</em></li>
@@ -195,15 +195,15 @@
 <div class="architecture-card">
 <pre>
 Microsoft Entra ID tenant (Security defaults: ON → MFA)
-  ├── Users: akinyi (manager) · otieno (IT) · wairimu (finance) · brian (leaver)
+  ├── Users: anna (manager) · mark (IT) · ruth (finance) · brian (leaver)
   └── Groups:
-        grp-afya-it       ──► Contributor          @ rg-afya-bora
-        grp-afya-readers  ──► Reader               @ rg-afya-bora
+        grp-afya-it       ──► Contributor          @ rg-afya
+        grp-afya-readers  ──► Reader               @ rg-afya
         grp-afya-finance  ──► Cost Management Reader @ subscription
 
 Subscription
-  └── rg-afya-bora
-        └── Storage account: afyaborascans&lt;initials&gt;
+  └── rg-afya
+        └── Storage account: afyascans&lt;initials&gt;
               └── Container: patient-scans   (data plane: needs a data role)
 
 Every change ──► Activity log (who · what · when)   Every directory change ──► Entra audit log
@@ -213,19 +213,19 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Design the Access Before You Click</h2></div>
-<p class="hero-text">Professionals design an access model on paper first. Here is Afya Bora's, based on what each person actually does:</p>
+<p class="hero-text">Professionals design an access model on paper first. Here is Afya's, based on what each person actually does:</p>
 <table>
 <thead><tr><th>Person</th><th>Job needs</th><th>Group</th><th>Role @ scope</th></tr></thead>
 <tbody>
-<tr><td>Otieno (IT officer)</td><td>Configure and fix the scan archive</td><td>grp-afya-it</td><td>Contributor @ rg-afya-bora</td></tr>
-<tr><td>Dr. Akinyi (manager)</td><td>See what exists, review the audit trail</td><td>grp-afya-readers</td><td>Reader @ rg-afya-bora</td></tr>
-<tr><td>Wairimu (accountant)</td><td>See monthly Azure costs</td><td>grp-afya-finance</td><td>Cost Management Reader @ subscription</td></tr>
+<tr><td>Mark (IT officer)</td><td>Configure and fix the scan archive</td><td>grp-afya-it</td><td>Contributor @ rg-afya</td></tr>
+<tr><td>Dr. Price (manager)</td><td>See what exists, review the audit trail</td><td>grp-afya-readers</td><td>Reader @ rg-afya</td></tr>
+<tr><td>Ruth (accountant)</td><td>See monthly Azure costs</td><td>grp-afya-finance</td><td>Cost Management Reader @ subscription</td></tr>
 <tr><td>You (consultant / owner)</td><td>Manage access itself</td><td>(none)</td><td>Owner @ subscription (keep this account protected with MFA)</td></tr>
 </tbody>
 </table>
 <div class="evidence-section">
 <h3>📍 Checkpoint 1: Before You Build</h3>
-<label class="doc-card"><span>✍️ In your own words: explain to Dr. Akinyi why the shared <code>admin</code> login is a problem for three different reasons: accountability, leavers, and blast radius (how much damage one mistake can do).</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Dr. Price why the shared <code>admin</code> login is a problem for three different reasons: accountability, leavers, and blast radius (how much damage one mistake can do).</span>
 <textarea data-doc-title="Checkpoint 1 - The Shared Login Problem"></textarea></label>
 </div>
 </section>
@@ -256,16 +256,16 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Create a resource group named <code>rg-afya-bora</code> in your usual region (as in Azure Lab 1)</li>
-<li>Create a storage account inside it named <code>afyaborascans</code> + your initials + a number. Standard, LRS. On the Advanced tab, leave anonymous access disabled. Accept the other defaults.</li>
+<li>Create a resource group named <code>rg-afya</code> in your usual region (as in Azure Lab 1)</li>
+<li>Create a storage account inside it named <code>afyascans</code> + your initials + a number. Standard, LRS. On the Advanced tab, leave anonymous access disabled. Accept the other defaults.</li>
 <li>When it is deployed, open it → <strong>Containers</strong> → create a private container named <code>patient-scans</code></li>
 <li>Upload any small image or text file to <code>patient-scans</code> (do <strong>not</strong> use real patient data)</li>
 </ol>
 </div>
-<div class="success-card">✅ Check: <code>rg-afya-bora</code> contains one storage account with a <code>patient-scans</code> container holding one file.</div>
+<div class="success-card">✅ Check: <code>rg-afya</code> contains one storage account with a <code>patient-scans</code> container holding one file.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 2</h3>
-<label class="upload-card"><span>📸 Screenshot: rg-afya-bora with the storage account inside</span>
+<label class="upload-card"><span>📸 Screenshot: rg-afya with the storage account inside</span>
 <input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="Resource group screenshot"></label>
 </div>
 </section>
@@ -281,16 +281,16 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 <strong>Do</strong>
 <ol>
 <li>Open <strong>Microsoft Entra ID → Manage → Users</strong> → <strong>+ New user</strong> → <strong>Create new user</strong></li>
-<li>User principal name: <code>akinyi</code> (the domain is filled in for you). Display name: <code>Dr. Akinyi Odhiambo</code>.</li>
+<li>User principal name: <code>anna</code> (the domain is filled in for you). Display name: <code>Dr. Anna Price</code>.</li>
 <li>Leave <strong>Auto-generate password</strong> ticked, then click the eye icon / <strong>Copy</strong> and save the password in your notepad</li>
 <li>Leave <strong>Account enabled</strong> ticked → <strong>Review + create</strong> → <strong>Create</strong></li>
 <li>Repeat for:
 <ul>
-<li><code>otieno</code>, Display name <code>Otieno Ouma (IT)</code></li>
-<li><code>wairimu</code>, Display name <code>Wairimu Njeri (Finance)</code></li>
-<li><code>brian</code>, Display name <code>Brian Mutai (former staff)</code></li>
+<li><code>mark</code>, Display name <code>Mark Bell (IT)</code></li>
+<li><code>ruth</code>, Display name <code>Ruth Lane (Finance)</code></li>
+<li><code>brian</code>, Display name <code>Brian Cole (former staff)</code></li>
 </ul></li>
-<li>Click into Otieno's user → <strong>Properties</strong> → edit and set Job title <code>IT Officer</code> and Department <code>Operations</code>. Good directory data helps later when you automate group membership.</li>
+<li>Click into Mark's user → <strong>Properties</strong> → edit and set Job title <code>IT Officer</code> and Department <code>Operations</code>. Good directory data helps later when you automate group membership.</li>
 </ol>
 </div>
 <div class="success-card">✅ Check: Four new users appear in the Users list, and you have saved their temporary passwords.</div>
@@ -299,7 +299,7 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 <h3>📍 Checkpoint 3</h3>
 <label class="upload-card"><span>📸 Screenshot: the Users list showing the four clinic users</span>
 <input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="Users screenshot"></label>
-<label class="doc-card"><span>✍️ In your own words: what is the difference between authentication and authorisation? Use Afya Bora's front desk as an analogy (for example, the ID badge vs which rooms the badge opens).</span>
+<label class="doc-card"><span>✍️ In your own words: what is the difference between authentication and authorisation? Use Afya's front desk as an analogy (for example, the ID badge vs which rooms the badge opens).</span>
 <textarea data-doc-title="Block 2 - Authentication vs Authorisation"></textarea></label>
 </div>
 </section>
@@ -309,16 +309,16 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 <div class="section-heading"><p class="eyebrow">Block 3</p><h2>Organise People Into Groups</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>If you grant access to individuals, then every hire, transfer and departure means hunting through dozens of resources. Grant access to groups instead: when Otieno's replacement starts, you add them to <code>grp-afya-it</code> and they instantly have the right access everywhere.</p>
+<p>If you grant access to individuals, then every hire, transfer and departure means hunting through dozens of resources. Grant access to groups instead: when Mark's replacement starts, you add them to <code>grp-afya-it</code> and they instantly have the right access everywhere.</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
 <li><strong>Microsoft Entra ID → Manage → Groups</strong> → <strong>+ New group</strong></li>
-<li>Group type: <strong>Security</strong>. Group name: <code>grp-afya-it</code>. Description: <code>Afya Bora IT staff: manage clinic resources</code>. Membership type: <strong>Assigned</strong>.</li>
-<li>Under Members, click <strong>No members selected</strong> → add <strong>Otieno</strong> → <strong>Select</strong> → <strong>Create</strong></li>
-<li>Create <code>grp-afya-readers</code> with members <strong>Dr. Akinyi</strong> and <strong>Brian</strong> (he was a receptionist, which matters in Block 7)</li>
-<li>Create <code>grp-afya-finance</code> with member <strong>Wairimu</strong></li>
+<li>Group type: <strong>Security</strong>. Group name: <code>grp-afya-it</code>. Description: <code>Afya IT staff: manage clinic resources</code>. Membership type: <strong>Assigned</strong>.</li>
+<li>Under Members, click <strong>No members selected</strong> → add <strong>Mark</strong> → <strong>Select</strong> → <strong>Create</strong></li>
+<li>Create <code>grp-afya-readers</code> with members <strong>Dr. Price</strong> and <strong>Brian</strong> (he was a receptionist, which matters in Block 7)</li>
+<li>Create <code>grp-afya-finance</code> with member <strong>Ruth</strong></li>
 </ol>
 </div>
 <div class="success-card">✅ Check: Three security groups exist with the correct members.</div>
@@ -334,12 +334,12 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 <div class="section-heading"><p class="eyebrow">Block 4</p><h2>Grant Roles at the Right Scope</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>A role assignment has three parts: <strong>who</strong>, <strong>what</strong> and <strong>where</strong>. The <em>where</em> (scope) is the part beginners skip. Granting Contributor at the subscription would let Otieno touch everything the clinic ever builds. Granting it at <code>rg-afya-bora</code> limits him to the scan archive.</p>
+<p>A role assignment has three parts: <strong>who</strong>, <strong>what</strong> and <strong>where</strong>. The <em>where</em> (scope) is the part beginners skip. Granting Contributor at the subscription would let Mark touch everything the clinic ever builds. Granting it at <code>rg-afya</code> limits him to the scan archive.</p>
 </div>
 <div class="info-card">
 <strong>Do: resource group scope</strong>
 <ol>
-<li>Open <code>rg-afya-bora</code> → <strong>Access control (IAM)</strong> → <strong>+ Add</strong> → <strong>Add role assignment</strong></li>
+<li>Open <code>rg-afya</code> → <strong>Access control (IAM)</strong> → <strong>+ Add</strong> → <strong>Add role assignment</strong></li>
 <li>Role tab: open <strong>Privileged administrator roles</strong>, select <strong>Contributor</strong> → Next</li>
 <li>Members tab: Assign access to <strong>User, group, or service principal</strong> → <strong>+ Select members</strong> → choose <code>grp-afya-it</code> → Select → <strong>Review + assign</strong> (twice). If asked what the user can do, choose the option that does <em>not</em> allow them to assign roles.</li>
 <li>Repeat: Role <strong>Reader</strong> (in Job function roles) → member <code>grp-afya-readers</code></li>
@@ -351,14 +351,14 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 </ol>
 <strong>Do: inspect</strong>
 <ol>
-<li>Back on <code>rg-afya-bora</code> → <strong>Access control (IAM)</strong> → <strong>Role assignments</strong> tab. Notice the <strong>Scope</strong> column: some say "This resource" and some say "Subscription (Inherited)".</li>
-<li>Click <strong>Check access</strong> → search for <strong>Otieno</strong> → view his effective assignments</li>
+<li>Back on <code>rg-afya</code> → <strong>Access control (IAM)</strong> → <strong>Role assignments</strong> tab. Notice the <strong>Scope</strong> column: some say "This resource" and some say "Subscription (Inherited)".</li>
+<li>Click <strong>Check access</strong> → search for <strong>Mark</strong> → view his effective assignments</li>
 </ol>
 </div>
-<div class="success-card">✅ Check: <code>rg-afya-bora</code> shows Contributor for grp-afya-it and Reader for grp-afya-readers. Your subscription shows Cost Management Reader for grp-afya-finance.</div>
+<div class="success-card">✅ Check: <code>rg-afya</code> shows Contributor for grp-afya-it and Reader for grp-afya-readers. Your subscription shows Cost Management Reader for grp-afya-finance.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
-<label class="upload-card"><span>📸 Screenshot: the Role assignments tab on rg-afya-bora</span>
+<label class="upload-card"><span>📸 Screenshot: the Role assignments tab on rg-afya</span>
 <input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Role assignments screenshot"></label>
 <label class="doc-card"><span>✍️ In your own words: your own account appears with Owner "(Inherited)". What does inherited mean, and why can't you remove that assignment from the resource group page?</span>
 <textarea data-doc-title="Block 4 - Scope and Inheritance"></textarea></label>
@@ -373,26 +373,26 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 <p>Permissions you have not tested are assumptions. You will sign in as each test user and deliberately try things they should <em>not</em> be able to do. A refusal here is a success.</p>
 </div>
 <div class="info-card">
-<strong>Do: Wairimu (Finance)</strong>
+<strong>Do: Ruth (Finance)</strong>
 <ol>
-<li>Open a private window → <code>portal.azure.com</code> → sign in as <code>wairimu@&lt;your domain&gt;</code> with her temporary password. Set a new password, and complete or skip MFA registration if offered.</li>
+<li>Open a private window → <code>portal.azure.com</code> → sign in as <code>ruth@&lt;your domain&gt;</code> with her temporary password. Set a new password, and complete or skip MFA registration if offered.</li>
 <li>Search <strong>Cost Management</strong> → <strong>Cost analysis</strong>. She can see cost data (it may be nearly empty on a new subscription).</li>
-<li>Search <strong>Resource groups</strong>. She cannot see <code>rg-afya-bora</code>.</li>
+<li>Search <strong>Resource groups</strong>. She cannot see <code>rg-afya</code>.</li>
 <li>Try <strong>+ Create</strong> a resource group. Read the error: her account "does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourcegroups/write'".</li>
 <li>Sign out and close the private window</li>
 </ol>
-<strong>Do: Otieno (IT)</strong>
+<strong>Do: Mark (IT)</strong>
 <ol>
-<li>New private window → sign in as <code>otieno@…</code></li>
-<li>Open <code>rg-afya-bora</code> and the storage account. He can change settings, for example <strong>Configuration</strong> → change minimum TLS version. Change it and change it back.</li>
-<li>Go to <code>rg-afya-bora</code> → <strong>Access control (IAM)</strong> → try <strong>Add role assignment</strong>. The option is greyed out or fails. <strong>Contributor can manage resources but cannot grant access to others.</strong></li>
+<li>New private window → sign in as <code>mark@…</code></li>
+<li>Open <code>rg-afya</code> and the storage account. He can change settings, for example <strong>Configuration</strong> → change minimum TLS version. Change it and change it back.</li>
+<li>Go to <code>rg-afya</code> → <strong>Access control (IAM)</strong> → try <strong>Add role assignment</strong>. The option is greyed out or fails. <strong>Contributor can manage resources but cannot grant access to others.</strong></li>
 <li>Sign out</li>
 </ol>
 </div>
-<div class="success-card">✅ Check: Wairimu can see costs but no resources. Otieno can manage the storage account but cannot give anyone else access.</div>
+<div class="success-card">✅ Check: Ruth can see costs but no resources. Mark can manage the storage account but cannot give anyone else access.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
-<label class="upload-card"><span>📸 Screenshot: Wairimu's authorization error when trying to create a resource group</span>
+<label class="upload-card"><span>📸 Screenshot: Ruth's authorization error when trying to create a resource group</span>
 <input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="Authorization error screenshot"></label>
 <label class="doc-card"><span>✍️ In your own words: why is it important that Contributor cannot assign roles? What could go wrong at the clinic if it could?</span>
 <textarea data-doc-title="Block 5 - Contributor vs Owner"></textarea></label>
@@ -401,18 +401,18 @@ Every change ──► Activity log (who · what · when)   Every directory chan
 
 <!-- BLOCK 6 -->
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Debug Moment: Dr. Akinyi Can See the Archive but Not the Scans</h2></div>
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Debug Moment: Dr. Price Can See the Archive but Not the Scans</h2></div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Private window → sign in as <code>akinyi@…</code> (Reader on the resource group)</li>
+<li>Private window → sign in as <code>anna@…</code> (Reader on the resource group)</li>
 <li>Open the storage account → <strong>Containers</strong> → <code>patient-scans</code></li>
 <li>Read the message. You should see something like <em>"You do not have permissions to list the data using your user account with Entra ID"</em> and/or a note that access keys are not available to you.</li>
 </ol>
 </div>
 <div class="info-card">
 <strong>🔍 Why this happens</strong>
-<p>Reader is a <strong>control plane</strong> role: it lets Dr. Akinyi see that the storage account exists and how it is configured. Reading the files inside is a <strong>data plane</strong> action, which needs either the account keys (Reader can't list them) or a <strong>data role</strong> such as <em>Storage Blob Data Reader</em>.</p>
+<p>Reader is a <strong>control plane</strong> role: it lets Dr. Price see that the storage account exists and how it is configured. Reading the files inside is a <strong>data plane</strong> action, which needs either the account keys (Reader can't list them) or a <strong>data role</strong> such as <em>Storage Blob Data Reader</em>.</p>
 <p>This separation is deliberate. In a hospital, the person who manages the filing cabinets is not automatically allowed to read the patient files inside them.</p>
 <pre>
 Control plane  "manage the cabinet"   Reader / Contributor / Owner
@@ -421,18 +421,18 @@ Data plane     "read the files"       Storage Blob Data Reader / Contributor / O
 </div>
 <div class="info-card">
 <strong>Decide, then do</strong>
-<p>Should Dr. Akinyi read patient scans? As the clinical lead, yes. Grant the smallest data role that works:</p>
+<p>Should Dr. Price read patient scans? As the clinical lead, yes. Grant the smallest data role that works:</p>
 <ol>
-<li>As <strong>yourself</strong> (the owner), open the storage account → <strong>Access control (IAM)</strong> → Add role assignment → <strong>Storage Blob Data Reader</strong> → member <strong>Dr. Akinyi</strong> (the user, not the readers group, because Brian is also in that group)</li>
-<li>Wait 2–5 minutes (role assignments take a moment to propagate), then in Dr. Akinyi's window open the container again. On the container page, switch <strong>Authentication method</strong> to <strong>Microsoft Entra user account</strong> if needed. She can now list and open the file.</li>
+<li>As <strong>yourself</strong> (the owner), open the storage account → <strong>Access control (IAM)</strong> → Add role assignment → <strong>Storage Blob Data Reader</strong> → member <strong>Dr. Price</strong> (the user, not the readers group, because Brian is also in that group)</li>
+<li>Wait 2–5 minutes (role assignments take a moment to propagate), then in Dr. Price's window open the container again. On the container page, switch <strong>Authentication method</strong> to <strong>Microsoft Entra user account</strong> if needed. She can now list and open the file.</li>
 </ol>
 </div>
-<div class="success-card">✅ Check: Dr. Akinyi was refused at first, and after the data role assignment she can read blobs. She still cannot upload or delete them.</div>
+<div class="success-card">✅ Check: Dr. Price was refused at first, and after the data role assignment she can read blobs. She still cannot upload or delete them.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 7</h3>
 <label class="upload-card"><span>📸 Screenshot: the "no permissions to list the data" message</span>
 <input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="Data plane error"></label>
-<label class="doc-card"><span>✍️ In your own words: explain control plane vs data plane with a clinic analogy, and explain why you assigned the data role to Dr. Akinyi directly rather than to grp-afya-readers.</span>
+<label class="doc-card"><span>✍️ In your own words: explain control plane vs data plane with a clinic analogy, and explain why you assigned the data role to Dr. Price directly rather than to grp-afya-readers.</span>
 <textarea data-doc-title="Block 6 - Control Plane vs Data Plane"></textarea></label>
 </div>
 </section>
@@ -460,7 +460,7 @@ Data plane     "read the files"       Storage Blob Data Reader / Contributor / O
 <h3>📍 Checkpoint 8</h3>
 <label class="upload-card"><span>📸 Screenshot: Brian's account showing Account enabled: No (or the blocked sign-in message)</span>
 <input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Disabled user screenshot"></label>
-<label class="doc-card"><span>✍️ Write Afya Bora's 5-step offboarding checklist for the clinic manager, in the order things should happen.</span>
+<label class="doc-card"><span>✍️ Write Afya's 5-step offboarding checklist for the clinic manager, in the order things should happen.</span>
 <textarea data-doc-title="Block 7 - Offboarding Checklist"></textarea></label>
 </div>
 </section>
@@ -470,13 +470,13 @@ Data plane     "read the files"       Storage Blob Data Reader / Contributor / O
 <div class="section-heading"><p class="eyebrow">Block 8</p><h2>The Audit Trail and MFA</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>This is the question Dr. Akinyi started with: "who changed it?" You will now answer it for everything that happened in this lab.</p>
+<p>This is the question Dr. Price started with: "who changed it?" You will now answer it for everything that happened in this lab.</p>
 </div>
 <div class="info-card">
 <strong>Do: resource changes (Activity log)</strong>
 <ol>
-<li>Open <code>rg-afya-bora</code> → <strong>Activity log</strong>. Set Timespan to <strong>Last 6 hours</strong>.</li>
-<li>Find the storage account configuration change Otieno made in Block 5. Click it and read the <strong>Event initiated by</strong> field: it shows Otieno's UPN, not "admin".</li>
+<li>Open <code>rg-afya</code> → <strong>Activity log</strong>. Set Timespan to <strong>Last 6 hours</strong>.</li>
+<li>Find the storage account configuration change Mark made in Block 5. Click it and read the <strong>Event initiated by</strong> field: it shows Mark's UPN, not "admin".</li>
 <li>Find the <strong>Create role assignment</strong> events. They show <em>you</em> as the initiator.</li>
 </ol>
 <strong>Do: directory changes (Entra audit log)</strong>
@@ -494,7 +494,7 @@ Data plane     "read the files"       Storage Blob Data Reader / Contributor / O
 <div class="info-card"><p>💡 <strong>Conditional Access</strong> (for example, "require MFA unless the user is on the clinic's network") needs Entra ID P1 licences. For a small clinic, security defaults gives most of the protection for free. Knowing where the free tier stops is part of giving honest advice.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 9</h3>
-<label class="upload-card"><span>📸 Screenshot: an Activity log event showing Otieno as "Event initiated by"</span>
+<label class="upload-card"><span>📸 Screenshot: an Activity log event showing Mark as "Event initiated by"</span>
 <input type="file" accept="image/*" data-screenshot="block-8a"><img class="screenshot-preview" data-preview="block-8a" alt="Activity log screenshot"></label>
 <label class="upload-card"><span>📸 Screenshot: Entra audit log entries for user and group changes</span>
 <input type="file" accept="image/*" data-screenshot="block-8b"><img class="screenshot-preview" data-preview="block-8b" alt="Audit log screenshot"></label>
@@ -515,18 +515,18 @@ Data plane     "read the files"       Storage Blob Data Reader / Contributor / O
 <tr><td><strong>Total</strong></td><td></td><td><strong>$0.00</strong></td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>The point for Dr. Akinyi:</strong> identity and access control are not a premium add-on. The core of what you built today is free. The cost of <em>not</em> doing it is a shared password known by a former employee, and no way to answer a regulator.</p></div>
+<div class="info-card"><p><strong>The point for Dr. Price:</strong> identity and access control are not a premium add-on. The core of what you built today is free. The cost of <em>not</em> doing it is a shared password known by a former employee, and no way to answer a regulator.</p></div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
 <label class="doc-card"><span>1. You kept one Owner account (yours). What happens to the clinic if you are unreachable, or your phone with the Authenticator app is lost? Research "break-glass" or emergency access accounts and recommend an approach.</span>
 <textarea data-doc-title="Debrief 1 - Emergency Access"></textarea></label>
-<label class="doc-card"><span>2. Otieno has Contributor on the resource group permanently, even though he only changes settings once a month. Research Privileged Identity Management (PIM). What problem does "just-in-time" access solve, and what does it cost?</span>
+<label class="doc-card"><span>2. Mark has Contributor on the resource group permanently, even though he only changes settings once a month. Research Privileged Identity Management (PIM). What problem does "just-in-time" access solve, and what does it cost?</span>
 <textarea data-doc-title="Debrief 2 - Just-in-Time Access"></textarea></label>
 <label class="doc-card"><span>3. Built-in roles were enough today. When would you create a custom role, and what is the risk of creating too many?</span>
 <textarea data-doc-title="Debrief 3 - Custom Roles"></textarea></label>
-<label class="doc-card"><span>4. Afya Bora's appointment app will eventually need to read the scans itself, with no human signed in. It should not use anyone's password. Research managed identities and explain how the app would get access.</span>
+<label class="doc-card"><span>4. Afya's appointment app will eventually need to read the scans itself, with no human signed in. It should not use anyone's password. Research managed identities and explain how the app would get access.</span>
 <textarea data-doc-title="Debrief 4 - Apps Need Identities Too"></textarea></label>
 </section>
 
@@ -544,7 +544,7 @@ Data plane     "read the files"       Storage Blob Data Reader / Contributor / O
 Azure Lab 1: [Firm staff] → [Storage: versioned, soft delete, tiered] → [Client via SAS]
 
 Azure Lab 2: [Entra ID: named users + MFA]
-                 └── groups ──► RBAC role @ scope ──► [rg-afya-bora]
+                 └── groups ──► RBAC role @ scope ──► [rg-afya]
                                                         └── storage (data role for blobs)
              every change ──► Activity log / Entra audit log
 </pre>
@@ -557,10 +557,10 @@ Azure Lab 2: [Entra ID: named users + MFA]
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Dr. Akinyi's Data-Protection Review Note</h2></div>
-<p class="hero-text">Write a short note Dr. Akinyi can hand to the reviewer: how access is now controlled, how leavers are handled, and how the clinic can show who did what. Under 150 words, plain language.</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Dr. Price's Data-Protection Review Note</h2></div>
+<p class="hero-text">Write a short note Dr. Price can hand to the reviewer: how access is now controlled, how leavers are handled, and how the clinic can show who did what. Under 150 words, plain language.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> audit logs are kept for 90 days by default, and there is only one owner account. Say what you would add next (longer log retention, a break-glass account, regular access reviews).</p></div>
-<label class="doc-card"><span>Dr. Akinyi's review note</span>
+<label class="doc-card"><span>Dr. Price's review note</span>
 <textarea data-doc-title="Consultant Summary - Data-Protection Review Note"></textarea></label>
 </section>
 
@@ -568,7 +568,7 @@ Azure Lab 2: [Entra ID: named users + MFA]
 <div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Audit Access From Cloud Shell</h2></div>
 <div class="info-card">
 <strong>List every role assignment on the resource group</strong>
-<pre>az role assignment list --resource-group rg-afya-bora \
+<pre>az role assignment list --resource-group rg-afya \
   --include-inherited \
   --query "[].{who:principalName, type:principalType, role:roleDefinitionName, scope:scope}" \
   --output table</pre>
@@ -584,7 +584,7 @@ Azure Lab 2: [Entra ID: named users + MFA]
 <p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="azure-lab-2">
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Afya Bora replaces its shared admin login so every action can be traced to one person. Which service provides each staff member's identity?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Afya replaces its shared admin login so every action can be traced to one person. Which service provides each staff member's identity?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Firewall</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Microsoft Entra ID</span></button>
@@ -594,7 +594,7 @@ Azure Lab 2: [Entra ID: named users + MFA]
 <div class="quiz-explain" hidden><strong>Answer: B.</strong> Microsoft Entra ID (formerly Azure Active Directory) is Azure's cloud identity service for users, groups and sign-in.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> Dr. Akinyi has the Reader role on the scan storage account. She can see the account in the portal but gets an authorisation error opening scans. Why?</p>
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Dr. Price has the Reader role on the scan storage account. She can see the account in the portal but gets an authorisation error opening scans. Why?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Reader roles expire after 24 hours</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>She needs the Owner role on the subscription</span></button>
@@ -651,11 +651,11 @@ Azure Lab 2: [Entra ID: named users + MFA]
 <div class="section-heading"><p class="eyebrow">Clean-Up — Order Matters</p><h2>Avoid Leftovers</h2></div>
 <ol>
 <li>Subscription → <strong>Access control (IAM)</strong> → Role assignments → remove the <strong>Cost Management Reader</strong> assignment for grp-afya-finance</li>
-<li>Delete the resource group <code>rg-afya-bora</code>. Its role assignments are deleted with it.</li>
+<li>Delete the resource group <code>rg-afya</code>. Its role assignments are deleted with it.</li>
 <li><strong>Entra ID → Groups</strong> → select the three <code>grp-afya-*</code> groups → <strong>Delete</strong></li>
-<li><strong>Entra ID → Users</strong> → select akinyi, otieno, wairimu and brian → <strong>Delete</strong>. They move to <strong>Deleted users</strong> for 30 days, where you can permanently delete them.</li>
+<li><strong>Entra ID → Users</strong> → select anna, mark, ruth and brian → <strong>Delete</strong>. They move to <strong>Deleted users</strong> for 30 days, where you can permanently delete them.</li>
 </ol>
-<div class="success-card">✅ Check: No <code>grp-afya-*</code> groups, no test users, and no <code>rg-afya-bora</code>. Your own account still has Owner on the subscription.</div>
+<div class="success-card">✅ Check: No <code>grp-afya-*</code> groups, no test users, and no <code>rg-afya</code>. Your own account still has Owner on the subscription.</div>
 <div class="info-card"><p>⚠️ Removing role assignments <strong>before</strong> deleting groups matters: deleting a group leaves behind "Unknown" role assignments that clutter the IAM page and confuse future audits.</p></div>
 </section>
 
@@ -684,6 +684,7 @@ Azure Lab 2: [Entra ID: named users + MFA]
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

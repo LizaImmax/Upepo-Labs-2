@@ -26,7 +26,7 @@ gcloud compute networks list --format="value(name)"</pre>
 "scenario": ("Launch Day for Sauti", [
  "Sauti is a Nairobi startup streaming music by African artists. After a successful year in Kenya, they're launching in Nigeria, South Africa and among the diaspora in the UK and France, all on the same Friday, with a well-known Afrobeats artist releasing an album exclusively on the platform.",
  "Their whole service runs on one VM in <code>us-central1</code>, chosen because it was the default. A load test from Lagos showed album pages taking over two seconds, and the VM fell over at a tenth of the expected launch traffic.",
- "The CTO, Wanjiku Mwangi, gives you the brief: <em>\"Servers in Africa and Europe. One address for the apps, because I can't ship different app versions per country. If a region goes down, the other one takes over. And the album cover will be requested millions of times: don't make our servers send it millions of times.\"</em>",
+ "The CTO, Diana, gives you the brief: <em>\"Servers in Africa and Europe. One address for the apps, because I can't ship different app versions per country. If a region goes down, the other one takes over. And the album cover will be requested millions of times: don't make our servers send it millions of times.\"</em>",
 ]),
 "mission": ("Template, Groups, One Global Address, Cache", "Build Sauti's front end from an instance template into managed instance groups in Johannesburg and Belgium, put them behind a global Application Load Balancer with one IP address, fix the firewall rule that keeps every server \"unhealthy\", drain a region to prove failover, and enable Cloud CDN for the album art."),
 "decide": [
@@ -74,7 +74,7 @@ gcloud compute networks list --format="value(name)"</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> the apps only ever see one address. Which servers answer is Google's decision, made per request, based on distance, health and capacity.</p></div>""",
- "Explain to Wanjiku, in plain words, why a listener in Lagos might be served from Johannesburg while one in Paris is served from Belgium, through the same IP address."),
+ "Explain to Diana, in plain words, why a listener in Lagos might be served from Johannesburg while one in Paris is served from Belgium, through the same IP address."),
 "blocks": [
 {"title": "Write the Recipe: an Instance Template", "short": "Template",
  "why": "Every Sauti server must be identical, wherever it runs. The template holds the recipe: a small machine, Debian, the <code>web</code> network tag your firewall rules will target, and a startup script that installs nginx, writes a page naming its zone, and adds an album cover image.",
@@ -184,7 +184,7 @@ sauti-eu  HEALTHY
  "manager": "\"Could someone bypass the load balancer and hit a VM directly? What would they see?\"",
  "evidence": [("shot", "block-5", "both backends HEALTHY and the site responding")]},
 {"title": "Drain a Region and Prove Failover", "short": "Failover",
- "why": "Wanjiku asked what happens when a region goes down. You'll simulate it by shrinking the group that's serving you to zero. The health checks notice, and the load balancer sends everyone to the other continent with no change to the address.",
+ "why": "Diana asked what happens when a region goes down. You'll simulate it by shrinking the group that's serving you to zero. The health checks notice, and the load balancer sends everyone to the other continent with no change to the address.",
  "do": """<ol>
 <li>Note which zone answered you in Block 5, and resize that group to 0 (the example uses Europe):</li>
 </ol>
@@ -240,14 +240,14 @@ age: 4
  "The firewall rule only admits Google's ranges. Why is that safer than allowing port 80 from <code>0.0.0.0/0</code>, and what would still reach the VMs?",
  "The new album's cover is cached for an hour. The label sends a corrected cover 10 minutes after launch. What do you do?",
 ],
-"brief": "Write 3–4 sentences for Wanjiku to share with investors: how listeners on two continents are served, what happens if a region fails, how the album art is delivered, and the monthly cost.",
+"brief": "Write 3–4 sentences for Diana to share with investors: how listeners on two continents are served, what happens if a region fails, how the album art is delivered, and the monthly cost.",
 "arch_so_far": """GCP Lab 6: Pub/Sub event pipeline
 GCP Lab 7: Cloud SQL (HA + PITR)
 GCP Lab 8: one anycast IP ─▶ Cloud CDN ─▶ global Application LB ─┬─▶ MIG Johannesburg
                                                                 └─▶ MIG Belgium
            firewall: only Google's health-check/proxy ranges on :80""",
 "learned": "Latency and distance · instance templates · managed instance groups and named ports · the five parts of a global Application Load Balancer · anycast IPs · health checks and Google's source ranges · firewall rules with network tags · symptom vs cause (unhealthy backends with healthy servers) · cross-region failover by draining · Cloud CDN cache modes · cache hits, misses and the age header · what not to cache",
-"write_before": ("Sauti's Launch Readiness Note", "In under 150 words, tell Wanjiku what's ready, what you tested and what's still missing before Friday.", "the site still uses plain HTTP and fixed-size groups. Before launch it needs HTTPS with a managed certificate, autoscaling on each group, and a plan for replacing cached files quickly. The VMs also still have public IP addresses that could be removed."),
+"write_before": ("Sauti's Launch Readiness Note", "In under 150 words, tell Diana what's ready, what you tested and what's still missing before Friday.", "the site still uses plain HTTP and fixed-size groups. Before launch it needs HTTPS with a managed certificate, autoscaling on each group, and a plan for replacing cached files quickly. The VMs also still have public IP addresses that could be removed."),
 "stretch": ("Autoscale Each Region", """<p>Turn on autoscaling for both groups: <code>gcloud compute instance-groups managed set-autoscaling sauti-af --zone $ZONE_AF --min-num-replicas 1 --max-num-replicas 3 --target-load-balancing-utilization 0.6</code> (repeat for <code>sauti-eu</code>). Then set a capacity on each backend with <code>gcloud compute backend-services update-backend be-sauti --global --instance-group sauti-af --instance-group-zone $ZONE_AF --balancing-mode RATE --max-rate-per-instance 50</code>. Read about how the load balancer overflows to the next-closest region when one is full.</p>"""),
 "cleanup": ([
  "Delete the load balancer parts in this order: <code>gcloud compute forwarding-rules delete fr-sauti --global --quiet</code>, <code>gcloud compute target-http-proxies delete tp-sauti --quiet</code>, <code>gcloud compute url-maps delete um-sauti --quiet</code>, <code>gcloud compute backend-services delete be-sauti --global --quiet</code>, <code>gcloud compute health-checks delete hc-sauti --quiet</code>",

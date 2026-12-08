@@ -27,9 +27,9 @@ echo "Project $PROJECT ($PNUM) in $REGION"</pre>
  "A <strong>message queue</strong> or <strong>publish/subscribe</strong> service sits in the middle. Producers publish events and move on. Consumers process them at their own pace. If a consumer is slow or down, the events wait instead of being lost. This separation, called <em>decoupling</em>, is one of the most important ideas in modern cloud design.",
 ]),
 "scenario": ("The Ping That Stopped the Fleet", [
- "Safiri Freight runs 140 trucks between Mombasa, Nairobi, Kampala and Kigali. Each truck sends a GPS ping every minute: position and speed. The operations room uses the pings to answer customers' \"where's my container?\" calls and to catch drivers speeding through towns.",
+ "Safiri runs 140 trucks between Mombasa, Nairobi, Kampala and Kigali. Each truck sends a GPS ping every minute: position and speed. The operations room uses the pings to answer customers' \"where's my container?\" calls and to catch drivers speeding through towns.",
  "Today the trucks post pings directly to one server, which processes them one at a time in order. Last week a tracker with a failing SIM card started sending garbled text instead of proper data. The server crashed on it, restarted, read the same broken ping, and crashed again. For three hours, no truck appeared on the map.",
- "The operations manager, Esther Nyambura, puts it simply: <em>\"One broken tracker shouldn't blind me to 139 good ones. And when the server is down for maintenance, I don't want to lose the pings, I want them to wait.\"</em>",
+ "The operations manager, Esther, puts it simply: <em>\"One broken tracker shouldn't blind me to 139 good ones. And when the server is down for maintenance, I don't want to lose the pings, I want them to wait.\"</em>",
 ]),
 "mission": ("Publish, Subscribe, Survive the Poison", "Build Safiri's ping pipeline on Pub/Sub with a Cloud Run function that processes each ping, add a second independent subscriber for the audit team, prove that messages wait when nobody is reading, then send a poison message, watch it retry, and route it to a dead-letter topic so the good pings keep flowing."),
 "decide": [

@@ -363,3 +363,445 @@ as $$
   from public.profiles p
   where lower(p.handle) = lower(p_handle) and p.portfolio_public;
 $$;
+
+-- ══════════════════════════════════════════════════════════════════════
+-- Lab ratings, verified showcase, cohorts and learner emails
+-- ══════════════════════════════════════════════════════════════════════
+
+-- ── Lab ratings ───────────────────────────────────────────────────────
+-- Only a learner whose lab is verified can rate it, so every rating comes
+-- from someone who finished the build. Comments are private: read them in
+-- the Supabase dashboard (Table editor → lab_ratings).
+create table if not exists public.lab_ratings (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lab_id text not null check (char_length(lab_id) <= 40),
+  stars smallint not null check (stars between 1 and 5),
+  comment text check (char_length(comment) <= 1000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, lab_id)
+);
+alter table public.lab_ratings enable row level security;
+drop policy if exists "ratings read own" on public.lab_ratings;
+create policy "ratings read own" on public.lab_ratings
+  for select using (auth.uid() = user_id);
+drop policy if exists "ratings write verified" on public.lab_ratings;
+create policy "ratings write verified" on public.lab_ratings
+  for insert with check (
+    auth.uid() = user_id
+    and exists (select 1 from public.lab_verifications v
+                where v.user_id = auth.uid() and v.lab_id = lab_ratings.lab_id));
+drop policy if exists "ratings update verified" on public.lab_ratings;
+create policy "ratings update verified" on public.lab_ratings
+  for update using (auth.uid() = user_id)
+  with check (
+    auth.uid() = user_id
+    and exists (select 1 from public.lab_verifications v
+                where v.user_id = auth.uid() and v.lab_id = lab_ratings.lab_id));
+drop policy if exists "ratings delete own" on public.lab_ratings;
+create policy "ratings delete own" on public.lab_ratings
+  for delete using (auth.uid() = user_id);
+revoke all on public.lab_ratings from anon;
+grant select, insert, update, delete on public.lab_ratings to authenticated;
+
+-- Public averages, only for labs with at least three ratings.
+create or replace function public.get_lab_ratings()
+returns table (lab_id text, average numeric, ratings int)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select r.lab_id, round(avg(r.stars)::numeric, 1), count(*)::int
+  from public.lab_ratings r
+  group by r.lab_id
+  having count(*) >= 3;
+$$;
+revoke all on function public.get_lab_ratings() from public;
+grant execute on function public.get_lab_ratings() to anon, authenticated;
+
+-- ── Verified showcase ─────────────────────────────────────────────────
+-- Learners opt in twice: a public portfolio, and a listing on the showcase.
+alter table public.profiles add column if not exists showcase boolean not null default false;
+-- Learner emails: everyone gets them unless they opt out.
+alter table public.profiles add column if not exists email_opt_out boolean not null default false;
+grant update (full_name, handle, portfolio_public, showcase, email_opt_out) on public.profiles to authenticated;
+-- The handle, portfolio and showcase settings are read on the dashboard.
+grant select on public.profiles to authenticated;
+
+create or replace function public.get_showcase(p_limit int default 60)
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with shown as (
+    select p.id, p.handle, coalesce(nullif(p.full_name, ''), p.handle) as name,
+      (select count(*) from public.lab_verifications v where v.user_id = p.id) as verified,
+      (select count(*) from public.lab_verifications v where v.user_id = p.id and v.method = 'live') as live,
+      (select max(v.verified_at) from public.lab_verifications v where v.user_id = p.id) as latest,
+      (select coalesce(json_agg(json_build_object('lab_id', v.lab_id, 'method', v.method) order by v.verified_at desc), '[]'::json)
+         from public.lab_verifications v where v.user_id = p.id) as labs,
+      (select coalesce(json_agg(json_build_object('id', c.id, 'provider', c.provider, 'level', c.level) order by c.issued_at), '[]'::json)
+         from public.certificates c where c.user_id = p.id) as certificates
+    from public.profiles p
+    where p.portfolio_public and p.showcase and p.handle is not null
+  )
+  select json_build_object(
+    'builders', (select count(*) from shown where verified > 0),
+    'verified_labs', (select coalesce(sum(verified), 0) from shown),
+    'people', coalesce((
+      select json_agg(json_build_object(
+        'handle', s.handle, 'name', s.name, 'verified', s.verified, 'live', s.live,
+        'latest', s.latest, 'labs', s.labs, 'certificates', s.certificates)
+        order by s.latest desc)
+      from (select * from shown where verified > 0
+            order by latest desc limit least(greatest(coalesce(p_limit, 60), 1), 200)) s), '[]'::json)
+  );
+$$;
+revoke all on function public.get_showcase(int) from public;
+grant execute on function public.get_showcase(int) to anon, authenticated;
+
+-- ── Cohorts (Teams plan) ──────────────────────────────────────────────
+-- An instructor on the Teams plan creates a cohort and shares its join
+-- code. Learners who join agree to share their name, email and lab
+-- progress with that instructor. Everything goes through the functions
+-- below; the tables themselves are not reachable through the API.
+create table if not exists public.cohorts (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 3 and 80),
+  join_code text not null unique check (join_code ~ '^[A-HJ-NP-Z2-9]{8}$'),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.cohort_members (
+  cohort_id uuid not null references public.cohorts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (cohort_id, user_id)
+);
+create index if not exists cohort_members_user on public.cohort_members (user_id);
+alter table public.cohorts enable row level security;
+alter table public.cohort_members enable row level security;
+revoke all on public.cohorts, public.cohort_members from anon, authenticated;
+
+create or replace function public.cohort_new_code()
+returns text
+language sql
+volatile
+as $$
+  select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '')
+  from generate_series(1, 8);
+$$;
+revoke all on function public.cohort_new_code() from public, anon, authenticated;
+
+-- True when the caller has an active Teams (premium) plan.
+create or replace function public.has_teams_plan()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.tier = 'premium'
+      and (p.tier_expires_at is null or p.tier_expires_at > now()));
+$$;
+revoke all on function public.has_teams_plan() from public;
+grant execute on function public.has_teams_plan() to authenticated;
+
+create or replace function public.create_cohort(p_name text)
+returns json
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare c public.cohorts;
+begin
+  if auth.uid() is null then raise exception 'sign in first' using errcode = '28000'; end if;
+  if not public.has_teams_plan() then raise exception 'cohorts need the Teams plan' using errcode = '42501'; end if;
+  if (select count(*) from public.cohorts where owner_id = auth.uid()) >= 25 then
+    raise exception 'you can run up to 25 cohorts' using errcode = '54000';
+  end if;
+  loop
+    begin
+      insert into public.cohorts (owner_id, name, join_code)
+      values (auth.uid(), btrim(p_name), public.cohort_new_code())
+      returning * into c;
+      exit;
+    exception when unique_violation then
+      -- extremely rare: the random code was taken; try another
+    end;
+  end loop;
+  return json_build_object('id', c.id, 'name', c.name, 'join_code', c.join_code, 'created_at', c.created_at);
+end;
+$$;
+revoke all on function public.create_cohort(text) from public;
+grant execute on function public.create_cohort(text) to authenticated;
+
+create or replace function public.rename_cohort(p_cohort uuid, p_name text)
+returns void
+language sql
+volatile
+security definer
+set search_path = public
+as $$
+  update public.cohorts set name = btrim(p_name) where id = p_cohort and owner_id = auth.uid();
+$$;
+revoke all on function public.rename_cohort(uuid, text) from public;
+grant execute on function public.rename_cohort(uuid, text) to authenticated;
+
+-- A new code stops the old invite link from working.
+create or replace function public.rotate_cohort_code(p_cohort uuid)
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare code text;
+begin
+  loop
+    begin
+      update public.cohorts set join_code = public.cohort_new_code()
+      where id = p_cohort and owner_id = auth.uid()
+      returning join_code into code;
+      return code;
+    exception when unique_violation then
+    end;
+  end loop;
+end;
+$$;
+revoke all on function public.rotate_cohort_code(uuid) from public;
+grant execute on function public.rotate_cohort_code(uuid) to authenticated;
+
+create or replace function public.delete_cohort(p_cohort uuid)
+returns void
+language sql
+volatile
+security definer
+set search_path = public
+as $$
+  delete from public.cohorts where id = p_cohort and owner_id = auth.uid();
+$$;
+revoke all on function public.delete_cohort(uuid) from public;
+grant execute on function public.delete_cohort(uuid) to authenticated;
+
+-- What a learner sees before joining: the cohort's name and its instructor.
+create or replace function public.peek_cohort(p_code text)
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'name', c.name,
+    'instructor', coalesce(nullif(p.full_name, ''), 'your instructor'),
+    'member', exists (select 1 from public.cohort_members m where m.cohort_id = c.id and m.user_id = auth.uid()))
+  from public.cohorts c join public.profiles p on p.id = c.owner_id
+  where c.join_code = upper(btrim(p_code));
+$$;
+revoke all on function public.peek_cohort(text) from public;
+grant execute on function public.peek_cohort(text) to authenticated;
+
+create or replace function public.join_cohort(p_code text)
+returns json
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare c public.cohorts;
+begin
+  if auth.uid() is null then raise exception 'sign in first' using errcode = '28000'; end if;
+  select * into c from public.cohorts where join_code = upper(btrim(p_code));
+  if not found then raise exception 'no cohort has that code' using errcode = 'P0002'; end if;
+  if (select count(*) from public.cohort_members where cohort_id = c.id) >= 500 then
+    raise exception 'this cohort is full' using errcode = '54000';
+  end if;
+  insert into public.cohort_members (cohort_id, user_id) values (c.id, auth.uid())
+  on conflict do nothing;
+  return json_build_object('id', c.id, 'name', c.name);
+end;
+$$;
+revoke all on function public.join_cohort(text) from public;
+grant execute on function public.join_cohort(text) to authenticated;
+
+-- A learner leaves, or the instructor removes a learner.
+create or replace function public.leave_cohort(p_cohort uuid, p_user uuid default null)
+returns void
+language sql
+volatile
+security definer
+set search_path = public
+as $$
+  delete from public.cohort_members m
+  where m.cohort_id = p_cohort
+    and m.user_id = coalesce(p_user, auth.uid())
+    and (m.user_id = auth.uid()
+         or exists (select 1 from public.cohorts c where c.id = p_cohort and c.owner_id = auth.uid()));
+$$;
+revoke all on function public.leave_cohort(uuid, uuid) from public;
+grant execute on function public.leave_cohort(uuid, uuid) to authenticated;
+
+-- The cohorts the caller runs (with codes and sizes) and the ones they joined.
+create or replace function public.my_cohorts()
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'teams', public.has_teams_plan(),
+    'owned', coalesce((
+      select json_agg(json_build_object('id', c.id, 'name', c.name, 'join_code', c.join_code,
+        'created_at', c.created_at,
+        'members', (select count(*) from public.cohort_members m where m.cohort_id = c.id))
+        order by c.created_at desc)
+      from public.cohorts c where c.owner_id = auth.uid()), '[]'::json),
+    'joined', coalesce((
+      select json_agg(json_build_object('id', c.id, 'name', c.name, 'joined_at', m.joined_at,
+        'instructor', coalesce(nullif(p.full_name, ''), 'your instructor'))
+        order by m.joined_at desc)
+      from public.cohort_members m
+      join public.cohorts c on c.id = m.cohort_id
+      join public.profiles p on p.id = c.owner_id
+      where m.user_id = auth.uid()), '[]'::json));
+$$;
+revoke all on function public.my_cohorts() from public;
+grant execute on function public.my_cohorts() to authenticated;
+
+-- The instructor's progress view: every learner, every lab they touched.
+-- labs: { lab_id: { b: blocks done, c: checks passed, v: verified, at: last activity } }
+create or replace function public.cohort_report(p_cohort uuid)
+returns json
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select json_build_object(
+    'id', c.id, 'name', c.name, 'join_code', c.join_code, 'created_at', c.created_at,
+    'members', coalesce((
+      select json_agg(json_build_object(
+        'user_id', m.user_id,
+        'name', coalesce(nullif(p.full_name, ''), split_part(u.email, '@', 1)),
+        'email', u.email,
+        'joined_at', m.joined_at,
+        'labs', coalesce((
+          select json_object_agg(a.lab_id, json_build_object('b', a.blocks, 'c', a.checks, 'v', a.verified, 'at', a.at))
+          from (
+            select l.lab_id,
+              (select count(*) from public.lab_progress x where x.user_id = m.user_id and x.lab_id = l.lab_id and x.done) as blocks,
+              (select count(*) from public.lab_checks x where x.user_id = m.user_id and x.lab_id = l.lab_id and x.passed) as checks,
+              exists (select 1 from public.lab_verifications x where x.user_id = m.user_id and x.lab_id = l.lab_id) as verified,
+              greatest(
+                (select max(x.updated_at) from public.lab_progress x where x.user_id = m.user_id and x.lab_id = l.lab_id),
+                (select max(x.checked_at) from public.lab_checks x where x.user_id = m.user_id and x.lab_id = l.lab_id),
+                (select max(x.verified_at) from public.lab_verifications x where x.user_id = m.user_id and x.lab_id = l.lab_id)) as at
+            from (
+              select lab_id from public.lab_progress where user_id = m.user_id
+              union select lab_id from public.lab_checks where user_id = m.user_id
+              union select lab_id from public.lab_verifications where user_id = m.user_id
+            ) l
+          ) a), '{}'::json))
+        order by m.joined_at)
+      from public.cohort_members m
+      join public.profiles p on p.id = m.user_id
+      join auth.users u on u.id = m.user_id
+      where m.cohort_id = c.id), '[]'::json))
+  from public.cohorts c
+  where c.id = p_cohort and c.owner_id = auth.uid();
+$$;
+revoke all on function public.cohort_report(uuid) from public;
+grant execute on function public.cohort_report(uuid) to authenticated;
+
+-- ── Learner emails ────────────────────────────────────────────────────
+-- Sent by the learner-emails Edge Function, run every hour by pg_cron (see
+-- DEPLOY.md). email_log stops the same email going out twice.
+create table if not exists public.email_log (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('welcome', 'verified', 'certificate', 'nudge')),
+  ref text not null default '',
+  sent_at timestamptz not null default now(),
+  primary key (user_id, kind, ref)
+);
+alter table public.email_log enable row level security;
+revoke all on public.email_log from anon, authenticated;
+
+-- Everything due right now, one row per email:
+--   welcome      within 7 days of signing up (confirmed email only)
+--   verified     labs verified since the last such email; at most one a day
+--   certificate  each certificate, within 7 days of being issued
+--   nudge        a lab started 3 to 14 days ago, quiet for 3 days and not
+--                verified; one per lab ever, and at most one a week
+-- Each person gets at most one of these per run.
+create or replace function public.emails_due(p_limit int default 100)
+returns table (user_id uuid, email text, name text, kind text, ref text, labs text[])
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  with people as (
+    select u.id, u.email, coalesce(nullif(p.full_name, ''), split_part(u.email, '@', 1)) as name, u.created_at
+    from auth.users u join public.profiles p on p.id = u.id
+    where u.email is not null and u.email_confirmed_at is not null and not p.email_opt_out
+  ),
+  due as (
+    select pe.id, 'welcome'::text as kind, ''::text as ref, null::text[] as labs, 1 as prio
+    from people pe
+    where pe.created_at > now() - interval '7 days'
+      and not exists (select 1 from public.email_log e where e.user_id = pe.id and e.kind = 'welcome')
+    union all
+    select pe.id, 'certificate', c.id, null, 2
+    from people pe join public.certificates c on c.user_id = pe.id
+    where c.issued_at > now() - interval '7 days'
+      and not exists (select 1 from public.email_log e where e.user_id = pe.id and e.kind = 'certificate' and e.ref = c.id)
+    union all
+    select pe.id, 'verified', to_char(now() at time zone 'utc', 'YYYY-MM-DD'), v.labs, 3
+    from people pe
+    cross join lateral (
+      select array_agg(x.lab_id order by x.verified_at) as labs
+      from public.lab_verifications x
+      where x.user_id = pe.id
+        and x.verified_at > greatest(now() - interval '3 days',
+          coalesce((select max(e.sent_at) from public.email_log e where e.user_id = pe.id and e.kind = 'verified'), '-infinity'))
+    ) v
+    where v.labs is not null
+      and not exists (select 1 from public.email_log e where e.user_id = pe.id and e.kind = 'verified'
+                      and e.sent_at > now() - interval '20 hours')
+    union all
+    select pe.id, 'nudge', n.lab_id, array[n.lab_id], 4
+    from people pe
+    cross join lateral (
+      select g.lab_id
+      from public.lab_progress g
+      where g.user_id = pe.id and g.done
+        and not exists (select 1 from public.lab_verifications x where x.user_id = pe.id and x.lab_id = g.lab_id)
+        and not exists (select 1 from public.email_log e where e.user_id = pe.id and e.kind = 'nudge' and e.ref = g.lab_id)
+      group by g.lab_id
+      having max(g.updated_at) between now() - interval '14 days' and now() - interval '3 days'
+      order by max(g.updated_at) desc
+      limit 1
+    ) n
+    where (select max(g.updated_at) from public.lab_progress g where g.user_id = pe.id) < now() - interval '3 days'
+      and not exists (select 1 from public.email_log e where e.user_id = pe.id and e.kind = 'nudge'
+                      and e.sent_at > now() - interval '7 days')
+  )
+  -- At most one email per person per run: the most important one.
+  select f.id, f.email, f.name, f.kind, f.ref, f.labs
+  from (
+    select distinct on (d.id) pe.id, pe.email, pe.name, d.kind, d.ref, d.labs, d.prio, pe.created_at
+    from due d join people pe on pe.id = d.id
+    order by d.id, d.prio
+  ) f
+  order by f.prio, f.created_at
+  limit least(greatest(coalesce(p_limit, 100), 1), 500);
+$$;
+revoke all on function public.emails_due(int) from public, anon, authenticated;
+grant execute on function public.emails_due(int) to service_role;

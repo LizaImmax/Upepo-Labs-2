@@ -1,4 +1,4 @@
-// Bima Bora claims API — training app for Upepo Labs (GCP Lab 10).
+// Bima claims API — training app for Upepo Labs (GCP Lab 10).
 // No frameworks, no dependencies. All data is fictional.
 //
 // FAIL_EVERY=N makes every Nth claim submission fail with HTTP 500,
@@ -37,8 +37,8 @@ http.createServer((req, res) => {
 
   if (path === "/") {
     res.writeHead(200, { "Content-Type": "text/plain" });
-    return res.end("Bima Bora claims API. POST /claims to submit a claim, GET /health for status.\n");
+    return res.end("Bima claims API. POST /claims to submit a claim, GET /health for status.\n");
   }
 
   json(res, 404, { error: "not found" });
-}).listen(PORT, () => log("INFO", `Bima Bora claims API on port ${PORT}, FAIL_EVERY=${FAIL_EVERY}`));
+}).listen(PORT, () => log("INFO", `Bima claims API on port ${PORT}, FAIL_EVERY=${FAIL_EVERY}`));

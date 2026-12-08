@@ -1,4 +1,4 @@
-"""A first look at the Afya Bora inbox."""
+"""A first look at the Afya inbox."""
 import pandas as pd
 df = pd.read_csv("messages.csv", parse_dates=["received"])
 print(f"{len(df)} messages from {df.received.min():%d %b} to {df.received.max():%d %b}")

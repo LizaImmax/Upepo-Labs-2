@@ -113,7 +113,7 @@
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
 <label><input type="checkbox"><span>Your AWS account, signed in, in the same Region as Lab 1</span></label>
-<label><input type="checkbox"><span>Kawa Coffee's spreadsheet export: <a class="download-link" href="inventory.csv" download>inventory.csv</a> (15 items). Open it in a spreadsheet app or text editor.</span></label>
+<label><input type="checkbox"><span>Kahawa's spreadsheet export: <a class="download-link" href="inventory.csv" download>inventory.csv</a> (15 items). Open it in a spreadsheet app or text editor.</span></label>
 <label><input type="checkbox"><span>A way to take screenshots</span></label>
 <label><input type="checkbox"><span>About 20 minutes of waiting time in Blocks 6 and 8 (exports and imports run in the background). Use it for your checkpoints.</span></label>
 </div>
@@ -135,25 +135,25 @@
 </section>
 
 <section class="lab-detail-section" data-teaser>
-<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Kawa Coffee Keeps Losing Inventory Data</h2></div>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Kahawa Keeps Losing Inventory Data</h2></div>
 <div class="scenario-card">
-<p>Kawa Coffee runs three cafés in Nairobi. For two years, stock levels have lived in a shared spreadsheet. Last Tuesday a manager saved an old copy over the current one and wiped out three weeks of stock counts. It's the third time this year. Each time, staff spent about three hours recounting, and one café ran out of oat milk on a Saturday.</p>
-<p>The owner, Amani Wafula, has three requests:</p>
+<p>Kahawa runs three cafés in Nairobi. For two years, stock levels have lived in a shared spreadsheet. Last Tuesday a manager saved an old copy over the current one and wiped out three weeks of stock counts. It's the third time this year. Each time, staff spent about three hours recounting, and one café ran out of oat milk on a Saturday.</p>
+<p>The owner, Joy, has three requests:</p>
 <p><em>"My managers at all three cafés must be able to update stock at the same time without wiping each other out. They should not be able to delete the whole thing. And I want proof, not a promise, that if something goes wrong we can get our data back."</em></p>
 </div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Build a Reliable Inventory System</h2></div>
-<div class="success-card">Move Kawa's inventory into a DynamoDB table, show how one bad write silently replaces data and how to prevent it, choose the efficient way to read data, switch on continuous backups and export a copy to S3, write a least-privilege policy for managers, and prove recovery by deleting the table and restoring it.</div>
+<div class="success-card">Move Kahawa's inventory into a DynamoDB table, show how one bad write silently replaces data and how to prevent it, choose the efficient way to read data, switch on continuous backups and export a copy to S3, write a least-privilege policy for managers, and prove recovery by deleting the table and restoring it.</div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
 <ul class="feature-list">
-<li>DynamoDB or RDS: which database fits Kawa's data, budget and lack of IT staff?</li>
+<li>DynamoDB or RDS: which database fits Kahawa's data, budget and lack of IT staff?</li>
 <li>What uniquely identifies an inventory item, and what happens if two items share it?</li>
-<li>Scan or Query: which way of reading data stays fast and cheap as Kawa grows?</li>
+<li>Scan or Query: which way of reading data stays fast and cheap as Kahawa grows?</li>
 <li>Which permissions does a café manager actually need?</li>
 <li>How do you prove a backup works?</li>
 </ul>
@@ -168,7 +168,7 @@
 <li><strong>AWS IAM policies</strong>: JSON documents listing which actions are allowed on which resources</li>
 <li><strong>AWS CloudShell</strong>: a browser terminal with the AWS CLI already installed and signed in</li>
 </ul>
-<div class="info-card"><strong>💡 DynamoDB or RDS?</strong><p><strong>Amazon RDS</strong> runs relational databases (MySQL, PostgreSQL and others) with tables that join together using SQL. It's ideal for complex relationships, like orders, customers and products (you'll use it in Lab 10). <strong>DynamoDB</strong> stores items looked up by a key, with no joins, no servers and pay-per-request pricing. Kawa's inventory is a simple list of items, each looked up by its ID, managed by people with no IT background. DynamoDB is the better fit.</p></div>
+<div class="info-card"><strong>💡 DynamoDB or RDS?</strong><p><strong>Amazon RDS</strong> runs relational databases (MySQL, PostgreSQL and others) with tables that join together using SQL. It's ideal for complex relationships, like orders, customers and products (you'll use it in Lab 10). <strong>DynamoDB</strong> stores items looked up by a key, with no joins, no servers and pay-per-request pricing. Kahawa's inventory is a simple list of items, each looked up by its ID, managed by people with no IT background. DynamoDB is the better fit.</p></div>
 </section>
 
 <section class="lab-detail-section">
@@ -191,14 +191,14 @@
 <div class="architecture-card">
 <pre>
 [Managers: Westlands, CBD, Kilimani]
-        │  allowed: Get / Put / Update / Query / Scan   (KawaManagerInventoryPolicy)
+        │  allowed: Get / Put / Update / Query / Scan   (KahawaManagerInventoryPolicy)
         │  not allowed: DeleteItem, DeleteTable
         ▼
-DynamoDB table: kawa-inventory   (partition key: item_id)
+DynamoDB table: kahawa-inventory   (partition key: item_id)
   ├── Point-in-time recovery: ON  (any second, last 35 days)
-  └── Export ──▶ S3 bucket: kawa-inventory-backups-yourname (private)
+  └── Export ──▶ S3 bucket: kahawa-inventory-backups-yourname (private)
                      │
-                     └── Import ──▶ DynamoDB table: kawa-inventory-restored  (recovery drill)
+                     └── Import ──▶ DynamoDB table: kahawa-inventory-restored  (recovery drill)
 </pre>
 </div>
 </section>
@@ -236,19 +236,19 @@ Spreadsheet row                         DynamoDB item
 
 <!-- BLOCK 1 -->
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create Kawa's Inventory Table</h2></div>
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create Kahawa's Inventory Table</h2></div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
 <li>Search for <strong>DynamoDB</strong> → <strong>Tables</strong> → <strong>Create table</strong></li>
-<li>Table name: <code>kawa-inventory</code></li>
+<li>Table name: <code>kahawa-inventory</code></li>
 <li>Partition key: <code>item_id</code>, type <strong>String</strong> (IDs like <code>001</code> keep their leading zeros as strings)</li>
 <li>Sort key: leave empty</li>
 <li>Table settings: <strong>Default settings</strong> → <strong>Create table</strong></li>
 <li>Wait until the status changes from <strong>Creating</strong> to <strong>Active</strong> (under a minute)</li>
 </ol>
 </div>
-<div class="success-card">✅ Check: <code>kawa-inventory</code> shows <strong>Active</strong>. Click it and find its <strong>ARN</strong> in the General information panel. Copy it into your notes.</div>
+<div class="success-card">✅ Check: <code>kahawa-inventory</code> shows <strong>Active</strong>. Click it and find its <strong>ARN</strong> in the General information panel. Copy it into your notes.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 2</h3>
 <label class="upload-card"><span>📸 Screenshot: the Active table with its ARN visible</span>
@@ -262,7 +262,7 @@ Spreadsheet row                         DynamoDB item
 <div class="info-card">
 <strong>Do: your first item in the console</strong>
 <ol>
-<li>Open <code>kawa-inventory</code> → <strong>Explore table items</strong> → <strong>Create item</strong></li>
+<li>Open <code>kahawa-inventory</code> → <strong>Explore table items</strong> → <strong>Create item</strong></li>
 <li>In <strong>Form</strong> view, set <code>item_id</code> to <code>001</code></li>
 <li>Click <strong>Add new attribute</strong> → <strong>String</strong> → name <code>item_name</code>, value <code>Arabica Coffee Beans</code></li>
 <li>Add <strong>String</strong> <code>category</code> = <code>Beans</code></li>
@@ -275,7 +275,7 @@ Spreadsheet row                         DynamoDB item
 <div class="info-card">
 <strong>Do: four more, faster, from CloudShell</strong>
 <p>Typing every item in the console is slow and error-prone. Paste this into CloudShell to add items 002–005 exactly as they appear in the CSV:</p>
-<pre>T=kawa-inventory
+<pre>T=kahawa-inventory
 aws dynamodb put-item --table-name $T --item '{"item_id":{"S":"002"},"item_name":{"S":"Robusta Coffee Beans"},"category":{"S":"Beans"},"quantity":{"N":"30"},"unit":{"S":"kg"},"reorder_level":{"N":"10"}}'
 aws dynamodb put-item --table-name $T --item '{"item_id":{"S":"003"},"item_name":{"S":"Oat Milk"},"category":{"S":"Dairy Alternatives"},"quantity":{"N":"60"},"unit":{"S":"litres"},"reorder_level":{"N":"20"}}'
 aws dynamodb put-item --table-name $T --item '{"item_id":{"S":"004"},"item_name":{"S":"Whole Milk"},"category":{"S":"Dairy"},"quantity":{"N":"80"},"unit":{"S":"litres"},"reorder_level":{"N":"25"}}'
@@ -284,7 +284,7 @@ aws dynamodb scan --table-name $T --select COUNT</pre>
 <p>In the JSON, <code>"S"</code> means String and <code>"N"</code> means Number. Numbers are sent as text in quotes, which is a DynamoDB API rule.</p>
 </div>
 <div class="success-card">✅ Check: the last command prints <code>"Count": 5</code>. Refresh <strong>Explore table items</strong> in the console and you'll see all five.</div>
-<div class="info-card"><p>💡 <strong>Data integrity check:</strong> click item 001. If <code>quantity</code> shows a quoted value like <code>"45"</code>, you stored it as a String, and Kawa could never ask "which items are below their reorder level?" correctly. Edit it and change the type to Number.</p></div>
+<div class="info-card"><p>💡 <strong>Data integrity check:</strong> click item 001. If <code>quantity</code> shows a quoted value like <code>"45"</code>, you stored it as a String, and Kahawa could never ask "which items are below their reorder level?" correctly. Edit it and change the type to Number.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 3</h3>
 <label class="upload-card"><span>📸 Screenshot: five items in Explore table items</span>
@@ -298,35 +298,35 @@ aws dynamodb scan --table-name $T --select COUNT</pre>
 <div class="info-card">
 <strong>Do: make the mistake a new staff member would make</strong>
 <p>A trainee at the CBD café adds paper straws and reuses ID <code>001</code>:</p>
-<pre>aws dynamodb put-item --table-name kawa-inventory --item '{"item_id":{"S":"001"},"item_name":{"S":"Paper Straws"},"category":{"S":"Packaging"},"quantity":{"N":"500"},"unit":{"S":"pieces"},"reorder_level":{"N":"100"}}'
+<pre>aws dynamodb put-item --table-name kahawa-inventory --item '{"item_id":{"S":"001"},"item_name":{"S":"Paper Straws"},"category":{"S":"Packaging"},"quantity":{"N":"500"},"unit":{"S":"pieces"},"reorder_level":{"N":"100"}}'
 
-aws dynamodb get-item --table-name kawa-inventory --key '{"item_id":{"S":"001"}}'</pre>
+aws dynamodb get-item --table-name kahawa-inventory --key '{"item_id":{"S":"001"}}'</pre>
 </div>
 <div class="info-card">
 <strong>🔍 Diagnosis</strong>
-<p>No error, no warning. <strong>Arabica Coffee Beans is gone</strong>, replaced by Paper Straws. A <code>PutItem</code> with an existing key replaces the whole item. This is the same "saved over the wrong version" problem Kawa had with the spreadsheet, just faster.</p>
+<p>No error, no warning. <strong>Arabica Coffee Beans is gone</strong>, replaced by Paper Straws. A <code>PutItem</code> with an existing key replaces the whole item. This is the same "saved over the wrong version" problem Kahawa had with the spreadsheet, just faster.</p>
 </div>
 <div class="info-card">
 <strong>Do: the fix is a conditional write</strong>
 <pre># Put the beans back
-aws dynamodb put-item --table-name kawa-inventory --item '{"item_id":{"S":"001"},"item_name":{"S":"Arabica Coffee Beans"},"category":{"S":"Beans"},"quantity":{"N":"45"},"unit":{"S":"kg"},"reorder_level":{"N":"10"}}'
+aws dynamodb put-item --table-name kahawa-inventory --item '{"item_id":{"S":"001"},"item_name":{"S":"Arabica Coffee Beans"},"category":{"S":"Beans"},"quantity":{"N":"45"},"unit":{"S":"kg"},"reorder_level":{"N":"10"}}'
 
 # Now try the trainee's mistake again, with a safety condition
-aws dynamodb put-item --table-name kawa-inventory \
+aws dynamodb put-item --table-name kahawa-inventory \
   --condition-expression "attribute_not_exists(item_id)" \
   --item '{"item_id":{"S":"001"},"item_name":{"S":"Paper Straws"},"category":{"S":"Packaging"},"quantity":{"N":"500"},"unit":{"S":"pieces"},"reorder_level":{"N":"100"}}'</pre>
 </div>
 <div class="success-card">✅ Check: the second command fails with <code>ConditionalCheckFailedException</code>, and <code>get-item</code> on <code>001</code> still returns Arabica Coffee Beans.</div>
 <div class="info-card"><strong>Do: add the straws properly, with their own ID</strong>
-<pre>aws dynamodb put-item --table-name kawa-inventory \
+<pre>aws dynamodb put-item --table-name kahawa-inventory \
   --condition-expression "attribute_not_exists(item_id)" \
   --item '{"item_id":{"S":"016"},"item_name":{"S":"Paper Straws"},"category":{"S":"Packaging"},"quantity":{"N":"500"},"unit":{"S":"pieces"},"reorder_level":{"N":"100"}}'
-aws dynamodb scan --table-name kawa-inventory --select COUNT     # now 6</pre></div>
+aws dynamodb scan --table-name kahawa-inventory --select COUNT     # now 6</pre></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 4</h3>
 <label class="upload-card"><span>📸 Screenshot: the ConditionalCheckFailedException</span>
 <input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="Conditional write"></label>
-<label class="doc-card"><span>✍️ In your own words: explain to Amani why the trainee's first command destroyed data without warning, and what rule her staff's app should follow when adding new items.</span>
+<label class="doc-card"><span>✍️ In your own words: explain to Joy why the trainee's first command destroyed data without warning, and what rule her staff's app should follow when adding new items.</span>
 <textarea data-doc-title="Block 3 - Debug: Silent Overwrite"></textarea></label>
 </div>
 </section>
@@ -337,21 +337,21 @@ aws dynamodb scan --table-name kawa-inventory --select COUNT     # now 6</pre></
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>Console → <code>kawa-inventory</code> → <strong>Explore table items</strong>. The panel at the top says <strong>Scan or query items</strong>.</li>
+<li>Console → <code>kahawa-inventory</code> → <strong>Explore table items</strong>. The panel at the top says <strong>Scan or query items</strong>.</li>
 <li>Choose <strong>Scan</strong> → <strong>Run</strong>. Every item returns.</li>
 <li>Choose <strong>Query</strong> → <code>item_id</code> = <code>003</code> → <strong>Run</strong>. One item returns.</li>
 <li>Now compare what each read <em>cost</em> in CloudShell:</li>
 </ol>
-<pre>aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
+<pre>aws dynamodb scan --table-name kahawa-inventory --return-consumed-capacity TOTAL \
   --query '{items: Count, scanned: ScannedCount, capacity: ConsumedCapacity.CapacityUnits}'
 
-aws dynamodb query --table-name kawa-inventory --return-consumed-capacity TOTAL \
+aws dynamodb query --table-name kahawa-inventory --return-consumed-capacity TOTAL \
   --key-condition-expression "item_id = :id" \
   --expression-attribute-values '{":id":{"S":"003"}}' \
   --query '{items: Count, scanned: ScannedCount, capacity: ConsumedCapacity.CapacityUnits}'
 
 # "Which items have fewer than 40 units?" There's no key for that, so it must scan and filter
-aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
+aws dynamodb scan --table-name kahawa-inventory --return-consumed-capacity TOTAL \
   --filter-expression "quantity &lt; :limit" \
   --expression-attribute-values '{":limit":{"N":"40"}}' \
   --query '{returned: Count, scanned: ScannedCount, capacity: ConsumedCapacity.CapacityUnits}'</pre>
@@ -360,7 +360,7 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
 <div class="info-card"><p>💡 The filtered scan returned 2 items (Robusta at 30 kg and Almond Milk at 25 litres) but scanned all 6 and used the same capacity as a full scan. DynamoDB is built for fast lookups by key, not ad hoc questions. For reports like "everything below its reorder level", teams export the data to an analytics tool or use a relational database.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
-<label class="doc-card"><span>✍️ In your own words: if Kawa grows to 50,000 items across 30 cafés, why would scanning the table every time a manager opens the app be slow and expensive? What would you query by instead?</span>
+<label class="doc-card"><span>✍️ In your own words: if Kahawa grows to 50,000 items across 30 cafés, why would scanning the table every time a manager opens the app be slow and expensive? What would you query by instead?</span>
 <textarea data-doc-title="Block 4 - Scan vs Query"></textarea></label>
 </div>
 </section>
@@ -375,11 +375,11 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li><code>kawa-inventory</code> → <strong>Backups</strong> tab → <strong>Point-in-time recovery (PITR)</strong> → <strong>Edit</strong></li>
+<li><code>kahawa-inventory</code> → <strong>Backups</strong> tab → <strong>Point-in-time recovery (PITR)</strong> → <strong>Edit</strong></li>
 <li>Tick <strong>Turn on point-in-time recovery</strong>. Leave the recovery period at <strong>35 days</strong> → <strong>Save changes</strong></li>
 </ol>
 </div>
-<div class="success-card">✅ Check: PITR shows <strong>On</strong> with an <em>Earliest restore date</em>. Run <code>aws dynamodb describe-continuous-backups --table-name kawa-inventory</code> in CloudShell and find <code>"PointInTimeRecoveryStatus": "ENABLED"</code>.</div>
+<div class="success-card">✅ Check: PITR shows <strong>On</strong> with an <em>Earliest restore date</em>. Run <code>aws dynamodb describe-continuous-backups --table-name kahawa-inventory</code> in CloudShell and find <code>"PointInTimeRecoveryStatus": "ENABLED"</code>.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 6</h3>
 <label class="doc-card"><span>✍️ In your own words: DynamoDB stores data in multiple Availability Zones. Why isn't that a backup? Give an example of a disaster replication can't protect against.</span>
@@ -392,13 +392,13 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
 <div class="section-heading"><p class="eyebrow">Block 6</p><h2>Export a Copy to S3</h2></div>
 <div class="info-card">
 <strong>Why</strong>
-<p>PITR lives inside DynamoDB. Amani also wants a portable copy outside the database, in files she could keep for years or hand to an auditor. DynamoDB can export the whole table to S3 without slowing the live table down. (Exports require PITR to be on, which is why Block 5 came first.)</p>
+<p>PITR lives inside DynamoDB. Joy also wants a portable copy outside the database, in files she could keep for years or hand to an auditor. DynamoDB can export the whole table to S3 without slowing the live table down. (Exports require PITR to be on, which is why Block 5 came first.)</p>
 </div>
 <div class="info-card">
 <strong>Do</strong>
 <ol>
-<li>S3 → <strong>Create bucket</strong> → name <code>kawa-inventory-backups-yourname</code> → same Region → leave <strong>Block all public access</strong> ticked → <strong>Create bucket</strong></li>
-<li>DynamoDB → <code>kawa-inventory</code> → <strong>Exports and streams</strong> tab → <strong>Export to S3</strong></li>
+<li>S3 → <strong>Create bucket</strong> → name <code>kahawa-inventory-backups-yourname</code> → same Region → leave <strong>Block all public access</strong> ticked → <strong>Create bucket</strong></li>
+<li>DynamoDB → <code>kahawa-inventory</code> → <strong>Exports and streams</strong> tab → <strong>Export to S3</strong></li>
 <li>Destination S3 bucket: <strong>Browse S3</strong> → choose your backup bucket</li>
 <li>Export type: <strong>Full export</strong>. Output format: <strong>DynamoDB JSON</strong>. Leave encryption as the default.</li>
 <li><strong>Export</strong>. The status shows <strong>In progress</strong>; small exports usually finish in 5–15 minutes. Work on your checkpoint while you wait.</li>
@@ -435,12 +435,12 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
         "dynamodb:Query",
         "dynamodb:Scan"
       ],
-      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT-ID:table/kawa-inventory"
+      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT-ID:table/kahawa-inventory"
     }
   ]
 }</pre>
 <ol start="3">
-<li><strong>Next</strong> → Policy name: <code>KawaManagerInventoryPolicy</code> → Description: <code>Cafe managers: read and update stock, no deletes</code> → <strong>Create policy</strong></li>
+<li><strong>Next</strong> → Policy name: <code>KahawaManagerInventoryPolicy</code> → Description: <code>Cafe managers: read and update stock, no deletes</code> → <strong>Create policy</strong></li>
 <li>Open the new policy → <strong>Permissions</strong> tab: you'll see <strong>DynamoDB: Limited Read, Limited Write</strong>, and the resource is your one table</li>
 </ol>
 </div>
@@ -454,13 +454,13 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
 <tr><td>Touch any other table</td><td>❌</td><td>Resource is one table ARN</td></tr>
 </tbody>
 </table>
-<div class="success-card">✅ Check: <code>KawaManagerInventoryPolicy</code> appears under <strong>Customer managed</strong> policies. (In Lab 5 you'll attach policies to groups and users and test them as the user.)</div>
+<div class="success-card">✅ Check: <code>KahawaManagerInventoryPolicy</code> appears under <strong>Customer managed</strong> policies. (In Lab 5 you'll attach policies to groups and users and test them as the user.)</div>
 <div class="info-card"><p>🔍 <strong>Spot the gap:</strong> a manager can still <code>PutItem</code> over an existing ID, just like the trainee in Block 3. Least privilege limits <em>what</em> someone can do, not whether they do it carefully. That's why the conditional write belongs in the app, and why backups still matter.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 8</h3>
 <label class="upload-card"><span>📸 Screenshot: the policy's permissions summary</span>
 <input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="Manager policy"></label>
-<label class="doc-card"><span>✍️ In your own words: what could go wrong if every Kawa employee shared one login with full administrator access?</span>
+<label class="doc-card"><span>✍️ In your own words: what could go wrong if every Kahawa employee shared one login with full administrator access?</span>
 <textarea data-doc-title="Block 7 - Least Privilege"></textarea></label>
 </div>
 </section>
@@ -476,26 +476,26 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
 <strong>Do: destroy</strong>
 <ol>
 <li>Confirm your Block 6 export shows <strong>Completed</strong></li>
-<li>DynamoDB → Tables → select <code>kawa-inventory</code> → <strong>Delete</strong></li>
+<li>DynamoDB → Tables → select <code>kahawa-inventory</code> → <strong>Delete</strong></li>
 <li>Read the dialog: you can create an on-demand backup first. <strong>Untick</strong> it for this drill. Type <code>confirm</code> → <strong>Delete table</strong></li>
-<li>In CloudShell: <code>aws dynamodb describe-table --table-name kawa-inventory</code> → <code>ResourceNotFoundException</code>. The table is gone.</li>
+<li>In CloudShell: <code>aws dynamodb describe-table --table-name kahawa-inventory</code> → <code>ResourceNotFoundException</code>. The table is gone.</li>
 </ol>
 <strong>Do: recover</strong>
 <ol>
 <li>DynamoDB → left menu → <strong>Imports from S3</strong> → <strong>Import from S3</strong></li>
 <li>Source S3 URL: <strong>Browse S3</strong> → your backup bucket → <code>AWSDynamoDB</code> → your export ID → select the <code>data/</code> folder → <strong>Choose</strong></li>
 <li>Import file format: <strong>DynamoDB JSON</strong>. Compression: <strong>GZIP</strong> → <strong>Next</strong></li>
-<li>Table name: <code>kawa-inventory-restored</code>. Partition key: <code>item_id</code>, <strong>String</strong> (it must match the original) → <strong>Next</strong> → <strong>Import</strong></li>
+<li>Table name: <code>kahawa-inventory-restored</code>. Partition key: <code>item_id</code>, <strong>String</strong> (it must match the original) → <strong>Next</strong> → <strong>Import</strong></li>
 <li>Wait for <strong>Completed</strong> (usually 5–10 minutes), then open the table → <strong>Explore table items</strong></li>
 </ol>
 </div>
-<div class="success-card">✅ Check: <code>kawa-inventory-restored</code> contains the same 6 items as the original, including Arabica Coffee Beans at 45 kg. <code>aws dynamodb scan --table-name kawa-inventory-restored --select COUNT</code> prints <code>6</code>.</div>
-<div class="info-card"><p>🔍 <strong>Two things a real recovery would still need:</strong> (1) PITR isn't automatically on for the new table, so switch it on again. (2) The manager policy from Block 7 points at <code>table/kawa-inventory</code>, so managers can't touch <code>kawa-inventory-restored</code>. In a real incident you'd restore to the original name or update the policy. Recovery is never only the data.</p></div>
+<div class="success-card">✅ Check: <code>kahawa-inventory-restored</code> contains the same 6 items as the original, including Arabica Coffee Beans at 45 kg. <code>aws dynamodb scan --table-name kahawa-inventory-restored --select COUNT</code> prints <code>6</code>.</div>
+<div class="info-card"><p>🔍 <strong>Two things a real recovery would still need:</strong> (1) PITR isn't automatically on for the new table, so switch it on again. (2) The manager policy from Block 7 points at <code>table/kahawa-inventory</code>, so managers can't touch <code>kahawa-inventory-restored</code>. In a real incident you'd restore to the original name or update the policy. Recovery is never only the data.</p></div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 9</h3>
 <label class="upload-card"><span>📸 Screenshot: the restored table's items</span>
 <input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="Restored table"></label>
-<label class="doc-card"><span>✍️ In your own words: write down how long the recovery took from deletion to a usable table. Is that acceptable for Kawa on a busy Saturday? Which would have been faster here, PITR or the S3 import?</span>
+<label class="doc-card"><span>✍️ In your own words: write down how long the recovery took from deletion to a usable table. Is that acceptable for Kahawa on a busy Saturday? Which would have been faster here, PITR or the S3 import?</span>
 <textarea data-doc-title="Block 8 - Recovery Drill"></textarea></label>
 </div>
 </section>
@@ -512,24 +512,24 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
 <tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.00</strong></td></tr>
 </tbody>
 </table>
-<div class="info-card"><p><strong>For Amani:</strong> three spreadsheet incidents cost roughly nine hours of staff time plus a lost Saturday of oat-milk sales. Running this system for Kawa's real data would cost a few cents a month. The <em>managed service</em> means no server, no patching and no backup scripts to maintain.</p></div>
+<div class="info-card"><p><strong>For Joy:</strong> three spreadsheet incidents cost roughly nine hours of staff time plus a lost Saturday of oat-milk sales. Running this system for Kahawa's real data would cost a few cents a month. The <em>managed service</em> means no server, no patching and no backup scripts to maintain.</p></div>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
-<label class="doc-card"><span>1. Amani asks for a monthly report: "total value of stock per café, by supplier". Why would that be awkward in DynamoDB, and when would RDS (Lab 10) be the better choice?</span>
+<label class="doc-card"><span>1. Joy asks for a monthly report: "total value of stock per café, by supplier". Why would that be awkward in DynamoDB, and when would RDS (Lab 10) be the better choice?</span>
 <textarea data-doc-title="Debrief 1 - NoSQL Limits"></textarea></label>
 <label class="doc-card"><span>2. Your S3 export was manual. What happens next month if nobody remembers? Research AWS Backup and scheduled backup plans.</span>
 <textarea data-doc-title="Debrief 2 - Automating Backups"></textarea></label>
 <label class="doc-card"><span>3. Managers can't delete items. Who <em>should</em> be able to, and how would you give that person access without giving it to everyone?</span>
 <textarea data-doc-title="Debrief 3 - Who Can Delete?"></textarea></label>
-<label class="doc-card"><span>4. A spreadsheet can do some things this system can't yet, like a quick chart or a low-stock colour. What would Kawa's managers miss, and what would you build next?</span>
+<label class="doc-card"><span>4. A spreadsheet can do some things this system can't yet, like a quick chart or a low-stock colour. What would Kahawa's managers miss, and what would you build next?</span>
 <textarea data-doc-title="Debrief 4 - What the Spreadsheet Did Better"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Amani's bank asks whether Kawa's stock records are safe enough to support a loan for a fourth café. Write 3–4 sentences in plain business language, no acronyms, covering who can change the data, how it's protected from mistakes, and how quickly it can be recovered.</p></div>
+<div class="info-card"><p>Joy's bank asks whether Kahawa's stock records are safe enough to support a loan for a fourth café. Write 3–4 sentences in plain business language, no acronyms, covering who can change the data, how it's protected from mistakes, and how quickly it can be recovered.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -539,7 +539,7 @@ aws dynamodb scan --table-name kawa-inventory --return-consumed-capacity TOTAL \
 <div class="architecture-card">
 <pre>
 Lab 1: [Investors] → [S3 static website] (public GetObject only) · [Budget alert]
-Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory, PITR on]
+Lab 2: [Managers] → (KahawaManagerInventoryPolicy) → [DynamoDB: kahawa-inventory, PITR on]
                                                          │ export / import
                                                          ▼
                                                    [S3: private backup bucket]
@@ -553,17 +553,17 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Recommendation to Amani</h2></div>
-<p class="hero-text">Write the summary you'd send Amani: what you built, how managers will use it, what's protected and how, how long recovery took in your drill, and what it costs.</p>
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Recommendation to Joy</h2></div>
+<p class="hero-text">Write the summary you'd send Joy: what you built, how managers will use it, what's protected and how, how long recovery took in your drill, and what it costs.</p>
 <div class="info-card"><p><strong>Honest note to include:</strong> managers still need an easy app (they won't use CloudShell), and backups to S3 are still manual. Say what you'd build next and roughly what it would take.</p></div>
-<label class="doc-card"><span>Your recommendation to Amani</span>
+<label class="doc-card"><span>Your recommendation to Joy</span>
 <textarea data-doc-title="Consultant Summary - Recommendation"></textarea></label>
 </section>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Restore With PITR Instead</h2></div>
 <div class="info-card">
-<p>Before deleting anything, try the other recovery path on <code>kawa-inventory-restored</code> (after turning on its PITR and waiting a few minutes): change a quantity, then <strong>Backups → Restore to point in time</strong> to a time before the change, into a new table called <code>kawa-inventory-pitr</code>. Compare the steps and time with Block 8. Which would you use for "someone made a mistake an hour ago", and which for "we need a copy kept for seven years"?</p>
+<p>Before deleting anything, try the other recovery path on <code>kahawa-inventory-restored</code> (after turning on its PITR and waiting a few minutes): change a quantity, then <strong>Backups → Restore to point in time</strong> to a time before the change, into a new table called <code>kahawa-inventory-pitr</code>. Compare the steps and time with Block 8. Which would you use for "someone made a mistake an hour ago", and which for "we need a copy kept for seven years"?</p>
 </div>
 </section>
 
@@ -573,7 +573,7 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
 <p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner (CLF-C02)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="lab-2">
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Kawa Coffee needs to store inventory items that are each looked up by a unique item ID, with single-digit millisecond reads and no database servers to manage. Which service fits best?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Kahawa needs to store inventory items that are each looked up by a unique item ID, with single-digit millisecond reads and no database servers to manage. Which service fits best?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Amazon S3 Glacier</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Amazon RDS for MySQL</span></button>
@@ -603,7 +603,7 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
 <div class="quiz-explain" hidden><strong>Answer: D.</strong> Scan reads the whole table and filters afterwards, so you pay for every item read. Query goes straight to the matching partition key.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A bad bulk update corrupted Kawa's table 10 minutes ago. Which feature restores the table to the state it was in before the update?</p>
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A bad bulk update corrupted Kahawa's table 10 minutes ago. Which feature restores the table to the state it was in before the update?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Time to Live (TTL)</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Global tables</span></button>
@@ -613,7 +613,7 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
 <div class="quiz-explain" hidden><strong>Answer: C.</strong> PITR keeps continuous backups for up to 35 days and restores to any second in that window, into a new table.</div>
 </div>
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> The store manager should be able to read and update only the kawa-inventory table, nothing else. What is the best way to grant this?</p>
+<p class="quiz-stem"><span class="quiz-num">Q5</span> The store manager should be able to read and update only the kahawa-inventory table, nothing else. What is the best way to grant this?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Make the table public</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Attach AmazonDynamoDBFullAccess to the manager</span></button>
@@ -639,12 +639,12 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
 <ol>
-<li>DynamoDB → delete <code>kawa-inventory-restored</code> (and <code>kawa-inventory-pitr</code> if you did the stretch goal). Untick the backup option.</li>
+<li>DynamoDB → delete <code>kahawa-inventory-restored</code> (and <code>kahawa-inventory-pitr</code> if you did the stretch goal). Untick the backup option.</li>
 <li>DynamoDB → <strong>Backups</strong> → delete any on-demand backups you created</li>
-<li>S3 → <code>kawa-inventory-backups-yourname</code> → <strong>Empty</strong> → <strong>Delete</strong></li>
-<li>IAM → Policies → <code>KawaManagerInventoryPolicy</code> → <strong>Delete</strong></li>
+<li>S3 → <code>kahawa-inventory-backups-yourname</code> → <strong>Empty</strong> → <strong>Delete</strong></li>
+<li>IAM → Policies → <code>KahawaManagerInventoryPolicy</code> → <strong>Delete</strong></li>
 </ol>
-<div class="success-card">✅ Check: <code>aws dynamodb list-tables</code> shows no Kawa tables and the backup bucket is gone.</div>
+<div class="success-card">✅ Check: <code>aws dynamodb list-tables</code> shows no Kahawa tables and the backup bucket is gone.</div>
 </section>
 
 <section class="lab-detail-section">
@@ -672,6 +672,7 @@ Lab 2: [Managers] → (KawaManagerInventoryPolicy) → [DynamoDB: kawa-inventory
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

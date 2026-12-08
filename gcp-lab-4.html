@@ -113,7 +113,7 @@
 <div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
 <div class="checklist">
 <label><input type="checkbox"><span>Your <code>upepo-labs</code> Google Cloud project. (No billing account? The <strong>BigQuery sandbox</strong> lets you do this whole lab without one; tables then expire after 60 days.)</span></label>
-<label><input type="checkbox"><span>The survey data (you'll download it in Cloud Shell). For reference: <a class="download-link" href="assets/labs/gcp/maji-bora-household-survey.csv" download>maji-bora-household-survey.csv</a></span></label>
+<label><input type="checkbox"><span>The survey data (you'll download it in Cloud Shell). For reference: <a class="download-link" href="assets/labs/gcp/kisima-household-survey.csv" download>kisima-household-survey.csv</a></span></label>
 <label><input type="checkbox"><span>Optional: open the CSV in a spreadsheet and scroll through it. Can you spot what's wrong? (There are at least three problems.)</span></label>
 <label><input type="checkbox"><span>A way to take screenshots</span></label>
 </div>
@@ -138,8 +138,8 @@
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>"Three Reports, Three Answers"</h2></div>
 <div class="scenario-card">
-<p>Maji Bora Trust drills boreholes in Kitui County, Kenya. This year they ran a pilot survey of 300 households across four wards: Mutomo, Ikutha, Kanziko and Athi. Four enumerators visited homes and recorded where each household gets its water, how far away it is, what it costs, and whether a child had diarrhoea in the last month.</p>
-<p>Three staff members analysed the same file in their own spreadsheets. One reported the average distance to water as 2.8 km. Another reported 727 km. A third said there were "about 16 wards". The board meets next week to decide where the next borehole goes, and the programme director, Dr. Esther Mwikali, has had enough.</p>
+<p>Kisima drills boreholes in Kitui County, Kenya. This year they ran a pilot survey of 300 households across four wards: Mutomo, Ikutha, Kanziko and Athi. Four enumerators visited homes and recorded where each household gets its water, how far away it is, what it costs, and whether a child had diarrhoea in the last month.</p>
+<p>Three staff members analysed the same file in their own spreadsheets. One reported the average distance to water as 2.8 km. Another reported 727 km. A third said there were "about 16 wards". The board meets next week to decide where the next borehole goes, and the programme director, Dr. Esther Lane, has had enough.</p>
 <p><em>"I need one version of the truth, and I need to see how we got it. Next year we survey 30,000 households in three counties, so whatever we build has to scale. And I can't explain a cloud bill to our donors."</em></p>
 </div>
 </section>
@@ -188,7 +188,7 @@
 <div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
 <div class="architecture-card">
 <pre>
-maji-bora-household-survey.csv ── bq load ──▶ Dataset: maji_survey  (location US)
+kisima-household-survey.csv ── bq load ──▶ Dataset: maji_survey  (location US)
                                                  │
                                                  ├── households_raw     (table: exactly as received, never edited)
                                                  │        │
@@ -233,15 +233,15 @@ maji-bora-household-survey.csv ── bq load ──▶ Dataset: maji_survey  (l
 <div class="info-card">
 <strong>Do (in Cloud Shell)</strong>
 <pre>mkdir -p ~/maji && cd ~/maji
-curl -fsS -O https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/maji-bora-household-survey.csv
-head -3 maji-bora-household-survey.csv
-wc -l maji-bora-household-survey.csv      # 301 = 1 header + 300 households
+curl -fsS -O https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/kisima-household-survey.csv
+head -3 kisima-household-survey.csv
+wc -l kisima-household-survey.csv      # 301 = 1 header + 300 households
 
 bq --location=US mk --dataset \
-  --description="Maji Bora pilot household water survey" maji_survey
+  --description="Kisima pilot household water survey" maji_survey
 
 bq load --autodetect --source_format=CSV \
-  maji_survey.households_raw maji-bora-household-survey.csv
+  maji_survey.households_raw kisima-household-survey.csv
 
 bq show --schema --format=prettyjson maji_survey.households_raw</pre>
 </div>
@@ -350,24 +350,24 @@ FROM maji_survey.households_raw;</pre>
 FROM maji_survey.households_raw
 GROUP BY enumerator
 ORDER BY enumerator;</pre>
-<p>Three enumerators average about 2.8, with a maximum of 6.5. <strong>E04 Mutua</strong> averages 2,718.75 with values up to 6,300. Esther phones Mutua: his survey app was set to <em>metres</em>.</p>
+<p>Three enumerators average about 2.8, with a maximum of 6.5. <strong>E04 Dan</strong> averages 2,718.75 with values up to 6,300. Esther phones Dan: his survey app was set to <em>metres</em>.</p>
 <p>The average isn't wrong because of a typo. It's wrong because one quarter of the rows use a different <strong>unit</strong>. Averages hide this; grouping reveals it.</p>
 </div>
 <div class="info-card">
 <strong>Do: fix it in the query</strong>
 <pre>SELECT ROUND(AVG(
   CASE
-    WHEN enumerator = 'E04 Mutua' THEN distance_to_source / 1000  -- metres → km
+    WHEN enumerator = 'E04 Dan' THEN distance_to_source / 1000  -- metres → km
     ELSE distance_to_source
   END), 2) AS avg_distance_km
 FROM maji_survey.households_raw;</pre>
 </div>
-<div class="success-card">✅ Check: The corrected average is 2.77 km. That's the "2.8 km" one staff member reported, probably by deleting Mutua's rows without telling anyone.</div>
+<div class="success-card">✅ Check: The corrected average is 2.77 km. That's the "2.8 km" one staff member reported, probably by deleting Dan's rows without telling anyone.</div>
 <div class="evidence-section">
 <h3>📍 Checkpoint 5</h3>
 <label class="upload-card"><span>📸 Screenshot: the per-enumerator table showing E04's metres</span>
 <input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="Enumerator distances"></label>
-<label class="doc-card"><span>✍️ In your own words: deleting Mutua's 80 rows also gives "2.8 km". Why is converting them better than deleting them? Who would be missing from the board's analysis?</span>
+<label class="doc-card"><span>✍️ In your own words: deleting Dan's 80 rows also gives "2.8 km". Why is converting them better than deleting them? Who would be missing from the board's analysis?</span>
 <textarea data-doc-title="Block 4 - Debug: Mixed Units"></textarea></label>
 </div>
 </section>
@@ -422,7 +422,7 @@ SELECT
   household_size,
   main_source,
   main_source IN ('River', 'Unprotected well')            AS unsafe_source,
-  CASE WHEN enumerator = 'E04 Mutua'
+  CASE WHEN enumerator = 'E04 Dan'
        THEN distance_to_source / 1000
        ELSE distance_to_source END                        AS distance_km,
   minutes_to_collect,
@@ -564,7 +564,7 @@ LIMIT 5;</pre>
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
-<div class="info-card"><p>Write 3–4 sentences for Maji Bora's board: why the three staff reports disagreed, and why the new numbers can be trusted. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<div class="info-card"><p>Write 3–4 sentences for Kisima's board: why the three staff reports disagreed, and why the new numbers can be trusted. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
 <label class="doc-card"><span>Your executive brief</span>
 <textarea data-doc-title="Executive Brief"></textarea></label>
 </section>
@@ -613,7 +613,7 @@ GROUP BY ward ORDER BY est_monthly_kes DESC;</pre>
 <p class="hero-text">Five questions in the style of <strong>Google Cloud Digital Leader / Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
 <div class="quiz" data-quiz="gcp-lab-4">
 <div class="quiz-q" data-answer="C">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Maji Bora wants one shared, serverless place to run SQL over the survey and future surveys, without managing a database server. Which service fits best?</p>
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Kisima wants one shared, serverless place to run SQL over the survey and future surveys, without managing a database server. Which service fits best?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud SQL</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Memorystore</span></button>
@@ -633,7 +633,7 @@ GROUP BY ward ORDER BY est_monthly_kes DESC;</pre>
 <div class="quiz-explain" hidden><strong>Answer: A.</strong> BigQuery is columnar and bills on-demand queries by the columns scanned. LIMIT doesn't reduce the data read on an unclustered table.</div>
 </div>
 <div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Before running an expensive query, Dr. Mwikali's analyst wants to know how much data it will process. What should they use?</p>
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Before running an expensive query, Dr. Lane's analyst wants to know how much data it will process. What should they use?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Cloud Monitoring uptime checks</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A dry run (the query validator's estimate)</span></button>
@@ -643,7 +643,7 @@ GROUP BY ward ORDER BY est_monthly_kes DESC;</pre>
 <div class="quiz-explain" hidden><strong>Answer: B.</strong> A dry run validates the query and reports the bytes it would process, at no cost.</div>
 </div>
 <div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> Three staff calculated the same figures differently. How does Maji Bora make sure everyone uses one cleaned definition of the data?</p>
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Three staff calculated the same figures differently. How does Kisima make sure everyone uses one cleaned definition of the data?</p>
 <div class="quiz-options">
 <button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Save the cleaning logic as a BigQuery view that everyone queries</span></button>
 <button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Email a spreadsheet to each staff member</span></button>
@@ -712,6 +712,7 @@ GROUP BY ward ORDER BY est_monthly_kes DESC;</pre>
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

@@ -1,6 +1,6 @@
 # Refunds and the router deposit
 
-Mtandao Fibre charges a one-off router deposit of KES 3,500 when your connection is installed. The router stays the property of Mtandao Fibre.
+Mtandao charges a one-off router deposit of KES 3,500 when your connection is installed. The router stays the property of Mtandao.
 
 If you cancel within the first 14 days after installation, you get a full refund of your first month's subscription and of the router deposit, as long as you return the router undamaged to any Mtandao shop.
 

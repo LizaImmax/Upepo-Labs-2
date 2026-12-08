@@ -1,7 +1,7 @@
 {
   "name": "safiri-pings",
   "version": "1.0.0",
-  "description": "Safiri Freight truck-ping processor (Upepo Labs GCP Lab 6 training function)",
+  "description": "Safiri truck-ping processor (Upepo Labs GCP Lab 6 training function)",
   "main": "index.js",
   "dependencies": {
     "@google-cloud/functions-framework": "^3.4.0"

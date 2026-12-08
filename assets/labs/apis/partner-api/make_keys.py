@@ -1,5 +1,5 @@
 """Creates one API key per client. Prints each key ONCE and stores only its SHA-256 hash.
-Usage: python make_keys.py chakula-mobile duka-connect"""
+Usage: python make_keys.py chakula-mobile karamu"""
 import hashlib, json, secrets, sys
 
 keys = {}

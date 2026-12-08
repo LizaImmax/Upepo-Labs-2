@@ -1,12 +1,12 @@
 # Disaster Recovery Runbook
-## Kawa Coffee — Online Ordering System
+## Kahawa — Online Ordering System
 ### Document Reference: DR-2026-001
 
 ---
 
 **Prepared by:** ___________________________
 **Date:** ___________________________
-**System covered:** Kawa Coffee Online Ordering (kawa-orders-db + web tier)
+**System covered:** Kahawa Online Ordering (kahawa-orders-db + web tier)
 **Lab completed via:** Upepo Labs — Lab 10: The Disaster Recovery Wake-Up Call
 
 ---
@@ -29,7 +29,7 @@ _______________________________________________
 ## SECTION 2: Recovery Objectives
 
 Two numbers define every disaster recovery plan. Fill these in based on what
-Kawa Coffee's business can actually tolerate — not the smallest number
+Kahawa's business can actually tolerate — not the smallest number
 technically possible.
 
 **RTO (Recovery Time Objective)**
@@ -168,8 +168,8 @@ _______________________________________________
 _______________________________________________
 
 **The cost of doing nothing:**
-In Lab 4, Pamoja Foundation's single EC2 instance was a "single point of
-failure" — one component whose failure meant total outage. Kawa Coffee's
+In Lab 4, Pamoja's single EC2 instance was a "single point of
+failure" — one component whose failure meant total outage. Kahawa's
 single-AZ database was the exact same pattern, just a different service.
 State in one sentence why "it hasn't failed yet" is not evidence that a
 single point of failure is safe to leave unaddressed:
@@ -212,7 +212,7 @@ that you used a service, but why.
 _______________________________________________
 _______________________________________________
 
-**What would you do differently if Kawa Coffee had 50 locations instead of 8:**
+**What would you do differently if Kahawa had 50 locations instead of 8:**
 _______________________________________________
 _______________________________________________
 

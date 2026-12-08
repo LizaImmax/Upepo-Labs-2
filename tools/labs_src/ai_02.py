@@ -21,7 +21,7 @@ ollama serve &gt; /tmp/ollama.log 2&gt;&amp;1 &amp;     # only if it isn't alrea
 ollama pull llama3.2:3b          # the chat model, about 2 GB
 ollama pull nomic-embed-text     # the embedding model, about 270 MB
 ollama list</pre>
-<p>Then download the assistant and Mtandao Fibre's policies:</p>
+<p>Then download the assistant and Mtandao's policies:</p>
 <pre>mkdir -p ~/mtandao/policies &amp;&amp; cd ~/mtandao
 for f in rag.py eval.py eval.json; do curl -fsSLO """ + BASE + """/$f; done
 for f in refunds installation outages packages moving payments; do
@@ -33,9 +33,9 @@ ls policies</pre>
  "A large language model writes the most likely next words based on the text it was trained on. It has never seen your company's policies, but it will still produce a confident, fluent answer about them. These invented answers are called <strong>hallucinations</strong>, and in customer support they're dangerous: a customer who's promised a refund that doesn't exist is now an angry customer with a screenshot.",
  "<strong>Retrieval-augmented generation (RAG)</strong> is the standard fix. Before the model answers, a search step finds the passages of your own documents that match the question and puts them in the prompt, with instructions to answer only from them. The search uses <strong>embeddings</strong>: lists of numbers that capture meaning, so \"get my money back\" finds a passage about refunds even without the word \"refund\".",
 ]),
-"scenario": ("Mtandao Fibre's Embarrassing Demo", [
- "Mtandao Fibre sells home fibre internet in Nairobi and Mombasa. Its contact centre answers 2,000 WhatsApp questions a week, and most are about the same six policies.",
- "A vendor demonstrated a chatbot to the board. Asked about refunds, it said customers could cancel within 30 days for a full refund. The real policy says 14 days. The head of customer experience, Grace Mutua, stopped the project that afternoon.",
+"scenario": ("Mtandao's Embarrassing Demo", [
+ "Mtandao sells home fibre internet in Nairobi and Mombasa. Its contact centre answers 2,000 WhatsApp questions a week, and most are about the same six policies.",
+ "A vendor demonstrated a chatbot to the board. Asked about refunds, it said customers could cancel within 30 days for a full refund. The real policy says 14 days. The head of customer experience, Grace, stopped the project that afternoon.",
  "Grace's request: <em>\"I'll only consider this again if every answer comes from our policies, shows which policy it came from, and says 'I don't know' instead of guessing. And I want a test I can rerun every time we change a policy.\"</em>",
 ]),
 "mission": ("Ground It, Cite It, Test It", "Show the bare model inventing a policy, build a searchable index of Mtandao's six policies with embeddings, fix the chunking that cuts the refund rule in half, generate answers that cite their sources, make the assistant refuse when nothing relevant is found, and score it with an evaluation set of answerable and unanswerable questions."),
@@ -91,11 +91,11 @@ ls policies</pre>
  "do": """<ol>
 <li>Ask the model directly, with no documents:</li>
 </ol>
-<pre>ollama run llama3.2:3b "What is Mtandao Fibre's refund policy for the router deposit? Answer in two sentences."</pre>
+<pre>ollama run llama3.2:3b "What is Mtandao's refund policy for the router deposit? Answer in two sentences."</pre>
 <ol start="2">
 <li>Ask the same question twice more and compare the answers.</li>
 </ol>""",
- "expected": "<pre>Mtandao Fibre offers a full refund of the router deposit if the router is returned in good condition within 30 days of cancellation. Refunds are typically processed within 14 business days.</pre>",
+ "expected": "<pre>Mtandao offers a full refund of the router deposit if the router is returned in good condition within 30 days of cancellation. Refunds are typically processed within 14 business days.</pre>",
  "check": "The model gives a confident answer with details (days, amounts) that it couldn't possibly know. Some runs may admit it doesn't know; note how the answers vary.",
  "evidence": [("doc", "Block 1 - The invented answer", "Paste one answer. Which details are invented, and why would a customer believe them?")]},
 {"title": "Build the Index", "short": "Ingest",

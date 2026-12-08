@@ -26,10 +26,10 @@ ls</pre>
  "A <strong>classifier</strong> learns to put things into categories from examples someone has already labelled. Show it hundreds of messages a receptionist marked <em>urgent</em>, <em>routine</em> or <em>admin</em>, and it learns which words and phrases go with each. This is <strong>supervised learning</strong>, the most common kind of machine learning in business.",
  "Large language models are powerful, but for a narrow, repetitive decision a small classifier is often the better tool: it runs instantly on a laptop, costs nothing per message, keeps patient data on the clinic's own machine, and can be measured exactly. The hard parts are the same either way: clean data, honest measurement, and deciding what kind of mistake you can live with.",
 ]),
-"scenario": ("Afya Bora's Three-Hour Delay", [
- "Afya Bora is a busy outpatient clinic in Kisumu. Patients send WhatsApp messages to book appointments, ask about bills and, sometimes, describe emergencies. Two receptionists read about 400 messages a day, oldest first.",
- "Last month a mother wrote at 07:40 that her baby was very hot and wouldn't feed. The message was answered at 10:50. The baby recovered, but the clinic's medical director, Dr. Rehema Atieno, was shaken.",
- "Dr. Atieno's request: <em>\"I'm not asking a computer to diagnose anyone. I want urgent-sounding messages moved to the top so a nurse sees them first. It must almost never miss an urgent one, and I need to understand how often it's wrong.\"</em>",
+"scenario": ("Afya's Three-Hour Delay", [
+ "Afya is a busy outpatient clinic in Kisumu. Patients send WhatsApp messages to book appointments, ask about bills and, sometimes, describe emergencies. Two receptionists read about 400 messages a day, oldest first.",
+ "Last month a mother wrote at 07:40 that her baby was very hot and wouldn't feed. The message was answered at 10:50. The baby recovered, but the clinic's medical director, Dr. Clara Hale, was shaken.",
+ "Dr. Hale's request: <em>\"I'm not asking a computer to diagnose anyone. I want urgent-sounding messages moved to the top so a nurse sees them first. It must almost never miss an urgent one, and I need to understand how often it's wrong.\"</em>",
 ]),
 "mission": ("Train, Measure, Tune for Safety", "Explore three weeks of labelled clinic messages, fix the messy labels and duplicate messages that spoil the first model, show why accuracy is the wrong score, train a classifier, then tune it with class weights, a lower urgent threshold and a red-flag word list so it catches almost every urgent message, and package it as a triage tool."),
 "decide": [
@@ -77,7 +77,7 @@ ls</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> for one narrow, high-volume decision, start small and measurable. You'll combine a classifier with a few rules, which together beat either alone.</p></div>""",
- "Explain to Dr. Atieno, without jargon, what \"training a model\" means and why you'll test it on messages it hasn't seen."),
+ "Explain to Dr. Hale, without jargon, what \"training a model\" means and why you'll test it on messages it hasn't seen."),
 "blocks": [
 {"title": "Explore the Inbox", "short": "Explore",
  "why": "Before training anything, look at the data. You'll see how messages are written (English, Swahili, greetings, names), when they arrive, and roughly what the labels look like.",
@@ -127,7 +127,7 @@ python clean.py</pre>
 <pre>python train.py clean.csv</pre>""",
  "expected": "<pre>Always guesses: routine\nAccuracy:      0.51\nUrgent recall: 0.00\n\n      urgent       1.00      0.83      0.91        30\n    accuracy                           0.96       140\nRows = true label, columns = predicted: ['urgent', 'routine', 'admin']\n[[25  4  1]\n [ 0 72  0]\n [ 0  0 38]]\nUrgent messages the model missed (5):\n - He was in a boda boda accident and his leg looks bent\n - Mum not making sense since lunch, keeps falling asleep\n - I think I am having a miscarriage\n - …</pre>",
  "check": "The model is 96% accurate, but urgent recall is 0.83: it missed 5 of the 30 urgent test messages.",
- "manager": "Dr. Atieno hears \"96% accurate\" and is pleased. Show her the five missed messages. Accuracy counts a missed emergency the same as a mislabelled billing question; she cares about the first far more.",
+ "manager": "Dr. Hale hears \"96% accurate\" and is pleased. Show her the five missed messages. Accuracy counts a missed emergency the same as a mislabelled billing question; she cares about the first far more.",
  "evidence": [("doc", "Block 3 - Beyond accuracy", "Explain, using the confusion matrix, why 96% accuracy isn't good enough for this clinic."), ("shot", "block-3", "the classification report and the list of missed urgent messages")]},
 {"title": "Make Urgent Messages Count More", "short": "Weights",
  "why": "Urgent messages are only about a fifth of the data, so the model learns less from them. <code>class_weight=\"balanced\"</code> makes each urgent example count more during training, pushing the model to take them seriously.",
@@ -146,8 +146,8 @@ python clean.py</pre>
 <pre>python threshold.py</pre>""",
  "expected": "<pre>threshold  urgent recall  flagged as urgent\n   0.5         0.92            83\n   0.4         0.97            88\n   0.3         0.98            98\n   0.2         0.99            148\n   0.15        1.00            209\n   0.1         1.00            329\n\nOn the test set with threshold 0.3:\n  urgent caught: 29 of 30\n  false alarms:  1 of 110 non-urgent messages\n  still missed: I think I am having a miscarriage</pre>",
  "check": "At 0.3 the model catches 29 of 30 urgent test messages with a single false alarm.",
- "manager": "This is a decision for Dr. Atieno, not for you: going from 0.3 to 0.15 catches slightly more, but flags twice as many messages and the nurses start ignoring the flag. Show her the table and let her choose.",
- "evidence": [("doc", "Block 5 - Choosing the threshold", "Which threshold would you recommend to Dr. Atieno, and what is the cost of going lower?")]},
+ "manager": "This is a decision for Dr. Hale, not for you: going from 0.3 to 0.15 catches slightly more, but flags twice as many messages and the nurses start ignoring the flag. Show her the table and let her choose.",
+ "evidence": [("doc", "Block 5 - Choosing the threshold", "Which threshold would you recommend to Dr. Hale, and what is the cost of going lower?")]},
 {"title": "Add a Safety Net and Package the Tool", "short": "Triage tool",
  "why": "No model is perfect, so add a short list of red-flag phrases that always mean urgent, whatever the model says. Rules catch the rare cases the model has never seen; the model catches the countless phrasings rules would miss.",
  "do": """<ol>
@@ -174,13 +174,13 @@ python clean.py</pre>
  "Why was the threshold chosen on training data and not on the test set?",
  "What could make the model get worse over time, and how would the clinic notice?",
 ],
-"brief": "Explain to Dr. Atieno, in four or five sentences, what the tool does, how often it misses urgent messages and raises false alarms, what still depends on staff, and how it should be monitored.",
+"brief": "Explain to Dr. Hale, in four or five sentences, what the tool does, how often it misses urgent messages and raises false alarms, what still depends on staff, and how it should be monitored.",
 "arch_so_far": """ messages.csv → clean.py → clean.csv (560 messages, 3 labels)
  train.py --balanced → triage-model.joblib (TF-IDF + logistic regression)
  threshold.py → P(urgent) ≥ 0.3: 29/30 urgent caught, 1 false alarm on the test set
  triage.py → red-flag words OR threshold → URGENT, otherwise routine / admin""",
 "learned": "You learned how supervised text classification works, how to find and fix inconsistent labels and duplicate rows, why accuracy misleads with rare categories, how to read precision, recall and a confusion matrix, how class weights and thresholds trade false alarms for fewer misses, and why rules and human review still matter.",
-"write_before": ("Your Consultant Summary", "Summarise for Dr. Atieno what you built, the numbers that describe how well it works, the choice she must make about the threshold, and how to keep it safe over time.", "the training data is three weeks of messages labelled by receptionists, not clinicians; before relying on it, a nurse should review the labels and the model should be retested on new months."),
+"write_before": ("Your Consultant Summary", "Summarise for Dr. Hale what you built, the numbers that describe how well it works, the choice she must make about the threshold, and how to keep it safe over time.", "the training data is three weeks of messages labelled by receptionists, not clinicians; before relying on it, a nurse should review the labels and the model should be retested on new months."),
 "stretch": ("Try a Different Model", "<p>In <code>train.py</code>, replace <code>LogisticRegression(...)</code> with <code>LinearSVC(class_weight=\"balanced\")</code> from <code>sklearn.svm</code>, or <code>MultinomialNB()</code> from <code>sklearn.naive_bayes</code>, and compare the urgent row. Which is better here, and why might you still prefer logistic regression for this clinic? (Hint: <code>threshold.py</code> needs probabilities.)</p>"),
 "cleanup": (["Leave the virtual environment: <code>deactivate</code>", "Delete the folder if you're finished: <code>rm -rf ~/afya</code>", "If you used a Codespace, stop it"], "Nothing to check: no cloud resources were created.", "Keep <code>train.py</code> and <code>threshold.py</code>: the same pattern works for any text-sorting problem."),
 "next": ("AI Lab 2: The Support Assistant That Must Not Make Things Up", "An internet provider wants a chatbot for its policies, but a demo invented a refund rule. You'll build a retrieval-augmented assistant with a free local model that cites its sources and refuses when it doesn't know.", "ai-lab-2.html", "Continue to AI Lab 2 →"),

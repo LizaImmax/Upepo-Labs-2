@@ -142,10 +142,10 @@ az group create --name $RG --location $LOC --tags client=uzima-hospital</pre>
 <section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Two Sites, One Problem</h2></div>
 <div class="scenario-card">
-<p>Uzima Hospital Group runs a 200-bed hospital in Eldoret and a new outpatient clinic in Kitale, about 70 km away. The patient-records system runs on Azure: a small web portal and a records server behind it.</p>
+<p>Uzima runs a 200-bed hospital in Eldoret and a new outpatient clinic in Kitale, about 70 km away. The patient-records system runs on Azure: a small web portal and a records server behind it.</p>
 <p>A security consultant hired by their insurer ran a scan last month. The records server answered from places it should never be reachable. Everything had been built in one big network with "allow all" rules, because "it was easier to get working".</p>
 <p>Meanwhile the Kitale clinic, set up later by a different contractor in its own Azure network, can't reach the hospital's portal at all, so staff photograph paper forms and send them on WhatsApp.</p>
-<p>The ICT manager, Faith Chebet, puts it plainly: <em>"Kitale staff need the portal. Nobody outside the hospital's own servers should ever touch the records server directly. And next time the insurer asks, I want proof, not a promise."</em></p>
+<p>The ICT manager, Faith, puts it plainly: <em>"Kitale staff need the portal. Nobody outside the hospital's own servers should ever touch the records server directly. And next time the insurer asks, I want proof, not a promise."</em></p>
 <p>You are the cloud consultant. Let's get to work.</p>
 </div>
 </section>
@@ -673,65 +673,7 @@ Azure Lab 6: [vnet-kitale] ⇄ peering ⇄ [vnet-eldoret]
 </div>
 </section>
 
-<!-- exam:start -->
-<section class="lab-detail-section exam-practice" id="exam-practice">
-<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
-<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
-<div class="quiz" data-quiz="azure-lab-6">
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q1</span> Uzima's Kitale clinic VNet (10.20.0.0/16) must reach a records server in the Eldoret VNet (10.10.0.0/16) over Microsoft's network, privately. What should you configure?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A public IP on the records server</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>VNet peering between the two virtual networks</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A route table sending traffic to the internet</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>An Azure Load Balancer in each VNet</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> VNet peering connects two virtual networks over the Azure backbone so resources reach each other by private IP.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q2</span> A new VNet for a third clinic is planned with the address space 10.10.0.0/16. Peering it to the Eldoret VNet fails. Why?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>VNets in the same region can't be peered</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The address spaces overlap, and peered VNets must have unique ranges</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Peering only works between subscriptions</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Peering needs a VPN gateway first</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> Peering requires non-overlapping address spaces, so plan IP ranges for every site before building.</div>
-</div>
-<div class="quiz-q" data-answer="D">
-<p class="quiz-stem"><span class="quiz-num">Q3</span> Only the web subnet (10.10.1.0/24) may reach the records API on port 8080. Where is this best enforced?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A resource lock on the VM</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Advisor</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>An Azure DNS zone</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A network security group on the data subnet with an allow rule from 10.10.1.0/24 on 8080 and a lower-priority deny</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: D.</strong> NSG rules are processed in priority order. A specific allow followed by a broader deny implements least-privilege network access.</div>
-</div>
-<div class="quiz-q" data-answer="A">
-<p class="quiz-stem"><span class="quiz-num">Q4</span> A connection is blocked and you need to know which NSG rule is responsible. Which tool answers that most directly?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Network Watcher IP flow verify</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Policy compliance</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Cost Management</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The VM's boot diagnostics</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: A.</strong> IP flow verify tests a specific packet against the effective NSG rules and returns Allow or Deny with the rule name.</div>
-</div>
-<div class="quiz-q" data-answer="B">
-<p class="quiz-stem"><span class="quiz-num">Q5</span> An NSG rule with priority 100 allows traffic, and another with priority 4000 denies the same traffic. What happens?</p>
-<div class="quiz-options">
-<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Both rules are ignored</span></button>
-<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The traffic is allowed, because lower numbers are evaluated first and processing stops at the first match</span></button>
-<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure picks a rule at random</span></button>
-<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The deny wins because deny rules always win</span></button>
-</div>
-<div class="quiz-explain" hidden><strong>Answer: B.</strong> NSG rules are evaluated from lowest to highest priority number; the first matching rule decides.</div>
-</div>
-<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
-</div>
-</section>
-<!-- exam:end -->
+<!-- exam:start --><!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
@@ -777,6 +719,7 @@ Azure Lab 6: [vnet-kitale] ⇄ peering ⇄ [vnet-eldoret]
         <a href="pathways.html">Pathways</a>
         <a href="pricing.html">Pricing</a>
         <a href="teams.html">Teams</a>
+        <a href="showcase.html">Showcase</a>
         <a href="about.html">About</a>
         <a href="github.html">Set up GitHub</a>
         <a href="notify.html">Coming soon</a>

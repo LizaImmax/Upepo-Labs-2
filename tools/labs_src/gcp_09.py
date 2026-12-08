@@ -1,4 +1,4 @@
-BASE = "https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/boda-go"
+BASE = "https://upepo-labs-2.immaxliza.workers.dev/assets/labs/gcp/pikipiki"
 LAB = {
 "provider": "gcp", "num": 9,
 "title": "The Ride-Hailing App on Kubernetes",
@@ -10,7 +10,7 @@ LAB = {
 "builds_on": "GCP Lab 3 (containers on Cloud Run) and GCP Lab 8 (instance groups behind a load balancer). Kubernetes combines both ideas: containers, kept running and load balanced by a controller.",
 "prep": [
  "Your Google Cloud project with billing enabled, and Cloud Shell (it has <code>kubectl</code> installed)",
- f'The Boda Go manifests (you\'ll download them in Block 2). For reference: <a class="download-link" href="assets/labs/gcp/boda-go/boda-api.yaml" download>boda-api.yaml</a>, <a class="download-link" href="assets/labs/gcp/boda-go/boda-api-v2.yaml" download>boda-api-v2.yaml</a>',
+ f'The Pikipiki manifests (you\'ll download them in Block 2). For reference: <a class="download-link" href="assets/labs/gcp/pikipiki/boda-api.yaml" download>boda-api.yaml</a>, <a class="download-link" href="assets/labs/gcp/pikipiki/boda-api-v2.yaml" download>boda-api-v2.yaml</a>',
  "About 2 hours. Creating the cluster takes 5–10 minutes",
  "A way to take screenshots",
 ],
@@ -24,11 +24,11 @@ gcloud config set compute/region $REGION</pre>
  "You describe what you want in a file: \"three copies of version 1, reachable on port 80\". Kubernetes compares that with reality and continuously fixes the difference. <strong>GKE Autopilot</strong> is Google's managed Kubernetes where you don't manage the servers (nodes) at all: you describe your pods and pay for what they request.",
 ]),
 "scenario": ("Rush Hour in Kampala", [
- "Boda Go matches passengers with motorbike taxis (bodabodas) in Kampala and Entebbe. At 6pm, thousands of people leaving work request rides at once, and the matching API has to answer within a second, or riders go to a competitor.",
+ "Pikipiki matches passengers with motorbike taxis (bodabodas) in Kampala and Entebbe. At 6pm, thousands of people leaving work request rides at once, and the matching API has to answer within a second, or riders go to a competitor.",
  "Last Friday at 5:45pm, a developer deployed a new version straight over the old one on their single server. The new version had a configuration mistake and never started properly. Matching was down for 40 minutes, the busiest 40 minutes of the week, while the team worked out how to reinstall the old version.",
- "The head of engineering, Ronald Ssempala, wants three guarantees: <em>\"A bad release must never take the app down. Rolling back must take seconds, not 40 minutes. And when rush hour comes, we must grow without anyone being awake to do it.\"</em>",
+ "The head of engineering, Ronald, wants three guarantees: <em>\"A bad release must never take the app down. Rolling back must take seconds, not 40 minutes. And when rush hour comes, we must grow without anyone being awake to do it.\"</em>",
 ]),
-"mission": ("Declare, Roll Out, Catch, Roll Back, Scale", "Run Boda Go's matching API on a GKE Autopilot cluster from declarative manifests, update it with a zero-downtime rolling update, let a readiness probe stop a broken release before users see it, roll back with one command, and add a Horizontal Pod Autoscaler for rush hour."),
+"mission": ("Declare, Roll Out, Catch, Roll Back, Scale", "Run Pikipiki's matching API on a GKE Autopilot cluster from declarative manifests, update it with a zero-downtime rolling update, let a readiness probe stop a broken release before users see it, roll back with one command, and add a Horizontal Pod Autoscaler for rush hour."),
 "decide": [
  "Why describe the desired state in a file instead of running commands to change things?",
  "How can an app be updated while it's serving traffic, with no downtime?",
@@ -73,7 +73,7 @@ gcloud config set compute/region $REGION</pre>
 </tbody>
 </table>
 <div class="info-card"><p><strong>The key insight:</strong> Kubernetes is a loop that keeps comparing \"what you asked for\" with \"what's running\" and fixing the difference. Almost everything in this lab is that loop at work.</p></div>""",
- "Ronald asks why he can't just keep deploying the way they did on Friday, but more carefully. In two or three sentences, explain what the declarative approach gives Boda Go that \"more careful\" doesn't."),
+ "Ronald asks why he can't just keep deploying the way they did on Friday, but more carefully. In two or three sentences, explain what the declarative approach gives Pikipiki that \"more careful\" doesn't."),
 "blocks": [
 {"title": "Create an Autopilot Cluster", "short": "Cluster",
  "why": "Autopilot creates a regional cluster with its control plane managed by Google. There are no nodes to size: they appear when you deploy pods. This keeps the lab focused on the app, not the servers.",
@@ -197,7 +197,7 @@ Version: 1.0.0
  "check": "One new pod is stuck at 0/1 ready, the three old pods are still serving version 1, and the events show the probe checking port 8081, where nothing listens.",
  "extra": """<div class="info-card"><p>💡 <strong>This is the whole point.</strong> The broken pod never received traffic, and because <code>maxUnavailable</code> is 0, no working pod was removed. Riders never noticed. On Friday's single server, the same mistake was a 40-minute outage. If left alone, the rollout stops after 10 minutes with <code>ProgressDeadlineExceeded</code>, which a deployment pipeline would treat as a failed release.</p></div>""",
  "evidence": [("shot", "block-5", "the stuck 0/1 pod next to three healthy version 1 pods"),
-              ("doc", "Block 5 - Why Users Didn't Notice", "Explain to Ronald, in plain words, why this broken release didn't take Boda Go down.")]},
+              ("doc", "Block 5 - Why Users Didn't Notice", "Explain to Ronald, in plain words, why this broken release didn't take Pikipiki down.")]},
 {"title": "Roll Back in Seconds, Then Fix Forward", "short": "Rollback",
  "why": "Rolling back means returning the Deployment to its previous revision. It's one command, and it's fast because the old pods are still there. Then you fix the manifest and release version 2 properly.",
  "do": """<ol>
@@ -253,21 +253,21 @@ boda-api   Deployment/boda-api   cpu: 41%/30%   3         8         6          4
  ("Pod resource requests", "3–8 pods × 0.25 vCPU / 0.5 GiB, plus load generators, for about 2 hours", "≈ $0.20–0.50"),
  ("Service load balancer", "About 1.5 hours", "≈ $0.04"),
  ("<strong>Total</strong>", "", "<strong>≈ $0.30–0.80</strong>")],
- "note": "Autopilot bills for the CPU, memory and storage your pods request, plus a cluster management fee (around $0.10 an hour, with a monthly credit that covers one cluster). Boda Go's 40-minute rush-hour outage meant thousands of unmatched rides and riders trying a competitor's app, some for good.",
- "prompt": "Estimate a month for Boda Go: on average 6 pods of 0.5 vCPU and 1 GiB, rising to 15 at rush hour for 3 hours a day, plus one load balancer. Use the GKE pricing page or the pricing calculator."},
+ "note": "Autopilot bills for the CPU, memory and storage your pods request, plus a cluster management fee (around $0.10 an hour, with a monthly credit that covers one cluster). Pikipiki's 40-minute rush-hour outage meant thousands of unmatched rides and riders trying a competitor's app, some for good.",
+ "prompt": "Estimate a month for Pikipiki: on average 6 pods of 0.5 vCPU and 1 GiB, rising to 15 at rush hour for 3 hours a day, plus one load balancer. Use the GKE pricing page or the pricing calculator."},
 "debrief": [
  "Readiness probes decide whether a pod gets traffic. Liveness probes decide whether a pod gets restarted. What would go wrong if you used Friday's wrong port in a <em>liveness</em> probe instead?",
  "Ronald wants the manifests in Git and every release to go through review. Which Google Cloud service (or tool) would apply the files automatically after a merge?",
- "The HPA scales on CPU. Boda Go's real bottleneck at rush hour is the number of open ride requests. How could you scale on that instead?",
- "When would Boda Go be better served by Cloud Run (GCP Lab 3) than by GKE? When is GKE worth the extra complexity?",
+ "The HPA scales on CPU. Pikipiki's real bottleneck at rush hour is the number of open ride requests. How could you scale on that instead?",
+ "When would Pikipiki be better served by Cloud Run (GCP Lab 3) than by GKE? When is GKE worth the extra complexity?",
 ],
-"brief": "Write 3–4 sentences for Ronald to share with Boda Go's founders: what happens now when a bad release is pushed, how fast a rollback is, how the app copes at rush hour, and roughly what it costs.",
+"brief": "Write 3–4 sentences for Ronald to share with Pikipiki's founders: what happens now when a bad release is pushed, how fast a rollback is, how the app copes at rush hour, and roughly what it costs.",
 "arch_so_far": """GCP Lab 7: Cloud SQL (HA + PITR)
 GCP Lab 8: global load balancer → instance groups on two continents
 GCP Lab 9: Service (LB) → Deployment boda-api on GKE Autopilot
              rolling updates · readiness probes · rollback · HPA 3–8 pods""",
 "learned": "Containers and orchestration · Kubernetes desired state and the control loop · GKE Autopilot · manifests and kubectl apply · pods, Deployments and Services · Service type LoadBalancer · self-healing · rolling updates with maxSurge and maxUnavailable · readiness probes · reading pod events · rollout status, history and undo · fixing forward · Horizontal Pod Autoscaler and resource requests · Autopilot node provisioning",
-"write_before": ("Ronald's Release Safety Note", "In under 150 words, explain what protects Boda Go from a bad release now, what you tested, and what still depends on people.", "readiness probes only catch failures they test for: a version that starts correctly but matches riders to the wrong bikes would still roll out. Releases also still happen by hand from a laptop. Automated tests and a deployment pipeline are the next safeguards."),
+"write_before": ("Ronald's Release Safety Note", "In under 150 words, explain what protects Pikipiki from a bad release now, what you tested, and what still depends on people.", "readiness probes only catch failures they test for: a version that starts correctly but matches riders to the wrong bikes would still roll out. Releases also still happen by hand from a laptop. Automated tests and a deployment pipeline are the next safeguards."),
 "stretch": ("Record Why Each Revision Exists", """<p><code>kubectl rollout history</code> showed <code>&lt;none&gt;</code> under CHANGE-CAUSE. Annotate the current revision: <code>kubectl annotate deployment/boda-api kubernetes.io/change-cause=\"v2.0.0: new matching algorithm, probe fixed\"</code>, then check the history again. Then look at the Deployment in the console (<strong>Kubernetes Engine → Workloads → boda-api</strong>) and find the revision history, events and the HPA's chart.</p>"""),
 "cleanup": ([
  "Delete the app objects (this also releases the Service's load balancer): <code>kubectl delete hpa boda-api; kubectl delete -f ~/boda/boda-api.yaml</code>",
@@ -276,5 +276,5 @@ GCP Lab 9: Service (LB) → Deployment boda-api on GKE Autopilot
  "Remove the manifests if you like: <code>rm -rf ~/boda</code>",
 ], "<code>gcloud container clusters list</code> shows nothing, and <code>gcloud compute forwarding-rules list</code> shows no rule left by the Service.",
  "Deleting the Service before the cluster matters: it tells GKE to remove the Google Cloud load balancer it created. If a forwarding rule is still listed afterwards, delete it with <code>gcloud compute forwarding-rules delete &lt;name&gt; --region $REGION</code>."),
-"next": ("GCP Lab 10: The Insurer's Observability Overhaul", "Boda Go can release safely, but how does anyone know the app is actually healthy for riders? In GCP Lab 10, an insurer's claims API is \"up\" on every dashboard while customers can't submit claims. You'll build uptime checks, log-based metrics, an SLO and an alert that reflects what customers actually experience.", "gcp-lab-10.html", "Continue To GCP Lab 10 →"),
+"next": ("GCP Lab 10: The Insurer's Observability Overhaul", "Pikipiki can release safely, but how does anyone know the app is actually healthy for riders? In GCP Lab 10, an insurer's claims API is \"up\" on every dashboard while customers can't submit claims. You'll build uptime checks, log-based metrics, an SLO and an alert that reflects what customers actually experience.", "gcp-lab-10.html", "Continue To GCP Lab 10 →"),
 }
