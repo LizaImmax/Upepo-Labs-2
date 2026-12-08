@@ -578,12 +578,13 @@ a.lab-card:hover, .lab-card:hover { color: var(--text); border-color: color-mix(
 .form-field label { display: block; font-size: .88rem; font-weight: 600; color: var(--text-strong); margin-bottom: .4rem; }
 .form-field .row { display: flex; justify-content: space-between; align-items: baseline; }
 .form-field .row a { font-size: .84rem; }
-.input, .form-field input, .form-field select {
+.input, .form-field input, .form-field select, .form-field textarea {
   width: 100%; font: inherit; font-size: .95rem; color: var(--text-strong);
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; padding: .75rem .9rem;
   transition: border-color .15s, box-shadow .15s;
 }
-.input:focus, .form-field input:focus, .form-field select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.input:focus, .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.form-field textarea { resize: vertical; min-height: 6.5rem; line-height: 1.5; }
 .form-hint { font-size: .82rem; color: var(--subtle); margin-top: .35rem; }
 .form-divider { display: flex; align-items: center; gap: .8rem; color: var(--subtle); font-size: .82rem; margin: 1.4rem 0; }
 .form-divider::before, .form-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
@@ -1370,6 +1371,7 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
 .sc-card { display: flex; flex-direction: column; gap: .8rem; padding: 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
 .sc-card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .sc-id { display: flex; gap: .8rem; align-items: center; }
+.sc-id .avatar { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-weight: 800; }
 .sc-id h3 { margin: 0; font-size: 1.05rem; }
 .sc-id p { margin: .15rem 0 0; }
 .sc-certs { margin: 0; display: flex; gap: .4rem; flex-wrap: wrap; }
@@ -1395,7 +1397,7 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
 .co-stuck { margin-bottom: 1.5rem; }
 .co-stuck h3 { margin-top: 0; }
 .co-stuck ul { margin: 0; padding-left: 1.2rem; }
-.co-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: .6rem; }
+.co-table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: .6rem; }
 .co-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .co-table th, .co-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
 .co-table thead th { background: var(--surface-2); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
@@ -1418,3 +1420,17 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
 .cc-list:empty { display: none; }
 .cc-list li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 10px; }
 .cc-list small { display: block; color: var(--subtle); }
+
+/* ── Upepo Kiota ─────────────────────────────────────────────────────── */
+.kiota-path { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; counter-reset: none; }
+.kiota-node { position: relative; padding: 1.3rem 1.4rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.kiota-node h3 { margin: .6rem 0 .3rem; }
+.kiota-node p { margin: 0; color: var(--muted); }
+.kiota-node > span { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--surface-2); font-weight: 800; color: var(--text-strong); }
+.kiota-node.is-here { border-color: var(--primary); background: linear-gradient(160deg, var(--primary-soft), var(--surface) 70%); }
+.kiota-node.is-here > span { background: var(--brand-gradient); color: #fff; }
+.kiota-node:not(:last-child)::after { content: "→"; position: absolute; right: -.95rem; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--subtle); z-index: 1; }
+@media (max-width: 760px) {
+  .kiota-path { grid-template-columns: 1fr; }
+  .kiota-node:not(:last-child)::after { content: "↓"; right: auto; left: 1.6rem; top: auto; bottom: -1.05rem; transform: none; }
+}
