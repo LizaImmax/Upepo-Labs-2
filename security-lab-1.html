@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Security Lab 1 - The Key That Leaked to GitHub | Upepo Labs">
 <meta property="og:description" content="A free scenario-based security lab: find secrets hidden in a repository's history with gitleaks, rotate them, move them out of code, block new leaks with a pre-commit hook, and clean the history.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/security-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Security Lab 1 - The Key That Leaked to GitHub", "description": "A payments startup pushed a live API key to a public repository. Find every secret in its history, rotate it, and make sure it can't happen again.", "url": "https://upepo-labs-2.immaxliza.workers.dev/security-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Secret scanning", "gitleaks", "Pre-commit hooks"], "about": "Security", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Security Lab 1 - The Key That Leaked to GitHub", "description": "A payments startup pushed a live API key to a public repository. Find every secret in its history, rotate it, and make sure it can't happen again.", "url": "https://upepo-labs-2.immaxliza.workers.dev/security-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/security-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Secret scanning", "gitleaks", "Pre-commit hooks"], "about": "Security", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="security">
@@ -128,13 +130,13 @@ cd lipa-haraka-api</pre>
 <div class="info-card"><p>💡 <strong>Every key in this repository is fake.</strong> The keys have the same shape as real AWS and GitHub keys so the scanner recognises them, but they don't work anywhere. Never practise with real keys.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Deleted Is Not Gone</h2></div>
 <p class="hero-text">Secrets in source code are one of the most common ways organisations are breached. Automated bots scan public GitHub repositories around the clock, and studies of leaked cloud keys have found them being tried by attackers within minutes of being pushed. Reports from code-security companies count millions of new secrets exposed on public GitHub every year.</p>
 <p class="hero-text">The trap is that Git is designed never to forget. Deleting a file creates a new commit, but every earlier commit, with the file in it, is still in the repository and in every clone of it. If a secret was ever pushed, you must assume it was copied. The fix is always the same order: <strong>revoke and rotate the secret first</strong>, then clean up the code and history, then stop it happening again.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>A Weekend of Free Cloud Servers</h2></div>
 <div class="scenario-card">
 <p>Lipa Haraka is a four-person startup in Nairobi that lets small shops take card and mobile-money payments. Their code is about to go public on GitHub, because they want contributors and to look credible to investors.</p>

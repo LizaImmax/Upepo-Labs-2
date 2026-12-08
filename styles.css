@@ -1318,6 +1318,8 @@ h2 .pro-chip { margin-left: .5rem; font-size: .7rem; }
 [data-provider="devops"], [data-provider="devops"] .lab-hero-detail { --prov: #f97316; }
 [data-provider="apis"], [data-provider="apis"] .lab-hero-detail { --prov: #10b981; }
 [data-provider="salesforce"], [data-provider="salesforce"] .lab-hero-detail { --prov: #1798c1; }
+[data-theme="dark"] [data-provider="security"], [data-theme="dark"] [data-provider="security"] .lab-hero-detail { --prov: #ff7a7f; }
+[data-theme="dark"] [data-provider="multicloud"], [data-theme="dark"] [data-provider="multicloud"] .lab-hero-detail { --prov: #a78bfa; }
 .category-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .category-card { display: flex; flex-direction: column; gap: .6rem; padding: 1.2rem 1.2rem 1rem; border: 1px solid var(--border); border-top: 3px solid var(--prov, var(--primary)); border-radius: var(--radius); background: var(--surface); }
 .category-card h3 { margin: 0; font-size: 1.05rem; }

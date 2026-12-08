@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Kubernetes Lab 1 - The App That Only Runs on One Laptop | Upepo Labs">
 <meta property="og:description" content="A free scenario-based Kubernetes lab: package an app as a container, run it on a local kind cluster with a Deployment and a Service, debug an ImagePullBackOff, and watch Kubernetes heal, scale and update it.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/kubernetes-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Kubernetes Lab 1 - The App That Only Runs on One Laptop", "description": "A delivery startup's app only works on its founder's laptop. Package it, run it on a Kubernetes cluster, and watch Kubernetes heal and scale it.", "url": "https://upepo-labs-2.immaxliza.workers.dev/kubernetes-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Pods", "Deployments", "Services"], "about": "Kubernetes", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Kubernetes Lab 1 - The App That Only Runs on One Laptop", "description": "A delivery startup's app only works on its founder's laptop. Package it, run it on a Kubernetes cluster, and watch Kubernetes heal and scale it.", "url": "https://upepo-labs-2.immaxliza.workers.dev/kubernetes-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/kubernetes-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Pods", "Deployments", "Services"], "about": "Kubernetes", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="kubernetes">
@@ -129,13 +131,13 @@ docker info --format '{{.ServerVersion}}'</pre>
 <div class="info-card"><p>💡 If <code>docker info</code> fails, start Docker Desktop (or <code>sudo systemctl start docker</code> on Linux) and try again. On Windows, run everything inside WSL.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Containers, Why Kubernetes</h2></div>
 <p class="hero-text">"It works on my machine" is one of the oldest problems in software. A <strong>container</strong> packages an app with exactly the runtime and libraries it needs, so it runs the same on a laptop, a server or any cloud. Docker made containers easy to build; by the late 2010s they had become the standard way to ship services.</p>
 <p class="hero-text">Running one container is easy. Running many copies, restarting them when they crash, spreading traffic across them and updating them without downtime is not. <strong>Kubernetes</strong>, originally built at Google and now run by the Cloud Native Computing Foundation, does that work. You describe the state you want, such as "three copies of this app", and Kubernetes keeps making reality match it. Every major cloud offers it as a managed service: EKS, AKS and GKE.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Haraka Deliveries' Fragile Laptop</h2></div>
 <div class="scenario-card">
 <p>Haraka Deliveries matches motorbike riders with restaurants in Nairobi. Its dispatch API was written by the founder, Brian Mwangi, and it runs in a terminal window on his laptop, exposed through a tunnel. When the laptop sleeps, riders stop receiving orders.</p>

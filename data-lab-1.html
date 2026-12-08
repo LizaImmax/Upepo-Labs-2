@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Data Lab 1 - The Sales Numbers Nobody Trusts | Upepo Labs">
 <meta property="og:description" content="A free scenario-based data engineering lab: load three branches' messy sales exports into DuckDB, fix text amounts and mixed date formats, combine them into one table, find duplicated receipts by reconciling totals, and build quality checks you can rerun every week.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Data Lab 1 - The Sales Numbers Nobody Trusts", "description": "Three branches of a hardware chain export sales differently, and the totals never agree. Load, clean and de-duplicate the data with SQL, add quality checks, and produce one number everyone believes.", "url": "https://upepo-labs-2.immaxliza.workers.dev/data-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["DuckDB", "SQL", "Data quality"], "about": "Data engineering", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Data Lab 1 - The Sales Numbers Nobody Trusts", "description": "Three branches of a hardware chain export sales differently, and the totals never agree. Load, clean and de-duplicate the data with SQL, add quality checks, and produce one number everyone believes.", "url": "https://upepo-labs-2.immaxliza.workers.dev/data-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["DuckDB", "SQL", "Data quality"], "about": "Data engineering", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="data">
@@ -128,13 +130,13 @@ ls -l</pre>
 <div class="info-card"><p>💡 On macOS you can use <code>brew install duckdb</code>; on Windows, <code>winget install DuckDB.cli</code>. Add the <code>export PATH=…</code> line to your <code>~/.bashrc</code> to keep it. The data is synthetic.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Combining Spreadsheets Is Hard</h2></div>
 <p class="hero-text">Most small and medium businesses run on spreadsheets exported from different systems. Each branch or department has its own column names, date formats and habits, so totals that should match rarely do, and everyone loses trust in the numbers. Turning those files into one reliable table is a core job of <strong>data engineering</strong>.</p>
 <p class="hero-text"><strong>DuckDB</strong> is a free database that runs inside a single program, with no server to set up. It reads CSV, Excel and Parquet files directly with SQL and handles millions of rows on a laptop, which makes it ideal for this work. The habits you'll practise, checking types, reconciling totals and writing repeatable checks, apply to any database or cloud warehouse.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Dawa Plus and the Monday Argument</h2></div>
 <div class="scenario-card">
 <p>Dawa Plus runs three pharmacies, in Nakuru, Eldoret and Thika. Every Monday each branch manager emails a CSV export of the last week's sales, plus a total they report themselves.</p>

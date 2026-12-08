@@ -60,7 +60,7 @@ echo "Account $ACCT in $REGION, log bucket $BUCKET"</pre>
       └─ user exams-officer ── policy ExamsResults (results bucket only, objects in results/)
         │
  Every API call and sign-in ──▶ CloudTrail trail "shule-trail" (all Regions, validated)
-                                      └──▶ S3 bucket shule-trail-<account>
+                                      └──▶ S3 bucket shule-trail-&lt;account&gt;
                                       └──▶ GuardDuty analyses ──▶ findings (unusual sign-ins, mining …)""",
 "before_build": ("Prevent, Limit, Detect", """<table>
 <thead><tr><th>Control</th><th>Type</th><th>What it stops or reveals</th></tr></thead>

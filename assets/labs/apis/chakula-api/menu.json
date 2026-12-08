@@ -1,0 +1,10 @@
+[
+  {"id": 1, "name": "Brochettes (goat)", "category": "food", "price_rwf": 2500, "available": true},
+  {"id": 2, "name": "Chips and salad", "category": "food", "price_rwf": 2000, "available": true},
+  {"id": 3, "name": "Isombe with rice", "category": "food", "price_rwf": 3000, "available": true},
+  {"id": 4, "name": "Tilapia and plantain", "category": "food", "price_rwf": 6500, "available": false},
+  {"id": 5, "name": "Chicken chips", "category": "food", "price_rwf": 5000, "available": true},
+  {"id": 6, "name": "Fresh passion juice", "category": "drinks", "price_rwf": 1500, "available": true},
+  {"id": 7, "name": "African tea", "category": "drinks", "price_rwf": 1000, "available": true},
+  {"id": 8, "name": "Extra chilli sauce", "category": "extras", "price_rwf": 300, "available": true}
+]

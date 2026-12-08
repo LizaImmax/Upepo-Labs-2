@@ -67,7 +67,7 @@ ls policies</pre>
    ▼
  Customer question ── embed ── compare with every chunk (cosine similarity)
    │
-   ├─ best score < MIN_SCORE ──► "I don't know. I'll pass your question to a member of our team."
+   ├─ best score &lt; MIN_SCORE ──► "I don't know. I'll pass your question to a member of our team."
    │
    └─ top 3 chunks + rules ("answer only from these, cite [file#chunk]")
           │

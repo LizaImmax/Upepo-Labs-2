@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="AI Lab 2 - The Support Assistant That Must Not Make Things Up | Upepo Labs">
 <meta property="og:description" content="A scenario-based AI lab: build a retrieval-augmented (RAG) support assistant with a free local model in Ollama, fix the chunking that splits the key rule in half, make it cite sources and refuse when it doesn't know, and score it with an evaluation set.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/ai-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "AI Lab 2 - The Support Assistant That Must Not Make Things Up", "description": "An insurer wants an assistant that answers customers from its policy documents only. Build retrieval-augmented generation on your own computer, make it cite sources and refuse to guess, and test it.", "url": "https://upepo-labs-2.immaxliza.workers.dev/ai-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["RAG", "Embeddings", "Ollama"], "about": "Artificial intelligence and machine learning", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "AI Lab 2 - The Support Assistant That Must Not Make Things Up", "description": "An insurer wants an assistant that answers customers from its policy documents only. Build retrieval-augmented generation on your own computer, make it cite sources and refuse to guess, and test it.", "url": "https://upepo-labs-2.immaxliza.workers.dev/ai-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/ai-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["RAG", "Embeddings", "Ollama"], "about": "Artificial intelligence and machine learning", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="ai">
@@ -136,13 +138,13 @@ ls policies</pre>
 <div class="info-card"><p>💡 Only 8 GB of RAM and it's slow? Use a smaller chat model: <code>ollama pull qwen2.5:1.5b</code>, then <code>export CHAT_MODEL=qwen2.5:1.5b</code> before running the assistant.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Language Models Make Things Up</h2></div>
 <p class="hero-text">A large language model writes the most likely next words based on the text it was trained on. It has never seen your company's policies, but it will still produce a confident, fluent answer about them. These invented answers are called <strong>hallucinations</strong>, and in customer support they're dangerous: a customer who's promised a refund that doesn't exist is now an angry customer with a screenshot.</p>
 <p class="hero-text"><strong>Retrieval-augmented generation (RAG)</strong> is the standard fix. Before the model answers, a search step finds the passages of your own documents that match the question and puts them in the prompt, with instructions to answer only from them. The search uses <strong>embeddings</strong>: lists of numbers that capture meaning, so "get my money back" finds a passage about refunds even without the word "refund".</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mtandao Fibre's Embarrassing Demo</h2></div>
 <div class="scenario-card">
 <p>Mtandao Fibre sells home fibre internet in Nairobi and Mombasa. Its contact centre answers 2,000 WhatsApp questions a week, and most are about the same six policies.</p>
@@ -205,7 +207,7 @@ ls policies</pre>
    ▼
  Customer question ── embed ── compare with every chunk (cosine similarity)
    │
-   ├─ best score < MIN_SCORE ──► "I don't know. I'll pass your question to a member of our team."
+   ├─ best score &lt; MIN_SCORE ──► "I don't know. I'll pass your question to a member of our team."
    │
    └─ top 3 chunks + rules ("answer only from these, cite [file#chunk]")
           │

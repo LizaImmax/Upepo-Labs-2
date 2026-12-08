@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Data Lab 2 - The Morning Report That Breaks at 6 AM | Upepo Labs">
 <meta property="og:description" content="A scenario-based data engineering lab: rebuild a courier company's daily report with dbt Core and DuckDB, add tests that stop bad data reaching the report, fix a new status and resent rows, use an incremental model for late corrections, and add documentation and freshness checks.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Data Lab 2 - The Morning Report That Breaks at 6 AM", "description": "A dairy co-operative's daily report breaks whenever a file arrives late or wrong. Rebuild it with dbt: layered models, tests that stop bad data, incremental loads and documentation.", "url": "https://upepo-labs-2.immaxliza.workers.dev/data-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["dbt", "Data tests", "Incremental models"], "about": "Data engineering", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Data Lab 2 - The Morning Report That Breaks at 6 AM", "description": "A dairy co-operative's daily report breaks whenever a file arrives late or wrong. Rebuild it with dbt: layered models, tests that stop bad data, incremental loads and documentation.", "url": "https://upepo-labs-2.immaxliza.workers.dev/data-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/data-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["dbt", "Data tests", "Incremental models"], "about": "Data engineering", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="data">
@@ -135,13 +137,13 @@ dbt debug | tail -2</pre>
 <div class="info-card"><p>💡 <code>dbt debug</code> should end with <code>All checks passed!</code>. dbt finds <code>profiles.yml</code> in the project folder, which tells it to use a DuckDB file called <code>boda.duckdb</code>. The data is synthetic.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Data Teams Use dbt</h2></div>
 <p class="hero-text">Most reports start as one long SQL query someone wrote in a hurry. Then a second query depends on the first, someone copies a piece into a spreadsheet, and soon nobody knows which step does what, or what breaks when the source data changes. When it breaks, it often breaks silently: the report still appears, just with wrong numbers.</p>
 <p class="hero-text"><strong>dbt</strong> (data build tool) applies software engineering habits to SQL. Each step is a <strong>model</strong>, a SELECT statement in its own file. dbt works out the order to build them from the <code>ref()</code> links between them, runs <strong>tests</strong> on the results, and stops anything downstream when a test fails. dbt Core is free and works with DuckDB, BigQuery, Snowflake, Redshift, Databricks and more.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Boda Express's Wrong Number</h2></div>
 <div class="scenario-card">
 <p>Boda Express runs motorbike deliveries across Kampala for shops and pharmacies. The rider app drops each day's deliveries into a file at 05:30, and at 6 AM a set of SQL queries produces the daily report the operations manager reads to the team.</p>

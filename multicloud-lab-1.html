@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Multicloud Lab 1 - One Brochure Site, Two Clouds | Upepo Labs">
 <meta property="og:description" content="A free scenario-based multicloud lab: host the same static website on Amazon S3 and Azure Storage, fix the public access block that stops the S3 copy, compare both copies, and build a health check that actually notices an outage.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/multicloud-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Multicloud Lab 1 - One Brochure Site, Two Clouds", "description": "A tour company's site went down with its only provider. Host the same site on AWS and Azure, and build a health check that tells you which one to send visitors to.", "url": "https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["S3", "Azure Storage", "Health checks"], "about": "Multicloud", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Multicloud Lab 1 - One Brochure Site, Two Clouds", "description": "A tour company's site went down with its only provider. Host the same site on AWS and Azure, and build a health check that tells you which one to send visitors to.", "url": "https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/multicloud-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["S3", "Azure Storage", "Health checks"], "about": "Multicloud", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="multicloud">
@@ -126,13 +128,13 @@ az account show --query "{name:name, id:id}" -o table</pre>
 <div class="info-card"><p>💡 Working in two browser Cloud Shells instead? That's fine: do the AWS blocks in AWS CloudShell and the Azure blocks in Azure Cloud Shell, and copy the two site URLs into a note as you go.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Two Clouds?</h2></div>
 <p class="hero-text">Every cloud provider has outages. They're rare, but when a region or a service fails, every customer who depends only on it goes down together. Running the same workload on two providers is called <strong>multicloud</strong>; it protects against a provider-wide problem, a billing or account lock-out, and being stuck with one vendor's prices.</p>
 <p class="hero-text">Multicloud also has costs: two sets of tools, two security models and twice the things to keep in sync. The best place to start is with something simple and static, like a brochure site, where keeping two copies identical is easy and the benefit is obvious.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Twiga Trails' Lost Week</h2></div>
 <div class="scenario-card">
 <p>Twiga Trails Safaris runs small-group safaris from Arusha. Almost all its bookings start on its brochure site, a few pages listing trips and a WhatsApp number.</p>

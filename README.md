@@ -16,7 +16,7 @@ what you did and why.
 
 | Feature | What it does |
 | --- | --- |
-| Scenario labs | AWS, Microsoft Azure and Google Cloud labs across four pathways (Foundational, Intermediate, Expert, Professional), plus labs in new categories. |
+| Scenario labs | AWS, Microsoft Azure and Google Cloud labs across four pathways (Foundational, Intermediate, Expert, Professional), plus two labs in each of eight categories (one free, one on the Foundational plan): Security, Kubernetes, Multicloud, AI, Data, DevOps, APIs and Salesforce. They use free tools wherever those fit the job, and each lab says when something costs money. |
 | Check My Work | Learners paste command output (or a live URL) and the `verify-lab` function confirms each build. |
 | Dira AI | The lab guide. It coaches with questions and hints instead of giving answers (`lab-mentor` function). |
 | Portfolio and badges | Verified labs appear on a public portfolio page the learner can share. |

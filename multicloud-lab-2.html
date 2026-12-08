@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Multicloud Lab 2 - The Backups That Lived Next to the Thing They Protect | Upepo Labs">
 <meta property="og:description" content="A scenario-based multicloud lab: use Terraform to build versioned storage on AWS and Google Cloud, back up across clouds with rclone, fix the label rules that break the first apply, survive a simulated ransomware attack and prove every file came back.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/multicloud-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Multicloud Lab 2 - The Backups That Lived Next to the Thing They Protect", "description": "A savings group keeps its backups with the same provider as its data. Use one Terraform configuration to build storage on AWS and Google Cloud, copy backups across, and prove you can restore.", "url": "https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Terraform", "Cross-cloud backup", "rclone"], "about": "Multicloud", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Multicloud Lab 2 - The Backups That Lived Next to the Thing They Protect", "description": "A savings group keeps its backups with the same provider as its data. Use one Terraform configuration to build storage on AWS and Google Cloud, copy backups across, and prove you can restore.", "url": "https://upepo-labs-2.immaxliza.workers.dev/multicloud-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/multicloud-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Terraform", "Cross-cloud backup", "rclone"], "about": "Multicloud", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="multicloud">
@@ -133,13 +135,13 @@ gcloud services enable storage.googleapis.com</pre>
 <div class="info-card"><p>💡 In a Codespace or Cloud Shell without a browser, add <code>--no-launch-browser</code> to the <code>application-default login</code> command and follow the link it prints.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Backups Belong Somewhere Else</h2></div>
 <p class="hero-text">A backup protects you only if whatever destroys the original can't destroy the backup too. For years that meant tapes taken off-site. In the cloud, the equivalent danger is the <strong>account</strong>: if an attacker gets administrator access, or the account is suspended, every bucket and snapshot in it is at risk together. Modern ransomware gangs look for backups first and delete them before encrypting anything.</p>
 <p class="hero-text">The classic <strong>3-2-1 rule</strong> says: keep 3 copies of your data, on 2 different kinds of storage, with 1 copy somewhere else. Putting the off-site copy in a different cloud provider, with different credentials, is a cheap way to meet it. <strong>Infrastructure as code</strong> tools such as Terraform let you describe both clouds in one set of files, so the setup is reviewable and repeatable.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Mizigo Freight's Near Miss</h2></div>
 <div class="scenario-card">
 <p>Mizigo Freight moves containers from the port of Mombasa to Kampala and Kigali. Every delivery note, invoice and customs form is scanned into an S3 bucket. Its "backup" is a nightly copy to a second bucket in the same AWS account.</p>

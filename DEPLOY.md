@@ -126,5 +126,19 @@ After adding or renaming a lab, regenerate its share image with
   register with the Office of the Data Protection Commissioner if required.
 - Confirm final prices.
 - Beta-test Azure Labs 6–10 and GCP Labs 6–10 end to end in real accounts.
+- Beta-test the category labs' steps that couldn't be run while writing them
+  (the local Python, shell, Docker, DuckDB, dbt and FastAPI steps were run and
+  their outputs checked; these were not):
+  - Security: the gitleaks scans and the cloud account steps.
+  - Kubernetes: the kind and kubectl steps on a real cluster.
+  - Multicloud: the AWS, Azure and Google Cloud CLI steps, and Terraform with
+    real providers.
+  - AI Lab 2: the Ollama steps (tested only against a stand-in server).
+  - DevOps Lab 1: GitHub Actions, Pages and the ruleset (shell steps only were
+    run). DevOps Lab 2: the Terraform Docker provider steps.
+  - Salesforce Labs 1 and 2: every step, in a fresh Developer Edition org
+    (setup paths, import results and error messages, the approval process,
+    the Flow and the CLI output). Their checks were tested on simulated CLI
+    output only.
 - Run every lab's Check My Work commands against real resources once, and
   adjust any pattern that rejects genuine output.

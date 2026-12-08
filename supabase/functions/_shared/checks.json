@@ -1991,6 +1991,439 @@
      ]
     }
    ]
+  },
+  "devops-lab-1": {
+   "title": "The Deploy Only One Person Knows How to Do",
+   "provider": "devops",
+   "num": 1,
+   "rank": 0,
+   "checks": [
+    {
+     "id": "pages",
+     "block": 3,
+     "mode": "paste",
+     "title": "The site is live and shows the deployed commit",
+     "command": "curl -s \"https://$(gh api user --jq .login).github.io/mama-ntilie-site/\" | grep 'Site version'; git rev-parse --short=7 HEAD",
+     "rules": [
+      {
+       "re": "Site version ([0-9a-f]{7})",
+       "hint": "The live footer should show a 7-character commit ID (Block 3)."
+      },
+      {
+       "not": "__VERSION__",
+       "hint": "The version placeholder wasn't replaced: check the 'Stamp the version' step."
+      }
+     ]
+    },
+    {
+     "id": "ruleset",
+     "block": 4,
+     "mode": "paste",
+     "title": "Main is protected by a ruleset",
+     "command": "gh api repos/{owner}/{repo}/rules/branches/main --jq '.[].type'",
+     "rules": [
+      {
+       "re": "pull_request",
+       "hint": "The ruleset should require a pull request (Block 4)."
+      },
+      {
+       "re": "required_status_checks",
+       "hint": "The ruleset should require the test status check (Block 4)."
+      },
+      {
+       "re": "non_fast_forward",
+       "hint": "Block force pushes in the ruleset (Block 4)."
+      }
+     ]
+    },
+    {
+     "id": "rollback",
+     "block": 6,
+     "mode": "paste",
+     "title": "The bad price was reverted and redeployed",
+     "command": "gh run list --workflow deploy.yml --limit 2; curl -s \"https://$(gh api user --jq .login).github.io/mama-ntilie-site/menu.html\" | grep -o 'TSh 6[0,]*000'",
+     "rules": [
+      {
+       "re": "Revert",
+       "hint": "The latest deploy should be the revert (Block 6)."
+      },
+      {
+       "re": "^TSh 6,000$",
+       "flags": "m",
+       "hint": "The live menu should show TSh 6,000 for pilau (Block 6)."
+      }
+     ]
+    }
+   ]
+  },
+  "devops-lab-2": {
+   "title": "The Servers Someone Built by Hand",
+   "provider": "devops",
+   "num": 2,
+   "rank": 1,
+   "checks": [
+    {
+     "id": "web",
+     "block": 3,
+     "mode": "paste",
+     "title": "Two web servers on different ports",
+     "command": "terraform output; for p in 8080 8081; do curl -s localhost:$p | grep -o 'web server [0-9]'; done",
+     "rules": [
+      {
+       "re": "http://localhost:8080",
+       "hint": "web_urls should include http://localhost:8080 (Block 3)."
+      },
+      {
+       "re": "http://localhost:8081",
+       "hint": "The second server should use port 8081: external = 8080 + count.index (Block 3)."
+      },
+      {
+       "re": "web server 2",
+       "hint": "Web server 2 isn't answering on port 8081."
+      }
+     ]
+    },
+    {
+     "id": "protected",
+     "block": 5,
+     "mode": "paste",
+     "title": "The data volume can't be destroyed by Terraform",
+     "command": "terraform destroy -auto-approve 2>&1 | grep -A1 'Error'; docker exec shule-db psql -U postgres -d shule -c 'SELECT count(*) FROM notices;'",
+     "rules": [
+      {
+       "re": "Instance cannot be destroyed",
+       "hint": "Add lifecycle { prevent_destroy = true } to the docker_volume (Block 5)."
+      },
+      {
+       "re": "^\\s*2\\s*$",
+       "flags": "m",
+       "hint": "The notices table should still have 2 rows."
+      }
+     ]
+    },
+    {
+     "id": "rebuilt",
+     "block": 6,
+     "mode": "paste",
+     "title": "Rebuilt with three web servers and no state in Git",
+     "command": "for p in 8080 8081 8082; do curl -s localhost:$p | grep -o 'web server [0-9]'; done; git ls-files; cat .gitignore",
+     "rules": [
+      {
+       "count": "web server [1-3]",
+       "min": 3,
+       "hint": "Three web servers should answer on 8080 to 8082 (Block 6)."
+      },
+      {
+       "re": "^main\\.tf$",
+       "flags": "m",
+       "hint": "main.tf should be committed."
+      },
+      {
+       "not": "^terraform\\.tfstate$",
+       "flags": "m",
+       "hint": "terraform.tfstate must not be committed: it contains secrets."
+      },
+      {
+       "re": "\\*\\.tfstate",
+       "hint": ".gitignore should exclude *.tfstate."
+      }
+     ]
+    }
+   ]
+  },
+  "apis-lab-1": {
+   "title": "The Mobile App Reading a Spreadsheet",
+   "provider": "apis",
+   "num": 1,
+   "rank": 0,
+   "checks": [
+    {
+     "id": "search",
+     "block": 2,
+     "mode": "paste",
+     "title": "Search works after fixing the route order",
+     "command": "curl -s -w \" %{http_code}\\n\" \"localhost:8000/items/search?q=tea\"",
+     "rules": [
+      {
+       "re": "African tea",
+       "hint": "Search for 'tea' should return African tea: move the /items/search route above /items/{item_id} (Block 2)."
+      },
+      {
+       "not": "int_parsing",
+       "hint": "FastAPI still matches /items/search as /items/{item_id}: the search route must come first."
+      },
+      {
+       "re": " 200$",
+       "flags": "m",
+       "hint": "The search should return status 200."
+      }
+     ]
+    },
+    {
+     "id": "create",
+     "block": 3,
+     "mode": "paste",
+     "title": "Invalid items are rejected; new items are created once",
+     "command": "curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST localhost:8000/items -H 'Content-Type: application/json' -d '{\"name\":\"x\",\"category\":\"toys\",\"price_rwf\":-5}'; curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST localhost:8000/items -H 'Content-Type: application/json' -d '{\"name\":\"Check test\",\"category\":\"extras\",\"price_rwf\":500}'; curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST localhost:8000/items -H 'Content-Type: application/json' -d '{\"name\":\"Check test\",\"category\":\"extras\",\"price_rwf\":500}'",
+     "rules": [
+      {
+       "re": "^422$",
+       "flags": "m",
+       "hint": "A bad category or negative price should be refused with 422 (Block 3)."
+      },
+      {
+       "re": "^201$",
+       "flags": "m",
+       "hint": "Creating a valid item should return 201 Created (Block 3)."
+      },
+      {
+       "re": "^409$",
+       "flags": "m",
+       "hint": "Creating the same name twice should return 409 Conflict (Block 3)."
+      }
+     ]
+    },
+    {
+     "id": "tests",
+     "block": 5,
+     "mode": "paste",
+     "title": "The automated tests pass",
+     "command": "python -m pytest -q",
+     "rules": [
+      {
+       "re": "\\b([6-9]|\\d{2,}) passed",
+       "hint": "At least 6 tests should pass (Block 5)."
+      },
+      {
+       "not": "\\bfailed\\b",
+       "hint": "Some tests failed: read the first failure from the top."
+      }
+     ]
+    }
+   ]
+  },
+  "apis-lab-2": {
+   "title": "The Partner Who Called 50,000 Times an Hour",
+   "provider": "apis",
+   "num": 2,
+   "rank": 1,
+   "checks": [
+    {
+     "id": "keys",
+     "block": 3,
+     "mode": "paste",
+     "title": "Requests need a valid API key",
+     "command": "curl -s -o /dev/null -w \"%{http_code}\\n\" localhost:8000/v2/orders; curl -s -o /dev/null -w \"%{http_code}\\n\" -H \"X-API-Key: $PARTNER\" \"localhost:8000/v2/orders?limit=1\"; grep -c ck_ keys.json",
+     "rules": [
+      {
+       "re": "^401$",
+       "flags": "m",
+       "hint": "A request without a key should get 401 (Block 3)."
+      },
+      {
+       "re": "^200$",
+       "flags": "m",
+       "hint": "The partner's key should get 200: check $PARTNER is set in this terminal."
+      },
+      {
+       "re": "^0$",
+       "flags": "m",
+       "hint": "keys.json must hold hashes only, never the ck_ keys themselves."
+      }
+     ]
+    },
+    {
+     "id": "limit",
+     "block": 4,
+     "mode": "paste",
+     "title": "One partner can't block the company's own app",
+     "command": "for i in $(seq 1 65); do curl -s -o /dev/null -w \"%{http_code}\\n\" -H \"X-API-Key: $PARTNER\" \"localhost:8000/v2/orders?limit=1\"; done | sort | uniq -c; curl -s -o /dev/null -w \"mobile %{http_code}\\n\" -H \"X-API-Key: $MOBILE\" \"localhost:8000/v2/orders?limit=1\"; grep -n 'bucket =' security.py",
+     "rules": [
+      {
+       "re": "\\b429\\b",
+       "hint": "The partner should be limited after 60 requests: is rate_limited used on every endpoint (Block 4)?"
+      },
+      {
+       "re": "mobile 200",
+       "hint": "The company's app is still blocked: the counter must be per client, bucket = (client, window)."
+      },
+      {
+       "re": "bucket = \\(client, window\\)",
+       "hint": "Fix the shared counter in rate_limited (Block 4 debug)."
+      }
+     ]
+    },
+    {
+     "id": "deprecate",
+     "block": 6,
+     "mode": "paste",
+     "title": "Version 1 is marked for retirement and requests are logged",
+     "command": "curl -s -o /dev/null -D - -H \"X-API-Key: $PARTNER\" localhost:8000/v1/orders/42 | grep -iE '^(deprecation|sunset|link|x-request-id)'; tail -1 api.log",
+     "rules": [
+      {
+       "re": "^deprecation: true",
+       "flags": "im",
+       "hint": "Version 1 responses need a Deprecation header (Block 6)."
+      },
+      {
+       "re": "^sunset: .*2027",
+       "flags": "im",
+       "hint": "Add a Sunset header with the retirement date (Block 6)."
+      },
+      {
+       "re": "successor-version",
+       "hint": "The Link header should point to /v2/orders as the successor version."
+      },
+      {
+       "re": "^x-request-id:",
+       "flags": "im",
+       "hint": "Every response should carry an X-Request-ID (Block 5)."
+      },
+      {
+       "re": "\\\"client\\\": \\\"duka-connect\\\"",
+       "hint": "api.log should record the client for each request (Block 5)."
+      }
+     ]
+    }
+   ]
+  },
+  "salesforce-lab-1": {
+   "title": "The Sacco Running on Spreadsheets",
+   "provider": "salesforce",
+   "num": 1,
+   "rank": 0,
+   "checks": [
+    {
+     "id": "members",
+     "block": 3,
+     "mode": "paste",
+     "title": "All 900 members imported into four branches",
+     "command": "sf data query --target-org sacco --query \"SELECT COUNT() FROM Member__c\"; sf data query --target-org sacco --query \"SELECT Branch__c, COUNT(Id) members FROM Member__c GROUP BY Branch__c ORDER BY Branch__c\"",
+     "rules": [
+      {
+       "re": "retrieved: 900\\b",
+       "hint": "There should be 900 members: re-run the import with members_clean.csv, matched on Member Number (Block 3)."
+      },
+      {
+       "re": "Nyeri\\W+243\\b",
+       "hint": "Nyeri should have 243 members once the 11 'Nyeri Branch' rows are fixed (Block 3)."
+      },
+      {
+       "re": "Thika\\W+157\\b",
+       "hint": "Thika should have 157 members once the 6 'Thika Town' rows are fixed (Block 3)."
+      },
+      {
+       "not": "Nyeri Branch|Thika Town",
+       "hint": "Only the four real branches should appear."
+      }
+     ]
+    },
+    {
+     "id": "rules",
+     "block": 4,
+     "mode": "paste",
+     "title": "Three validation rules are active",
+     "command": "sf data query --target-org sacco --use-tooling-api --query \"SELECT ValidationName, Active FROM ValidationRule WHERE EntityDefinition.DeveloperName = 'Member'\"",
+     "rules": [
+      {
+       "re": "Phone_Format\\W+true",
+       "hint": "Create and activate the Phone_Format rule (Block 4)."
+      },
+      {
+       "re": "Exit_Date_Required\\W+true",
+       "hint": "Create and activate the Exit_Date_Required rule (Block 4)."
+      },
+      {
+       "re": "Minimum_Savings\\W+true",
+       "hint": "Create and activate the Minimum_Savings rule (Block 4)."
+      }
+     ]
+    },
+    {
+     "id": "active",
+     "block": 6,
+     "mode": "paste",
+     "title": "The board's numbers: active members and savings by branch",
+     "command": "sf data query --target-org sacco --query \"SELECT Branch__c, COUNT(Id) members, SUM(Monthly_Savings__c) savings FROM Member__c WHERE Status__c = 'Active' GROUP BY Branch__c ORDER BY Branch__c\"",
+     "rules": [
+      {
+       "re": "Kisumu\\W+153\\W+401000\\b",
+       "hint": "Kisumu should have 153 active members saving KES 401,000."
+      },
+      {
+       "re": "Nakuru\\W+238\\W+724500\\b",
+       "hint": "Nakuru should have 238 active members saving KES 724,500."
+      },
+      {
+       "re": "Nyeri\\W+194\\W+517000\\b",
+       "hint": "Nyeri should have 194 active members: check the Nyeri Branch rows were fixed."
+      },
+      {
+       "re": "Thika\\W+123\\W+362000\\b",
+       "hint": "Thika should have 123 active members: check the Thika Town rows were fixed."
+      }
+     ]
+    }
+   ]
+  },
+  "salesforce-lab-2": {
+   "title": "The Loan Approvals Lost in Email",
+   "provider": "salesforce",
+   "num": 2,
+   "rank": 1,
+   "checks": [
+    {
+     "id": "loans",
+     "block": 2,
+     "mode": "paste",
+     "title": "22 loans imported; the 2 over the lending limit refused",
+     "command": "sf data query --target-org sacco --query \"SELECT COUNT() FROM Loan__c\"; sf data query --target-org sacco --query \"SELECT Name FROM Loan__c WHERE Name IN ('LN-2608', 'LN-2619')\"",
+     "rules": [
+      {
+       "re": "retrieved: 22\\b",
+       "hint": "22 loans should be imported: 24 applications minus the 2 your Within_Lending_Limit rule refused (Block 2)."
+      },
+      {
+       "not": "LN-2608|LN-2619",
+       "hint": "LN-2608 and LN-2619 exceed 3 times the member's shares and must not be imported: check Within_Lending_Limit is active."
+      }
+     ]
+    },
+    {
+     "id": "flow",
+     "block": 5,
+     "mode": "paste",
+     "title": "One disbursement task per approved loan",
+     "command": "sf data query --target-org sacco --query \"SELECT Subject FROM Task WHERE Subject LIKE 'Disburse LN-2604%'\"",
+     "rules": [
+      {
+       "re": "Disburse LN-2604",
+       "hint": "Approving LN-2604 should create a disbursement task: check the flow is active (Block 5)."
+      },
+      {
+       "re": "retrieved: 1\\.",
+       "hint": "There should be exactly one task: set the flow to run 'Only when a record is updated to meet the condition requirements', delete the duplicates and retest (Block 5)."
+      }
+     ]
+    },
+    {
+     "id": "approval",
+     "block": 6,
+     "mode": "paste",
+     "title": "David approved the big loan through the approval process",
+     "command": "sf data query --target-org sacco --query \"SELECT TargetObject.Name, Status, LastActor.Name FROM ProcessInstance\"; sf data query --target-org sacco --query \"SELECT Assignee.Name, PermissionSet.Label FROM PermissionSetAssignment WHERE PermissionSet.IsOwnedByProfile = false\"",
+     "rules": [
+      {
+       "re": "LN-2603\\W+Approved\\W+David Kiprotich",
+       "hint": "Submit LN-2603 for approval and approve it while logged in as David (Block 6)."
+      },
+      {
+       "re": "David Kiprotich\\W+Loan Officer",
+       "hint": "Assign the Loan Officer permission set to David (Block 3)."
+      }
+     ]
+    }
+   ]
   }
  }
 }

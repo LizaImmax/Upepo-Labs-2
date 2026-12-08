@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce Lab 1 - The Sacco Running on Spreadsheets | Upepo Labs</title>
+<meta name="description" content="A free scenario-based Salesforce lab: move a savings co-operative's 900 members from Excel into a free Salesforce Developer Edition org with a custom object, typed fields, a data import (and its restricted-picklist failure), validation rules, list views, an app and a board report, then prove it with the Salesforce CLI.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/salesforce-lab-1">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/salesforce-lab-1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Salesforce Lab 1 - The Sacco Running on Spreadsheets | Upepo Labs">
+<meta property="og:description" content="A free scenario-based Salesforce lab: move a savings co-operative's 900 members from Excel into a free Salesforce Developer Edition org with a custom object, typed fields, a data import (and its restricted-picklist failure), validation rules, list views, an app and a board report, then prove it with the Salesforce CLI.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/salesforce-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Salesforce Lab 1 - The Sacco Running on Spreadsheets", "description": "A savings Sacco tracks 900 members in Excel. Build its member records in Salesforce with the right fields, validation rules, list views and a report the board can read.", "url": "https://upepo-labs-2.immaxliza.workers.dev/salesforce-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/salesforce-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Custom objects", "Validation rules", "Reports"], "about": "Salesforce", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="salesforce">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="salesforce-lab-1">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Free • Salesforce • Custom Objects, Validation &amp; Reports</p>
+<h1>Salesforce Lab 1: The Sacco Running on Spreadsheets</h1>
+<p class="hero-text">Upendo Sacco keeps 900 members in one Excel file that four branch clerks email back and forth. Nobody trusts the totals, and the board meets on Friday. Build the member records in Salesforce, with rules that keep bad data out and a report the board can read.</p>
+<p class="hero-text"><em>Maps to Salesforce Certified Platform Administrator and Platform App Builder: custom objects and fields, data import, validation rules, list views, Lightning apps and reports</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 75–90 Minutes</span>
+<span>💰 Free: Salesforce Developer Edition, no card needed</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: Nothing: this is the first Salesforce lab. If you've done the Data labs, you'll recognise the problem: data typed by hand in several places never agrees.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>A free <a href="https://developer.salesforce.com/signup" target="_blank" rel="noopener">Salesforce Developer Edition</a> org (sign-up takes about 5 minutes; you'll verify your email and set up multi-factor authentication)</span></label>
+<label><input type="checkbox"><span>A computer with a modern browser (Chrome, Edge, Firefox or Safari)</span></label>
+<label><input type="checkbox"><span>For the last block: <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 18 or newer, to install the Salesforce CLI</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. Developer Edition orgs are free for learning and never ask for a card</span></label>
+<label><input type="checkbox"><span>About 1 hour 30 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Get Your Org and the Spreadsheet</h2></div>
+<ol>
+<li>Sign up for a <a href="https://developer.salesforce.com/signup" target="_blank" rel="noopener">Developer Edition org</a>. Your <strong>username</strong> must look like an email address but doesn't need to be a real inbox, for example <code>yourname@upendo-sacco.dev</code>. The verification email goes to your real email address.</li>
+<li>Download the members file. It's synthetic: the names, phone numbers and IDs are invented.</li>
+</ol>
+<pre>mkdir -p ~/sacco &amp;&amp; cd ~/sacco
+curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/salesforce/sacco-members/members.csv
+head -3 members.csv
+wc -l members.csv</pre>
+<div class="info-card"><p>💡 No terminal? Open <code>https://upepo-labs-2.immaxliza.workers.dev/assets/labs/salesforce/sacco-members/members.csv</code> in your browser to download it. You'll only need a terminal again in Block 6.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why a CRM Beats a Shared Spreadsheet</h2></div>
+<p class="hero-text">A spreadsheet accepts anything in any cell. Salesforce stores records in <strong>objects</strong> (like database tables) with typed <strong>fields</strong>, so a date is always a date and a branch is always one of four branches. <strong>Validation rules</strong> stop bad data at the moment someone saves it, and <strong>reports</strong> read live data instead of last week's copy.</p>
+<p class="hero-text">Everything in this lab is built with clicks, not code. That's the core of the Salesforce Administrator role, and the same skills apply whether the org has 900 records or 9 million.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Upendo Sacco's Four Versions of the Truth</h2></div>
+<div class="scenario-card">
+<p>Upendo Sacco is a savings and credit co-operative with branches in Nakuru, Nyeri, Kisumu and Thika. Members save every month and can borrow against their shares.</p>
+<p>Each branch clerk keeps a copy of <code>members.xlsx</code> and emails it to head office at the end of the month. The Nyeri clerk types the branch as "Nyeri Branch", Thika's as "Thika Town", and some phone numbers start with 0 while others start with +254. Last month the board was given three different counts of active members.</p>
+<p>Grace Wanjiku, the general manager, asks: <em>"I want one place where member records live, rules that stop clerks typing rubbish, and a report I can open on Friday morning showing active members and monthly savings per branch."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>One Source of Truth for 900 Members</h2></div>
+<div class="success-card">Create a Member object with the right field types, import the spreadsheet (and fix the rows Salesforce rejects), add validation rules, build list views and a Sacco app for the clerks, create the board report, then prove the result with the Salesforce CLI.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>Which spreadsheet columns should become which field types, and why does it matter?</li>
+<li>Should Salesforce accept any branch name it's given, or only the four real branches?</li>
+<li>How do you stop a clerk saving a phone number in the wrong format?</li>
+<li>How does the board get the same numbers every time it asks?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Salesforce Features You'll Use</h2></div>
+<ul class="feature-list">
+<li><strong>Custom object</strong>: a table you define, here <code>Member__c</code>. Custom names end in <code>__c</code>.</li>
+<li><strong>Fields</strong>: typed columns: Text, Phone, Date, Currency, Picklist (a fixed list of values) and more.</li>
+<li><strong>External ID</strong>: a unique field from another system (the Sacco's member number) that imports can match on.</li>
+<li><strong>Data Import Wizard</strong>: imports up to 50,000 records from a CSV file, with no software to install.</li>
+<li><strong>Validation rule</strong>: a formula that blocks a save when it's true, with your own error message.</li>
+<li><strong>List views, Lightning apps and reports</strong>: how people find, use and summarise the records.</li>
+<li><strong>Salesforce CLI</strong> (<code>sf</code>): a command-line tool for querying and managing orgs.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>Developer Edition is free for learning and includes everything in this lab. A production org for a real Sacco would need paid user licences.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Org</strong>: your own Salesforce environment, with its own data, users and setup</li>
+<li><strong>Setup</strong>: the admin area, opened from the gear icon at the top right</li>
+<li><strong>Object Manager</strong>: where you create and change objects and fields</li>
+<li><strong>API name</strong>: the name code and imports use, such as <code>Branch__c</code></li>
+<li><strong>Restricted picklist</strong>: a picklist that refuses any value not in its list</li>
+<li><strong>Upsert</strong>: insert new records and update existing ones, matched on a key</li>
+<li><strong>SOQL</strong>: Salesforce Object Query Language, a SQL-like query language</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ members.csv (900 rows, 4 branches typed 6 ways)
+        │  Data Import Wizard: upsert, matched on Member Number (External ID)
+        ▼
+ Member__c ─ Name (Full Name), Member_Number__c (External ID, unique), National_ID__c (unique),
+             Phone__c, Branch__c (restricted picklist), Join_Date__c, Exit_Date__c,
+             Monthly_Savings__c, Shares_Balance__c (currency, KES), Status__c (picklist)
+   ├─ Validation rules: phone format · exit date needed when exited · savings ≥ KES 500
+   ├─ List views: Nakuru dormant members · Phones to fix
+   ├─ Lightning app: Upendo Sacco (Members tab)
+   └─ Report: active members and monthly savings by branch → the board, every Friday
+ Salesforce CLI (sf) → SOQL queries that prove the counts
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Restricted or Open Picklists?</h2></div>
+<table>
+<thead><tr><th></th><th>Restricted picklist</th><th>Open picklist</th></tr></thead>
+<tbody>
+<tr><td>Accepts "Nyeri Branch" from an import</td><td>No: the row fails</td><td>Yes: a new value appears</td></tr>
+<tr><td>Report grouped by branch</td><td>Always 4 groups</td><td>Grows with every spelling</td></tr>
+<tr><td>Effort when importing</td><td>Clean the data first</td><td>None now, cleanup later</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> a failed import row is cheap and visible. A report with six versions of "Nyeri" is expensive and easy to miss.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Grace, without jargon, why Salesforce rejecting 17 rows of her spreadsheet is a good thing.</span>
+<textarea data-doc-title="Checkpoint 1 - Restricted or Open Picklists?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Object</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Fields</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Import</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Validation</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>App</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Report</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Set Up the Org and Create the Member Object</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Salesforce shows money in the org's currency and formats dates and phone numbers using your locale. Set both to Kenya first, then create the object that replaces the spreadsheet.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Log in to your org. Click the <strong>gear icon → Setup</strong>. In <strong>Quick Find</strong>, search <strong>Company Information</strong> → <strong>Edit</strong>. Set <strong>Locale</strong> and <strong>Currency Locale</strong> to <strong>English (Kenya)</strong>, set <strong>Time Zone</strong> to <strong>(GMT+03:00) East Africa Time (Africa/Nairobi)</strong> and save.</li>
+<li>Click your avatar (top right) → <strong>Settings → Language &amp; Time Zone</strong>. Set <strong>Locale</strong> to <strong>English (Kenya)</strong> and save, so dates show as day/month/year.</li>
+<li>In Setup, open <strong>Object Manager → Create → Custom Object</strong> and enter:
+<ul>
+<li>Label <strong>Member</strong>, Plural Label <strong>Members</strong> (Object Name becomes <code>Member</code>, API name <code>Member__c</code>)</li>
+<li>Record Name <strong>Full Name</strong>, Data Type <strong>Text</strong></li>
+<li>Tick <strong>Allow Reports</strong>, <strong>Track Field History</strong> and <strong>Launch New Custom Tab Wizard after saving this custom object</strong></li>
+</ul></li>
+<li>Save. In the tab wizard, pick any <strong>Tab Style</strong> (the people icon suits it), click <strong>Next</strong> twice and <strong>Save</strong>.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Object Manager → Member
+API Name: Member__c
+Fields &amp; Relationships: Created By, Full Name, Last Modified By, Owner</pre>
+</div>
+<div class="success-card">✅ Check: <strong>Member</strong> appears in Object Manager with API name <code>Member__c</code>, and the Company Information page shows Currency Locale <strong>English (Kenya) - KES</strong>.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ In your own words, what is an object and what is a record? Which part of the spreadsheet does each one replace?</span>
+<textarea data-doc-title="Block 1 - Objects and records"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Add Fields That Match the Spreadsheet</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Each spreadsheet column becomes a typed field. The type is the first line of defence: a Date field can't hold "next Tuesday", and a picklist can only hold its listed values.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In <strong>Object Manager → Member → Fields &amp; Relationships → New</strong>, create these fields. Accept the defaults for visibility and page layouts on each one.</li>
+</ol>
+<table>
+<thead><tr><th>Field label</th><th>Type</th><th>Settings</th></tr></thead>
+<tbody>
+<tr><td>Member Number</td><td>Text (9)</td><td>Tick <strong>Required</strong>, <strong>Unique</strong> and <strong>External ID</strong></td></tr>
+<tr><td>National ID</td><td>Text (8)</td><td>Tick <strong>Unique</strong></td></tr>
+<tr><td>Phone</td><td>Phone</td><td></td></tr>
+<tr><td>Branch</td><td>Picklist</td><td>Values <code>Nakuru</code>, <code>Nyeri</code>, <code>Kisumu</code>, <code>Thika</code>, one per line; leave <strong>Restrict picklist to the values defined in the value set</strong> ticked</td></tr>
+<tr><td>Join Date</td><td>Date</td><td></td></tr>
+<tr><td>Exit Date</td><td>Date</td><td></td></tr>
+<tr><td>Monthly Savings</td><td>Currency (16, 0)</td><td></td></tr>
+<tr><td>Shares Balance</td><td>Currency (16, 0)</td><td></td></tr>
+<tr><td>Status</td><td>Picklist</td><td>Values <code>Active</code>, <code>Dormant</code>, <code>Exited</code>; restricted; tick <strong>Use first value as default value</strong></td></tr>
+</tbody>
+</table>
+<ol start="2">
+<li>Open <strong>Fields &amp; Relationships</strong> and check the list and the API names.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Branch            Branch__c            Picklist
+Exit Date         Exit_Date__c         Date
+Full Name         Name                 Text(80)
+Join Date         Join_Date__c         Date
+Member Number     Member_Number__c     Text(9) (External ID) (Unique Case Insensitive)
+Monthly Savings   Monthly_Savings__c   Currency(16, 0)
+National ID       National_ID__c       Text(8) (Unique Case Insensitive)
+Phone             Phone__c             Phone
+Shares Balance    Shares_Balance__c    Currency(16, 0)
+Status            Status__c            Picklist</pre>
+</div>
+<div class="success-card">✅ Check: Nine new fields with the API names above. Member Number is marked as External ID and Unique.</div>
+<div class="info-card"><p>💡 Why is National ID Text, not Number? You never do arithmetic on it, and a Number field would drop a leading zero. The same is true of phone numbers and member numbers.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="doc-card"><span>✍️ Pick three fields and explain why you chose their type. What could go wrong if Monthly Savings were a Text field?</span>
+<textarea data-doc-title="Block 2 - Choosing field types"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Import 900 Members (and Fix the Rows That Fail)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The Data Import Wizard loads the CSV in the background. Because Branch is a restricted picklist, rows with a branch Salesforce doesn't recognise will fail. This is the deliberate debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In Setup, search <strong>Data Import Wizard</strong> → <strong>Launch Wizard!</strong></li>
+<li>Choose <strong>Custom objects → Members</strong> → <strong>Add new and update existing records</strong>. Set <strong>Which Member field do you want to match against</strong> to <strong>Member Number (External ID)</strong>.</li>
+<li>Upload <code>members.csv</code> (Character Code <strong>UTF-8</strong>, Values Separated By <strong>Comma</strong>) → <strong>Next</strong>.</li>
+<li>Check the mapping. Most columns map by name; map any that say <strong>Unmapped</strong> (for example <strong>Full Name</strong> → <strong>Full Name</strong>). All 10 columns should be mapped → <strong>Next → Start Import → OK</strong>.</li>
+<li>The <strong>Bulk Data Load Jobs</strong> page opens. Refresh until the job's status is <strong>Closed</strong>, then open the job.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Records processed: 900
+Records failed: 17</pre>
+</div>
+<div class="success-card">✅ Check: 883 members were created and 17 failed. Find out why below before going on.</div>
+<div class="debug-card"><strong>🔍 Debug: why did 17 rows fail?</strong>
+<p>On the job page, click <strong>View Result</strong> under the batch and look at the <strong>sf__Error</strong> column (or open the CSV in a spreadsheet). Every failed row says the same thing:</p>
+<pre>INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST:Branch: bad value for restricted picklist field: Nyeri Branch:Branch__c --
+INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST:Branch: bad value for restricted picklist field: Thika Town:Branch__c --</pre>
+<p>Count them in the original file, fix them, and check nothing is left:</p>
+<pre>cut -d, -f5 members.csv | sort | uniq -c
+sed -e 's/,Nyeri Branch,/,Nyeri,/' -e 's/,Thika Town,/,Thika,/' members.csv &gt; members_clean.csv
+cut -d, -f5 members_clean.csv | sort | uniq -c</pre>
+<pre>      1 Branch
+    195 Kisumu
+    305 Nakuru
+    232 Nyeri
+     11 Nyeri Branch
+    151 Thika
+      6 Thika Town
+      1 Branch
+    195 Kisumu
+    305 Nakuru
+    243 Nyeri
+    157 Thika</pre>
+<p>(No terminal? Use <strong>Find and Replace</strong> in Excel or Google Sheets, then save as CSV.) Run the wizard again with <code>members_clean.csv</code>, the same options and the same mapping. Because it matches on <strong>Member Number</strong>, the 883 existing members are <em>updated</em>, not duplicated, and the 17 missing ones are created: <strong>900 processed, 0 failed</strong>.</p></div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Grace asks why you didn't just add "Nyeri Branch" to the list so the import worked first time. Her Friday report would then show Nyeri's members split across two branches, and nobody would notice until the totals disagreed again.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ What caused the 17 failures, how did you fix them, and why did the second import not create 883 duplicates?</span>
+<textarea data-doc-title="Block 3 - The failed rows"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: the second import job: 900 processed, 0 failed</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Add Validation Rules</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Field types stop some bad data. Validation rules stop the rest: business rules such as "exited members need an exit date". They run every time a record is saved, in the app, from an import or through the API.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In <strong>Object Manager → Member → Validation Rules → New</strong>, create three rules. Paste each formula, click <strong>Check Syntax</strong>, set the error message and its location, and save.</li>
+</ol>
+<table>
+<thead><tr><th>Rule name</th><th>Error condition formula</th><th>Error message (location)</th></tr></thead>
+<tbody>
+<tr><td>Phone_Format</td><td><code>AND(NOT(ISBLANK(Phone__c)), NOT(REGEX(Phone__c, "\\+254[17][0-9]{8}")))</code></td><td>Use the format +2547XXXXXXXX or +2541XXXXXXXX. (Field: Phone)</td></tr>
+<tr><td>Exit_Date_Required</td><td><code>AND(ISPICKVAL(Status__c, "Exited"), ISBLANK(Exit_Date__c))</code></td><td>Exited members need an exit date. (Field: Exit Date)</td></tr>
+<tr><td>Minimum_Savings</td><td><code>Monthly_Savings__c &lt; 500</code></td><td>The minimum monthly saving is KES 500. (Field: Monthly Savings)</td></tr>
+</tbody>
+</table>
+<ol start="2">
+<li>Test each rule. Open the App Launcher (the 9 dots, top left), search <strong>Members</strong> and open any Active member. Click <strong>Edit</strong> and try, one at a time: Phone <code>0712345678</code>, Status <strong>Exited</strong> with no Exit Date, and Monthly Savings <code>300</code>. Click <strong>Cancel</strong> after each.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Use the format +2547XXXXXXXX or +2541XXXXXXXX.
+Exited members need an exit date.
+The minimum monthly saving is KES 500.</pre>
+</div>
+<div class="success-card">✅ Check: Each bad value is refused with your message, shown under the field. Valid edits still save.</div>
+<div class="info-card"><p>💡 Validation rules check records when they're <em>saved</em>, not ones already stored. Nine imported members still have phone numbers starting with 0. They'll be blocked the next time anyone edits them, until the phone is fixed. The next block finds them.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ Write each of your three rules as one sentence Grace would understand. Why does the phone rule start with NOT(ISBLANK(...))?</span>
+<textarea data-doc-title="Block 4 - Rules in plain language"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>List Views and the Sacco App</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Clerks shouldn't have to search Setup or the App Launcher. A Lightning app gives them one place with the Members tab, and list views give them ready-made, filtered lists.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>In Setup, search <strong>App Manager → New Lightning App</strong>. Name it <strong>Upendo Sacco</strong>, click <strong>Next</strong> through the options, add the <strong>Members</strong> and <strong>Reports</strong> items, then assign it to the <strong>System Administrator</strong> profile and <strong>Save &amp; Finish</strong>.</li>
+<li>Open the App Launcher → <strong>Upendo Sacco</strong> → <strong>Members</strong>. Click the <strong>gear icon by the list → New</strong>, name the view <strong>Nakuru dormant members</strong>, choose <strong>All users can see this list view</strong>, and add the filters <strong>Branch equals Nakuru</strong> and <strong>Status equals Dormant</strong>. Save, then use <strong>Select Fields to Display</strong> to show Member Number, Full Name, Phone and Shares Balance.</li>
+<li>Create a second view, <strong>Phones to fix</strong>, with the filter <strong>Phone starts with 0</strong>.</li>
+<li>In <strong>Phones to fix</strong>, open <strong>MBR-0299</strong>, change the phone from <code>07…</code> to <code>+2547…</code> (same digits) and save. Go back to the list.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Nakuru dormant members   35 items
+Phones to fix            9 items   →   8 items after fixing MBR-0299</pre>
+</div>
+<div class="success-card">✅ Check: The Upendo Sacco app has a Members tab, <strong>Nakuru dormant members</strong> shows 35 members and <strong>Phones to fix</strong> drops from 9 to 8.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ Suggest one more list view a branch clerk would use every week, with its filters.</span>
+<textarea data-doc-title="Block 5 - Lists for each job"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: the Nakuru dormant members list view in the Upendo Sacco app</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>The Board Report, and Proof From the CLI</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The board needs the same answer every time: active members and monthly savings per branch, read live from the records. Then the Salesforce CLI proves the counts from outside the browser, the same way scripts and pipelines talk to Salesforce.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Open the <strong>Reports</strong> tab → <strong>New Report</strong>, search the report type <strong>Members</strong> and click <strong>Start Report</strong>.</li>
+<li>Under <strong>Filters</strong>, set <strong>Show Me</strong> to <strong>All members</strong>, and set the date filter's <strong>Range</strong> to <strong>All Time</strong>. Add the filter <strong>Status equals Active</strong>.</li>
+<li>Under <strong>Outline</strong>, <strong>Group Rows</strong> by <strong>Branch</strong>. Add the column <strong>Monthly Savings</strong>, then click its arrow → <strong>Summarize → Sum</strong>. Add a <strong>chart</strong> (bar) with the chart button.</li>
+<li><strong>Save &amp; Run</strong> as <strong>Active members by branch</strong>, in a new folder <strong>Board reports</strong>.</li>
+<li>Install the Salesforce CLI and log in (a browser window opens; log in and click <strong>Allow</strong>):</li>
+</ol>
+<pre>npm install --global @salesforce/cli
+sf --version
+sf org login web --alias sacco</pre>
+<ol start="6">
+<li>Query the org:</li>
+</ol>
+<pre>sf data query --target-org sacco --query "SELECT COUNT() FROM Member__c"
+sf data query --target-org sacco --query "SELECT Branch__c, COUNT(Id) members FROM Member__c GROUP BY Branch__c ORDER BY Branch__c"
+sf data query --target-org sacco --use-tooling-api --query "SELECT ValidationName, Active FROM ValidationRule WHERE EntityDefinition.DeveloperName = 'Member'"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Report: Active members by branch      Record Count 708   Sum of Monthly Savings KES 2,004,500
+  Kisumu  153   KES 401,000
+  Nakuru  238   KES 724,500
+  Nyeri   194   KES 517,000
+  Thika   123   KES 362,000
+
+Total number of records retrieved: 900.
+
+ Branch__c  Members
+ Kisumu     195
+ Nakuru     305
+ Nyeri      243
+ Thika      157
+Total number of records retrieved: 4.
+
+ ValidationName       Active
+ Exit_Date_Required   true
+ Minimum_Savings      true
+ Phone_Format         true
+Total number of records retrieved: 3.</pre>
+</div>
+<div class="success-card">✅ Check: The report shows 708 active members saving KES 2,004,500 a month across exactly four branches, and the CLI counts 900 members and three active validation rules.</div>
+<div class="info-card"><p>💡 The CLI's table layout varies between versions; the values are what matter. If <code>sf org login web</code> can't open a browser (for example in a remote terminal), run it on your own computer instead.</p></div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Grace asks whether she can have this every Friday without asking anyone. Yes: on the report, <strong>Subscribe</strong> sends it to her by email on a schedule, and it always reflects the records at that moment.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="doc-card"><span>✍️ Write the two-sentence summary Grace could read out to the board from this report.</span>
+<textarea data-doc-title="Block 6 - The board's numbers"></textarea></label>
+<label class="upload-card"><span>📸 Screenshot: the Active members by branch report with its chart</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Salesforce Developer Edition</td><td>Free org for learning</td><td>$0.00</td></tr>
+<tr><td>Salesforce CLI</td><td>Open source</td><td>$0.00</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Nothing in this lab costs money. A real Sacco would pay for user licences (for example, per clerk per month), which is why admins design apps that need as few licences as possible. Compare that with the cost of a board decision made on the wrong member count.</p>
+</div>
+<label class="doc-card"><span>✍️ List the costs of the spreadsheet process (clerk time, errors, board decisions) that don't appear on any invoice.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Why is a restricted picklist safer than free text for Branch, even though it made the import fail?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. How did matching on an External ID stop the second import creating duplicates?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. Why didn't the phone validation rule fix the nine bad phone numbers already in the org?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. What's the difference between a list view and a report?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Explain to Grace, in four or five sentences, where member data now lives, what stops bad data getting in, and how the board gets its numbers. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>Salesforce Lab 1</h2></div>
+<div class="architecture-card">
+<pre>
+ Member__c: 900 records, 10 fields, Member Number as External ID
+ Validation: Phone_Format, Exit_Date_Required, Minimum_Savings (all active)
+ Upendo Sacco app → Members tab, list views: Nakuru dormant members (35), Phones to fix (8)
+ Report: Active members by branch (708 members, KES 2,004,500 a month)
+ Still missing: loans, approvals and who is allowed to see what (Salesforce Lab 2)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how to design a custom object with the right field types, import data with the Data Import Wizard using an External ID, diagnose and fix restricted-picklist import failures, write validation rules, build list views, a Lightning app and a grouped report, and query an org with the Salesforce CLI.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Grace what you built, what the 17 failed rows revealed, which rules now protect the data, and what the board report shows.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> all clerks still log in as one administrator in this lab; real clerks need their own users with only the access they need, and loans aren't tracked yet.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>A Dashboard for the Board</h2></div>
+<div class="info-card">
+<p>From the <strong>Dashboards</strong> tab (add it to the Upendo Sacco app), create <strong>Upendo Sacco overview</strong> with three components from reports you build: active members by branch (bar chart), members by status (donut), and total shares balance (metric). Then add a fourth validation rule of your own, such as "Join Date can't be in the future", and test it.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Salesforce Certified Platform Administrator</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="salesforce-lab-1">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> An import fails for some rows with 'bad value for restricted picklist field'. What is the BEST way to fix it?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete the picklist field</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Correct the values in the file to match the picklist, then re-import</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Change the field to Text</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Unrestrict the picklist so any value is accepted</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Restricted picklists keep reporting clean; the data should be corrected to the allowed values before importing.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> You need to import a file again without creating duplicates of records that already exist. What should you use?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete all records first</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Add new and update existing records, matched on an External ID field</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Import into a new object</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Add new records only</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Upserting on a unique External ID updates matching records and inserts only the new ones.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which field type should store a national ID number that may begin with zero?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Number</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Currency</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Text</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Percent</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Identifiers aren't used in arithmetic, and a Number field would drop leading zeros.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A new validation rule is activated. What happens to existing records that break it?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>They are hidden from reports</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Nothing until they are next edited, when the save is blocked until the data is valid</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>They are deleted</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>They are fixed automatically</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Validation rules are evaluated when a record is saved, not retroactively.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A manager wants a weekly summary of active members per branch, sent automatically. What should the administrator set up?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A custom tab</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A report grouped by branch with a subscription</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A validation rule</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A list view</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Grouped reports summarise data, and report subscriptions deliver them on a schedule.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Delete the CSV files if you don't need them: <code>rm -r ~/sacco</code></li>
+<li>Keep your Developer Edition org: Salesforce Lab 2 builds on it</li>
+<li>Log in at least once every few months: inactive Developer Edition orgs can be deactivated</li>
+</ol>
+<div class="success-card">✅ Check: Nothing to check: Developer Edition orgs never bill you.</div>
+<div class="info-card"><p>Export the report (<strong>Export → Formatted Report</strong>) as part of your portfolio.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>Salesforce Lab 2: The Loan Approvals Lost in Email</h2></div>
+<p class="hero-text">Loan applications at Upendo Sacco get lost in email threads. You'll add loans to this org, enforce the Sacco's lending rule, route big loans through an approval process, automate the follow-up with a Flow and give a credit officer only the access they need.</p>
+<a class="button button-primary" href="salesforce-lab-2.html">Continue to Salesforce Lab 2 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

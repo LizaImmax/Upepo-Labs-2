@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Lab 2 - The Servers Someone Built by Hand | Upepo Labs</title>
+<meta name="description" content="A scenario-based DevOps lab: describe a school's web servers and database as Terraform code on Docker, fix the port conflict in the first apply, detect and repair drift, protect the data volume from deletion, and rebuild everything after a simulated server loss.">
+<!-- layout:head -->
+<meta name="theme-color" content="#060d1a">
+<meta property="og:site_name" content="Upepo Labs">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/devops-lab-2">
+<meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/devops-lab-2">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DevOps Lab 2 - The Servers Someone Built by Hand | Upepo Labs">
+<meta property="og:description" content="A scenario-based DevOps lab: describe a school's web servers and database as Terraform code on Docker, fix the port conflict in the first apply, detect and repair drift, protect the data volume from deletion, and rebuild everything after a simulated server loss.">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/devops-lab-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "DevOps Lab 2 - The Servers Someone Built by Hand", "description": "Nobody knows how a lodge's booking servers were set up. Describe them in Terraform, plan and apply changes safely, catch drift, reuse a module, and rebuild everything from code.", "url": "https://upepo-labs-2.immaxliza.workers.dev/devops-lab-2", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/devops-lab-2.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["Terraform", "State", "Modules"], "about": "DevOps and automation", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<!-- /layout:head -->
+</head>
+<body data-provider="devops">
+<div class="page-shell">
+<!-- layout:header -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="index.html" aria-label="Upepo Labs home">
+      <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="38" height="38">
+      <span class="brand-wordmark">Upepo <span>Labs</span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-site-nav aria-label="Main">
+      <a href="index.html" data-nav="index">Home</a>
+      <div class="nav-item has-menu" data-submenu-root>
+        <a href="labs.html" data-nav="labs">Labs</a>
+        <button class="nav-caret" type="button" aria-expanded="false" aria-controls="labs-menu" data-submenu-toggle>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2 10 12l4.8-4.8 1.2 1.2-6 6-6-6z"/></svg><span class="sr-only">Show the labs menu</span>
+        </button>
+        <div class="mega-menu" id="labs-menu" data-submenu>
+          <div class="mega-col">
+            <p class="mega-title">By technology</p>
+            <a href="aws.html"><b>AWS</b><small>Amazon Web Services · 10 labs</small></a>
+            <a href="azure.html"><b>Microsoft Azure</b><small>10 labs</small></a>
+            <a href="gcp.html"><b>Google Cloud</b><small>10 labs</small></a>
+          </div>
+          <div class="mega-col">
+            <p class="mega-title">By pathway</p>
+            <a href="pathways.html#foundational"><b>Foundational</b><small>15 free labs, 15 more with a plan</small></a>
+            <a href="pathways.html#intermediate"><b>Intermediate</b><small>Associate-level skills</small></a>
+            <a href="pathways.html#expert"><b>Expert</b><small>Specialist depth</small></a>
+            <a href="pathways.html#professional"><b>Professional</b><small>Architect and lead level</small></a>
+          </div>
+          <div class="mega-col mega-soon">
+            <p class="mega-title">More categories</p>
+            <a href="categories.html#security">Security <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#kubernetes">Kubernetes &amp; cloud native <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#multicloud">Multicloud <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#ai">AI &amp; machine learning <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#data">Data <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#devops">Automation &amp; DevOps <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#apis">APIs &amp; integration <span class="soon-tag">Free lab</span></a>
+            <a href="categories.html#salesforce">Salesforce <span class="soon-tag">Free lab</span></a>
+          </div>
+          <a class="mega-footer" href="labs.html">Browse all <span data-lab-count>30</span> labs →</a>
+        </div>
+      </div>
+      <a href="pricing.html" data-nav="pricing">Pricing</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="nav-mobile-only" href="signup.html" data-auth-signed-out>Create free account</a>
+      <a class="nav-mobile-only" href="#" data-sign-out data-auth-signed-in hidden>Sign out</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a class="button button-ghost button-sm hide-mobile" href="signin.html" data-auth-signed-out>Sign in</a>
+      <a class="button button-primary button-sm hide-mobile" href="signup.html" data-auth-signed-out>Get started</a>
+      <a class="user-chip hide-mobile" href="dashboard.html" data-auth-signed-in hidden><span class="avatar" data-user-initials>U</span><span data-user-name>Learner</span></a>
+      <button class="button button-ghost button-sm hide-mobile" type="button" data-sign-out data-auth-signed-in hidden>Sign out</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span><span></span><span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<!-- /layout:header -->
+<div class="lab-layout">
+<main class="lab-detail" id="main" data-lab-id="devops-lab-2">
+<nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
+
+<section class="lab-hero-detail">
+<p class="eyebrow">Foundational plan • DevOps • Infrastructure as Code with Terraform</p>
+<h1>DevOps Lab 2: The Servers Someone Built by Hand</h1>
+<p class="hero-text">A school's parents' portal runs on containers a former technician set up by hand, and nobody knows exactly how. Describe the whole setup as Terraform code, catch it when someone changes things manually, and prove you can rebuild it from nothing without losing data.</p>
+<p class="hero-text"><em>Maps to HashiCorp Terraform Associate and Microsoft DevOps Engineer Expert (AZ-400): infrastructure as code, state, plan and apply, drift, lifecycle rules and recovery</em></p>
+<div class="lab-detail-meta">
+<span>⏱ 90–105 Minutes</span>
+<span>💰 Free: Terraform and Docker on your own computer or a GitHub Codespace</span>
+<span>🎓 Foundational</span>
+</div>
+<p class="hero-text">🔗 Builds on: DevOps Lab 1, where the pipeline made releasing the website repeatable. Today you make the servers themselves repeatable. Multicloud Lab 2 used Terraform for cloud storage; here it manages containers you can see and break locally.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>Docker: Docker Desktop on macOS or Windows, Docker Engine on Linux, or a free <a href="https://github.com/codespaces" target="_blank" rel="noopener">GitHub Codespace</a> (Docker is ready there)</span></label>
+<label><input type="checkbox"><span><a href="https://developer.hashicorp.com/terraform/install" target="_blank" rel="noopener">Terraform</a> 1.5 or newer (free)</span></label>
+<label><input type="checkbox"><span>About 1 GB of free disk space for two container images</span></label>
+<label><input type="checkbox"><span>💰 Cost: <strong>free</strong>. Terraform and Docker run on your machine and nothing is created in any cloud. The same skills apply to cloud servers, which do cost money</span></label>
+<label><input type="checkbox"><span>About 1 hour 45 minutes</span></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Install Terraform and Check Docker</h2></div>
+<p>On macOS: <code>brew tap hashicorp/tap &amp;&amp; brew install hashicorp/tap/terraform</code>. On Ubuntu, WSL or a Codespace:</p>
+<pre>wget -qO- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp.gpg
+echo "deb [signed-by=/usr/share/keyrings/hashicorp.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt-get update &amp;&amp; sudo apt-get install -y terraform
+terraform version
+docker info --format '{{.ServerVersion}}'</pre>
+<div class="info-card"><p>💡 If <code>docker info</code> fails, start Docker Desktop (or <code>sudo systemctl start docker</code>). Something already using port 8080 or 8081? Stop it first, or change the port numbers in this lab.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Snowflake Servers and Infrastructure as Code</h2></div>
+<p class="hero-text">A server set up by hand, tweaked over the years and never written down, is called a <strong>snowflake server</strong>: unique, fragile and impossible to recreate. When it fails, or the person who built it leaves, the organisation discovers it doesn't know what it was running.</p>
+<p class="hero-text"><strong>Infrastructure as code</strong> fixes this by describing servers, networks and storage in files. A tool such as <strong>Terraform</strong> compares the files with what really exists, shows a plan of the changes, and makes them. The files are reviewed and versioned like any code, so the setup is documented, repeatable and recoverable. Terraform works with every major cloud, and with Docker on a laptop, which is how you'll learn it today.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Shule Bora's Mystery Server</h2></div>
+<div class="scenario-card">
+<p>Shule Bora Academy is a secondary school in Arusha. Parents check notices, fees and term dates on a small portal: two web servers and a database, running as containers on one machine in the school office.</p>
+<p>The technician who set it up left last year. In October the machine's disk failed. It took a contractor four days to rebuild the portal by trial and error, and a term's notices were lost because nobody knew where the database stored its data.</p>
+<p>The deputy head, Mr. Joseph Laizer, says: <em>"I want the whole setup written down in a way a computer can rebuild. If someone changes something by hand, we should find out. And whatever happens to the machine, the parents' data must survive."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Describe It, Guard It, Rebuild It</h2></div>
+<div class="success-card">Write Terraform code for the school's network, database and data volume, apply it and add real data, add two web servers (and fix the port conflict the first version causes), detect and repair a manual change, protect the data volume from accidental deletion, and rebuild the whole portal after a simulated machine failure with the data intact.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What must be written down for someone else to rebuild this setup?</li>
+<li>Where does the database keep its data, and what happens to it when the container is replaced?</li>
+<li>How would you notice if someone changed a server by hand?</li>
+<li>Which resources should be hard to delete, and how?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>Terraform Building Blocks</h2></div>
+<ul class="feature-list">
+<li><strong>Provider</strong>: a plugin that talks to one platform; here <code>kreuzwerker/docker</code> manages Docker objects.</li>
+<li><strong>Resource</strong>: one thing Terraform manages, such as a container, a network or a volume.</li>
+<li><strong>Variable</strong>: a value passed in from outside, such as a password or the number of web servers; <code>sensitive</code> hides it from output.</li>
+<li><strong>State</strong>: Terraform's record (<code>terraform.tfstate</code>) of what it created and their IDs.</li>
+<li><strong>Plan and apply</strong>: <code>plan</code> shows what would change; <code>apply</code> makes the changes after you confirm.</li>
+<li><strong>Lifecycle rules</strong>: settings such as <code>prevent_destroy</code> that change how Terraform treats a resource.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>The same workflow creates virtual machines, databases and networks on AWS, Azure and Google Cloud with their providers, which is how most companies manage cloud infrastructure. Pulumi, OpenTofu (an open-source fork of Terraform) and cloud-specific tools such as Bicep and CloudFormation are alternatives.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>Snowflake server</strong>: a hand-built server nobody can reproduce exactly</li>
+<li><strong>Declarative</strong>: describing the end result you want, not the steps to get there</li>
+<li><strong>Drift</strong>: differences between the code and the real infrastructure, usually from manual changes</li>
+<li><strong>Idempotent</strong>: running the same apply again changes nothing if nothing has drifted</li>
+<li><strong>count</strong>: a meta-argument that creates several copies of a resource, numbered from 0</li>
+<li><strong>Named volume</strong>: Docker storage that lives independently of any container</li>
+<li><strong>Replace</strong>: destroying and recreating a resource, either because a change requires it or because you asked</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+ ~/shule (Git repository: main.tf, index.html.tftpl, .gitignore)
+   │ terraform plan / apply  (state in terraform.tfstate, password from TF_VAR_db_password)
+   ▼
+ Docker on your machine
+   ├─ network shule-net
+   ├─ volume shule-db-data   (lifecycle: prevent_destroy)
+   ├─ shule-db       postgres:16-alpine ── data in shule-db-data
+   ├─ shule-web-1    nginx:1.27-alpine ── http://localhost:8080
+   └─ shule-web-2    nginx:1.27-alpine ── http://localhost:8081   (count = web_replicas)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Rebuild by Hand, by Script, or by Terraform?</h2></div>
+<table>
+<thead><tr><th></th><th>By hand</th><th>A shell script of docker commands</th><th>Terraform</th></tr></thead>
+<tbody>
+<tr><td>Written down</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Safe to run twice</td><td>No</td><td>Usually not (fails or duplicates)</td><td>Yes: changes only what differs</td></tr>
+<tr><td>Shows changes before making them</td><td>No</td><td>No</td><td>Yes: the plan</td></tr>
+<tr><td>Notices manual changes</td><td>No</td><td>No</td><td>Yes: drift appears in the plan</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key insight:</strong> a script records how you built it once; Terraform records what should exist, and keeps checking.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ Explain to Mr. Laizer why it took four days to rebuild the portal, and what would make the next rebuild take minutes.</span>
+<textarea data-doc-title="Checkpoint 1 - Rebuild by Hand, by Script, or by Terraform?"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>Describe</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Apply</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Web</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Drift</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Protect</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>Rebuild</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Describe the Database Layer</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Start with what matters most: the data. The database container is replaceable; its data must live in a named volume that outlives any container. The password is a variable marked sensitive, passed in from the environment so it never appears in the code.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the project and write <code>main.tf</code>:</li>
+</ol>
+<pre>mkdir -p ~/shule &amp;&amp; cd ~/shule &amp;&amp; git init -q
+cat &gt; main.tf &lt;&lt;'EOF'
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~&gt; 3.0"
+    }
+  }
+}
+
+provider "docker" {}
+
+variable "web_replicas" {
+  type    = number
+  default = 2
+}
+
+variable "db_password" {
+  type      = string
+  sensitive = true
+}
+
+resource "docker_network" "shule" {
+  name = "shule-net"
+}
+
+resource "docker_volume" "db" {
+  name = "shule-db-data"
+}
+
+resource "docker_image" "postgres" {
+  name         = "postgres:16-alpine"
+  keep_locally = true
+}
+
+resource "docker_image" "nginx" {
+  name         = "nginx:1.27-alpine"
+  keep_locally = true
+}
+
+resource "docker_container" "db" {
+  name    = "shule-db"
+  image   = docker_image.postgres.image_id
+  restart = "unless-stopped"
+  env     = ["POSTGRES_PASSWORD=${var.db_password}", "POSTGRES_DB=shule"]
+  networks_advanced {
+    name = docker_network.shule.id
+  }
+  volumes {
+    volume_name    = docker_volume.db.name
+    container_path = "/var/lib/postgresql/data"
+  }
+}
+EOF</pre>
+<ol start="2">
+<li>Set the password for this terminal session, then initialise, check and plan:</li>
+</ol>
+<pre>read -rsp "Choose a database password: " TF_VAR_db_password &amp;&amp; export TF_VAR_db_password &amp;&amp; echo
+terraform init
+terraform fmt -check &amp;&amp; terraform validate
+terraform plan</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Terraform has been successfully initialized!
+Success! The configuration is valid.
+  # docker_container.db will be created
+      + env   = (sensitive value)
+  # docker_image.nginx will be created
+  # docker_image.postgres will be created
+  # docker_network.shule will be created
+  # docker_volume.db will be created
+Plan: 5 to add, 0 to change, 0 to destroy.</pre>
+</div>
+<div class="success-card">✅ Check: The plan shows 5 resources to add, and the database environment is shown as <code>(sensitive value)</code>, not your password.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="doc-card"><span>✍️ What will Terraform create, and why is the password a variable instead of being written in main.tf?</span>
+<textarea data-doc-title="Block 1 - Reading the plan"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Apply It and Add Real Data</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Now make it real. After applying, put some of the school's notices into the database. You'll use them later to prove the data survives replacing containers and even losing them all.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Apply the plan (type <code>yes</code>), then look at what Terraform is tracking:</li>
+</ol>
+<pre>terraform apply
+terraform state list
+docker ps --filter name=shule</pre>
+<ol start="2">
+<li>Add notices to the database (wait a few seconds after the apply for PostgreSQL to start):</li>
+</ol>
+<pre>docker exec shule-db psql -U postgres -d shule -c \
+  "CREATE TABLE notices (id serial PRIMARY KEY, title text);
+   INSERT INTO notices (title) VALUES ('Sports day moved to Friday'), ('Fees due by 15 January');"
+docker exec shule-db psql -U postgres -d shule -c "SELECT * FROM notices;"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+docker_container.db
+docker_image.nginx
+docker_image.postgres
+docker_network.shule
+docker_volume.db
+ id |           title
+----+----------------------------
+  1 | Sports day moved to Friday
+  2 | Fees due by 15 January
+(2 rows)</pre>
+</div>
+<div class="success-card">✅ Check: Terraform tracks 5 resources, <code>shule-db</code> is running, and the notices table has 2 rows.</div>
+<div class="info-card"><p>💡 <code>psql: error: connection … failed</code>? PostgreSQL is still starting. Wait five seconds and try again. Run <code>terraform apply</code> a second time and notice it changes nothing: that's what <em>idempotent</em> means.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: terraform state list and the notices table</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Add the Web Servers (and Fix the Port Clash)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p><code>count</code> creates as many web containers as <code>web_replicas</code> says, from one block of code. The first version gives them all the same port on your machine, and only one program can listen on a port. This is the deliberate debug moment.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Download the page template and add the web servers to <code>main.tf</code>:</li>
+</ol>
+<pre>curl -fsSLO https://upepo-labs-2.immaxliza.workers.dev/assets/labs/devops/shule-infra/index.html.tftpl
+cat &gt;&gt; main.tf &lt;&lt;'EOF'
+
+resource "docker_container" "web" {
+  count   = var.web_replicas
+  name    = "shule-web-${count.index + 1}"
+  image   = docker_image.nginx.image_id
+  restart = "unless-stopped"
+  networks_advanced {
+    name = docker_network.shule.id
+  }
+  ports {
+    internal = 80
+    external = 8080
+  }
+  upload {
+    file    = "/usr/share/nginx/html/index.html"
+    content = templatefile("${path.module}/index.html.tftpl", { n = count.index + 1 })
+  }
+}
+
+output "web_urls" {
+  value = [for c in docker_container.web : "http://localhost:${c.ports[0].external}"]
+}
+EOF
+terraform apply</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>docker_container.web[0]: Creation complete after 1s [id=…]
+╷
+│ Error: Unable to start container: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint shule-web-2 (…): Bind for 0.0.0.0:8080 failed: port is already allocated
+│
+│   with docker_container.web[1],</pre>
+</div>
+<div class="success-card">✅ Check: <code>shule-web-1</code> is created but <code>shule-web-2</code> fails with <code>port is already allocated</code>. Fix it below.</div>
+<div class="debug-card"><strong>🔍 Debug: one port, one listener</strong>
+<p>Both copies asked for port 8080 on your machine. Inside each container nginx can use port 80, but outside each needs its own. <code>count.index</code> is 0 for the first copy and 1 for the second, so use it to give each a different port. Terraform kept <code>web[0]</code> in its state and will only fix what's missing:</p>
+<pre>sed -i 's/    external = 8080$/    external = 8080 + count.index/' main.tf
+grep -n 'external' main.tf
+terraform apply
+terraform output
+curl -s localhost:8080 | grep 'Served by'
+curl -s localhost:8081 | grep 'Served by'</pre>
+<p>On macOS use <code>sed -i ''</code>. Each page should name a different web server.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="doc-card"><span>✍️ Why did the first web server succeed and the second fail, and what does count.index do?</span>
+<textarea data-doc-title="Block 3 - The port clash"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Catch a Manual Change (Drift)</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Someone "tidies up" the machine and removes a container by hand, the kind of change that created the snowflake in the first place. Terraform's plan compares reality with the code, so the drift shows up immediately, and one apply repairs it.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Make the manual change, then check the site and ask Terraform:</li>
+</ol>
+<pre>docker rm -f shule-web-2
+curl -s -o /dev/null -w "web 2: %{http_code}\n" localhost:8081
+terraform plan -detailed-exitcode; echo "plan exit code: $?"</pre>
+<ol start="2">
+<li>Repair it, and confirm nothing else has drifted:</li>
+</ol>
+<pre>terraform apply -auto-approve
+curl -s localhost:8081 | grep 'Served by'
+terraform plan -detailed-exitcode; echo "plan exit code: $?"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>web 2: 000
+  # docker_container.web[1] will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+plan exit code: 2
+…
+&lt;p&gt;Notices, fees and term dates. Served by web server 2.&lt;/p&gt;
+No changes. Your infrastructure matches the configuration.
+plan exit code: 0</pre>
+</div>
+<div class="success-card">✅ Check: The plan finds 1 resource to add (exit code 2 means changes are needed); after the apply, the plan exits with 0.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>Mr. Laizer asks how he'd know about manual changes without asking. Run <code>terraform plan -detailed-exitcode</code> on a schedule: exit code 2 means someone changed something, and that can send an alert.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="doc-card"><span>✍️ What does exit code 2 mean, and how would you use it to detect drift every night?</span>
+<textarea data-doc-title="Block 4 - Drift"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>Protect the Data</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Containers are disposable; the data volume is not. First prove that replacing the database container keeps the notices, because they live in the volume. Then make Terraform refuse to destroy that volume, so a careless <code>terraform destroy</code> can't wipe a term's notices again.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Replace the database container on purpose, then check the data:</li>
+</ol>
+<pre>terraform apply -replace=docker_container.db -auto-approve
+sleep 5
+docker exec shule-db psql -U postgres -d shule -c "SELECT * FROM notices;"</pre>
+<ol start="2">
+<li>Add a lifecycle rule to the volume, apply, and try to destroy everything:</li>
+</ol>
+<pre>sed -i 's|  name = "shule-db-data"|  name = "shule-db-data"\n  lifecycle {\n    prevent_destroy = true\n  }|' main.tf
+sed -n '/resource "docker_volume"/,/^}/p' main.tf
+terraform apply -auto-approve
+terraform destroy</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>docker_container.db: Destroying... [id=…]
+docker_container.db: Creation complete after 1s [id=…]
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+  2 | Fees due by 15 January
+(2 rows)
+╷
+│ Error: Instance cannot be destroyed
+│
+│   on main.tf line 26:
+│   26: resource "docker_volume" "db" {
+│
+│ Resource docker_volume.db has lifecycle.prevent_destroy set, but the plan calls for this resource to be destroyed.</pre>
+</div>
+<div class="success-card">✅ Check: The notices survive the container being replaced, and <code>terraform destroy</code> is refused with <code>Instance cannot be destroyed</code>.</div>
+<div class="info-card"><p>💡 <code>prevent_destroy</code> protects against Terraform, not against <code>docker volume rm</code> or a dead disk. Real protection also needs backups stored somewhere else, as in Multicloud Lab 2. On macOS, replace the first <code>sed</code> by adding the three <code>lifecycle</code> lines inside the <code>docker_volume</code> block in your editor.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="doc-card"><span>✍️ Explain to Mr. Laizer why replacing the database container didn't lose the notices, and what prevent_destroy does and doesn't protect against.</span>
+<textarea data-doc-title="Block 5 - Where the data lives"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Disaster Drill: Rebuild From Nothing</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>This is the test that matters: the machine is reinstalled and every container and network is gone. With the code, the rebuild should take one command. Then save the code in Git (but never the state or secrets) so it survives the machine too.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Simulate the failure: remove every Shule container and the network by hand (the volume survives, as it would on a separate data disk):</li>
+</ol>
+<pre>docker rm -f $(docker ps -aq --filter name=shule-)
+docker network rm shule-net
+docker ps -a --filter name=shule</pre>
+<ol start="2">
+<li>Rebuild, timing it, with three web servers this time, and check the data and the sites:</li>
+</ol>
+<pre>time terraform apply -auto-approve -var web_replicas=3
+sleep 5
+docker exec shule-db psql -U postgres -d shule -c "SELECT count(*) FROM notices;"
+for p in 8080 8081 8082; do curl -s localhost:$p | grep -o 'web server [0-9]'; done</pre>
+<ol start="3">
+<li>Commit the code, keeping state and secrets out of Git:</li>
+</ol>
+<pre>printf '.terraform/\n*.tfstate\n*.tfstate.*\n*.tfvars\n' &gt; .gitignore
+git add main.tf index.html.tftpl .gitignore .terraform.lock.hcl
+git commit -qm "Shule Bora portal as code" &amp;&amp; git show --stat HEAD | tail -5</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+real    0m6.2s
+ count
+-------
+     2
+web server 1
+web server 2
+web server 3
+ .gitignore          |  4 ++++
+ .terraform.lock.hcl | 24 ++++++++++++
+ index.html.tftpl    |  9 ++++++
+ main.tf             | 85 ++++++++++++++++++++++++++++++
+ 4 files changed, 122 insertions(+)</pre>
+</div>
+<div class="success-card">✅ Check: The portal is rebuilt in seconds with three web servers, the notices are still there, and Git holds the code but not <code>terraform.tfstate</code>.</div>
+<div class="info-card"><p>💡 <strong>Why keep state out of Git?</strong> State can contain secrets (your database password is in it, in plain text) and must never be edited by two people at once. Teams keep it in a <em>remote backend</em> such as an S3 bucket, Azure Storage or Terraform Cloud, with locking.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the timed rebuild and the three web servers answering</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+<label class="doc-card"><span>✍️ How long did the rebuild take, compared with four days in October? What would still be lost if the volume's disk failed too?</span>
+<textarea data-doc-title="Block 6 - The drill"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Terraform</td><td>Free, open source CLI</td><td>$0.00</td></tr>
+<tr><td>Docker</td><td>Runs locally</td><td>$0.00</td></tr>
+<tr><td>GitHub Codespace (optional)</td><td>About 1.5 hours</td><td>$0.00 within the free allowance</td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>Everything ran on your own machine. The same Terraform code pointed at a cloud provider would create real servers that cost money by the hour, which is why the plan step (seeing exactly what will be created before it is) matters so much in the cloud.</p>
+</div>
+<label class="doc-card"><span>✍️ Estimate what the four-day rebuild in October cost Shule Bora (contractor fees, staff time, parents without information) and compare it with the time to maintain this code.</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. What does Terraform's state file record, and why must it be protected?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Why did removing a container by hand show up in the plan?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. Replacing the database container kept the data. What would have lost it?</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. What in your setup still depends on this one machine, and how would you remove that dependency?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Explain to Mr. Laizer, in four or five sentences, what is now written down, how manual changes are noticed, how the data is protected, and how long a rebuild takes. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>DevOps Lab 2</h2></div>
+<div class="architecture-card">
+<pre>
+ main.tf: docker provider; network, volume (prevent_destroy), 2 images, db, web × web_replicas
+ ports: 8080 + count.index; password: TF_VAR_db_password (sensitive)
+ drift: terraform plan -detailed-exitcode (0 = clean, 2 = changed)
+ rebuild after losing all containers: one apply, data intact in shule-db-data
+ Git: main.tf, template, lock file, .gitignore (no state, no tfvars)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">You learned how to describe infrastructure declaratively with Terraform, pass secrets as sensitive variables, read plans and apply them, create several copies with count, fix a resource conflict, detect and repair drift, keep data in a volume that outlives containers, protect critical resources with lifecycle rules, and rebuild a whole system from code.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Your Consultant Summary</h2></div>
+<p class="hero-text">Summarise for Mr. Laizer what you built, what the drift and disaster drills proved, how the data is protected, and the next steps.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> everything still runs on one machine with local state; a real setup needs off-machine database backups and remote Terraform state so the code and data survive the machine too.</p></div>
+<label class="doc-card"><span>Your Consultant Summary</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Turn the Web Servers Into a Module</h2></div>
+<div class="info-card">
+<p>Move the <code>docker_container.web</code> resource and its output into a folder <code>modules/web/</code> with its own variables (image, replicas, first port, network), and call it from <code>main.tf</code> with a <code>module "web"</code> block. Use <code>moved</code> blocks so Terraform moves the existing containers into the module instead of recreating them. Run <code>terraform plan</code>: it should show no changes.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>HashiCorp Terraform Associate</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="devops-lab-2">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Someone deletes a container that Terraform manages, outside Terraform. What does the next terraform plan show?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An error that state is corrupt</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The container is removed from the configuration</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>No changes</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The container will be created again</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Terraform refreshes real state, notices the resource is missing and plans to recreate it: this is drift detection.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Two copies of a resource created with count both request the same host port. How can each get a different port?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use depends_on</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Run terraform apply twice</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use a sensitive variable</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use count.index in the port expression</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> count.index gives each copy a distinct number, so expressions like 8080 + count.index produce unique values.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which setting stops Terraform from destroying a critical storage resource?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>sensitive = true</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>ignore_changes = all</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>keep_locally = true</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>lifecycle { prevent_destroy = true }</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> prevent_destroy causes any plan that would destroy the resource to fail.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Why should terraform.tfstate not be committed to Git?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It is too small</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Terraform deletes it after every apply</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It can contain secrets in plain text and needs locking when shared</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Git cannot store JSON files</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> State may include sensitive values; teams store it in a secured remote backend with locking.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> What does terraform plan -detailed-exitcode return when changes are needed?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>2</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>1</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>0</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>3</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Exit code 0 means no changes, 1 means an error, and 2 means the plan contains changes.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Remove the lifecycle block from the volume in <code>main.tf</code> (delete the three <code>lifecycle</code> lines), then run <code>terraform destroy</code> and type <code>yes</code></li>
+<li>Optional: remove the images with <code>docker rmi nginx:1.27-alpine postgres:16-alpine</code></li>
+<li>If you used a Codespace, stop it</li>
+</ol>
+<div class="success-card">✅ Check: <code>docker ps -a --filter name=shule</code> and <code>docker volume ls --filter name=shule</code> print nothing.</div>
+<div class="info-card"><p>No cloud resources were created.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>APIs Lab 1: The Mobile App Reading a Spreadsheet</h2></div>
+<p class="hero-text">A delivery app reads its prices straight from a shared spreadsheet, and it breaks whenever someone edits it. You'll build a proper REST API with FastAPI, with validation, status codes and automatic documentation.</p>
+<a class="button button-primary" href="apis-lab-1.html">Continue to APIs Lab 1 →</a>
+</section>
+
+<nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
+</main>
+</div>
+<!-- layout:footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Upepo Labs home">
+          <img class="brand-logo" src="assets/brand/upepo-mark.png" alt="" width="30" height="30">
+          <span class="brand-wordmark">Upepo <span>Labs</span></span>
+        </a>
+        <p>Scenario-based cloud labs. <span class="footer-tagline">The breath between theory and mastery.</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="labs.html">Labs</a>
+        <a href="pathways.html">Pathways</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="teams.html">Teams</a>
+        <a href="about.html">About</a>
+        <a href="github.html">Set up GitHub</a>
+        <a href="notify.html">Coming soon</a>
+        <a href="#" data-community-link hidden>Community</a>
+        <a href="mailto:labs@upepo.io">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Upepo Labs · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span>
+      <span>AWS, Azure and Google Cloud are trademarks of their owners. Upepo Labs is independent and not affiliated with them.</span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="labs-data.js"></script>
+<script src="labs-roadmap.js"></script>
+<script src="script.js"></script>
+<!-- /layout:footer -->
+</div>
+</body>
+</html>

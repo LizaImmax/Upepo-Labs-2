@@ -20,9 +20,11 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="AI Lab 1 - The Clinic Inbox Nobody Can Keep Up With | Upepo Labs">
 <meta property="og:description" content="A free scenario-based AI lab: train a text classifier that triages patient messages with Python and scikit-learn, clean messy labels, see why accuracy misleads, and tune the model so urgent messages are almost never missed.">
-<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
+<meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/og/ai-lab-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "AI Lab 1 - The Clinic Inbox Nobody Can Keep Up With", "description": "A clinic gets 400 patient messages a day. Train a classifier that flags urgent ones, measure how often it misses one, and tune it so it errs on the side of safety.", "url": "https://upepo-labs-2.immaxliza.workers.dev/ai-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["scikit-learn", "Classification", "Recall"], "about": "Artificial intelligence and machine learning", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "AI Lab 1 - The Clinic Inbox Nobody Can Keep Up With", "description": "A clinic gets 400 patient messages a day. Train a classifier that flags urgent ones, measure how often it misses one, and tune it so it errs on the side of safety.", "url": "https://upepo-labs-2.immaxliza.workers.dev/ai-lab-1", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/og/ai-lab-1.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Foundational", "teaches": ["scikit-learn", "Classification", "Recall"], "about": "Artificial intelligence and machine learning", "isAccessibleForFree": true, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="ai">
@@ -129,13 +131,13 @@ ls</pre>
 <div class="info-card"><p>💡 On Windows without WSL, activate the environment with <code>.venv\Scripts\activate</code> and download the files from the links in your browser. The data is <strong>synthetic</strong>: written for this lab, with no real patients in it.</p></div>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>What a Text Classifier Is</h2></div>
 <p class="hero-text">A <strong>classifier</strong> learns to put things into categories from examples someone has already labelled. Show it hundreds of messages a receptionist marked <em>urgent</em>, <em>routine</em> or <em>admin</em>, and it learns which words and phrases go with each. This is <strong>supervised learning</strong>, the most common kind of machine learning in business.</p>
 <p class="hero-text">Large language models are powerful, but for a narrow, repetitive decision a small classifier is often the better tool: it runs instantly on a laptop, costs nothing per message, keeps patient data on the clinic's own machine, and can be measured exactly. The hard parts are the same either way: clean data, honest measurement, and deciding what kind of mistake you can live with.</p>
 </section>
 
-<section class="lab-detail-section">
+<section class="lab-detail-section" data-teaser>
 <div class="section-heading"><p class="eyebrow">The Scenario</p><h2>Afya Bora's Three-Hour Delay</h2></div>
 <div class="scenario-card">
 <p>Afya Bora is a busy outpatient clinic in Kisumu. Patients send WhatsApp messages to book appointments, ask about bills and, sometimes, describe emergencies. Two receptionists read about 400 messages a day, oldest first.</p>
