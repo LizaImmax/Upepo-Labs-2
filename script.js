@@ -476,17 +476,31 @@
 
   const progressKey = (id) => `upepo-${id}-progress`;
 
+  // A lab is complete only when every block is marked done AND every
+  // Check My Work check for it has passed.
+  const checkIdsFor = (id) => (window.UPEPO_CHECK_IDS || {})[id] || [];
   const labProgress = (id) => {
     const state = readJSON(progressKey(id), {});
     const keys = Object.keys(state);
     const done = keys.filter((k) => state[k]).length;
     const total = keys.length;
-    return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
+    const results = readJSON(`upepo-${id}-checks`, {});
+    const required = checkIdsFor(id);
+    const checksPassed = required.filter((c) => results[c]?.passed).length;
+    const units = total + required.length;
+    const complete = Boolean(total) && done === total && checksPassed === required.length;
+    return {
+      done, total, checksPassed, checksTotal: required.length, complete,
+      blocksDone: Boolean(total) && done === total,
+      percent: units && (done || checksPassed) ? Math.round(((done + checksPassed) / units) * 100) : 0,
+    };
   };
 
   const statusLabel = (p) =>
-    p.total && p.done === p.total
+    p.complete
       ? '<span class="lab-status is-done">● Completed</span>'
+      : p.blocksDone
+      ? `<span class="lab-status is-started">● ${p.checksPassed} of ${p.checksTotal} checks passed</span>`
       : p.done
       ? `<span class="lab-status is-started">● ${p.percent}% done</span>`
       : '<span class="lab-status">Not started</span>';
@@ -815,14 +829,21 @@
         state[row.block_key] = state[row.block_key] || row.done;
         writeJSON(progressKey(row.lab_id), state);
       });
+      const { data: checkRows } = await sb.from("lab_checks").select("lab_id, check_id, passed, mode, checked_at").eq("user_id", user.id);
+      (checkRows || []).forEach((row) => {
+        const key = `upepo-${row.lab_id}-checks`;
+        const all = readJSON(key, {});
+        all[row.check_id] = { ...(all[row.check_id] || {}), passed: row.passed, mode: row.mode, at: row.checked_at, server: true };
+        writeJSON(key, all);
+      });
       $$("[data-dash-greeting]").forEach((el) => (el.textContent = `Welcome back, ${displayName(user).split(" ")[0]}`));
       $$("[data-sync-banner]").forEach((el) => (el.hidden = true));
     }
 
     await getPlan();
     const all = LABS.filter((l) => !l.comingSoon).map((l) => ({ ...l, p: labProgress(l.id) }));
-    const completed = all.filter((l) => l.p.total && l.p.done === l.p.total);
-    const started = all.filter((l) => l.p.done && l.p.done < l.p.total);
+    const completed = all.filter((l) => l.p.complete);
+    const started = all.filter((l) => (l.p.done || l.p.checksPassed) && !l.p.complete);
     const blocksDone = all.reduce((s, l) => s + l.p.done, 0);
     const notesCount = LABS.reduce(
       (s, l) => s + Object.values(readJSON(`upepo-${l.id}-notes`, {})).filter((v) => String(v).trim()).length,
@@ -838,7 +859,7 @@
 
     Object.keys(TRACKS).forEach((prov) => {
       const labs = all.filter((l) => l.provider === prov);
-      const done = labs.filter((l) => l.p.total && l.p.done === l.p.total).length;
+      const done = labs.filter((l) => l.p.complete).length;
       const pct = labs.length ? Math.round((labs.reduce((s, l) => s + l.p.percent, 0) / labs.length)) : 0;
       $$(`[data-track-bar="${prov}"]`).forEach((el) => (el.style.width = `${pct}%`));
       set(`[data-track-text="${prov}"]`, `${done} of ${labs.length} labs complete · ${pct}%`);
@@ -847,7 +868,7 @@
     // Resume: the most recently touched unfinished lab, else the next unstarted lab.
     const touched = readJSON("upepo-last-lab", null);
     const resume =
-      (touched && all.find((l) => l.id === touched && !(l.p.total && l.p.done === l.p.total))) ||
+      (touched && all.find((l) => l.id === touched && !l.p.complete)) ||
       started[0] ||
       all.find((l) => !l.p.done && !isLocked(l)) ||
       all[0];
@@ -1238,8 +1259,17 @@
         const pct = Math.round((done / total) * 100);
         $("i", line).style.width = `${pct}%`;
         ringFill.style.strokeDashoffset = `${CIRC * (1 - done / total)}`;
-        tracker.classList.toggle("is-complete", done === total);
-        $("[data-tracker-done]", tracker).textContent = done === total ? "Lab complete 🎉" : `${done} of ${total} blocks done`;
+        // Complete means every block done and every Check My Work check passed.
+        const checkIds = checkIdsFor(labId);
+        const results = readJSON(`upepo-${labId}-checks`, {});
+        const passed = checkIds.filter((c) => results[c]?.passed).length;
+        const complete = done === total && passed === checkIds.length;
+        tracker.classList.toggle("is-complete", complete);
+        $("[data-tracker-done]", tracker).textContent = complete
+          ? "Lab complete 🎉"
+          : done === total
+          ? `Blocks done · ${passed} of ${checkIds.length} checks passed`
+          : `${done} of ${total} blocks done${checkIds.length ? ` · ${passed}/${checkIds.length} checks` : ""}`;
         $("[data-tracker-count]", tracker).textContent = `${pct}%`;
         blockEntries.forEach((e) => {
           e.btn.setAttribute("aria-pressed", String(e.box.checked));
@@ -1283,6 +1313,7 @@
         const all = readJSON(CHECKS_KEY, {});
         all[c.id] = { ...(all[c.id] || {}), passed, title: c.title, block: c.n, mode: c.mode, at: new Date().toISOString(), ...extra };
         writeJSON(CHECKS_KEY, all);
+        labRoot.dispatchEvent(new Event("upepo:progress"));
       };
       list.forEach((c) => {
         const sec = entries.find((e) => e.n === c.block)?.sec;
@@ -1412,6 +1443,7 @@
           }
         });
         writeJSON(CHECKS_KEY, all);
+        labRoot.dispatchEvent(new Event("upepo:progress"));
       }).catch(() => {});
     };
     if (!document.body.classList.contains("has-paywall")) {
@@ -2421,8 +2453,7 @@
       const blocks = $$("[data-progress]");
       const done = blocks.filter((b) => progress[b.dataset.progress]).length;
       const total = blocks.length;
-      const quiz = quizSummary();
-      const answeredCount = ordered.filter(([, v]) => v.trim()).length;
+            const answeredCount = ordered.filter(([, v]) => v.trim()).length;
       const checks = readJSON(`upepo-${labId}-checks`, {});
       const checkRows = Object.values(checks);
       const track = TRACKS[provider] || {};
@@ -2463,48 +2494,66 @@
           )
           .join("");
 
-      const contextHTML = CONTEXT.map(by)
-        .filter(Boolean)
-        .map((i) => {
-          // Long background sections are trimmed to their opening paragraphs.
-          const body = i.eyebrow === "Real-World Context"
-            ? $$("p", i.sec).filter(outside).slice(0, 2).map((p) => `<p>${cleanHTML(p)}</p>`).join("")
-            : cleanHTML(i.sec);
-          return `<h3>${escapeHTML(i.eyebrow)}: ${escapeHTML(i.title)}</h3>${body}`;
-        })
-        .join("");
-
+      // The report tells a short story: the problem, what was done in each
+      // block (one line), the learner's own answers and screenshots, the
+      // checks that proved it, and what was learned. Steps, commands, the
+      // architecture and the exam questions stay in the lab.
+      const firstSentence = (sec) => {
+        const p = $$("p", sec).filter(outside).find((x) => x.textContent.trim().length > 30);
+        if (!p) return "";
+        const text = p.textContent.replace(/\s+/g, " ").trim();
+        const cut = text.search(/[.!?](\s|$)/);
+        return cut > 0 ? text.slice(0, cut + 1) : text;
+      };
+      const sentenceOf = (text) => {
+        const s = text.replace(/\s+/g, " ").trim();
+        const cut = s.search(/[.!?](\s|$)/);
+        return cut > 0 ? s.slice(0, cut + 1) : s;
+      };
+      // One line per chapter: the block's "Why", else what its check proved.
+      const leadFor = (sec) => {
+        const why = $$(".info-card", sec).find((c) => /^\s*Why\s*$/.test($("strong", c)?.textContent || ""));
+        const whyP = why && $("p", why);
+        if (whyP) return sentenceOf(whyP.textContent);
+        const ok = $(".success-card", sec);
+        const okLine = ok && sentenceOf(ok.textContent.replace(/^\s*✅?\s*(Check|Expected)?\s*:?\s*/i, "").replace(/^./, (c) => c.toUpperCase()));
+        if (okLine && /^[\p{L}\p{N}]/u.test(okLine)) return okLine;
+        const any = firstSentence(sec);
+        return /^[\p{L}\p{N}]/u.test(any) && !any.endsWith("?") ? any : "";
+      };
+      const mission = by("Your Mission");
+      const missionLine = mission ? firstSentence(mission.sec) : "";
       const brief = by("Executive Brief");
       const briefAnswer = brief ? answersIn(brief.sec, notes)[0] : null;
 
-      // The build and the debrief, in page order.
-      const afterArch = infos.slice(infos.indexOf(by("Architecture")) + 1);
-      const work = afterArch
-        .filter((i) => !SKIP.test(i.eyebrow))
+      const chapters = infos
+        .filter((i) => /^Block\s*\d+/i.test(i.eyebrow))
         .map((i) => {
-          const isBlock = /^Block\s*\d+/i.test(i.eyebrow);
-          const answers = answersIn(i.sec, notes);
-          const pics = shotsIn(i.sec, shots);
-          const n = isBlock ? Number(i.eyebrow.match(/\d+/)[0]) : null;
-          const box = n ? blocks.find((b) => Number((b.dataset.progress.match(/\d+/) || [])[0]) === n) : null;
-          const status = box ? (progress[box.dataset.progress] ? '<span class="st ok">Complete</span>' : '<span class="st todo">Not marked complete</span>') : "";
-          const blockChecks = checkRows.filter((c) => n && c.block === n);
-          // Blocks get their key points; other sections appear only when the
-          // learner wrote something or there is evidence to show.
-          if (!isBlock && !answers.length && !pics.length) return "";
-          const body = isBlock ? summarize(i.sec) : /^(Your Cost Receipt)/i.test(i.eyebrow) ? noCode(i.sec) : "";
-          return `<section class="part${isBlock ? " block" : ""}">
-            <div class="part-head"><small>${escapeHTML(i.eyebrow)}</small>${status}</div>
+          const n = Number(i.eyebrow.match(/\d+/)[0]);
+          const answers = answersIn(i.sec, notes).filter((a) => a.value);
+          const pics = shotsIn(i.sec, shots).filter((x) => x.uploaded);
+          const blockChecks = checkRows.filter((c) => c.block === n);
+          return `<section class="part block">
+            <div class="part-head"><small>Chapter ${n}</small></div>
             <h3>${escapeHTML(i.title)}</h3>
-            <div class="lab-text">${body}</div>
-            ${blockChecks.map((c) => `<p class="check-line ${c.passed ? "ok" : "no"}">${c.passed ? "✔" : "✖"} Automated check: ${escapeHTML(c.title)}${c.mode === "live" ? " (verified live)" : ""}</p>`).join("")}
-            ${answers.length ? `<div class="answers"><p class="label">The learner's answers</p>${renderAnswers(answers)}</div>` : ""}
-            ${pics.length ? `<div class="evidence"><p class="label">Evidence</p>${renderShots(pics)}</div>` : ""}
+            ${leadFor(i.sec) ? `<p class="lead-line">${escapeHTML(leadFor(i.sec))}</p>` : ""}
+            ${answers.map((a) => `<div class="voice">${para(a.value)}</div>`).join("")}
+            ${pics.length ? renderShots(pics) : ""}
+            ${blockChecks.map((c) => `<p class="check-line ${c.passed ? "ok" : "no"}">${c.passed ? "✔ Proved" : "✖ Not yet proved"}: ${escapeHTML(c.title)}${c.mode === "live" ? " (verified live)" : ""}</p>`).join("")}
           </section>`;
         })
         .join("");
 
+      // Reflections written outside the blocks: the decision before building,
+      // the debrief and the consultant summary.
+      const reflections = infos
+        .filter((i) => /^(Before You Build|The Trade-off Debrief|Write This Before You Leave)/i.test(i.eyebrow))
+        .flatMap((i) => answersIn(i.sec, notes).filter((a) => a.value))
+        .map((a) => `<div class="qa"><h4>${escapeHTML(a.title.replace(/^.*? - /, ""))}</h4><div class="voice">${para(a.value)}</div></div>`)
+        .join("");
+
       const learned = by("What You Learned");
+      const learnedLine = learned ? firstSentence(learned.sec) : "";
       return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>${escapeHTML(labTitle)} | Upepo Labs report</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
@@ -2578,6 +2627,9 @@
   .qa { margin:0 0 3mm; page-break-inside:avoid; } .qa:last-child { margin-bottom:0; }
   .qa .prompt { color:var(--muted); font-size:9pt; margin:0 0 1.5mm; }
   .qa .answer p { margin:0 0 1.5mm; }
+  .lead-line { margin:0 0 3mm; color:var(--ink); }
+  .voice { margin:0 0 3mm; padding:3mm 4mm; border-left:3px solid var(--blue); background:var(--soft); border-radius:0 3mm 3mm 0; }
+  .voice p { margin:0 0 1.5mm; } .voice p:last-child { margin-bottom:0; }
   .empty, .missing { color:#9aa6b8; font-style:italic; font-size:9pt; margin:1mm 0; }
   .check-line { font-size:9pt; font-weight:600; margin:1mm 0; } .check-line.ok { color:#0f7a54; } .check-line.no { color:#c23b3b; }
   .gallery { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
@@ -2604,33 +2656,21 @@
     <div class="stat"><b>${done}/${total || "–"}</b><span>Blocks complete</span></div>
     <div class="stat"><b>${answeredCount}/${ordered.length}</b><span>Questions answered</span></div>
     <div class="stat"><b>${screenshotsAddedCount()}</b><span>Screenshots</span></div>
-    <div class="stat"><b>${quiz ? `${quiz.right}/${quiz.rows.length}` : "–"}</b><span>Exam practice</span></div>
+    <div class="stat"><b>${checkRows.filter((c) => c.passed).length}/${(window.UPEPO_CHECK_IDS || {})[labId]?.length || "–"}</b><span>Checks passed</span></div>
   </div>
   <div class="cover-foot"><span>Upepo Labs · the breath between theory and mastery</span><span>${escapeHTML(track.cert || "")}</span></div>
 </section>
 <div class="bar"></div>
 <section class="page">
   <div class="run"><span><img src="${base}assets/brand/upepo-mark.png" alt="">Upepo Labs · ${escapeHTML(providerName)} Lab ${escapeHTML(String(labMeta?.num ?? ""))}</span><span>${escapeHTML(name || "")}</span></div>
-  <h2>Engagement overview</h2>
-  <div class="meta-grid">
-    <div><small>Cloud</small><strong>${escapeHTML(track.name || providerName)}</strong></div>
-    <div><small>Level · time</small><strong>${escapeHTML(labMeta?.level || "")} · ${escapeHTML(labMeta?.time || "")}</strong></div>
-    <div><small>Certification focus</small><strong>${escapeHTML(track.cert || "")}</strong></div>
-  </div>
-  ${labMeta?.tags?.length ? `<p class="tags" style="margin-top:4mm">${labMeta.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join("")}</p>` : ""}
-  ${briefAnswer ? `<h2>Executive brief</h2><div class="brief">${briefAnswer.value ? para(briefAnswer.value) : '<p class="empty">Not written yet.</p>'}</div>` : ""}
-  <h2>The brief and the plan</h2>
-  <p class="intro">What the client needed, the questions the lab answers, and the architecture that was built.</p>
-  <div class="context">${contextHTML}</div>
-  <h2>The build: key points</h2>
-  <p class="intro">For each block: why it mattered, the result, the main lesson, and the learner's own answers, automated checks and evidence. The full step-by-step instructions are in the lab.</p>
-  ${work}
-  ${quiz ? `<h2>Exam practice</h2>
-  <table><thead><tr><th style="width:8%">#</th><th>Scenario question</th><th style="width:12%">Chosen</th><th style="width:12%">Correct</th></tr></thead><tbody>
-  ${quiz.rows.map((r) => `<tr><td>Q${r.n}</td><td>${escapeHTML(r.stem)}</td><td class="c ${r.picked ? (r.ok ? "ok" : "no") : "skip"}">${r.picked || "–"}</td><td class="c">${r.answer}</td></tr>`).join("")}
-  </tbody></table>` : ""}
-  ${learned ? `<h2>Skills demonstrated</h2>${cleanHTML(learned.sec)}` : ""}
-  <div class="end"><img src="${base}assets/brand/upepo-mark.png" alt=""><div><b>Built hands-on with Upepo Labs.</b><br>Every block in this report was completed in the learner's own ${escapeHTML(providerName)} account. ${escapeHTML(location.href.split("#")[0].split("?")[0])}</div></div>
+  ${briefAnswer?.value ? `<h2>In short</h2><div class="brief">${para(briefAnswer.value)}</div>` : ""}
+  <h2>The challenge</h2>
+  <div class="context">${scenario ? `<p>${escapeHTML(firstSentence(scenario.sec))}</p>` : ""}${missionLine ? `<p>${escapeHTML(missionLine)}</p>` : ""}</div>
+  <h2>What ${name ? escapeHTML(name.split(" ")[0]) : "the learner"} did</h2>
+  ${chapters}
+  ${reflections ? `<h2>Reflections</h2>${reflections}` : ""}
+  ${learnedLine ? `<h2>What was learned</h2><p>${escapeHTML(learnedLine)}</p>` : ""}
+  <div class="end"><img src="${base}assets/brand/upepo-mark.png" alt=""><div><b>Built hands-on with Upepo Labs.</b><br>The work in this story was done by the learner, and each check above was confirmed by Upepo Labs Check My Work. ${escapeHTML(location.href.split("#")[0].split("?")[0])}</div></div>
 </section>
 </div>
 <script>
