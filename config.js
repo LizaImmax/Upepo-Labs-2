@@ -49,4 +49,5 @@ window.UPEPO_CONFIG = {
   communityUrl: "",                 // e.g. a Discord or WhatsApp community invite link
   cloudflareAnalyticsToken: "",     // Cloudflare Web Analytics site token
   contactEmail: "labs@upepo.io",
+  kiotaEmail: "upepoecosystem@gmail.com",  // where Upepo Kiota applications go
 };

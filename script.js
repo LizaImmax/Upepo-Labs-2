@@ -2957,6 +2957,37 @@ window.onload = function () {
     });
   }
 
+  // Upepo Kiota application: opens the learner's email app with the
+  // application filled in, addressed to the Upepo ecosystem team.
+  const kiotaForm = $("[data-kiota-form]");
+  if (kiotaForm) {
+    const KIOTA_EMAIL = CFG.kiotaEmail || "upepoecosystem@gmail.com";
+    kiotaForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = kiotaForm;
+      const v = (n) => f.elements[n].value.trim();
+      if (!v("name") || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")) || !v("project") || !v("pitch") || !v("problem"))
+        return formAlert(f, "error", "Please add your name, a valid email, the project name, a one-sentence pitch and the problem.");
+      if (v("link") && !/^https?:\/\/\S+$/i.test(v("link")))
+        return formAlert(f, "error", "The link should start with https://");
+      const body = [
+        `Name: ${v("name")}`,
+        `Email: ${v("email")}`,
+        `Project: ${v("project")}`,
+        `In one sentence: ${v("pitch")}`,
+        `Stage: ${v("stage")}`,
+        `Team: ${v("team")}`,
+        `Link: ${v("link") || "-"}`,
+        `Where it started: ${v("origin") || "-"}`,
+        "",
+        "The problem, and how we know it's real:",
+        v("problem"),
+      ].join("\n");
+      location.href = `mailto:${KIOTA_EMAIL}?subject=${encodeURIComponent(`Upepo Kiota application: ${v("project")}`)}&body=${encodeURIComponent(body)}`;
+      formAlert(f, "success", `Your email app should open with your application ready to send. If it doesn't, email ${KIOTA_EMAIL} with the same details.`);
+    });
+  }
+
   // Community link in the footer, shown only when configured.
   if (CFG.communityUrl) {
     $$("[data-community-link]").forEach((a) => {
@@ -3133,7 +3164,7 @@ window.onload = function () {
           </div>
           ${(p.certificates || []).length ? `<p class="sc-certs">${p.certificates.map((c) => `<span class="pro-chip">🎓 ${escapeHTML(certTitle(B, c))}</span>`).join(" ")}</p>` : ""}
           <div class="sc-badges">${shown.map((l) => B.labSVG(l.lab, l.method, 46)).join("")}${more > 0 ? `<span class="sc-more">+${more}</span>` : ""}</div>
-          <span class="text-link small">View portfolio →</span>
+          <span class="text-link small">View portfolio</span>
         </a>`;
       };
       const draw = () => {
