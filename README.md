@@ -87,10 +87,10 @@ Supabase function secrets.
 
 ## Upepo Kiota (the incubator site)
 
-The `kiota/` folder is a separate Next.js site for Upepo Kiota, the Upepo
-incubator: programme pages, applications, a review dashboard and a founder
-workspace. It shares this Supabase project and deploys on its own to Vercel
-(Root Directory `kiota`). See [kiota/README.md](kiota/README.md).
+Upepo Kiota, the Upepo incubator, has its own site and repository:
+[LizaImmax/Upepo-Kiota](https://github.com/LizaImmax/Upepo-Kiota). It has the
+programme pages, applications, a review dashboard and a founder workspace,
+and shares this Supabase project so one Upepo account works on both sites.
 
 ## Trademarks
 
