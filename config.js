@@ -35,7 +35,7 @@ window.UPEPO_CONFIG = {
 
   /* Fallback when no Flutterwave key is set: a payment link per plan (for
      example a Paystack or Stripe link). With neither, the button opens an
-     email to labs@upepo.io so nobody hits a dead end. */
+     email to upepoecosystem@gmail.com so nobody hits a dead end. */
   checkoutUrls: {
     foundational: "",
     intermediate: "",
@@ -48,6 +48,6 @@ window.UPEPO_CONFIG = {
   siteUrl: "https://upepo-labs-2.immaxliza.workers.dev",
   communityUrl: "",                 // e.g. a Discord or WhatsApp community invite link
   cloudflareAnalyticsToken: "",     // Cloudflare Web Analytics site token
-  contactEmail: "labs@upepo.io",
+  contactEmail: "upepoecosystem@gmail.com",
   kiotaEmail: "upepoecosystem@gmail.com",  // where Upepo Kiota applications go
 };
