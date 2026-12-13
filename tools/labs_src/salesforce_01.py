@@ -18,7 +18,7 @@ LAB = {
 ],
 "before_start": ("Get Your Org and the Spreadsheet", """<ol>
 <li>Sign up for a <a href="https://developer.salesforce.com/signup" target="_blank" rel="noopener">Developer Edition org</a>. Your <strong>username</strong> must look like an email address but doesn't need to be a real inbox, for example <code>yourname@upendo-sacco.dev</code>. The verification email goes to your real email address.</li>
-<li>Download the members file. It's synthetic: the names, phone numbers and IDs are invented.</li>
+<li>Download the members file. It's synthetic: the names, phone numbers and IDs are invented, and every National ID starts with 0 so none can belong to a real person.</li>
 </ol>
 <pre>mkdir -p ~/sacco &amp;&amp; cd ~/sacco
 curl -fsSLO """ + BASE + """/members.csv

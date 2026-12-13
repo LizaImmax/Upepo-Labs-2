@@ -586,7 +586,65 @@ sf data query --target-org sacco --query "SELECT Assignee.Name, PermissionSet.La
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Salesforce Certified Platform Administrator / Platform App Builder</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="salesforce-lab-2">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Loan records must always belong to a member, and the member record must show the total approved amount. Which design fits?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A text field storing the member number</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A junction object</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A lookup relationship with a formula field</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A master-detail relationship with a roll-up summary field</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Master-detail makes the parent required and enables roll-up summary fields on the parent.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A user needs to read and edit loans but must not delete them or access Setup. What is the recommended approach?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Clone the Standard User profile and add Modify All Data</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Give them the System Administrator profile</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Share your admin login</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Assign a minimal profile plus a permission set granting only the needed object permissions</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Least privilege: a minimal profile with permission sets for exactly the access the job needs.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A record-triggered flow with the condition Status equals Approved creates a new task every time an approved record is edited. Which setting fixes this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Trigger on create only</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Add a Pause element</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Only when a record is updated to meet the condition requirements</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Run the flow before the record is saved</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> That option runs the flow only when the record changes from not meeting the conditions to meeting them.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Loans above a threshold must be approved by a specific person, locked while pending, and have a recorded decision. What should be used?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A report subscription</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A list view</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A validation rule</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>An approval process with entry criteria</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Approval processes route records to approvers, lock them during review and keep an Approval History.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A validation rule must stop loans larger than three times the related member's shares balance. How can the formula read the member's balance?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It cannot; use Apex</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>By adding a report filter</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Using VLOOKUP on the Member object</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Using a cross-object reference such as Member__r.Shares_Balance__c</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Validation rules can reference fields on parent records through the relationship name ending in __r.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

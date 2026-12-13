@@ -554,7 +554,65 @@ URGENT  -&gt; nurse calls back within 15 minutes (model 32% urgent): Mzee ameang
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure AI Fundamentals (AI-900) / AWS Certified AI Practitioner</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="ai-lab-1">
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A model that sorts patient messages is 96% accurate, but misses 1 in 6 urgent messages. Urgent messages are 20% of the data. Which metric BEST describes the problem?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Recall for urgent messages</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Precision for urgent messages</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Overall accuracy</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Training time</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Recall measures how many truly urgent messages were caught. Accuracy hides it because urgent messages are a minority.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A training dataset has the labels 'urgent', 'Urgent' and 'URGENT '. What happens if the data is used as is?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The model merges them automatically</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Only the first spelling is used</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The model treats them as separate categories, splitting the examples</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Training fails with an error</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Labels are compared exactly, so inconsistent spellings become different classes. Clean and standardise labels first.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Why should a model be scored on data it was not trained on?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>To estimate how it will perform on new, unseen messages</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It makes training faster</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>To use less memory</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Because test data is cleaner</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Scoring on training data measures memorisation. A held-out test set estimates real-world performance.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A clinic wants to miss as few urgent messages as possible and accepts some false alarms. What is the MOST direct change?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Lower the probability threshold for flagging urgent</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Use fewer features</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Raise the probability threshold for flagging urgent</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Remove urgent examples from training</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> A lower threshold flags more messages as urgent, raising recall at the cost of more false positives.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which practice BEST supports responsible use of a triage model in a clinic?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Hide the model's mistakes from staff</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Let the model reply to patients automatically</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Never retrain the model</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Show why each message was flagged and keep a nurse reviewing the queue</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Transparency and human oversight are core responsible AI principles, especially where safety is involved.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

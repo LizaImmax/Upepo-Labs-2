@@ -658,7 +658,65 @@ link: &lt;/v2/orders&gt;; rel="successor-version"
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Developer – Associate / Google Professional Cloud Developer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="apis-lab-2">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A partner fetches all 1,200 orders every few seconds. Which change reduces load the MOST while still letting it stay up to date?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increase server memory</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Cursor pagination with a capped page size, so the partner fetches only orders after the last one it saw</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Return the orders in random order</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Compress the response</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Cursor pagination caps each response and lets clients ask only for new records instead of re-downloading everything.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A client exceeds its request quota. What should the API return?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>429 Too Many Requests with a Retry-After header</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>403 Forbidden</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>401 with WWW-Authenticate</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>500 Internal Server Error</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> 429 signals throttling, and Retry-After tells a well-behaved client when to try again.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A rate limiter counts requests per minute but one heavy client causes all clients to receive 429. What is the MOST likely cause?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Clients are not sending JSON</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The counter is keyed only by time window, not by client</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The limit is too high</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The server clock is wrong</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Without the client in the key, every caller shares one counter and one client exhausts everyone's allowance.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> How should a server store partner API keys?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>In the API's public documentation</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>As a one-way hash, comparing the hash of each presented key</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>In plain text in a config file</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Base64-encoded in the database</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Storing only hashes means a leaked key store does not reveal usable keys.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> You must replace an endpoint with a new response format that would break existing clients. What is the BEST approach?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete the old endpoint and email clients afterwards</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Keep both versions forever</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Change the existing endpoint immediately</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Publish a new version, mark the old one with Deprecation and Sunset headers, and use logs to contact remaining users</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Versioning plus a communicated sunset lets clients migrate on a schedule without surprise breakage.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

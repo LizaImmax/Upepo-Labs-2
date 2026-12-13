@@ -601,7 +601,65 @@ OK   https://twiga….z1.web.core.windows.net/ is on 1.1</pre>
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Cloud Practitioner / Microsoft Azure Fundamentals (AZ-900)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="multicloud-lab-1">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A company enables static website hosting on a new Amazon S3 bucket and uploads its files, but visitors get 403 Forbidden. Adding a public-read bucket policy fails with AccessDenied. What is the MOST likely cause?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Static website hosting requires CloudFront</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The bucket is in the wrong region</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>S3 Block Public Access is enabled on the bucket</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The index document name is wrong</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> New buckets have Block Public Access on, which rejects public bucket policies. Relax it only for buckets meant to be public.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> In Azure Storage, which container serves the files of a static website?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>static</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>$root</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>public</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>$web</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Turning on the static website feature creates the special $web container, served at the account's web endpoint.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A health check uses a command that succeeds whenever the server replies. The site starts returning 403 to every visitor. What happens?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The check fails and traffic fails over</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The check still reports healthy, so no failover happens</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The site is automatically fixed</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The DNS record is deleted</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> A reply isn't a healthy reply. Checks must test the status code and, ideally, the content.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Which risk does hosting the same static site on two cloud providers protect against that a single provider with multiple data centres does not?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A provider-wide outage or account suspension</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A slow visitor connection</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A mistake in the site's HTML</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A spelling error in the domain name</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Two providers remove the single provider as a point of failure. A bad release would still reach both copies.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> A team uploads releases to two clouds by hand, and after a few months the two sites show different prices. What is the BEST fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use one script that builds from one source, uploads to both and verifies both</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Stop using the second cloud</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Check both sites once a year</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Ask staff to be more careful</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Automating the release from a single source, with verification, prevents drift between copies.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

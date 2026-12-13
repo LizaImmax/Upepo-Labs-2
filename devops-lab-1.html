@@ -612,7 +612,65 @@ TSh 6,000</pre>
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>GitHub Actions / Microsoft DevOps Engineer Expert (AZ-400)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="devops-lab-1">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A team wants every proposed change to be tested before it can join the main branch. Which combination achieves this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A workflow triggered on push to main only</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A nightly scheduled workflow</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Asking developers to run tests locally</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A workflow triggered on pull requests, plus a branch rule requiring its status check to pass</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Running checks on pull requests and requiring them via branch protection makes passing tests a condition of merging.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A GitHub Pages deployment workflow fails with 'Get Pages site failed'. What is the MOST likely fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Delete the workflow and push the files manually</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Rename the main branch</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Set the Pages source to GitHub Actions in the repository settings</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Make the repository private</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Pages must be enabled and configured to deploy from GitHub Actions before deploy-pages can publish.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A developer pushes directly to main and receives 'GH013: Repository rule violations found'. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Git LFS is not installed</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The repository is archived</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A ruleset requires changes to main to go through a pull request</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The developer's token has expired</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Repository rulesets can block direct pushes and require pull requests and passing checks.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A bad change is live. What is the safest way to undo it while keeping a clear history?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Force-push an older commit to main</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Use git revert to create a commit that undoes it, and deploy through the pipeline</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Delete the repository and recreate it</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Edit the live server by hand</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Reverting creates an auditable undo commit and goes through the same tested pipeline.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Why stamp the commit ID into the deployed site?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>So anyone can see exactly which version is live</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>It encrypts the site</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It improves performance</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>It is required by GitHub Pages</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Knowing which commit is deployed makes troubleshooting and rollback straightforward.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

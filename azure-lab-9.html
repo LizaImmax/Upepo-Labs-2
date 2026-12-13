@@ -581,7 +581,65 @@ Azure Lab 9: App Service ─ metrics ─▶ alert rule ─▶ action group ─�
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-9">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Pesa can see an Http 5xx chart but queries on AppServiceHTTPLogs fail. What's missing?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An App Service Environment</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A diagnostic setting sending the log category to a Log Analytics workspace</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure Advisor recommendations</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A Premium plan</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Platform metrics are collected automatically; resource logs must be routed by a diagnostic setting before they can be queried.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Which language do you use to query data in a Log Analytics workspace?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>SQL</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Kusto Query Language (KQL)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>PowerShell</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>GraphQL</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Log Analytics queries are written in KQL, which pipes data through operators such as where, summarize and project.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> An alert must email the on-call engineer and post to a webhook. Which resource defines who is notified and how?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An action group</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A management group</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A resource lock</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A diagnostic setting</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Alert rules decide when to fire; action groups define the notifications and actions to take.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A metric alert on Http5xx uses 'average > 3' over 5 minutes and never fires despite 12 errors. What's the likely fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use the total aggregation, since Http5xx is a count</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Enable soft delete</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Move the app to another region</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Lower the severity</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> For count metrics, total over the window reflects how many errors happened. Average of per-minute counts is much smaller.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which Azure service provides the platform for collecting metrics, logs and alerts across Azure resources?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Azure Blueprints</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Monitor</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Microsoft Entra ID</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Azure Policy</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Azure Monitor collects and analyses telemetry, including metrics, logs, alerts and Application Insights.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

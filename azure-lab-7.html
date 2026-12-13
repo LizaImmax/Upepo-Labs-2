@@ -606,7 +606,65 @@ Azure Lab 7: [Drivers] → Load Balancer (probe :80) → vmss-dispatch across zo
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-7">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Tuma needs its dispatch servers to survive the failure of an entire datacentre within a region. What should they use?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A single VM with premium SSD</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>An availability set</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A larger VM size</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Virtual machines spread across availability zones</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Availability zones are physically separate datacentres in a region. Availability sets only protect against rack and maintenance failures inside one datacentre.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A Standard Load Balancer returns nothing, yet nginx runs on every instance on port 80. The health probe checks port 8080. What's happening?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>All instances fail the probe, so the load balancer has no healthy backend to send traffic to</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The load balancer is in the wrong region</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Standard load balancers need a public IP per VM</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The NSG blocks outbound traffic</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Only instances that pass the health probe receive traffic. Probing a port where nothing listens marks every instance unhealthy.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> An instance in a scale set was misconfigured by hand. What's the scale-set way to fix it?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Resize the instance</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Reimage the instance so it's rebuilt from the scale set's model</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Delete the scale set and start again</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Log in and repair it manually</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Reimaging rebuilds an instance from the scale set model and its custom data, discarding manual changes.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Why should autoscale scale in more slowly than it scales out?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Scaling in requires a reboot of all instances</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>To avoid removing capacity too soon during a busy period and flapping between sizes</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Azure charges extra for scaling in</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Scale-in can only run once a day</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Asymmetric rules and cooldowns prevent the group from oscillating and dropping requests during spikes.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> What uptime SLA does Microsoft offer for two or more VMs deployed across two or more availability zones?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>99.99%</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>100%</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>99.95%</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>99.9%</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Two or more VMs across availability zones carry a 99.99% SLA; availability sets carry 99.95%.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
