@@ -3002,7 +3002,18 @@ window.onload = function () {
 
   // Upepo Kiota application: opens the learner's email app with the
   // application filled in, addressed to the Upepo ecosystem team.
-  const kiotaForm = $("[data-kiota-form]");
+  // Once the Kiota site is live (kiotaUrl in config.js), applications go
+  // there: Apply buttons point to its /apply page and the email form is hidden.
+  const KIOTA_URL = /^https:\/\//.test(CFG.kiotaUrl || "") ? CFG.kiotaUrl.replace(/\/+$/, "") : "";
+  if (KIOTA_URL) {
+    $$("[data-kiota-apply]").forEach((a) => { a.href = `${KIOTA_URL}/apply`; });
+    $$("[data-kiota-site]").forEach((a) => { a.href = KIOTA_URL; });
+    const moved = $("[data-kiota-moved]");
+    if (moved) moved.hidden = false;
+    const oldForm = $("[data-kiota-form]");
+    if (oldForm) oldForm.hidden = true;
+  }
+  const kiotaForm = KIOTA_URL ? null : $("[data-kiota-form]");
   if (kiotaForm) {
     const KIOTA_EMAIL = CFG.kiotaEmail || "upepoecosystem@gmail.com";
     kiotaForm.addEventListener("submit", (e) => {
