@@ -2,42 +2,6 @@
 window.UPEPO_LABS = (window.UPEPO_LABS || []).concat(
 [
  {
-  "id": "lab-11",
-  "provider": "aws",
-  "num": 11,
-  "pathway": "intermediate",
-  "comingSoon": true,
-  "track": "Intermediate",
-  "url": "lab-11.html",
-  "title": "The Bank's Private Network",
-  "summary": "A Nairobi microfinance bank wants its loan system off the public internet, while branch staff and the mobile app still reach what they need. Design public and private subnets, NAT and VPC endpoints.",
-  "tags": [
-   "VPC",
-   "Subnets",
-   "NAT gateway"
-  ],
-  "time": "Coming soon",
-  "level": "Intermediate"
- },
- {
-  "id": "lab-12",
-  "provider": "aws",
-  "num": 12,
-  "pathway": "intermediate",
-  "comingSoon": true,
-  "track": "Intermediate",
-  "url": "lab-12.html",
-  "title": "The Hospital's Shared Scans Folder",
-  "summary": "Radiologists at a Mombasa hospital need one shared folder that several servers can read and write at the same time. Build it on Amazon EFS with access points and backups.",
-  "tags": [
-   "EFS",
-   "Access points",
-   "AWS Backup"
-  ],
-  "time": "Coming soon",
-  "level": "Intermediate"
- },
- {
   "id": "lab-13",
   "provider": "aws",
   "num": 13,

@@ -39,8 +39,6 @@ PATHWAYS = {
 LABS = {
   "aws": {
     "intermediate": [
-      (11, "The Bank's Private Network", "A Nairobi microfinance bank wants its loan system off the public internet, while branch staff and the mobile app still reach what they need. Design public and private subnets, NAT and VPC endpoints.", ["VPC", "Subnets", "NAT gateway"]),
-      (12, "The Hospital's Shared Scans Folder", "Radiologists at a Mombasa hospital need one shared folder that several servers can read and write at the same time. Build it on Amazon EFS with access points and backups.", ["EFS", "Access points", "AWS Backup"]),
       (13, "The Checkout That Charged Twice", "An online fashion store double-charges customers whenever its payment service is slow. Decouple checkout with SQS, SNS fan-out and dead-letter queues, and make retries safe.", ["SQS", "SNS fan-out", "Dead-letter queues"]),
       (14, "The Startup's Domain and Padlock", "A Kigali edtech startup still shares an unreadable load-balancer address. Give it a real domain, a free TLS certificate and health-checked DNS failover.", ["Route 53", "ACM", "Health checks"]),
       (15, "The Mobile App's Login Problem", "A savings app stores passwords in its own database and has no password reset. Move sign-up and sign-in to Cognito and protect the API with token checks.", ["Cognito", "API Gateway", "JWT"]),
