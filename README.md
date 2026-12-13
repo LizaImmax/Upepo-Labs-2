@@ -3,10 +3,9 @@
 **Scenario-based labs for builders, creators, developers and thinkers.**
 *The breath between theory and mastery.*
 
-Upepo Labs is the research, innovation, and experimentation hub of the
-[Upepo ecosystem](https://upepo-ecosystem.vercel.app/), transforming ideas
-into prototypes, projects, and solutions that push the boundaries of cloud
-technology, AI, and open-source collaboration.
+Upepo Labs is the experimentation space of the
+[Upepo ecosystem](https://upepo-ecosystem.vercel.app/), designed for hands-on
+practice, testing ideas, and learning through doing.
 
 This repository is the hub's scenario-based labs platform, one of its
 experiments: hands-on projects where builders practise the cloud, AI and
