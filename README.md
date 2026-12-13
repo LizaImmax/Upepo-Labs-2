@@ -85,6 +85,13 @@ Keep secrets out of the repository: the Supabase URL and anon key in
 the Anthropic API key, the Resend API key and the email secret belong only in
 Supabase function secrets.
 
+## Upepo Kiota (the incubator site)
+
+The `kiota/` folder is a separate Next.js site for Upepo Kiota, the Upepo
+incubator: programme pages, applications, a review dashboard and a founder
+workspace. It shares this Supabase project and deploys on its own to Vercel
+(Root Directory `kiota`). See [kiota/README.md](kiota/README.md).
+
 ## Trademarks
 
 AWS, Microsoft Azure, Google Cloud, Salesforce and other product names are

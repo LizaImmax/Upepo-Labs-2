@@ -11,3 +11,4 @@ __pycache__
 *.py
 !lambda_function.py
 DEPLOY.md
+kiota
