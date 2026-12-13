@@ -571,7 +571,65 @@ aws guardduty list-findings --detector-id $DET --query FindingIds --output text 
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>CompTIA Security+ / AWS Certified Security Specialty</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="security-lab-2">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A small organisation shares its AWS root user password among several staff. Which action BEST reduces the risk?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Attach AdministratorAccess to the root user</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Create IAM identities for each person, enable MFA on root and stop using root for daily work</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Change the root password monthly</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Delete the root user</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Root can't be restricted by policies, so it should be protected with MFA and kept for account-level tasks; people get individual identities.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> An IAM policy allows s3:PutObject with Resource arn:aws:s3:::results-bucket, yet uploads are denied. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Object actions need an object ARN such as arn:aws:s3:::results-bucket/*</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>S3 does not support IAM policies</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The bucket must be public</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>PutObject also needs s3:DeleteBucket</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Bucket-level actions use the bucket ARN; object-level actions apply to object ARNs, so the resource must include /* or a prefix.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which AWS feature lets an administrator test what a user's policies allow, without performing real actions?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS Trusted Advisor</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The IAM policy simulator</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>AWS Config rules</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Amazon Inspector</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> The policy simulator evaluates identity policies (and context such as MFA) and returns allowed, implicitDeny or explicitDeny.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A school must be able to investigate who changed a resource up to a year ago, in any Region. What should it configure?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>CloudTrail event history only</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>VPC Flow Logs</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon GuardDuty only</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A multi-Region CloudTrail trail delivering to an S3 bucket</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Event history covers 90 days; a multi-Region trail stores records in S3 for as long as required, with optional log file validation.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which service analyses CloudTrail, network and DNS activity to flag suspicious behaviour such as crypto-mining, without managing any software?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>AWS WAF</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Amazon Macie</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Amazon GuardDuty</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>AWS Shield Standard</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> GuardDuty is managed threat detection that produces findings from AWS log sources.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

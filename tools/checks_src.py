@@ -246,6 +246,53 @@ CHECKS = {
              {"re": r'"available"', "hint": "kahawa-orders-restored is missing or not available yet (Block 7)."},
          ]},
     ],
+    "lab-11": [
+        {"id": "private-server", "block": 4, "mode": "paste",
+         "title": "The loan server has only a private address",
+         "command": "aws ec2 describe-instances --filters Name=tag:Name,Values=akiba-loans Name=instance-state-name,Values=running --query 'Reservations[].Instances[].{Private:PrivateIpAddress,Public:PublicIpAddress}' --output json",
+         "rules": [
+             {"re": r'"Private"\s*:\s*"10\.30\.11\.', "hint": "No running akiba-loans server in 10.30.11.0/24. Check Block 4."},
+             {"re": r'"Public"\s*:\s*null', "hint": "The loan server should have no public IP address (Block 4)."},
+         ]},
+        {"id": "routes", "block": 7, "mode": "paste",
+         "title": "The private subnet routes out through NAT and to S3 through the endpoint",
+         "command": "aws ec2 describe-route-tables --filters Name=tag:Name,Values=akiba-private-rt --query 'RouteTables[0].Routes[].{To:DestinationCidrBlock,PrefixList:DestinationPrefixListId,Nat:NatGatewayId,Gateway:GatewayId}' --output json",
+         "rules": [
+             {"re": r'"Nat"\s*:\s*"nat-', "hint": "No route to a NAT gateway yet (Block 6)."},
+             {"re": r'"PrefixList"\s*:\s*"pl-', "hint": "No S3 gateway endpoint route yet (Block 7)."},
+             {"not": r'"Gateway"\s*:\s*"igw-', "hint": "The private route table points at the internet gateway, which makes the subnet public. Remove that route."},
+         ]},
+        {"id": "endpoint-policy", "block": 8, "mode": "paste",
+         "title": "Loan documents can only be reached through the VPC endpoint",
+         "command": "aws s3api get-bucket-policy --bucket akiba-loan-docs-$(aws sts get-caller-identity --query Account --output text) --query Policy --output text",
+         "rules": [
+             {"re": r'aws:SourceVpce', "hint": "The bucket policy has no aws:SourceVpce condition (Block 8)."},
+             {"re": r'vpce-[0-9a-f]+', "hint": "The policy should name your vpce-… endpoint ID (Block 8)."},
+             {"re": r'"Deny"', "hint": "The policy should deny access that doesn't come through the endpoint (Block 8)."},
+         ]},
+    ],
+    "lab-12": [
+        {"id": "mount-targets", "block": 3, "mode": "paste",
+         "title": "The file system has a mount target in two zones",
+         "command": "aws efs describe-mount-targets --file-system-id $(aws efs describe-file-systems --query \"FileSystems[?Name=='mwambao-scans'].FileSystemId | [0]\" --output text) --query 'MountTargets[].{Zone:AvailabilityZoneName,State:LifeCycleState}' --output json",
+         "rules": [
+             {"count": r'"available"', "min": 2, "hint": "Fewer than two available mount targets (Block 3)."},
+         ]},
+        {"id": "access-point", "block": 6, "mode": "paste",
+         "title": "The radiology access point enforces one user ID",
+         "command": "aws efs describe-access-points --file-system-id $(aws efs describe-file-systems --query \"FileSystems[?Name=='mwambao-scans'].FileSystemId | [0]\" --output text) --query 'AccessPoints[].{Path:RootDirectory.Path,User:PosixUser}' --output json",
+         "rules": [
+             {"re": r'"/radiology"', "hint": "No access point rooted at /radiology (Block 6)."},
+             {"re": r'"Uid"\s*:\s*1001', "hint": "The access point should act as UID 1001 (Block 6)."},
+         ]},
+        {"id": "secure-transport", "block": 7, "mode": "paste",
+         "title": "Unencrypted connections are refused",
+         "command": "aws efs describe-file-system-policy --file-system-id $(aws efs describe-file-systems --query \"FileSystems[?Name=='mwambao-scans'].FileSystemId | [0]\" --output text) --query Policy --output text",
+         "rules": [
+             {"re": r'aws:SecureTransport', "hint": "The file system policy doesn't mention aws:SecureTransport (Block 7)."},
+             {"re": r'"Deny"', "hint": "The policy should deny unencrypted connections (Block 7)."},
+         ]},
+    ],
     # ---------------------------------------------------------------- Azure
     "azure-lab-1": [
         {"id": "protection", "block": 2, "mode": "paste",

@@ -11,6 +11,7 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "labs_src"
 PROVIDER = {
+    "aws": {"name": "Amazon Web Services", "short": "AWS", "prefix": "lab-", "label": "AWS Lab", "page": "aws.html"},
     "azure": {"name": "Microsoft Azure", "short": "Azure", "prefix": "azure-lab-", "label": "Azure Lab", "page": "azure.html"},
     "gcp": {"name": "Google Cloud", "short": "GCP", "prefix": "gcp-lab-", "label": "GCP Lab", "page": "gcp.html"},
 }

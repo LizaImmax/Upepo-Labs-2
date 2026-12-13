@@ -604,7 +604,65 @@ GCP Lab 9: Service (LB) → Deployment boda-api on GKE Autopilot
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-9">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Pikipiki wants managed Kubernetes without sizing or managing nodes, paying for what pods request. Which option fits?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Compute Engine with Docker installed</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>GKE Autopilot</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>GKE Standard with manually sized node pools</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>App Engine standard</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Autopilot manages nodes for you and bills per pod resource request.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A new version's pods never become ready because the readiness probe checks the wrong port. With maxUnavailable: 0, what happens to users?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The cluster is recreated</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>All traffic moves to the broken pods</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Nothing visible: old pods keep serving and the broken pods receive no traffic</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The Service is deleted</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Readiness probes gate traffic, and maxUnavailable: 0 keeps existing pods until replacements are ready.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which command returns a Deployment to its previous revision?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>kubectl scale --replicas=0</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>kubectl delete deployment boda-api</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>gcloud container clusters resize</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>kubectl rollout undo deployment/boda-api</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> rollout undo reverts the Deployment's pod template to the prior revision.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A pod in a Deployment with 3 replicas is deleted. What happens?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Nothing until someone redeploys</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The Deployment scales to 2 permanently</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The Service fails</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The Deployment creates a replacement to restore 3 replicas</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Kubernetes reconciles actual state with desired state, recreating missing pods.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Which object adds pods automatically when average CPU use rises above a target?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Namespace</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>PodDisruptionBudget</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>ConfigMap</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>HorizontalPodAutoscaler</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> The HPA scales the number of pod replicas based on metrics such as CPU utilisation relative to requests.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

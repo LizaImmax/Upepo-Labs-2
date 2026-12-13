@@ -177,3 +177,42 @@ MORE = {
   "A", "Synthetic checks prove what they test. User-facing SLIs measure real outcomes."),
 ]),
 }
+
+SAA = "AWS Certified Solutions Architect – Associate (SAA-C03)"
+
+MORE.update({
+"lab-11.html": (SAA, [
+ ("Akiba's loan server runs in a subnet with no public IP addresses, yet a colleague says the subnet is still public. What decides whether a subnet is public?",
+  ["Whether instances in it have Elastic IPs", "Whether its route table has a route to an internet gateway", "Whether its network ACL allows port 443", "Whether it is the first subnet created in the VPC"],
+  "B", "A subnet is public because its route table sends traffic to an internet gateway. Instances without public IPs in such a subnet still sit in a public subnet."),
+ ("Servers in a private subnet must download security patches from the internet, and nothing on the internet may start connections to them. What should you add?",
+  ["An internet gateway route in the private route table", "A NAT gateway in a public subnet and a 0.0.0.0/0 route to it from the private route table", "A NAT gateway in the private subnet", "An S3 gateway endpoint"],
+  "B", "A NAT gateway must sit in a public subnet. Private subnets route outbound traffic to it; it allows responses back in but no inbound connections."),
+ ("A partner will only accept API calls from one allow-listed IP address. Requests come from several servers in private subnets. What gives them a single, stable outbound address?",
+  ["Give each server an Elastic IP", "Route their traffic through a NAT gateway with an Elastic IP", "Use a security group that references the partner", "Put the servers behind an Application Load Balancer"],
+  "B", "All traffic through a NAT gateway leaves from its Elastic IP, which stays the same when servers are replaced or scaled."),
+ ("A company pays a large \"NAT Gateway – Data Processed\" charge, mostly from EC2 instances uploading documents to S3 in the same Region. What is the most cost-effective fix?",
+  ["Move the instances to a public subnet", "Add an S3 gateway VPC endpoint to the private subnets' route tables", "Add an S3 interface endpoint in every Availability Zone", "Enable S3 Transfer Acceleration"],
+  "B", "Gateway endpoints for S3 (and DynamoDB) are free and take S3 traffic off the NAT gateway. Interface endpoints work too but carry hourly and per-GB charges."),
+ ("Loan documents in an S3 bucket must be readable only from inside the bank's VPC, even by users with valid IAM permissions. Which bucket policy condition achieves this?",
+  ["aws:SourceIp equal to the NAT gateway's Elastic IP", "A Deny with StringNotEquals on aws:SourceVpce for the bank's gateway endpoint", "An Allow with aws:SecureTransport true", "s3:x-amz-acl equal to private"],
+  "B", "Requests through a gateway endpoint carry the endpoint ID in aws:SourceVpce. Denying requests without it blocks access from anywhere else; aws:SourceIp doesn't apply to traffic that arrives through a VPC endpoint."),
+]),
+"lab-12.html": (SAA, [
+ ("Two Linux servers in different Availability Zones must read and write the same files at the same time through a normal directory. Which storage fits best?",
+  ["One EBS volume attached to both servers", "Amazon EFS mounted on both servers", "An S3 bucket accessed through the AWS CLI", "Instance store volumes on each server"],
+  "B", "EFS is a Regional, shared NFS file system that many servers in several zones can mount at once. EBS attaches to servers in a single zone, and S3 is object storage, not a mounted folder."),
+ ("Mounting an EFS file system hangs and then times out. The file system is available and has a mount target in the server's zone. What is the most likely cause?",
+  ["The file system isn't encrypted", "The mount target's security group doesn't allow TCP 2049 from the server", "The server lacks an Elastic IP", "Lifecycle management is turned off"],
+  "B", "A time-out means packets are being dropped. The mount target's security group must allow NFS (TCP 2049) from the clients, ideally by referencing their security group."),
+ ("Files written to EFS by the 'radiology' user on one server show a different owner and are refused on another server, where 'radiology' has a different UID. What is the most reliable fix?",
+  ["Turn on EFS encryption at rest", "Create an EFS access point that enforces one POSIX user and group, and mount through it on both servers", "Make the files world-writable", "Use Provisioned Throughput"],
+  "B", "NFS stores numeric UIDs and GIDs. An access point overrides the client's identity with a fixed POSIX user, so ownership is consistent regardless of local user numbering."),
+ ("A compliance team requires every connection to an EFS file system to be encrypted in transit. How can you enforce this rather than rely on each administrator?",
+  ["Create the file system with encryption at rest", "Apply a file system policy that denies access when aws:SecureTransport is false", "Use the Max I/O performance mode", "Put the mount targets in private subnets"],
+  "B", "Encryption at rest doesn't cover the network. A file system policy denying requests without secure transport refuses mounts that don't use TLS."),
+ ("Most medical images are read in the first month and rarely afterwards, but must be kept for years in the same EFS file system. How do you reduce storage cost with the least effort?",
+  ["Copy old files to S3 Glacier by hand each month", "Configure EFS lifecycle management to move files to Infrequent Access and Archive, returning them on first access", "Switch to Provisioned Throughput", "Delete files older than 90 days"],
+  "B", "Lifecycle management tiers files that haven't been accessed to cheaper storage classes automatically, and can move them back to Standard when they're read again."),
+]),
+})

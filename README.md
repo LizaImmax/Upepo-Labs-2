@@ -85,6 +85,13 @@ Keep secrets out of the repository: the Supabase URL and anon key in
 the Anthropic API key, the Resend API key and the email secret belong only in
 Supabase function secrets.
 
+## Upepo Kiota (the incubator site)
+
+Upepo Kiota, the Upepo incubator, has its own site and repository:
+[LizaImmax/Upepo-Kiota](https://github.com/LizaImmax/Upepo-Kiota). It has the
+programme pages, applications, a review dashboard and a founder workspace,
+and shares this Supabase project so one Upepo account works on both sites.
+
 ## Trademarks
 
 AWS, Microsoft Azure, Google Cloud, Salesforce and other product names are

@@ -571,7 +571,65 @@ GCP Lab 10: Cloud Run revisions ◀─ traffic rollback
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Google Cloud Associate Cloud Engineer</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="gcp-lab-10">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A Cloud Run service works for engineers using identity tokens but returns 403 to the public mobile app. What allows public calls?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Add a Cloud NAT gateway</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Grant roles/run.invoker to allUsers (or disable the invoker IAM check)</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use a larger memory limit</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Increase max instances</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Services deployed with --no-allow-unauthenticated require an IAM-authorised identity token for every call.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Bima wants to alert on the number of claim requests that fail with 5xx. Cloud Run already logs each request. What should you create?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A new VPC</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A Cloud Storage lifecycle rule</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A log-based metric filtered on httpRequest.status>=500, then an alerting policy on it</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A service account key</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Log-based metrics turn matching log entries into a time series you can chart and alert on.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Your SLO is 99.5% of requests succeeding over 7 days. What is the error budget?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>0.5% of requests in the 7-day window</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Nothing: errors are not allowed</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>99.5% of requests</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>7 days of downtime</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> The error budget is 100% minus the SLO target.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A bad release is live on Cloud Run. What's the fastest way to restore service?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Rebuild the container from source</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Increase CPU</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Delete the service and redeploy</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Move 100% of traffic to the previous revision with update-traffic</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Previous revisions remain available, so shifting traffic back takes seconds.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Why can an uptime check on /health stay green while customers fail to submit claims?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Health endpoints are cached by CDN</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Uptime checks only run once a day</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It only tests the health endpoint, not the operation customers actually perform</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Uptime checks can't reach Cloud Run</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Synthetic checks prove what they test. User-facing SLIs measure real outcomes.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

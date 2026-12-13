@@ -621,7 +621,65 @@ Azure Lab 8: vm-sales ── daily backup ──▶ Recovery Services vault (sof
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Microsoft Azure Fundamentals (AZ-900) / Administrator (AZ-104)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="azure-lab-8">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Duka's VMs run in a zone-redundant scale set. Ransomware encrypts their data. Why doesn't redundancy help?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Redundancy only covers networking</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Scale sets don't support data disks</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Redundant copies receive the damaging change too; only a point-in-time backup can go back before it</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Zones are in different regions</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Replication and redundancy copy every change, good or bad. Backups preserve earlier states.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> What does the recovery point objective (RPO) describe?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The maximum amount of data, measured in time, that can be lost</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>How long it takes to restore service</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The cost of backup storage</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The number of backup copies kept</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> RPO is how much recent data you can afford to lose; it's controlled mainly by backup frequency. RTO is the time to recover.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> You're creating a Recovery Services vault and want locally redundant storage to reduce cost. When must you set this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>After the first backup completes</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Any time, it can be changed freely</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Before protecting any item in the vault</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Only when creating a restore</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> Storage redundancy can only be changed before items are protected in the vault.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> An attacker with admin rights stops protection on a VM and deletes its backup data. What lets the company recover the backups?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>The VM's boot diagnostics</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Azure Advisor</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>A resource tag</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Soft delete, which keeps deleted backup data for 14 days</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Soft delete retains deleted backup data so it can be undeleted. Multi-user authorisation and immutability add further protection.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> After a ransomware attack, why restore as a new VM rather than overwrite the attacked one?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>New VMs are cheaper</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The attacked VM is kept as evidence for investigation, and the restored copy can be verified before use</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Overwriting is not supported</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Restoring in place deletes the vault</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Containing and preserving the attacked system supports forensics and avoids restoring into the same compromised state.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

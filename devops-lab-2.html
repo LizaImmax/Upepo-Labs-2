@@ -662,7 +662,65 @@ web server 3
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>HashiCorp Terraform Associate</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="devops-lab-2">
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Someone deletes a container that Terraform manages, outside Terraform. What does the next terraform plan show?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>An error that state is corrupt</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The container is removed from the configuration</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>No changes</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>The container will be created again</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> Terraform refreshes real state, notices the resource is missing and plans to recreate it: this is drift detection.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Two copies of a resource created with count both request the same host port. How can each get a different port?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Use depends_on</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Run terraform apply twice</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Use a sensitive variable</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use count.index in the port expression</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> count.index gives each copy a distinct number, so expressions like 8080 + count.index produce unique values.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which setting stops Terraform from destroying a critical storage resource?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>sensitive = true</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>ignore_changes = all</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>keep_locally = true</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>lifecycle { prevent_destroy = true }</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> prevent_destroy causes any plan that would destroy the resource to fail.</div>
+</div>
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> Why should terraform.tfstate not be committed to Git?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>It is too small</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Terraform deletes it after every apply</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>It can contain secrets in plain text and needs locking when shared</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Git cannot store JSON files</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> State may include sensitive values; teams store it in a secured remote backend with locking.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> What does terraform plan -detailed-exitcode return when changes are needed?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>2</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>1</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>0</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>3</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Exit code 0 means no changes, 1 means an error, and 2 means the plan contains changes.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

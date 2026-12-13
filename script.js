@@ -53,11 +53,15 @@
   const slugify = (s) =>
     s.toLowerCase().replace(/&[a-z]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
-  const loadScript = (src) =>
+  const loadScript = (src, integrity) =>
     new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = src;
       s.async = true;
+      if (integrity) {
+        s.integrity = integrity; // the browser refuses a file that has been changed
+        s.crossOrigin = "anonymous";
+      }
       s.onload = resolve;
       s.onerror = () => reject(new Error(`Could not load ${src}`));
       document.head.appendChild(s);
@@ -166,11 +170,15 @@
   const CFG = window.UPEPO_CONFIG || {};
   const AUTH_ENABLED = Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey);
   let supabasePromise = null;
+  const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
+  const SUPABASE_JS_SRI = "sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
 
   const getSupabase = () => {
     if (!AUTH_ENABLED) return Promise.resolve(null);
     if (!supabasePromise) {
-      supabasePromise = loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js")
+      // Pinned to one version with an integrity hash. To upgrade: change the
+      // version, then set SUPABASE_JS_SRI to the new file's sha384 (DEPLOY.md).
+      supabasePromise = loadScript(SUPABASE_JS, SUPABASE_JS_SRI)
         .then(() => window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey))
         .catch((err) => {
           console.warn("[Upepo] Supabase unavailable:", err);
@@ -180,7 +188,35 @@
     return supabasePromise;
   };
 
+  // True when this browser may hold a session: a saved Supabase session, or a
+  // sign-in link / OAuth return in the address. When false, nothing needs the
+  // Supabase library (about 57 KB) just to learn that nobody is signed in,
+  // which matters on mobile data.
+  const mayBeSignedIn = () => {
+    try {
+      if (Object.keys(localStorage).some((k) => /^sb-.+-auth-token/.test(k))) return true;
+    } catch { return true; }
+    return /(access_token|refresh_token|[?&]code=|type=recovery|error_description)/.test(location.search + location.hash);
+  };
+
+  // Public, read-only database functions (ratings, showcase) without the
+  // library: one small request.
+  const publicRpc = async (name, args = {}) => {
+    if (!AUTH_ENABLED) return { data: null, error: new Error("accounts are off") };
+    try {
+      const res = await fetch(`${CFG.supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers: { apikey: CFG.supabaseAnonKey, Authorization: `Bearer ${CFG.supabaseAnonKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      return res.ok ? { data: await res.json(), error: null } : { data: null, error: new Error(`HTTP ${res.status}`) };
+    } catch (error) {
+      return { data: null, error };
+    }
+  };
+
   const getUser = async () => {
+    if (!mayBeSignedIn()) return null;
     const sb = await getSupabase();
     if (!sb) return null;
     const { data } = await sb.auth.getSession();
@@ -224,7 +260,10 @@
       : `${TOKEN_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
   };
 
-  if (AUTH_ENABLED) {
+  if (AUTH_ENABLED && !mayBeSignedIn()) {
+    syncTokenCookie(null);
+    renderAuthState(null);
+  } else if (AUTH_ENABLED) {
     getSupabase().then(async (sb) => {
       if (!sb) return;
       const { data } = await sb.auth.getSession();
@@ -1092,7 +1131,11 @@
         if (syncUser) {
           const sb = await getSupabase();
           const path = `${syncUser.id}/${labId}/${key}`;
-          const { error } = await sb.storage.from("screenshots").upload(path, file, { upsert: true, contentType: file.type });
+          // Upload the downscaled JPEG, not the original: smaller on mobile data,
+          // and the bucket only accepts images up to 2 MB.
+          if (!/^data:image\/jpeg;base64,/.test(dataUrl)) return; // not an image we could read
+          const blob = await (await fetch(dataUrl)).blob();
+          const { error } = await sb.storage.from("screenshots").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
           if (!error) {
             await sb.from("lab_screenshots").upsert({
               user_id: syncUser.id, lab_id: labId, shot_key: key, storage_path: path, file_name: file.name,
@@ -2959,7 +3002,18 @@ window.onload = function () {
 
   // Upepo Kiota application: opens the learner's email app with the
   // application filled in, addressed to the Upepo ecosystem team.
-  const kiotaForm = $("[data-kiota-form]");
+  // Once the Kiota site is live (kiotaUrl in config.js), applications go
+  // there: Apply buttons point to its /apply page and the email form is hidden.
+  const KIOTA_URL = /^https:\/\//.test(CFG.kiotaUrl || "") ? CFG.kiotaUrl.replace(/\/+$/, "") : "";
+  if (KIOTA_URL) {
+    $$("[data-kiota-apply]").forEach((a) => { a.href = `${KIOTA_URL}/apply`; });
+    $$("[data-kiota-site]").forEach((a) => { a.href = KIOTA_URL; });
+    const moved = $("[data-kiota-moved]");
+    if (moved) moved.hidden = false;
+    const oldForm = $("[data-kiota-form]");
+    if (oldForm) oldForm.hidden = true;
+  }
+  const kiotaForm = KIOTA_URL ? null : $("[data-kiota-form]");
   if (kiotaForm) {
     const KIOTA_EMAIL = CFG.kiotaEmail || "upepoecosystem@gmail.com";
     kiotaForm.addEventListener("submit", (e) => {
@@ -3022,11 +3076,9 @@ window.onload = function () {
       const c = JSON.parse(sessionStorage.getItem(RATINGS_KEY) || "null");
       if (c && Date.now() - c.at < 6e5) return c.map;
     } catch {}
-    const sb = await getSupabase();
-    if (!sb) return {};
-    const { data, error } = await sb.rpc("get_lab_ratings");
+    const { data, error } = await publicRpc("get_lab_ratings");
     if (error) return {};
-    const map = Object.fromEntries((data || []).map((r) => [r.lab_id, r]));
+    const map = Object.fromEntries((Array.isArray(data) ? data : []).map((r) => [r.lab_id, r]));
     try { sessionStorage.setItem(RATINGS_KEY, JSON.stringify({ at: Date.now(), map })); } catch {}
     return map;
   };
@@ -3141,10 +3193,9 @@ window.onload = function () {
     (async () => {
       const alertEl = $("[data-sc-alert]");
       const say = (html) => { alertEl.innerHTML = html; alertEl.hidden = false; };
-      const sb = await getSupabase();
-      if (!sb) { say("The showcase appears once accounts are switched on for this site."); return; }
+      if (!AUTH_ENABLED) { say("The showcase appears once accounts are switched on for this site."); return; }
       const B = await loadBadges();
-      const { data, error } = await sb.rpc("get_showcase", { p_limit: 200 });
+      const { data, error } = await publicRpc("get_showcase", { p_limit: 200 });
       if (error || !data) { say("The showcase couldn't load. Refresh to try again."); return; }
       const stats = $("[data-sc-stats]");
       if (data.builders) {

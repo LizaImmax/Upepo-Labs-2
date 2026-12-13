@@ -640,7 +640,65 @@ console   NodePort   10.96.141.7    &lt;none&gt;        8080:30080/TCP   20s</pr
 </div>
 </section>
 
-<!-- exam:start --><!-- exam:end -->
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>Certified Kubernetes Application Developer (CKAD) / CKA</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="kubernetes-lab-2">
+<div class="quiz-q" data-answer="C">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> A PostgreSQL pod managed by a Deployment loses its data whenever it restarts. What is the BEST fix in Kubernetes?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Increase replicas to 3</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Store the data in a ConfigMap</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Run it as a StatefulSet with a volumeClaimTemplate so each pod has its own persistent volume</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Use a NodePort Service</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: C.</strong> StatefulSets give pods stable identities and their own PersistentVolumeClaims, so data outlives the pod.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> A namespace has a ResourceQuota on limits.cpu. A StatefulSet whose container declares no resources creates no pods. Why?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>With a CPU or memory quota, containers must declare limits (or get defaults from a LimitRange)</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>The headless Service is missing</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>The storage class is missing</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>StatefulSets are not allowed in namespaces with quotas</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Quota admission rejects pods without the constrained resources; a LimitRange can supply defaults.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> Which statement about Kubernetes Secrets is TRUE by default?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Values are base64-encoded, so access should be restricted with RBAC and encryption at rest enabled</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Secrets are stored only on the node running the pod</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Secrets cannot be read with kubectl</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Values are encrypted with a key only the pod knows</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Base64 is an encoding, not encryption; protection comes from RBAC, encryption at rest and external secret stores.</div>
+</div>
+<div class="quiz-q" data-answer="D">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> You delete a StatefulSet that used volumeClaimTemplates. What happens to its PersistentVolumeClaims by default?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>They move to the default namespace</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>They are deleted immediately</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>They are converted to ConfigMaps</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>They remain, and a recreated StatefulSet's pods reuse them</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: D.</strong> PVCs created from volumeClaimTemplates are retained by default, protecting data from accidental workload deletion.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> How can a pod receive every key in a ConfigMap and a Secret as environment variables without listing each key?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>envFrom with configMapRef and secretRef</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>initContainers</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>volumeMounts</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>A NodePort Service</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> envFrom imports all key-value pairs from the referenced ConfigMap or Secret as environment variables.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
 
 <section class="lab-detail-section">
 <div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>

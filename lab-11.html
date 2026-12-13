@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab 11 - The Bank&#x27;s Private Network | Upepo Labs</title>
-<meta name="description" content="A Nairobi microfinance bank wants its loan system off the public internet, while branch staff and the mobile app still reach what they need. Design public and private subnets, NAT and VPC endpoints.">
+<title>AWS Lab 11 - The Bank's Private Network | Upepo Labs</title>
+<meta name="description" content="A scenario-based AWS lab: a custom VPC with public and private subnets, an internet gateway, a NAT gateway and an S3 gateway endpoint, for a microfinance bank taking its loan system off the public internet.">
 <!-- layout:head -->
 <meta name="theme-color" content="#060d1a">
 <meta property="og:site_name" content="Upepo Labs">
@@ -15,13 +15,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var t;try{t=localStorage.getItem("upepo-theme")}catch(e){}if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)})();</script>
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://upepo-labs-2.immaxliza.workers.dev/lab-11">
 <meta property="og:url" content="https://upepo-labs-2.immaxliza.workers.dev/lab-11">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Lab 11 - The Bank&#x27;s Private Network | Upepo Labs">
-<meta property="og:description" content="A Nairobi microfinance bank wants its loan system off the public internet, while branch staff and the mobile app still reach what they need. Design public and private subnets, NAT and VPC endpoints.">
+<meta property="og:title" content="AWS Lab 11 - The Bank's Private Network | Upepo Labs">
+<meta property="og:description" content="A scenario-based AWS lab: a custom VPC with public and private subnets, an internet gateway, a NAT gateway and an S3 gateway endpoint, for a microfinance bank taking its loan system off the public internet.">
 <meta property="og:image" content="https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "AWS Lab 11 - The Bank's Private Network", "description": "Take a microfinance bank's loan server off the internet with a custom VPC, private subnets, a NAT gateway and a free S3 gateway endpoint.", "url": "https://upepo-labs-2.immaxliza.workers.dev/lab-11", "image": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/upepo-labs-og.jpg", "inLanguage": "en", "learningResourceType": "Hands-on lab", "educationalLevel": "Intermediate", "teaches": ["VPC", "NAT gateway", "VPC endpoints"], "about": "AWS", "isAccessibleForFree": false, "provider": {"@type": "Organization", "name": "Upepo Labs", "url": "https://upepo-labs-2.immaxliza.workers.dev/", "logo": "https://upepo-labs-2.immaxliza.workers.dev/assets/brand/icon-512.png"}, "dateModified": "2026-12-01"}</script>
 <!-- /layout:head -->
 </head>
 <body data-provider="aws">
@@ -90,29 +91,797 @@
 </header>
 <!-- /layout:header -->
 <div class="lab-layout">
-<main class="lab-detail" id="main" data-lab-id="lab-11" data-stub>
+<main class="lab-detail" id="main" data-lab-id="lab-11">
 <nav class="breadcrumbs" data-breadcrumbs aria-label="Breadcrumb"></nav>
 
 <section class="lab-hero-detail">
-<p class="eyebrow">Intermediate pathway • Amazon Web Services • In development</p>
-<h1>Lab 11: The Bank&#x27;s Private Network</h1>
-<p class="hero-text">A Nairobi microfinance bank wants its loan system off the public internet, while branch staff and the mobile app still reach what they need. Design public and private subnets, NAT and VPC endpoints.</p>
-<p class="hero-text"><em>Maps to AWS Certified Solutions Architect – Associate (SAA-C03)</em></p>
+<p class="eyebrow">Intermediate • Amazon Web Services • Networking</p>
+<h1>AWS Lab 11: The Bank's Private Network</h1>
+<p class="hero-text">A Nairobi microfinance bank's loan system has a public IP address, and its regulator has noticed. Build the bank its own VPC, move the loan server into a private subnet that nobody on the internet can reach, give it a controlled way out for updates, and keep loan documents on a private path to S3 that never touches the internet.</p>
+<p class="hero-text"><em>Maps to AWS Certified Solutions Architect – Associate (SAA-C03) Domain 1 (Design Secure Architectures: VPC design, security groups, VPC endpoints) and Domain 4 (Design Cost-Optimized Architectures: NAT gateway and data transfer costs)</em></p>
 <div class="lab-detail-meta">
-<span>🧭 Intermediate pathway</span>
+<span>⏱ 120–140 Minutes</span>
+<span>💰 ~$0.20–0.40 if cleaned up the same day (the NAT gateway bills by the hour)</span>
 <span>🎓 Intermediate</span>
-<span>🛠 Coming soon</span>
+</div>
+<p class="hero-text">🔗 Builds on: AWS Lab 4 (running a server) and AWS Lab 6 (load balancers and security groups). Until now every server lived in the default VPC. Today you design the network yourself.</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Preparation</p><h2>What You'll Need Before You Begin</h2></div>
+<div class="checklist">
+<label><input type="checkbox"><span>An AWS account and AWS CloudShell working (the <code>&gt;_</code> icon in the console's top bar)</span></label>
+<label><input type="checkbox"><span>About 2 hours <strong>in one sitting</strong>. The NAT gateway costs about $0.045 an hour while it exists, so don't leave it overnight</span></label>
+<label><input type="checkbox"><span>A way to take screenshots</span></label>
+<label><input type="checkbox"><span>Optional: paper. Draw the VPC, the two subnets and the arrows for each route as you build them. That drawing is the lab</span></label>
 </div>
 </section>
 
 <section class="lab-detail-section">
-<div class="section-heading"><p class="eyebrow">Status</p><h2>This lab is being written</h2></div>
-<div class="info-card">
-<p>Like every Upepo lab, it will follow one client through the problem: a real-world context, guided build blocks with expected output, a deliberate debug moment, a cost receipt, an executive brief, exam-style scenario questions and a clean-up checklist.</p>
-<p><strong>Services you'll use:</strong></p>
-<ul><li>VPC</li><li>Subnets</li><li>NAT gateway</li></ul>
-<p>Included in the <strong>Intermediate</strong> plan and above. <a href="pathways.html#intermediate">See the Intermediate pathway</a> or <a href="pricing.html">compare plans</a>.</p>
+<div class="section-heading"><p class="eyebrow">Before You Start</p><h2>Open CloudShell and Make Two Helpers</h2></div>
+<ol>
+<li>Open CloudShell in the region you want to use. CloudShell already knows its region in <code>$AWS_REGION</code>.</li>
+<li>Create a small helper file. <code>save</code> writes the IDs you create to <code>~/akiba.env</code>, so nothing is lost if CloudShell times out. <code>run</code> runs a command inside an EC2 server through Systems Manager, so you never need SSH or a public address to manage it:</li>
+</ol>
+<pre>cat &gt; ~/akiba-tools.sh &lt;&lt;'EOF'
+save() { for v in "$@"; do echo "$v=${!v}" &gt;&gt; ~/akiba.env; done; }
+run() {
+  local cid
+  cid=$(aws ssm send-command --instance-ids "$1" --document-name AWS-RunShellScript \
+    --parameters "{\"commands\":[\"$2\"]}" --query Command.CommandId --output text) || return
+  sleep 2
+  aws ssm wait command-executed --command-id "$cid" --instance-id "$1" 2&gt;/dev/null
+  aws ssm get-command-invocation --command-id "$cid" --instance-id "$1" \
+    --query StandardOutputContent --output text
+}
+[ -f ~/akiba.env ] &amp;&amp; source ~/akiba.env
+EOF
+source ~/akiba-tools.sh
+TYPE=t3.micro; save TYPE
+echo "Region: $AWS_REGION"</pre>
+<div class="success-card">✅ Check: the last line prints your region, for example <code>Region: eu-west-1</code>.</div>
+<div class="info-card"><p>💡 If CloudShell times out (about 20 idle minutes), open it again and type <code>source ~/akiba-tools.sh</code>. Your helpers and every saved ID come back. If your account's free tier lists <code>t2.micro</code> rather than <code>t3.micro</code>, set <code>TYPE=t2.micro; save TYPE</code> instead.</p></div>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">Real-World Context</p><h2>Why Regulators Ask "Can the Internet Reach It?"</h2></div>
+<p class="hero-text">Central banks across East Africa now publish cloud and cyber-risk guidelines for the institutions they supervise. One of the first questions an examiner asks is simple: which of your systems can be reached from the internet, and why? A core banking or loan system should have one honest answer: none of it, directly.</p>
+<p class="hero-text">In AWS, that answer is designed, not hoped for. A VPC is a private network you lay out yourself. A <em>public</em> subnet has a route to the internet; a <em>private</em> subnet doesn't. Servers in a private subnet still need to download security updates and reach AWS services, and how you give them that path decides both your security and your bill.</p>
+</section>
+
+<section class="lab-detail-section" data-teaser>
+<div class="section-heading"><p class="eyebrow">The Scenario</p><h2>A Loan System With a Public Address</h2></div>
+<div class="scenario-card">
+<p>Akiba is a microfinance bank with 14 branches around Nairobi and a mobile app that 60,000 members use to apply for small business loans. Two years ago a contractor built the loan system on a single EC2 server in the default VPC, with a public IP address "so the mobile app could reach it".</p>
+<p>During a routine inspection, the central bank's examiner ran a scan from outside and the loan server's API answered. The finding was polite but firm: <em>remediate within 60 days and show evidence.</em></p>
+<p>There are two more complications. Scanned loan agreements are uploaded to S3, and finance has noticed a growing line on the bill called "NAT Gateway – Data Processed" in another team's account that did a similar migration. And the bank's credit-bureau partner will only accept API calls from a fixed, allow-listed IP address.</p>
+<p>Akiba's head of IT, Wanjiru, puts it this way: <em>"The app must keep working. The loan server must not be reachable from the internet. It still has to get patches and talk to the credit bureau from one address. And I don't want to pay to send our own documents to our own S3 bucket."</em></p>
+<p>You are the cloud consultant. Let's get to work.</p>
 </div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Mission</p><h2>Private by Design, With Controlled Doors</h2></div>
+<div class="success-card">Build Akiba a VPC with a public subnet for the mobile-app gateway and a private subnet for the loan server, connect only the gateway to the internet, give the loan server a single fixed outbound address through a NAT gateway, add a free S3 gateway endpoint for loan documents, lock the documents bucket to that endpoint, and prove each path with evidence.</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You'll Decide</p><h2>Key Questions</h2></div>
+<ul class="feature-list">
+<li>What actually makes a subnet "public" or "private" in AWS? (Hint: it is not the subnet's name.)</li>
+<li>How does a server with no public IP download updates, and why does that path give it a fixed outbound address?</li>
+<li>Why might traffic from your own server to your own S3 bucket cost money, and how do you avoid it?</li>
+<li>How do you make sure documents can only be read from inside the bank's network, even by someone holding valid credentials?</li>
+</ul>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Services You'll Meet Today</p><h2>The Building Blocks of a VPC</h2></div>
+<ul class="feature-list">
+<li><strong>VPC</strong>: your own private network in one AWS Region, with an address range you choose (here 10.30.0.0/16).</li>
+<li><strong>Subnet</strong>: a slice of the VPC's range that lives in one Availability Zone. Servers are launched into subnets.</li>
+<li><strong>Route table</strong>: the list of "to reach X, go via Y" rules for a subnet. A subnet is public only because its route table sends <code>0.0.0.0/0</code> to an internet gateway.</li>
+<li><strong>Internet gateway</strong>: the VPC's door to the internet, in both directions, for resources that have public IPs.</li>
+<li><strong>NAT gateway</strong>: lets servers in private subnets start connections <em>out</em> to the internet, using the NAT gateway's own Elastic IP. Nothing on the internet can start a connection <em>in</em>. Billed per hour and per GB processed.</li>
+<li><strong>Gateway VPC endpoint (S3)</strong>: a route-table entry that sends S3 traffic over AWS's private network instead of the NAT gateway. Free.</li>
+<li><strong>Systems Manager (SSM) Run Command</strong>: runs commands on a server through an agent that calls out to AWS, so you can manage servers that have no inbound access at all.</li>
+</ul>
+<div class="info-card">
+<strong>💡 Coming from another cloud?</strong>
+<p>Azure: VPC ≈ virtual network, route table ≈ route table (user-defined routes), NAT gateway ≈ Azure NAT Gateway, gateway endpoint ≈ service endpoint, SSM Run Command ≈ Run command. Google Cloud: VPC ≈ VPC network (global, with regional subnets), NAT gateway ≈ Cloud NAT, gateway endpoint ≈ Private Google Access.</p>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Quick Glossary</p><h2>New Terms You'll Meet Today</h2></div>
+<div class="info-card"><ul class="feature-list">
+<li><strong>CIDR</strong>: 10.30.0.0/16 is 65,536 addresses; a /24 is 256. AWS keeps five addresses in every subnet, so a /24 has 251 usable.</li>
+<li><strong>Public subnet</strong>: a subnet whose route table has a route to an internet gateway</li>
+<li><strong>Private subnet</strong>: a subnet with no route to an internet gateway. It may still route <em>out</em> through a NAT gateway</li>
+<li><strong>Elastic IP</strong>: a fixed public IPv4 address you own until you release it. Public IPv4 addresses cost about $0.005 an hour each</li>
+<li><strong>Security group</strong>: a stateful firewall on a server's network card. Rules can name another security group as the source instead of an IP range</li>
+<li><strong>Prefix list</strong>: a named set of IP ranges AWS maintains, such as all of S3's addresses in a Region (<code>pl-…</code>)</li>
+<li><strong>aws:SourceVpce</strong>: a condition key in a bucket policy that matches requests arriving through a specific VPC endpoint</li>
+<li><strong>Instance profile</strong>: the wrapper that lets an EC2 server use an IAM role</li>
+</ul></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture</p><h2>What You're Building</h2></div>
+<div class="architecture-card">
+<pre>
+VPC akiba-vpc  10.30.0.0/16   (one Availability Zone for this lab)
+│
+├── akiba-public   10.30.1.0/24   route: 0.0.0.0/0 → internet gateway
+│     ├── akiba-gateway   (public IP)  mobile-app gateway :80
+│     └── akiba-nat       NAT gateway with Elastic IP  ← the bank's one outbound address
+│
+├── akiba-private  10.30.11.0/24  route: 0.0.0.0/0 → NAT gateway
+│     │                           route: S3 prefix list → gateway endpoint (free)
+│     └── akiba-loans  10.30.11.10  (no public IP)  loan API :8080
+│                       security group: 8080 from akiba-web-sg only
+│
+└── S3 bucket akiba-loan-docs-ACCOUNT
+      bucket policy: documents/ readable and writable only through the endpoint
+
+Internet → akiba-gateway :80        ✅
+Internet → akiba-loans              ❌ no public IP, no inbound route
+akiba-gateway → akiba-loans :8080   ✅ security group reference
+akiba-loans → internet (updates)    ✅ via NAT, from one fixed address
+akiba-loans → S3                    ✅ via gateway endpoint, never via NAT
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Before You Build</p><h2>Plan the Address Ranges and Routes First</h2></div>
+<p class="hero-text">Network engineers plan before they build, because a VPC's main range can't be changed once servers are running in it, and Akiba will one day connect this VPC to its branch network. Here is the plan:</p>
+<table>
+<thead><tr><th>Piece</th><th>Range</th><th>Route for 0.0.0.0/0</th><th>What lives here</th></tr></thead>
+<tbody>
+<tr><td>akiba-vpc</td><td>10.30.0.0/16</td><td>n/a</td><td>Everything. Branches use 192.168.x.x, so no overlap</td></tr>
+<tr><td>akiba-public</td><td>10.30.1.0/24</td><td>Internet gateway</td><td>Mobile-app gateway, NAT gateway</td></tr>
+<tr><td>akiba-private</td><td>10.30.11.0/24</td><td>NAT gateway</td><td>Loan server</td></tr>
+</tbody>
+</table>
+<div class="info-card"><p><strong>The key idea:</strong> both subnets are identical when you create them. What makes one public and the other private is only the route table you attach. Keep that in mind in Block 2.</p></div>
+<div class="info-card"><p>💡 <strong>One zone today, two in production.</strong> To keep the lab short and cheap, you'll use a single Availability Zone. Production would repeat both subnets, and the NAT gateway, in a second zone. You'll reason about that in the debrief.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 1: Before You Build</h3>
+<label class="doc-card"><span>✍️ In your own words, explain to Wanjiru the difference between "the loan server has no public IP" and "the loan server is in a private subnet". Why does the examiner care about the second one?</span>
+<textarea data-doc-title="Checkpoint 1 - Plan the Address Ranges and Routes First"></textarea></label>
+</div>
+</section>
+
+<section class="progress-card">
+<h3>Lab Progress</h3>
+<div class="progress-steps">
+<label><input type="checkbox" data-progress="block1"> Block 1<small>VPC &amp; Subnets</small></label>
+<label><input type="checkbox" data-progress="block2"> Block 2<small>Internet Gateway &amp; Routes</small></label>
+<label><input type="checkbox" data-progress="block3"> Block 3<small>Security Groups &amp; Role</small></label>
+<label><input type="checkbox" data-progress="block4"> Block 4<small>Launch Servers</small></label>
+<label><input type="checkbox" data-progress="block5"> Block 5<small>Debug: No Way Out</small></label>
+<label><input type="checkbox" data-progress="block6"> Block 6<small>NAT Gateway</small></label>
+<label><input type="checkbox" data-progress="block7"> Block 7<small>S3 Gateway Endpoint</small></label>
+<label><input type="checkbox" data-progress="block8"> Block 8<small>Bucket Policy on the Endpoint</small></label>
+</div>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+<small id="progress-text">0% Complete</small>
+</section>
+
+<!-- BLOCK 1 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 1</p><h2>Create the VPC and Its Two Subnets</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The default VPC that every account starts with has only public subnets: anything launched there can be given a public address. Akiba needs a network where that is impossible for the loan server, so you start from an empty VPC of your own.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the VPC and turn on DNS hostnames (the S3 endpoint and Systems Manager need DNS to work):</li>
+</ol>
+<pre>VPC=$(aws ec2 create-vpc --cidr-block 10.30.0.0/16 \
+  --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=akiba-vpc}]' \
+  --query Vpc.VpcId --output text); save VPC
+aws ec2 modify-vpc-attribute --vpc-id $VPC --enable-dns-hostnames '{"Value":true}'</pre>
+<ol start="2">
+<li>Pick the first Availability Zone and create both subnets in it:</li>
+</ol>
+<pre>AZ=$(aws ec2 describe-availability-zones --query 'AvailabilityZones[0].ZoneName' --output text); save AZ
+PUB=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.30.1.0/24 --availability-zone $AZ \
+  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=akiba-public}]' \
+  --query Subnet.SubnetId --output text); save PUB
+PRIV=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.30.11.0/24 --availability-zone $AZ \
+  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=akiba-private}]' \
+  --query Subnet.SubnetId --output text); save PRIV</pre>
+<ol start="3">
+<li>List them:</li>
+</ol>
+<pre>aws ec2 describe-subnets --filters Name=vpc-id,Values=$VPC \
+  --query "Subnets[].{Name:Tags[?Key=='Name']|[0].Value,Range:CidrBlock,Free:AvailableIpAddressCount}" --output table</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>-------------------------------------------
+|             DescribeSubnets             |
++------+-----------------+----------------+
+| Free |      Name       |     Range      |
++------+-----------------+----------------+
+|  251 |  akiba-public   |  10.30.1.0/24  |
+|  251 |  akiba-private  |  10.30.11.0/24 |
++------+-----------------+----------------+</pre>
+</div>
+<div class="success-card">✅ Check: One VPC, two subnets, 251 free addresses in each.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 2</h3>
+<label class="upload-card"><span>📸 Screenshot: the subnet table showing akiba-public and akiba-private</span>
+<input type="file" accept="image/*" data-screenshot="block-1"><img class="screenshot-preview" data-preview="block-1" alt="block-1 screenshot"></label>
+<label class="doc-card"><span>✍️ Each /24 shows 251 free addresses, not 256. Which five addresses does AWS keep in every subnet, and what is each one for?</span>
+<textarea data-doc-title="Block 1 - Five Missing Addresses"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 2 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 2</p><h2>Give Only the Public Subnet a Door</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Right now neither subnet can reach the internet: a new VPC has no internet gateway, and every subnet uses the VPC's main route table, which only knows the local 10.30.0.0/16 range. You'll add the door, and a route through it for the public subnet only. The private subnet gets its own route table so that nobody can make it public later by editing the shared main table.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the internet gateway and attach it to the VPC:</li>
+</ol>
+<pre>IGW=$(aws ec2 create-internet-gateway \
+  --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=akiba-igw}]' \
+  --query InternetGateway.InternetGatewayId --output text); save IGW
+aws ec2 attach-internet-gateway --internet-gateway-id $IGW --vpc-id $VPC</pre>
+<ol start="2">
+<li>Create the public route table, send all non-local traffic to the internet gateway, and attach it to the public subnet. Servers launched there get a public IP automatically:</li>
+</ol>
+<pre>PUBRT=$(aws ec2 create-route-table --vpc-id $VPC \
+  --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=akiba-public-rt}]' \
+  --query RouteTable.RouteTableId --output text); save PUBRT
+aws ec2 create-route --route-table-id $PUBRT --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW
+aws ec2 associate-route-table --route-table-id $PUBRT --subnet-id $PUB --output text
+aws ec2 modify-subnet-attribute --subnet-id $PUB --map-public-ip-on-launch</pre>
+<ol start="3">
+<li>Create the private route table with <em>no</em> internet route and attach it to the private subnet:</li>
+</ol>
+<pre>PRIVRT=$(aws ec2 create-route-table --vpc-id $VPC \
+  --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=akiba-private-rt}]' \
+  --query RouteTable.RouteTableId --output text); save PRIVRT
+aws ec2 associate-route-table --route-table-id $PRIVRT --subnet-id $PRIV --output text</pre>
+<ol start="4">
+<li>In the console, open <strong>VPC → Your VPCs → akiba-vpc → Resource map</strong>. You'll see the two subnets, the two route tables and the internet gateway joined by lines.</li>
+</ol>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>{
+    "Return": true
+}
+rtbassoc-0a1b2c3d4e5f67890	associated
+rtbassoc-0f9e8d7c6b5a43210	associated</pre>
+</div>
+<div class="success-card">✅ Check: The resource map shows akiba-public connected through akiba-public-rt to akiba-igw, and akiba-private connected to akiba-private-rt with no line to the internet gateway.</div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 3</h3>
+<label class="upload-card"><span>📸 Screenshot: the akiba-vpc resource map</span>
+<input type="file" accept="image/*" data-screenshot="block-2"><img class="screenshot-preview" data-preview="block-2" alt="block-2 screenshot"></label>
+<label class="doc-card"><span>✍️ Both subnets were created the same way. In one sentence, what makes akiba-public public? What single change would make akiba-private public, and who in the bank should be allowed to make it?</span>
+<textarea data-doc-title="Block 2 - What Makes a Subnet Public"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 3 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 3</p><h2>Two Security Groups and a Role for Systems Manager</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Routes decide where traffic <em>can</em> go; security groups decide what a server <em>accepts</em>. The loan server should accept connections on 8080 only from the mobile-app gateway, wherever that gateway's IP happens to be, so you allow its security group, not an address. Both servers also get an IAM role so you can manage them through Systems Manager instead of opening SSH.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the two security groups:</li>
+</ol>
+<pre>SGWEB=$(aws ec2 create-security-group --group-name akiba-web-sg \
+  --description "Akiba mobile-app gateway" --vpc-id $VPC --query GroupId --output text); save SGWEB
+aws ec2 authorize-security-group-ingress --group-id $SGWEB --protocol tcp --port 80 \
+  --cidr 0.0.0.0/0 --query Return --output text
+
+SGLOANS=$(aws ec2 create-security-group --group-name akiba-loans-sg \
+  --description "Akiba loan system" --vpc-id $VPC --query GroupId --output text); save SGLOANS
+aws ec2 authorize-security-group-ingress --group-id $SGLOANS --protocol tcp --port 8080 \
+  --source-group $SGWEB --query Return --output text</pre>
+<ol start="2">
+<li>Create a role that EC2 can use, give it the Systems Manager permissions, and wrap it in an instance profile:</li>
+</ol>
+<pre>aws iam create-role --role-name akiba-ec2-role --query Role.Arn --output text \
+  --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+aws iam attach-role-policy --role-name akiba-ec2-role \
+  --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam create-instance-profile --instance-profile-name akiba-ec2-profile --output text
+aws iam add-role-to-instance-profile --instance-profile-name akiba-ec2-profile --role-name akiba-ec2-role</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>True
+True
+arn:aws:iam::123456789012:role/akiba-ec2-role
+INSTANCEPROFILE	arn:aws:iam::123456789012:instance-profile/akiba-ec2-profile	...</pre>
+</div>
+<div class="success-card">✅ Check: Two security groups exist, and the loans group's only inbound rule names <code>akiba-web-sg</code> as its source.</div>
+<div class="info-card"><p>💡 <strong>Why a security group as the source?</strong> If the gateway is replaced, scaled out to three servers, or moved to another subnet, its IP changes but its security group doesn't. A rule that says "from akiba-web-sg" keeps working; a rule that says "from 10.30.1.37" silently breaks or, worse, lets in whatever gets that address next.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 4</h3>
+<label class="upload-card"><span>📸 Screenshot: the akiba-loans-sg inbound rules in the console, showing the security-group source</span>
+<input type="file" accept="image/*" data-screenshot="block-3"><img class="screenshot-preview" data-preview="block-3" alt="block-3 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 4 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 4</p><h2>Launch the Gateway and the Loan Server</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Two small Amazon Linux servers stand in for Akiba's systems. The gateway is a tiny web page on port 80 in the public subnet. The loan server answers a health check on port 8080 in the private subnet, with a fixed private address and no public one.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Write the two start-up scripts. Each starts a small web server when the machine boots:</li>
+</ol>
+<pre>cat &gt; web.sh &lt;&lt;'EOF'
+#!/bin/bash
+mkdir -p /srv/web &amp;&amp; echo '&lt;h1&gt;Akiba mobile-app gateway&lt;/h1&gt;' &gt; /srv/web/index.html
+systemd-run --unit gateway python3 -m http.server 80 --directory /srv/web
+EOF
+cat &gt; loans.sh &lt;&lt;'EOF'
+#!/bin/bash
+mkdir -p /srv/loans &amp;&amp; echo '{"service":"akiba-loans","status":"ok"}' &gt; /srv/loans/health.json
+systemd-run --unit loans-api python3 -m http.server 8080 --directory /srv/loans
+EOF</pre>
+<ol start="2">
+<li>Find the latest Amazon Linux 2023 image, wait a few seconds for the new role to spread, and launch both servers:</li>
+</ol>
+<pre>AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+  --query Parameter.Value --output text); sleep 10
+WEB=$(aws ec2 run-instances --image-id $AMI --instance-type $TYPE --subnet-id $PUB \
+  --security-group-ids $SGWEB --iam-instance-profile Name=akiba-ec2-profile --user-data file://web.sh \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=akiba-gateway}]' \
+  --query 'Instances[0].InstanceId' --output text); save WEB
+LOANS=$(aws ec2 run-instances --image-id $AMI --instance-type $TYPE --subnet-id $PRIV \
+  --private-ip-address 10.30.11.10 \
+  --security-group-ids $SGLOANS --iam-instance-profile Name=akiba-ec2-profile --user-data file://loans.sh \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=akiba-loans}]' \
+  --query 'Instances[0].InstanceId' --output text); save LOANS
+aws ec2 wait instance-running --instance-ids $WEB $LOANS
+aws ec2 describe-instances --instance-ids $WEB $LOANS --output table \
+  --query "Reservations[].Instances[].{Name:Tags[?Key=='Name']|[0].Value,Private:PrivateIpAddress,Public:PublicIpAddress}"</pre>
+<ol start="3">
+<li>Wait about a minute for the gateway to boot, then open it from CloudShell, as a mobile app would:</li>
+</ol>
+<pre>WEBIP=$(aws ec2 describe-instances --instance-ids $WEB \
+  --query 'Reservations[0].Instances[0].PublicIpAddress' --output text); save WEBIP
+curl -s http://$WEBIP</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>-----------------------------------------------
+|              DescribeInstances              |
++----------------+---------------+------------+
+|      Name      |    Private    |   Public   |
++----------------+---------------+------------+
+|  akiba-gateway |  10.30.1.48   |  3.250.x.x |
+|  akiba-loans   |  10.30.11.10  |  None      |
++----------------+---------------+------------+
+&lt;h1&gt;Akiba mobile-app gateway&lt;/h1&gt;</pre>
+</div>
+<div class="success-card">✅ Check: The gateway has a public IP and answers on port 80. The loan server has only <code>10.30.11.10</code>.</div>
+<div class="info-card"><p>💡 <strong>If <code>run-instances</code> says the instance profile is invalid</strong>, the role hadn't spread yet. Wait 15 seconds and run the same command again. <strong>If it says the instance type isn't eligible</strong>, set <code>TYPE=t2.micro; save TYPE</code> and retry.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 5</h3>
+<label class="upload-card"><span>📸 Screenshot: the instance table and the gateway page in CloudShell</span>
+<input type="file" accept="image/*" data-screenshot="block-4"><img class="screenshot-preview" data-preview="block-4" alt="block-4 screenshot"></label>
+</div>
+</section>
+
+<!-- BLOCK 5 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 5</p><h2>The Debug Moment: The Loan Server Has Gone Dark</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The gateway is managed through Systems Manager. Try the same with the loan server and you'll find it isn't there. The Systems Manager agent works by calling <em>out</em> to AWS over HTTPS, and a server in a subnet with no route out can't call anyone. The same server can't download security patches either. Private must not mean unpatchable.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Ask Systems Manager which servers it can manage (wait two or three minutes after launch):</li>
+</ol>
+<pre>aws ssm describe-instance-information \
+  --query "InstanceInformationList[].{Id:InstanceId,Ping:PingStatus}" --output table
+echo "gateway=$WEB  loans=$LOANS"</pre>
+<ol start="2">
+<li>Only the gateway is listed. Use it to test the one path that should work, gateway to loan server on 8080:</li>
+</ol>
+<pre>run $WEB "curl -s -m 5 http://10.30.11.10:8080/health.json || echo UNREACHABLE"</pre>
+<ol start="3">
+<li>And prove the internet can't reach the loan server, even if someone learns its address. From CloudShell (outside the VPC):</li>
+</ol>
+<pre>curl -s -m 5 http://10.30.11.10:8080/health.json || echo "UNREACHABLE from the internet"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>----------------------------------
+|   DescribeInstanceInformation  |
++-----------------------+--------+
+|          Id           | Ping   |
++-----------------------+--------+
+|  i-0aaa1111bbbb2222c  | Online |
++-----------------------+--------+
+gateway=i-0aaa1111bbbb2222c  loans=i-0ddd3333eeee4444f
+{"service":"akiba-loans","status":"ok"}
+UNREACHABLE from the internet</pre>
+</div>
+<div class="success-card">✅ Check: Only the gateway appears in Systems Manager. The gateway reaches the loan API; CloudShell can't.</div>
+<div class="info-card"><strong>👔 What Would Your Manager Ask?</strong>
+<p>"Good: the examiner can't reach it. But if we can't even manage the server, how do we patch it next Tuesday? And the credit bureau still needs to see calls from it."</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 6</h3>
+<label class="upload-card"><span>📸 Screenshot: the Systems Manager list with only one server, and the two curl results</span>
+<input type="file" accept="image/*" data-screenshot="block-5"><img class="screenshot-preview" data-preview="block-5" alt="block-5 screenshot"></label>
+<label class="doc-card"><span>✍️ Explain, using the route table you built in Block 2, why the loan server can answer the gateway but can't reach Systems Manager.</span>
+<textarea data-doc-title="Block 5 - Why It Went Dark"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 6 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 6</p><h2>Add a NAT Gateway: One Way Out, From One Address</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>A NAT gateway sits in the public subnet with its own Elastic IP. Servers in the private subnet send their outbound traffic to it; it forwards that traffic to the internet from its own address and passes replies back. Nothing on the internet can start a connection inward through it. That solves patching, Systems Manager and the credit bureau's allow-list in one move.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Allocate the bank's fixed outbound address and create the NAT gateway <strong>in the public subnet</strong>. It takes one to three minutes to become available. The hourly charge starts now:</li>
+</ol>
+<pre>EIP=$(aws ec2 allocate-address --domain vpc \
+  --tag-specifications 'ResourceType=elastic-ip,Tags=[{Key=Name,Value=akiba-nat-ip}]' \
+  --query AllocationId --output text); save EIP
+NAT=$(aws ec2 create-nat-gateway --subnet-id $PUB --allocation-id $EIP \
+  --tag-specifications 'ResourceType=natgateway,Tags=[{Key=Name,Value=akiba-nat}]' \
+  --query NatGateway.NatGatewayId --output text); save NAT
+aws ec2 wait nat-gateway-available --nat-gateway-ids $NAT &amp;&amp; echo "NAT ready"</pre>
+<ol start="2">
+<li>Give the private subnet its way out:</li>
+</ol>
+<pre>aws ec2 create-route --route-table-id $PRIVRT --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $NAT</pre>
+<ol start="3">
+<li>The Systems Manager agent backs off after repeated failures, so restart the loan server to make it try again now. Wait about two minutes, then check:</li>
+</ol>
+<pre>aws ec2 reboot-instances --instance-ids $LOANS
+sleep 120
+aws ssm describe-instance-information \
+  --query "InstanceInformationList[].{Id:InstanceId,Ping:PingStatus}" --output table</pre>
+<ol start="4">
+<li>Ask the loan server what address the internet sees, and compare it with the Elastic IP:</li>
+</ol>
+<pre>run $LOANS "curl -s -m 5 https://checkip.amazonaws.com"
+aws ec2 describe-addresses --allocation-ids $EIP --query 'Addresses[0].PublicIp' --output text
+run $LOANS "dnf -q check-update &gt;/dev/null; echo updates-reachable-exit-\$?"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>NAT ready
+{
+    "Return": true
+}
+(both servers now listed as Online)
+52.18.x.x
+52.18.x.x
+updates-reachable-exit-100</pre><p>The first two addresses are identical. (<code>dnf check-update</code> exits with 100 when updates are available and 0 when there are none; either means the package mirror was reached.)</p>
+</div>
+<div class="success-card">✅ Check: Both servers are Online in Systems Manager, and the loan server's outbound address equals the NAT gateway's Elastic IP.</div>
+<div class="info-card"><p>💡 <strong>The classic mistake</strong> is creating the NAT gateway in the <em>private</em> subnet. It is created without complaint but can't reach the internet itself, because its own subnet has no route to the internet gateway. If your servers still can't get out, run <code>aws ec2 describe-nat-gateways --nat-gateway-ids $NAT --query 'NatGateways[0].SubnetId'</code> and compare it with <code>$PUB</code>.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 7</h3>
+<label class="upload-card"><span>📸 Screenshot: the matching outbound IP and Elastic IP</span>
+<input type="file" accept="image/*" data-screenshot="block-6"><img class="screenshot-preview" data-preview="block-6" alt="block-6 screenshot"></label>
+<label class="doc-card"><span>✍️ Write the short email Wanjiru will send the credit bureau: which address to allow-list, and why it will not change when servers are replaced.</span>
+<textarea data-doc-title="Block 6 - The Credit Bureau's Allow-List"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 7 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 7</p><h2>Send Loan Documents to S3 Without the NAT Gateway</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>Every byte that goes through a NAT gateway is charged about $0.045 per GB, on top of the hourly fee. Akiba's branches scan around 300 GB of loan agreements a month, which is roughly $13.50 a month spent sending the bank's own files to the bank's own bucket. A gateway endpoint for S3 adds a route that takes S3 traffic straight onto AWS's private network. It is free, and the documents never leave AWS's network.</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Create the documents bucket and let the servers' role read and write loan documents in it:</li>
+</ol>
+<pre>BUCKET=akiba-loan-docs-$(aws sts get-caller-identity --query Account --output text); save BUCKET
+aws s3 mb s3://$BUCKET
+aws iam put-role-policy --role-name akiba-ec2-role --policy-name loan-docs \
+  --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\",\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::$BUCKET/documents/*\"}]}"</pre>
+<ol start="2">
+<li>Create the gateway endpoint and attach it to the private route table:</li>
+</ol>
+<pre>VPCE=$(aws ec2 create-vpc-endpoint --vpc-id $VPC --vpc-endpoint-type Gateway \
+  --service-name com.amazonaws.$AWS_REGION.s3 --route-table-ids $PRIVRT \
+  --query VpcEndpoint.VpcEndpointId --output text); save VPCE
+aws ec2 describe-route-tables --route-table-ids $PRIVRT --output table \
+  --query "RouteTables[0].Routes[].{To:DestinationCidrBlock||DestinationPrefixListId,Via:GatewayId||NatGatewayId}"</pre>
+<ol start="3">
+<li>Upload a loan agreement from the loan server and read it back:</li>
+</ol>
+<pre>run $LOANS "echo LOAN-0001 Mama Mboga kiosk KES 25000 &gt; /tmp/loan-0001.txt &amp;&amp; aws s3 cp /tmp/loan-0001.txt s3://$BUCKET/documents/loan-0001.txt --region $AWS_REGION"
+run $LOANS "aws s3 cp s3://$BUCKET/documents/loan-0001.txt - --region $AWS_REGION"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>make_bucket: akiba-loan-docs-123456789012
+-------------------------------------------
+|           DescribeRouteTables           |
++----------------+------------------------+
+|       To       |          Via           |
++----------------+------------------------+
+|  10.30.0.0/16  |  local                 |
+|  0.0.0.0/0     |  nat-0abc123def4567890 |
+|  pl-6da54004   |  vpce-0123456789abcdef |
++----------------+------------------------+
+upload: …/tmp/loan-0001.txt to s3://akiba-loan-docs-123456789012/documents/loan-0001.txt
+LOAN-0001 Mama Mboga kiosk KES 25000</pre>
+</div>
+<div class="success-card">✅ Check: The private route table has three routes, one of them to a <code>pl-…</code> prefix list through your <code>vpce-…</code>, and the loan server can write and read the document.</div>
+<div class="info-card"><p>💡 <strong>Why does S3 win over the 0.0.0.0/0 route?</strong> Routing picks the <em>most specific</em> match. The S3 prefix list contains S3's exact address ranges, which are more specific than "everything", so S3 traffic takes the endpoint and everything else takes the NAT gateway. The prefix list ID differs by Region.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 8</h3>
+<label class="upload-card"><span>📸 Screenshot: the three-route table and the document read back on the loan server</span>
+<input type="file" accept="image/*" data-screenshot="block-7"><img class="screenshot-preview" data-preview="block-7" alt="block-7 screenshot"></label>
+<label class="doc-card"><span>✍️ Using today's prices for your Region, what would 300 GB a month of documents cost through the NAT gateway, and what does it cost through the endpoint? Where did you find the prices?</span>
+<textarea data-doc-title="Block 7 - The Saving"></textarea></label>
+</div>
+</section>
+
+<!-- BLOCK 8 -->
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Block 8</p><h2>Lock the Documents to the Bank's Network</h2></div>
+<div class="info-card">
+<strong>Why</strong>
+<p>The endpoint gives the loan server a private path to S3, but anyone with the right credentials could still read loan agreements from anywhere: a laptop in a café, a leaked access key. A bucket policy that denies reading and writing documents unless the request arrives through Akiba's endpoint turns "private path" into "only path".</p>
+</div>
+<div class="info-card">
+<strong>Do</strong>
+<ol>
+<li>Write and apply the policy. It denies <code>GetObject</code> and <code>PutObject</code> on <code>documents/</code> for <em>every</em> principal, including you, unless the request comes through your endpoint:</li>
+</ol>
+<pre>cat &gt; policy.json &lt;&lt;EOF
+{"Version":"2012-10-17","Statement":[{"Sid":"DocumentsOnlyThroughAkibaVpc","Effect":"Deny",
+ "Principal":"*","Action":["s3:GetObject","s3:PutObject"],
+ "Resource":"arn:aws:s3:::$BUCKET/documents/*",
+ "Condition":{"StringNotEquals":{"aws:SourceVpce":"$VPCE"}}}]}
+EOF
+aws s3api put-bucket-policy --bucket $BUCKET --policy file://policy.json</pre>
+<ol start="2">
+<li>Try to read the agreement from CloudShell (outside the VPC), with your administrator permissions:</li>
+</ol>
+<pre>aws s3 cp s3://$BUCKET/documents/loan-0001.txt -</pre>
+<ol start="3">
+<li>Now read it from the loan server:</li>
+</ol>
+<pre>run $LOANS "aws s3 cp s3://$BUCKET/documents/loan-0001.txt - --region $AWS_REGION"</pre>
+</div>
+<div class="info-card">
+<strong>Expected output</strong>
+<pre>download failed: s3://akiba-loan-docs-123456789012/documents/loan-0001.txt to - An error occurred (403) when calling the HeadObject operation: Forbidden
+LOAN-0001 Mama Mboga kiosk KES 25000</pre>
+</div>
+<div class="success-card">✅ Check: CloudShell is refused even with administrator rights; the loan server, inside the VPC, still reads the document.</div>
+<div class="info-card"><p>⚠️ <strong>Don't lock yourself out.</strong> This policy denies only reading and writing documents, so you can still change or delete the policy, list the bucket and delete objects at clean-up. A policy that denied <code>s3:*</code> without exceptions would also block you from removing it; only the account's root user could then delete the policy. Always leave yourself a way to manage the bucket.</p></div>
+<div class="evidence-section">
+<h3>📍 Checkpoint 9</h3>
+<label class="upload-card"><span>📸 Screenshot: the 403 from CloudShell next to the successful read on the loan server</span>
+<input type="file" accept="image/*" data-screenshot="block-8"><img class="screenshot-preview" data-preview="block-8" alt="block-8 screenshot"></label>
+<label class="doc-card"><span>✍️ Write the paragraph for the central bank's examiner: which systems can be reached from the internet, how the loan server reaches updates and S3, and the two commands whose output proves it.</span>
+<textarea data-doc-title="Block 8 - Evidence for the Examiner"></textarea></label>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Your Cost Receipt</p><h2>Was The Cloud Worth It?</h2></div>
+<table>
+<thead><tr><th>Item</th><th>Today's usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>NAT gateway</td><td>About 2–3 hours at ~$0.045/hour</td><td>$0.09–0.14</td></tr>
+<tr><td>NAT data processed</td><td>Package downloads, under 1 GB, at ~$0.045/GB</td><td>&lt; $0.05</td></tr>
+<tr><td>2 × public IPv4 (Elastic IP and the gateway's address)</td><td>About 2–3 hours at ~$0.005/hour each</td><td>$0.02–0.03</td></tr>
+<tr><td>2 × t3.micro servers</td><td>About 2–3 hours (free-tier eligible; ~$0.01/hour each otherwise)</td><td>$0.00–0.06</td></tr>
+<tr><td>S3 gateway endpoint, VPC, subnets, route tables, security groups</td><td>No charge</td><td>$0.00</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>≈ $0.15–0.30</strong></td></tr>
+</tbody>
+</table>
+<div class="info-card">
+<strong>The real-world comparison</strong>
+<p>The NAT gateway is the only part with a meaningful hourly charge: about $33 a month if forgotten, plus $3.60 for its Elastic IP. In production, two NAT gateways (one per zone) cost about $66 a month before data. That is why teams route S3 and DynamoDB through free gateway endpoints and look hard at every GB that crosses a NAT.</p>
+</div>
+<label class="doc-card"><span>✍️ Akiba's loan server downloads about 2 GB of updates a month and sends 300 GB of documents to S3. Estimate the monthly NAT gateway bill with and without the S3 endpoint. Which line would you show the finance director?</span>
+<textarea data-doc-title="Cost Receipt - Estimate"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">The Trade-off Debrief</p><h2>Think It Through</h2></div>
+<label class="doc-card"><span>1. Today the NAT gateway lives in one Availability Zone. If that zone fails, what stops working for the loan server, and what exactly would you add to remove that single point of failure?</span>
+<textarea data-doc-title="Debrief 1"></textarea></label>
+<label class="doc-card"><span>2. Systems Manager reached the loan server through the NAT gateway. Interface VPC endpoints for <code>ssm</code>, <code>ssmmessages</code> and <code>ec2messages</code> would remove that dependency but cost about $0.01 an hour each, per zone. When would a bank choose them?</span>
+<textarea data-doc-title="Debrief 2"></textarea></label>
+<label class="doc-card"><span>3. Security groups are stateful and network ACLs are stateless. Would a network ACL on the private subnet add anything to today's design? Describe one rule you might add and one way it could break the loan server.</span>
+<textarea data-doc-title="Debrief 3"></textarea></label>
+<label class="doc-card"><span>4. The mobile-app gateway still has a public IP. What would you put in front of it in production, and would the gateway server then still need a public subnet?</span>
+<textarea data-doc-title="Debrief 4"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Executive Brief</p><h2>Explain It to a Non-Technical Stakeholder</h2></div>
+<div class="info-card"><p>Write 3–4 sentences Wanjiru can send the board: what the examiner found, what was changed, what it costs per month, and how the bank can show it is fixed. Use plain business language and no acronyms: say what risk is now handled, what it costs, and what still needs a human decision. This is the skill interviewers test when they ask you to explain a technical choice to a business stakeholder.</p></div>
+<label class="doc-card"><span>Your executive brief</span>
+<textarea data-doc-title="Executive Brief"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Architecture So Far</p><h2>AWS Lab 11</h2></div>
+<div class="architecture-card">
+<pre>
+AWS Lab 11: Internet ⇄ IGW ⇄ [akiba-public: gateway, NAT]
+                                  ↓ NAT (one fixed address)
+                        [akiba-private: loan server] ──endpoint──▶ S3 (documents/ locked to the VPC)
+</pre>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What You Learned</p><h2>Skills From This Lab</h2></div>
+<p class="hero-text">Custom VPCs · CIDR planning · public vs private subnets · route tables and the main route table · internet gateways · NAT gateways and Elastic IPs · fixed outbound addresses for partner allow-lists · security-group references · Systems Manager Run Command without SSH · gateway VPC endpoints and prefix lists · longest-prefix routing · bucket policies with aws:SourceVpce · NAT data-processing costs</p>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Write This Before You Leave</p><h2>Wanjiru's Remediation Note</h2></div>
+<p class="hero-text">Wanjiru will attach your note to the bank's response to the examiner. In under 150 words, describe the finding, the new network design, the evidence, and the remaining risks.</p>
+<div class="info-card"><p><strong>Honest note to include:</strong> today's design uses one Availability Zone and allows outbound internet access to any address. A production bank would run subnets and NAT gateways in two or three zones, restrict outbound traffic (for example with AWS Network Firewall), add VPC flow logs as an ongoing record, and connect branches through a VPN or AWS Direct Connect.</p></div>
+<label class="doc-card"><span>Wanjiru's Remediation Note</span>
+<textarea data-doc-title="Consultant Summary"></textarea></label>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Stretch Goal (Optional)</p><h2>Record Every Connection With VPC Flow Logs</h2></div>
+<div class="info-card">
+<p>Your evidence so far shows what <em>should</em> happen. Flow logs record what <em>did</em> happen. Create a log group and turn on flow logs for the private subnet:</p>
+<pre>aws logs create-log-group --log-group-name /akiba/flow-logs
+aws ec2 create-flow-logs --resource-type Subnet --resource-ids $PRIV --traffic-type ALL \
+  --log-destination-type cloud-watch-logs --log-group-name /akiba/flow-logs \
+  --deliver-logs-permission-arn ROLE-ARN</pre>
+<p>Flow logs need a role that can write to CloudWatch Logs. Creating it is part of the challenge: the trust policy uses the service <code>vpc-flow-logs.amazonaws.com</code>. Re-run Block 5's tests and, after about 10 minutes, find <code>ACCEPT</code> entries from 10.30.1.x to 10.30.11.10 on port 8080. Delete the log group and role at clean-up.</p>
+</div>
+</section>
+
+<!-- exam:start -->
+<section class="lab-detail-section exam-practice" id="exam-practice">
+<div class="section-heading"><p class="eyebrow">Exam Practice</p><h2>Scenario Questions, Exam Style</h2></div>
+<p class="hero-text">Five questions in the style of <strong>AWS Certified Solutions Architect – Associate (SAA-C03)</strong>, set in this lab's story. Choose an answer to see the explanation. These are original practice questions written by Upepo Labs, not real exam items.</p>
+<div class="quiz" data-quiz="lab-11">
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q1</span> Akiba's loan server runs in a subnet with no public IP addresses, yet a colleague says the subnet is still public. What decides whether a subnet is public?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Whether it is the first subnet created in the VPC</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Whether its route table has a route to an internet gateway</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Whether its network ACL allows port 443</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Whether instances in it have Elastic IPs</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> A subnet is public because its route table sends traffic to an internet gateway. Instances without public IPs in such a subnet still sit in a public subnet.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q2</span> Servers in a private subnet must download security patches from the internet, and nothing on the internet may start connections to them. What should you add?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A NAT gateway in the private subnet</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>A NAT gateway in a public subnet and a 0.0.0.0/0 route to it from the private route table</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>An internet gateway route in the private route table</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>An S3 gateway endpoint</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> A NAT gateway must sit in a public subnet. Private subnets route outbound traffic to it; it allows responses back in but no inbound connections.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q3</span> A partner will only accept API calls from one allow-listed IP address. Requests come from several servers in private subnets. What gives them a single, stable outbound address?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Route their traffic through a NAT gateway with an Elastic IP</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Use a security group that references the partner</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Put the servers behind an Application Load Balancer</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Give each server an Elastic IP</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> All traffic through a NAT gateway leaves from its Elastic IP, which stays the same when servers are replaced or scaled.</div>
+</div>
+<div class="quiz-q" data-answer="B">
+<p class="quiz-stem"><span class="quiz-num">Q4</span> A company pays a large "NAT Gateway – Data Processed" charge, mostly from EC2 instances uploading documents to S3 in the same Region. What is the most cost-effective fix?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>Move the instances to a public subnet</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>Add an S3 gateway VPC endpoint to the private subnets' route tables</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>Enable S3 Transfer Acceleration</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>Add an S3 interface endpoint in every Availability Zone</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: B.</strong> Gateway endpoints for S3 (and DynamoDB) are free and take S3 traffic off the NAT gateway. Interface endpoints work too but carry hourly and per-GB charges.</div>
+</div>
+<div class="quiz-q" data-answer="A">
+<p class="quiz-stem"><span class="quiz-num">Q5</span> Loan documents in an S3 bucket must be readable only from inside the bank's VPC, even by users with valid IAM permissions. Which bucket policy condition achieves this?</p>
+<div class="quiz-options">
+<button class="quiz-option" type="button" data-option="A"><span class="quiz-letter">A</span><span>A Deny with StringNotEquals on aws:SourceVpce for the bank's gateway endpoint</span></button>
+<button class="quiz-option" type="button" data-option="B"><span class="quiz-letter">B</span><span>An Allow with aws:SecureTransport true</span></button>
+<button class="quiz-option" type="button" data-option="C"><span class="quiz-letter">C</span><span>s3:x-amz-acl equal to private</span></button>
+<button class="quiz-option" type="button" data-option="D"><span class="quiz-letter">D</span><span>aws:SourceIp equal to the NAT gateway's Elastic IP</span></button>
+</div>
+<div class="quiz-explain" hidden><strong>Answer: A.</strong> Requests through a gateway endpoint carry the endpoint ID in aws:SourceVpce. Denying requests without it blocks access from anywhere else; aws:SourceIp doesn't apply to traffic that arrives through a VPC endpoint.</div>
+</div>
+<div class="quiz-footer"><p class="quiz-score" data-quiz-score aria-live="polite">Answer all five to see your score.</p><button class="button button-secondary" type="button" data-quiz-reset>Try again</button></div>
+</div>
+</section>
+<!-- exam:end -->
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Portfolio Export</p><h2>Save Your Work</h2></div>
+<p class="hero-text">Download your notes, screenshots, decisions and reflections as a branded PDF report or a GitHub README for your portfolio.</p>
+<div class="download-bar">
+<button class="button button-primary" type="button" data-download-pdf>Download PDF Report</button>
+<button class="button button-secondary" type="button" data-download-readme>Download GitHub README</button>
+</div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">Clean-Up</p><h2>Avoid Unexpected Charges</h2></div>
+<ol>
+<li>Run the clean-up in order. Each resource must be gone before the one it depends on can be deleted. If CloudShell timed out, run <code>source ~/akiba-tools.sh</code> first:
+<pre>aws ec2 terminate-instances --instance-ids $WEB $LOANS --output text
+aws ec2 delete-nat-gateway --nat-gateway-id $NAT --output text
+aws ec2 delete-vpc-endpoints --vpc-endpoint-ids $VPCE --output text
+aws ec2 wait instance-terminated --instance-ids $WEB $LOANS
+until [ "$(aws ec2 describe-nat-gateways --nat-gateway-ids $NAT --query 'NatGateways[0].State' --output text)" = deleted ]; do sleep 15; done
+aws ec2 release-address --allocation-id $EIP
+aws ec2 delete-security-group --group-id $SGLOANS
+aws ec2 delete-security-group --group-id $SGWEB
+aws ec2 detach-internet-gateway --internet-gateway-id $IGW --vpc-id $VPC
+aws ec2 delete-internet-gateway --internet-gateway-id $IGW
+aws ec2 delete-subnet --subnet-id $PUB
+aws ec2 delete-subnet --subnet-id $PRIV
+aws ec2 delete-route-table --route-table-id $PUBRT
+aws ec2 delete-route-table --route-table-id $PRIVRT
+aws ec2 delete-vpc --vpc-id $VPC</pre></li>
+<li>Empty and delete the bucket (the policy doesn't block deleting objects):
+<pre>aws s3api delete-bucket-policy --bucket $BUCKET
+aws s3 rb s3://$BUCKET --force</pre></li>
+<li>Remove the role and instance profile:
+<pre>aws iam remove-role-from-instance-profile --instance-profile-name akiba-ec2-profile --role-name akiba-ec2-role
+aws iam delete-instance-profile --instance-profile-name akiba-ec2-profile
+aws iam delete-role-policy --role-name akiba-ec2-role --policy-name loan-docs
+aws iam detach-role-policy --role-name akiba-ec2-role --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam delete-role --role-name akiba-ec2-role
+rm -f ~/akiba.env</pre></li>
+<li>If you did the stretch goal, delete the flow-log group <code>/akiba/flow-logs</code> and its role</li>
+</ol>
+<div class="success-card">✅ Check: <code>aws ec2 describe-vpcs --filters Name=tag:Name,Values=akiba-vpc --query 'Vpcs[]'</code> prints <code>[]</code>, and <strong>VPC → NAT gateways</strong> shows <code>akiba-nat</code> as Deleted.</div>
+<div class="info-card"><p>Check the NAT gateway twice. It is the one resource in this lab that keeps charging by the hour.</p></div>
+</section>
+
+<section class="lab-detail-section">
+<div class="section-heading"><p class="eyebrow">What's Next?</p><h2>AWS Lab 12: The Hospital's Shared Scans Folder</h2></div>
+<p class="hero-text">Your servers are private now. Next they need to share files. In AWS Lab 12, radiologists at a Mombasa hospital need one folder that several servers read and write at once. You'll build it on Amazon EFS, control who sees what with access points, and restore a deleted scan from backup.</p>
+<a class="button button-primary" href="lab-12.html">Continue To AWS Lab 12 →</a>
 </section>
 
 <nav class="lab-nav-footer" data-lab-pager aria-label="Lab navigation"></nav>
