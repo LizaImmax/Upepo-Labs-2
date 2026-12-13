@@ -62,7 +62,7 @@ async function sendOne(due: Due, unsub: string, email: { subject: string; html: 
     headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: Deno.env.get("EMAIL_FROM") ?? "Upepo Labs <labs@upepo.io>",
-      reply_to: Deno.env.get("EMAIL_REPLY_TO") ?? "labs@upepo.io",
+      reply_to: Deno.env.get("EMAIL_REPLY_TO") ?? "upepoecosystem@gmail.com",
       to: [due.email],
       subject: email.subject,
       html: email.html,
