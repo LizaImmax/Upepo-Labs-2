@@ -50,5 +50,5 @@ window.UPEPO_CONFIG = {
   cloudflareAnalyticsToken: "",     // Cloudflare Web Analytics site token
   contactEmail: "upepoecosystem@gmail.com",
   kiotaEmail: "upepoecosystem@gmail.com",  // where Upepo Kiota applications go (until kiotaUrl is set)
-  kiotaUrl: "",                     // the Upepo Kiota site, e.g. https://upepo-kiota.vercel.app; Apply buttons then go to its /apply page
+  kiotaUrl: "https://upepo-kiota.immaxliza.workers.dev",  // the Upepo Kiota site; Apply buttons go to its /apply page
 };
