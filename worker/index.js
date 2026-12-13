@@ -101,7 +101,11 @@ export default {
     const required = match ? LAB_RANKS[match[1]] || 0 : 0;
     const assetResponse = await env.ASSETS.fetch(required ? wholeRequest(request) : request);
     if (!required || !assetResponse.ok || !(assetResponse.headers.get("Content-Type") || "").includes("text/html")) {
-      return withSecurityHeaders(assetResponse);
+      const out = withSecurityHeaders(assetResponse);
+      // Images, PDFs and lab files rarely change: let browsers keep them for a
+      // day instead of re-checking on every visit (slow mobile connections).
+      if (assetResponse.ok && url.pathname.startsWith("/assets/")) out.headers.set("Cache-Control", "public, max-age=86400");
+      return out;
     }
     const rank = await planRank(readCookie(request, "upepo_at"), env);
     return withSecurityHeaders(privateHeaders(rank >= required ? assetResponse : previewOnly(assetResponse)));

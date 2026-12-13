@@ -190,6 +190,24 @@ python3 tools/labbuild.py && python3 tools/exam.py && python3 tools/checks.py &&
 After adding or renaming a lab, regenerate its share image with
 `node tools/og-images.mjs` (needs Playwright), then run `tools/layout.py` again.
 
+## Updating the Supabase browser library
+
+`script.js` loads `@supabase/supabase-js` from jsDelivr at one fixed version
+with an integrity hash (`SUPABASE_JS` and `SUPABASE_JS_SRI`), so a changed
+file is refused. To upgrade, set the new version in `SUPABASE_JS`, then
+compute the hash of that exact file and put it in `SUPABASE_JS_SRI`:
+
+```bash
+npm pack @supabase/supabase-js@<version> && tar xzf supabase-supabase-js-<version>.tgz
+```
+
+```bash
+echo "sha384-$(openssl dgst -sha384 -binary package/dist/umd/supabase.js | openssl base64 -A)"
+```
+
+Check sign-in still works before deploying. Visitors without a saved session
+don't load the library at all; ratings and the showcase are fetched directly.
+
 ## Before launch
 
 - Have `terms.html`, `privacy.html` and `refunds.html` reviewed by a lawyer
