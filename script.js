@@ -615,7 +615,7 @@
   // Pricing page: checkout links from config.js, and context when a
   // learner arrives from a locked lab (pricing.html?lab=lab-6).
   const PAY = CFG.payments || {};
-  const CONTACT = CFG.contactEmail || "labs@upepo.io";
+  const CONTACT = CFG.contactEmail || "upepoecosystem@gmail.com";
   const money = (amount, currency) => {
     try {
       return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
