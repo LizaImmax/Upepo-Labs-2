@@ -805,3 +805,60 @@ as $$
 $$;
 revoke all on function public.emails_due(int) from public, anon, authenticated;
 grant execute on function public.emails_due(int) to service_role;
+
+-- ══════════════════════════════════════════════════════════════════════
+-- Size limits (security review, December 2026)
+-- Learners write their own notes, progress and screenshot records, so cap
+-- their size and number: nobody can fill the database or storage. Limits are
+-- far above real use. "not valid" means existing rows are not re-checked.
+-- ══════════════════════════════════════════════════════════════════════
+do $$ begin
+  alter table public.lab_progress add constraint lab_progress_size
+    check (lab_id ~ '^([a-z]+-)?lab-[0-9]{1,3}$' and char_length(block_key) <= 80) not valid;
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.lab_notes add constraint lab_notes_size
+    check (lab_id ~ '^([a-z]+-)?lab-[0-9]{1,3}$' and char_length(title) <= 200 and char_length(body) <= 20000) not valid;
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.lab_screenshots add constraint lab_screenshots_size
+    check (lab_id ~ '^([a-z]+-)?lab-[0-9]{1,3}$' and char_length(shot_key) <= 80 and char_length(file_name) <= 255
+           and storage_path = user_id::text || '/' || lab_id || '/' || shot_key) not valid;
+exception when duplicate_object then null; end $$;
+
+-- At most 300 rows per learner per lab in each table (a lab has a few dozen).
+create or replace function public.limit_rows_per_lab()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare n int;
+begin
+  execute format('select count(*) from public.%I where user_id = $1 and lab_id = $2', tg_table_name)
+    into n using new.user_id, new.lab_id;
+  if n >= 300 then
+    raise exception 'too many % rows for this lab', tg_table_name using errcode = '54000';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.limit_rows_per_lab() from public, anon, authenticated;
+
+drop trigger if exists lab_progress_limit on public.lab_progress;
+create trigger lab_progress_limit before insert on public.lab_progress
+  for each row execute function public.limit_rows_per_lab();
+drop trigger if exists lab_notes_limit on public.lab_notes;
+create trigger lab_notes_limit before insert on public.lab_notes
+  for each row execute function public.limit_rows_per_lab();
+drop trigger if exists lab_screenshots_limit on public.lab_screenshots;
+create trigger lab_screenshots_limit before insert on public.lab_screenshots
+  for each row execute function public.limit_rows_per_lab();
+
+-- Screenshots: images only, at most 2 MB (the site uploads a resized JPEG).
+update storage.buckets
+   set file_size_limit = 2097152,
+       allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']
+ where id = 'screenshots';

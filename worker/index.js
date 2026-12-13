@@ -59,11 +59,39 @@ export const previewOnly = (response) =>
     .on("main[data-lab-id] > section:not(.lab-hero-detail):not([data-teaser])", { element: (el) => el.remove() })
     .transform(response);
 
+// Sent with every response: no framing by other sites, no MIME sniffing,
+// referrers trimmed to the origin, and no camera/microphone/location access.
+export const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Content-Security-Policy": "frame-ancestors 'none'",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Strict-Transport-Security": "max-age=31536000",
+};
+
+const withSecurityHeaders = (response) => {
+  const out = new Response(response.body, response);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
+  return out;
+};
+
 const privateHeaders = (response) => {
   const out = new Response(response.body, response);
   out.headers.set("Cache-Control", "private, no-store");
   out.headers.set("Vary", "Cookie");
+  // The page differs by plan, so the file's ETag must not be reused for it.
+  out.headers.delete("ETag");
+  out.headers.delete("Last-Modified");
   return out;
+};
+
+// Paid pages are always fetched whole: no partial (Range) or "not modified"
+// replies, so the preview filter always sees the complete page.
+const wholeRequest = (request) => {
+  const headers = new Headers(request.headers);
+  for (const h of ["Range", "If-Range", "If-None-Match", "If-Modified-Since", "If-Match", "If-Unmodified-Since"]) headers.delete(h);
+  return new Request(request, { headers });
 };
 
 export default {
@@ -71,11 +99,11 @@ export default {
     const url = new URL(request.url);
     const match = url.pathname.match(LAB_PATH);
     const required = match ? LAB_RANKS[match[1]] || 0 : 0;
-    const assetResponse = await env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(required ? wholeRequest(request) : request);
     if (!required || !assetResponse.ok || !(assetResponse.headers.get("Content-Type") || "").includes("text/html")) {
-      return assetResponse;
+      return withSecurityHeaders(assetResponse);
     }
     const rank = await planRank(readCookie(request, "upepo_at"), env);
-    return privateHeaders(rank >= required ? assetResponse : previewOnly(assetResponse));
+    return withSecurityHeaders(privateHeaders(rank >= required ? assetResponse : previewOnly(assetResponse)));
   },
 };

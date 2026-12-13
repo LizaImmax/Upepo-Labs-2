@@ -25,6 +25,15 @@ export const PRICES: Record<string, Record<Plan, number>> = {
   KES: { foundational: 1150, intermediate: 2450, expert: 3750, professional: 5000 },
 };
 
+// Constant-time comparison, so response timing doesn't reveal the hash.
+function sameSecret(given: string, expected: string): boolean {
+  const a = new TextEncoder().encode(given);
+  const b = new TextEncoder().encode(expected);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i];
+  return diff === 0;
+}
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -32,7 +41,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "POST only" });
 
   const expected = Deno.env.get("FLW_WEBHOOK_HASH");
-  if (!expected || req.headers.get("verif-hash") !== expected) return json(401, { error: "bad signature" });
+  if (!expected || !sameSecret(req.headers.get("verif-hash") ?? "", expected)) return json(401, { error: "bad signature" });
 
   const body = await req.json().catch(() => null);
   const id = body?.data?.id;

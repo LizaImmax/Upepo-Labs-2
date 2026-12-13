@@ -1092,7 +1092,11 @@
         if (syncUser) {
           const sb = await getSupabase();
           const path = `${syncUser.id}/${labId}/${key}`;
-          const { error } = await sb.storage.from("screenshots").upload(path, file, { upsert: true, contentType: file.type });
+          // Upload the downscaled JPEG, not the original: smaller on mobile data,
+          // and the bucket only accepts images up to 2 MB.
+          if (!/^data:image\/jpeg;base64,/.test(dataUrl)) return; // not an image we could read
+          const blob = await (await fetch(dataUrl)).blob();
+          const { error } = await sb.storage.from("screenshots").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
           if (!error) {
             await sb.from("lab_screenshots").upsert({
               user_id: syncUser.id, lab_id: labId, shot_key: key, storage_path: path, file_name: file.name,
